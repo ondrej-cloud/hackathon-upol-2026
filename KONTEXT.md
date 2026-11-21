@@ -83,6 +83,15 @@ Přepočet na město po výměně za LED, cena 2,9 Kč/kWh:
 
 Výpisy: `analyzy/lampy_uspora.txt`, `analyzy/lampy_ulice.csv`.
 
+### Nezávislá kontrola proti sčítání ŘSD 2025 (21. 11. večer)
+
+- V Olomouci je 73 úseků celostátního sčítání dopravy 2025 (všechna vozidla za 24 h). K učení modelu se nepoužily, takže jsou nezávislou kontrolou.
+- **Model proti sčítání na hlavní síti bez senzoru poblíž: medián chyby 29 %** (40 úseků s obousměrnou silnicí), model je mediánem o 13 % níž. To je horší než 16 % z testu se senzory (22 míst). Uvádět obojí.
+- Městské senzory na stejných úsecích ukazují mediánem 1,10× sčítání. Sedí to: senzory dávají pracovní den, sčítání roční průměr.
+- Model se učil na ulicích do 17 tisíc aut denně, průtahy I/35 a I/46 a dálnice proto podhodnocuje (až na třetinu). V mapě pro prezentaci má na těch úsecích přednost sčítání ŘSD.
+- **Odhad pro celou síť** (`model/28_sit_mista.py`, `model/29_mapa_data.py` → `analyzy/sit_odhad.csv`, `prezentace/deck/data/mapa.js`): 5 477 úseků. Zdroj hodnoty: městský senzor na téže ulici do 300 m (670 úseků), směs měření a odhadu do 900 m (262), sčítání ŘSD 2025 (1 098), jen model (zbytek, hlavně místní ulice: 227 km z 253 km).
+- Shrnutí jednou větou: **sčítání říká kolik (jednou za pět let), senzory říkají kdy (každých 15 minut), model dopočítá ulice, kde není ani jedno.**
+
 ## 4. Na co si dát pozor v prezentaci
 
 - **Město už dopravní model má** („Dopravní model 2025“, City Traffic / AFRY, použitý v Plánu udržitelné městské mobility, `podklady/pummo/`). Dává denní intenzity na hlavní síti a výhled do 2030. Neříkat „první model provozu v Olomouci“, říkat „doplněk“: po hodinách, každý den aktuální ze senzorů, s přiznanou chybou. Kde jde srovnat stejný úsek, sedí na senzory: Tomkova +8 %, Erenburgova +10 %.
@@ -177,15 +186,13 @@ Tomáš Burian (město):
 5. Dostaneme přílohu č. 2 plánu osvětlení (třídy osvětlení a intenzity po ulicích)?
 6. Používá město výstupy dopravního modelu i po hodinách a porovnává je někdo se senzory?
 
-## 10. Co zbývá do odevzdání
+## 10. Prezentace: stav a co zbývá
 
-První návrh kostry prezentace je v `prezentace/KOSTRA.md`.
-
-- Mapa města s rozpisem stmívání pro každou hlavní a sběrnou ulici (měřené ulice z `analyzy/lampy_ulice.csv`, ostatní z odhadu modelu). Odhad pro celou síť zatím není spočítaný, jen pro měřená a plánovaná místa.
-- Graf „kdy smí která ulice ztlumit“ proti pevnému rozpisu z plánu.
-- Vrstva akcí kolem stadionů a výstaviště.
-- Odpovědi od města (hlavně otázky 2 a 5 na Tomáše Buriana).
-- Popis využití AI do prezentace.
+- Web: https://svetlo-na-miru.vercel.app. Po každém pushi do `main`, který změní `prezentace/deck/`, ji GitHub sám sestaví a nahraje.
+- Scénář a časy: `prezentace/KOSTRA.md` (třetí verze, limit 5 minut). Pravidla pro snímky: `prezentace/deck/ZADANI.md`. Úvodní animace (Dan): `prezentace/ZADANI-ANIMACE.md`. 3D modely budov (Dan): `prezentace/deck/modely/`.
+- Společný základ: `deck/css/00-tema.css` (barvy), `deck/js/00-svetlo.js` (pravidla stmívání, kreslení světla, lampa), `deck/js/00-data.js` (čísla a hodinové křivky, generuje `model/27_…`), `deck/data/mapa.js` (celá síť, generuje `model/29_…`), `deck/api/ted.js` (živé číslo ze senzoru).
+- Snímky 02–10 a záložní 90–93 se staví 21. 11. večer.
+- Zbývá: název týmu a jména na titul a závěr; zkouška světel a zvuku v aule; odpovědi od města (část 9); rozhodnout, jak říkat vzdálenost senzoru od auly (260 m, ne 90 m).
 
 ## 11. Jak to spouštět
 

@@ -1,6 +1,6 @@
-# Světlo na míru · kostra prezentace (druhá verze)
+# Světlo na míru · kostra prezentace (třetí verze)
 
-Stav 21. 11. 2026 odpoledne. Pořád je to návrh k diskusi. Počítá s pěti minutami a čtvrt; časový limit v pravidlech není, musí se ověřit.
+Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro ně jsou v `deck/ZADANI.md`, úvod v `ZADANI-ANIMACE.md`.
 
 ## Jedna věta
 
@@ -10,25 +10,29 @@ Stav 21. 11. 2026 odpoledne. Pořád je to návrh k diskusi. Počítá s pěti m
 
 **Sál je ulice.** Světlo v aule dělá celou prezentaci to, co navrhujeme pro lampy: svítí podle toho, co se zrovna děje. Na konci to porotě řekneme nahlas.
 
-## Scénář: plátno, světlo v sále a slova dohromady
+## Scénář: plátno, světlo v sále a slova dohromady (třetí verze, 21. 11. večer)
 
-| Čas | Světlo v sále | Na plátně | Co říkáme |
-|---|---|---|---|
-| před začátkem | naplno, pak „Zhasněte, prosím.“ | černá | nic |
-| 0:00 | tma | úvodní video: fakulta v noci, senzor v silnici, 30 aut ve 3:00 a 1 032 v 15:00 | nic |
-| 0:40 | naskočí na půl ve chvíli, kdy se rozsvítí lampa | titul, lampa se rozsvítí | „Jsme… a tohle je Světlo na míru.“ |
-| 0:50 | pomocník pomalu ubírá čtvrtinu | problém: 375 milionů, plán tlumí podle hodin a bere sčítání z roku 2016 | Město kupuje lampy, které umí tlumit. Chybí jim vědět, kdy. |
-| 1:30 | o čtvrtinu méně | „Všimli jste si?“ | „Před chvílí jsme tu ubrali čtvrtinu světla. Kdo si všiml?“ |
-| 1:45 | zpět na půl | řešení: senzor → model → rozpis | Senzory počítají auta. Kde senzor není, odhadne to model. Každá ulice dostane vlastní rozpis. |
-| 2:10 | na půl | výkyvy a řízení ve třech stupních | Svátky řeší kalendář, zápasy řeší rozpis akcí, zbytek opraví senzory do hodiny. |
-| 2:40 | tma | živá mapa: 17. listopadu, ulice bez senzoru, stadion | tři kliknutí |
-| 3:50 | na půl | živé číslo ze senzoru u fakulty | „Za poslední čtvrthodinu projelo před touhle budovou … aut.“ |
-| 4:05 | na půl | důkaz: 56 ulic, které model neviděl, chyba 16 % | Kde to funguje a kde ne. |
-| 4:30 | na půl | přínos | Rozpis z letošních dat, bez nového železa. Stovky tisíc ročně, ne miliony. |
-| 4:45 | na půl | data a využití AI | povinná část |
-| 5:00 | naplno, spolu s lampou na plátně | titul, lampa jde na 100 % | „Celou dobu jsme vám to předváděli na světlech v tomhle sále. Teď se tu něco děje, tak svítíme naplno. Ptejte se.“ |
+Limit je **5 minut**, potom 1–2 otázky. Úvod smí zabrat nejvýš 45 sekund (zadání úvodu: `ZADANI-ANIMACE.md`). Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
-Prosba o pilot na jedné ulici zazní těsně před závěrečným rozsvícením. Když bude potřeba krátit, první jde pryč snímek s výkyvy.
+| Čas | Snímek | Světlo v sále | Na plátně | Pointa |
+|---|---|---|---|---|
+| 0:00 | úvod (Dan, 7 kroků) | tma | 3:00 na 17. listopadu, jedno auto, senzor, den zrychleně 30 → 1 032, lampa, stoupání nad město | „Lampa neví, kolik aut pod ní jede.“ |
+| 0:45 | 01 titul | na půl s rozsvícením lampy | lampa, název | představení týmu |
+| 0:55 | 02 problém | pomalu ubrat čtvrtinu | ulice lamp, hodiny | 375 milionů do nového světla; tlumit umí, kdy řídí hodiny; provoz ze sčítání 2016 |
+| 1:25 | 03 všimli jste si | o čtvrtinu méně | tatáž ulice, 100 % proti 75 % | „Ubrali jsme čtvrtinu světla.“ |
+| 1:40 | 04 jedna ulice, jeden den | na půl | 17. listopadu po hodinách, dva rozpisy, živé číslo | v 19:00 polovina aut, plán čeká do 22:00 |
+| 2:25 | 05 mapa | tma | noční 3D město: senzory, model, každá ulice svůj rozpis; fakulta, ulice bez senzoru, stadion | „Každá ulice svůj rozpis.“ |
+| 3:25 | 06 když se něco děje | na půl | večer hokeje u stadionu; tři vrstvy; tři stupně řízení | 5× víc aut před zápasem, ten večer se netlumí |
+| 3:50 | 07 důkaz | na půl | 121 míst jako body světla | hlavní silnice 16 %, vedlejší 49 % a říkáme to |
+| 4:15 | 08 přínos | na půl | noc na jedné ulici jako dva pruhy světla | rozpis bez nového železa; stovky tisíc ročně; „Zkusme to na jedné ulici.“ |
+| 4:35 | 09 data a AI | na půl | zdroje dat jako světla, dvě věty o AI | povinná část |
+| 4:50 | 10 závěr | naplno | graf světla téhle prezentace, pak lampa na 100 % | „Celou dobu jsme svítili podle toho, co se dělo. Ptejte se.“ |
+
+Záložní snímky na otázky: 90 bezpečnost, 91 úspora krok za krokem, 92 co už existuje, 93 zdroje.
+
+Snímek `00-prujezd` (průjezd světel se zvukem) je dočasná náhrada úvodu, než bude hotový Danův. Potom se vyřadí.
+
+Každý snímek má v kódu `data-sal` (na kolik procent má svítit sál) a v poznámkách řečníka řádek `[sál] …`. Poslední snímek z těch hodnot sám nakreslí graf.
 
 ## Lístek pro toho, kdo ovládá světla
 
@@ -61,10 +65,13 @@ Na video navazuje titulní snímek s lampou (už je hotový, `prezentace/deck/`)
 
 | Senzor | Vzdálenost od budovy | Co naměřil |
 |---|---|---|
-| 17. listopadu | asi 200 m | 13 200 aut denně, ve 3:00 jen 30 za hodinu, v 15:00 přes 1 000 |
-| Šmeralova | hned za budovou, pod 100 m | 390 aut denně |
+| 17. listopadu, profil 550 (roh U Reálky) | 260 m | 13 200 aut denně, ve 3:00 jen 30 za hodinu, v 15:00 přes 1 000 |
+| 17. listopadu, profil „Jih“ | 210 m | jen na portálu, v balíčku organizátorů není |
+| Šmeralova, profil 551 | 120 m, za budovou | 390 aut denně |
 
-Oba vysílají živě každých 15 minut. Vzdálenosti jsou orientační.
+Vzdálenosti jsou měřené k adresnímu bodu fakulty (17. listopadu 1192/12, RÚIAN). **Pozor:** v `ZADANI-ANIMACE.md` je „asi 90 m“, to je měřeno k bodu „UPOL - fakulta přírodovědecká“ v OpenStreetMap, který leží 230 m severně od budovy s aulou. Věta „sto metrů odsud“ tedy nesedí; správně je „čtvrt kilometru odsud“.
+
+Senzory vysílají živě každých 15 minut. Živé číslo pro prezentaci dává `deck/api/ted.js` (jen na webu, s pětiminutovou mezipamětí).
 
 ## Živá ukázka: tři kliknutí
 

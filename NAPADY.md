@@ -482,6 +482,12 @@ Dva listopadové dny se mezi sebou liší asi o 5 %, níž se tedy dostat nedá.
 - Srovnání se senzory, kde jde o stejný úsek: Tomkova model 18 190 × senzor 16 863 (+8 %), Erenburgova 16 340 × 14 792 (+10 %).
 - **Neříkat „první model provozu v Olomouci“.** Říkat: doplněk městského modelu – po hodinách, každý den aktuální ze senzorů, s přiznanou chybou; a senzory jako průběžná kontrola městského modelu.
 
+**Odhad pro celou síť a kontrola proti ŘSD (21. 11., 17:00):** `model/28_sit_mista.py`, `model/29_mapa_data.py` → `analyzy/sit_odhad.csv`, `prezentace/deck/data/mapa.js`.
+- Model proti sčítání ŘSD 2025 (40 obousměrných úseků hlavní sítě, k učení nepoužité): medián chyby 29 %, do ±20 % 40 %, poměr 0,87. Úseky nad 20 tisíc aut model podhodnocuje na třetinu (učil se do 17 tisíc).
+- Senzory × ŘSD na stejném úseku (20 dvojic): medián poměru 1,10 (pracovní den proti ročnímu průměru).
+- V mapě: senzor na téže ulici > sčítání ŘSD > model. Jen na model zbývá 227 km místních ulic, 38 km sběrných a 26 km hlavních.
+- Fakulta (17. listopadu 1192/12, RÚIAN) je od senzoru profil 550 260 m, od profilu „Jih“ 210 m, od Šmeralovy 120 m. V zadání úvodu je mylně 90 m.
+
 **Směr produktu:** netvrdit „předpovíme každou ulici“. Rozvrhy pro měřené tahy hned; kde senzor není, týden měřit přenosným sčítačem a model jen určí, kde měřit dřív.
 
 **Další kroky pro lepší model:** přiřadit detektory k ramenům křižovatek podle nákresů (z 37 míst bude přes 100 vjezdů), přidat intenzity z městského dopravního modelu (PUMMO) a ze sčítání ŘSD.
