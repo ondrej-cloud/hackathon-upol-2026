@@ -12,6 +12,7 @@ const c3 = a => new THREE.Vector3(a[0] / 255, a[1] / 255, a[2] / 255);
 /* ---------- společné kusy shaderů ulic ---------- */
 const ULICE_SPOLECNE = /* glsl */`
 uniform sampler2D uRozpis;
+uniform sampler2D uStyl;               /* styl úseků N × 1: R násobitel jasu (1 = beze změny), G studená bílá 0–1 (scény přes ctx.styl) */
 uniform float uN, uHodina, uPlan, uProvoz, uZapnuto;
 uniform vec4 uOdhal;                   /* čelo odhalení měřených a odhadnutých ulic (m od senzoru) a jejich viditelnost */
 uniform vec3 uUd1, uUd2;               /* akce: střed (x, z) a poloměr; uUdSila 0–1 */
@@ -22,6 +23,9 @@ attribute vec4 aVlast;                 /* třída, ostrost (1 měřeno, 0 odhad)
 attribute float aDelka;
 attribute float aJm;
 
+vec2 styl() { return texture2D(uStyl, vec2((aSeg + 0.5) / uN, 0.5)).rg; }
+/* jak moc se na mapě liší 100, 75 a 50 % výkonu: jas = výkon^KONTRAST (3,0 → 1 : 0,42 : 0,13). Lampy nikdy nezhasnou úplně, jen je rozdíl vidět z dálky. */
+const float KONTRAST = 3.0;
 vec2 hodnoty(float h) { return texture2D(uRozpis, vec2((mod(h, 24.0) + 0.5) / 24.0, (aSeg + 0.5) / uN)).rg; }
 /* výkon lampy 0,5–1: plán přepíná přesně v celou, podle provozu každá ulice s vlastním malým zpožděním v první půlhodině */
 float vykon() {
@@ -49,7 +53,7 @@ const ULICE_V = ULICE_SPOLECNE + /* glsl */`
 uniform float uMpp;
 uniform vec4 uVyber, uNajeti;               /* úsek, jméno ulice (0 = bez jména), střed (x, z); stejná ulice do 650 m se zvýrazní s ním */
 uniform vec4 uOhnisko;
-varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti;
+varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti, vChlad;
 float zvyrazni(vec4 v) {
   float seg = 1.0 - step(0.5, abs(aSeg - v.x));
   float ul = (1.0 - step(0.5, abs(aJm - v.y))) * step(0.5, aJm) * (1.0 - step(650.0, distance(position.xz, v.zw)));
@@ -69,15 +73,17 @@ void main() {
   float z; float r = odhaleni(z);
   float vin = 1.0 - smoothstep(uOhnisko.z, uOhnisko.w, distance(position.xz, uOhnisko.xy));
   float sila = zaklad(t);
-  vJas = (sila * pow(vykon(), 1.6) * uZapnuto * r + 0.7 * z * sila) * vin;
+  vec2 st = styl();
+  vJas = (sila * pow(vykon(), KONTRAST) * uZapnuto * r + 0.7 * z * sila) * vin * st.x;
+  vChlad = clamp(st.y, 0.0, 1.0);
   vNesviti = (1.0 - uZapnuto) * r * vin;
   vZvyr = max(zvyrazni(uVyber), 0.6 * zvyrazni(uNajeti)) * step(0.01, r);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }`;
 
 const ULICE_F = /* glsl */`
-uniform vec3 uTepla, uJadro, uBila;
-varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti;
+uniform vec3 uTepla, uJadro, uBila, uStudena;
+varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti, vChlad;
 void main() {
   float d = abs(vPx);
   float ostra = 1.0 - smoothstep(vJadroPx - 0.7, vJadroPx + 0.7, d);
@@ -92,7 +98,7 @@ void main() {
   halo *= mix(1.0, 0.35 + 1.5 * kaluz, w);
   jadro *= mix(1.0, 0.72 + 0.4 * kaluz, w);
   float I = (jadro + halo) * vJas;
-  vec3 c = mix(uTepla, uJadro, clamp((jadro * vJas - 0.5) * 1.1, 0.0, 0.45)) * I;
+  vec3 c = mix(mix(uTepla, uJadro, clamp((jadro * vJas - 0.5) * 1.1, 0.0, 0.45)), uStudena, vChlad) * I;
   c += vec3(0.20, 0.23, 0.30) * vNesviti * jadro * 0.25;          /* ve dne lampy nesvítí: síť jen tušit */
   c += uBila * vZvyr * (1.0 - smoothstep(0.8, 1.8, d)) * 0.7;
   gl_FragColor = vec4(c, 1.0);
@@ -108,7 +114,7 @@ void main() {
   vU = aSmer.z;
   float z; float r = odhaleni(z);
   float sila = zaklad(t);
-  vJas = (sila * pow(vykon(), 1.6) * uZapnuto * r + 0.7 * z * sila) * (t < 2.5 ? 0.55 : 1.0);   /* místní lampy svítí slaběji */
+  vJas = (sila * pow(vykon(), KONTRAST) * uZapnuto * r + 0.7 * z * sila) * (t < 2.5 ? 0.55 : 1.0) * styl().x;   /* místní lampy svítí slaběji */
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }`;
 const ULICE_LM_F = /* glsl */`
@@ -331,6 +337,7 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
     uTepla: { value: c3(barvy.tepla) }, uJadro: { value: c3(barvy.jadro) }, uBila: { value: c3(barvy.jadro) },
     uObjev: { value: 99 }, uVelikost: { value: 34 }, uSila: { value: 1 }, uSenzorLM: { value: 1 },
     uL1: { value: null }, uL2: { value: null }, uLMs: { value: LM_S },
+    uStyl: { value: null }, uStudena: { value: c3(barvy.plan) },
     uZem: { value: c3(barvy.zem) }, uNocBarva: { value: c3(barvy.noc) }, uBudova: { value: c3(barvy.budova) }, uNoc: { value: 1 },
   };
 
@@ -338,6 +345,13 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
   const tex = new THREE.DataTexture(D.rozpis, 24, D.N, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.flipY = false; tex.needsUpdate = true;
   U.uRozpis.value = tex;
+
+  /* styl úseků (jas, studená bílá): výchozí 1 a 0 nemění vzhled vůbec; float, ať je 1,0 přesně */
+  const stylData = new Float32Array(D.N * 4);
+  for (let i = 0; i < D.N; i++) stylData[i * 4] = 1;
+  const stylTex = new THREE.DataTexture(stylData, D.N, 1, THREE.RGBAFormat, THREE.FloatType);
+  stylTex.minFilter = stylTex.magFilter = THREE.NearestFilter; stylTex.generateMipmaps = false; stylTex.flipY = false; stylTex.needsUpdate = true;
+  U.uStyl.value = stylTex;
 
   /* světelná mapa */
   const rtOpt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false };
@@ -418,5 +432,5 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
     renderer.render(scena, kamera);
   }
 
-  return { renderer, kamera, scena, U, kresli, budovy, ulice, LM_S };
+  return { renderer, kamera, scena, U, kresli, budovy, ulice, LM_S, styl: { data: stylData, tex: stylTex } };
 }
