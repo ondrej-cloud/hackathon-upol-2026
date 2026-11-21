@@ -1,0 +1,13 @@
+Rozvrh postavený z N dní měření, test: každý jednotlivý listopadový den Po–Čt (9.–12. 11. 2026)
+měřeno                                        chyba %  v noci %  stupeň %  ztlumení ±1h %  míst
+1 den (průměr přes 4 možné dny v říjnu)           8.7      30.2      95.0            96.3    48
+2 dny v říjnu                                     8.1      28.7      95.9            95.6    48
+4 dny (Po–Čt jeden týden v říjnu)                 7.1      15.7      96.1            97.1    48
+8 dní (září + říjen)                              7.2      15.8      96.1            97.8    48
+12 dní (červen + září + říjen)                    7.0      15.0      95.8            97.8    51
+4 dny v červnu (o 5 měsíců dřív)                  9.6      18.8      93.8            97.6    46
+pro srovnání: jeden listopadový den proti ostatním      5.3      15.2      96.5            95.7   (zahrnuje i shodu sám se sebou)
+
+Pokrytí silnic měřenými místy (do 4,5 km od Horního náměstí)
+  do 250 m od měřeného místa: silnice I. a II. třídy: 32 % z 70 km; sběrné (III. třídy a hlavní městské): 43 % z 51 km; obytné a místní: 26 % z 210 km
+  do 500 m od měřeného místa: silnice I. a II. třídy: 57 % z 70 km; sběrné (III. třídy a hlavní městské): 64 % z 51 km; obytné a místní: 55 % z 210 km

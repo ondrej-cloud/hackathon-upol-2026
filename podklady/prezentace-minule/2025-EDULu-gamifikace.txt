@@ -1,0 +1,43 @@
+• EDULu
+• Gamifikace vzdělání / postavená na otevřených datech.
+• Koncept
+• Herní studio, zaměřené na modernizaci výukových materiálů za pomoci videoher stavěných na reálných otevřených  datech.
+• Bod 1 - DatAI
+• Umělá inteligence učená na otevřených datech Olomouce.
+• Bod 2 - Hry
+• Tvorba her které staví na DatAI.
+• Tvorba metodik pro učitele s přesahem do RVP a 2030+
+• Bod 3 - Metodiky
+• tým EDULu
+• Matěj
+• Lexy
+• Michal
+• Jakub
+• Sociální Pedagogika
+• Game Studies
+• Informatika
+• Proč?
+• Modernizace vzdělávání  / AI jako nástroj, ne jako nepřítel  /  / Prezentace konceptu otevřených dat studentům /  Ukázka jak může sloužit sběr dat k rozvoji našeho okolí  /  / Podpora role učitele jako průvodce  / Zvýšení efektivity výuky
+• Cílová skupina
+• Ředitelé
+• Učitelé
+• Žáci
+• Financování
+• Hybridní přístup ke zpeněžení produktu
+• Školy a vzdělávací zařízení
+• Národní Plán Obnovy MŠMT - Digitální pomůcky / Nadace O2 - Chytrá škola / Krajské a regionální dotace
+• Běžný spotřebitel
+• Herní platformy  / Steam / Crowdfunding
+• transfer
+• Doprava jak v Olmíku!
+• Managment dopravy
+• Hráč musí zajistit, že lidé ráno dostanou do práce a do školy tím, že staví a upravují dopravní infrastrukturu
+• Generované mapy
+• Procedurálně generovaná mapa pomocí DatAI z Olomouce
+• Udržování hodnot
+• Čas, finance, uhlíková stopa, spokojenost....
+• Otevřená data
+• naše DatAI
+• Děkujeme  / za pozornost!
+• [notes/alt] my.canva.site
+• [notes/alt] tACFagP1mXg

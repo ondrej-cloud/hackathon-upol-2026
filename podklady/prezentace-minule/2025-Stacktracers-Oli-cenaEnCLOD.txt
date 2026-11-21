@@ -1,0 +1,108 @@
+    Projekt Oli
+Tým Stacktracers
+    Roman Jány, Ondřej Popelka
+
+     Hackathon
+     Hackathon UPOL
+               UPOL 2025
+                    2025
+           Tohle znáš?
+Je pátek 16:30...
+
+     Celý den v kanclu, hlava pukne
+
+     Potřebuješ se projít, vydýchat
+
+     Nechceš mezi davy na náměstí
+
+     Chceš klid. Teď. Hned.
+        Pro tebe máme appku
+Jednoduchá otázka, chytrá odpověď:
+
+  "Kde se teď můžu jít uklidnit?"
+               Pro tebe máme appku
+  Jednoduchá otázka, chytrá odpověď:
+
+     "Kde se teď můžu jít uklidnit?"
+
+
+AI ti říká:
+
+              Teplota: 28°C, slunečno
+
+              Smetanovy sady: nízký provoz (-65% oproti normálu)
+
+              Pocitové mapy: 4.5/5 hodnocení pro klid
+Ale co když jsi...
+
+    DATAŘ?
+          Tohle taky znáš?
+Celý den v datech:
+
+     SQL dotazy z rána do večera
+
+     CSV tabulky ve spánku
+
+     Dashboard přes dashboard
+
+Data ti lezou ušima.
+        A pak...
+"Hele, zjisti nám kde jsou lidi nejšťastnější
+v Olomouci podle počasí a dopravy..."
+
+
+😤
+Jo super, další Excel analýza...
+Řešení?
+         MCP Server
+Ne appka. NÁSTROJ.
+
+    AI ti:
+       Vytáhne data z databáze
+
+       Udělá analýzu
+
+Bez jediného SQL dotazu od tebe.
+         Jak to funguje?
+ENCLOD Open Data (dataok.cz)
+          ↓
+    Keboola (vyčistí data)
+          ↓
+    PostgreSQL (všechno na jednom místě)
+          ↓
+        MCP Server
+          ↓
+    ├─→     Appka pro občany
+    └─→     Cursor, Claude Desktop, vlastní kód
+
+
+
+**Jeden backend. Dvě cílové skupiny.**
+Jaká data vlastně máme?
+Živá ENCLOD Open Data:
+
+        Meteorologie v reálném čase
+
+        Dopravní hustota
+Pocitové mapy:
+
+        Subjektivní hodnocení míst
+
+        Geolokace v Olomouci
+
+        Kde se lidé cítí dobře/špatně
+           Shrnutí
+Začali jsme s otázkou:
+"Kde najdu klid v Olomouci?"
+
+Postavili jsme:
+
+         Wellness appku pro všechny
+
+         Data platformu s MCP pro profíky
+
+         Škálovatelné řešení pro budoucnost
+               Děkujeme!
+"Když data promluví" → Udělali jsme systém,
+             kde s daty mluvíte
+

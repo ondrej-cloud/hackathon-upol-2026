@@ -1,0 +1,21 @@
+--- slide1.xml: Ondra STEHLÍK | Kačka SAZIMOVÁ | Vratislav MACHOTA | Pavel SVAČINA
+--- slide2.xml: Co je PLANKTRON?
+--- slide3.xml: PLANKTRON
+--- slide4.xml: K čemu slouží PLANKTRON | monitoring kvality vod | zmenšení nákladů státního rozpočtu | zrychlení krizového management | dodávání informací při krizových situacích | podpora rozhodnutí proti znečišťování vod | plošný způsob monitoringu | predikce šíření znečištění | https://www.cr2030.cz/magazin/kvalita-zivota/cesi-si-spojuji-cile-udrzitelneho-rozvoje-sdg-hlavne-se-zdravim-a-pitnou-vodou/
+--- slide5.xml: Jak jsme to řešili?
+--- slide6.xml: Řešení projektu | https://geoportal.cuzk.cz/(S(ntxeaczskisivpobmlj4bhgg))/Default.aspx?mode=TextMeta&side=zabaged&metadataID=CZ-CUZK-HY-V&head_tab=sekce-02-gp&menu=244https://browser.dataspace.copernicus.eu/?zoom=5&lat=50.16282&lng=20.78613&demSource3D=%22MAPZEN%22&cloudCoverage=30&dateMode=SINGLE | https://www.chmi.cz/aktualni-situace/aktualni-stav-pocasi/ceska-republika/stanice/grafy-automatickych-stanic11:43
+--- slide7.xml: Jaké zatím máme výstupy?
+--- slide8.xml: 
+--- slide9.xml: Popis výstupů | Vyhledávácí pole | Kalendář | Statistika vybraného území | Export dat | Zrušení výběru | Výběr polygonem | ≡
+--- slide10.xml: Popis výstupů | Vyhledávácí pole | Kalendář | Statistika vybraného území | Export dat | Zrušení výběru | Výběr polygonem | ≡
+--- slide11.xml: Kdo bude využívat naše služby?
+--- slide12.xml: Kdo bude využívat naše služby | správci povodí | IZS | hygienické stanice | pozemkové úřady | správci rybníků
+--- slide13.xml: Byznysový model
+--- slide14.xml: Byznysový model | roční náklady za odběry na českých vodách bez naší aplikace: | 1 000 000 Kč | roční náklady za odběry s naší aplikací (zvýšený přehled): | 500 000 Kč | naše roční náklady na první rok: | 875 000 Kč
+--- slide15.xml: Budoucnost projektu
+--- slide16.xml: Vylepšení | rozšíření do dalších zemí
+--- slide17.xml: SWOT analýza
+--- slide18.xml: mapstron@gmail.com 		 +420 737 303 787  		 @mapstron 		http://mapstron.cz/ | Jsme vděční za Váš čas! | A rádi za něj budeme vděční nadále! | Linktr.ee/mapstron			Bit.ly/mapstron
+--- slide19.xml: mapstron@gmail.com 		 +420 737 303 787  		 @mapstron 		http://mapstron.cz/ | Jsme vděční za Váš čas! | A rádi za něj budeme vděční nadále! | Linktr.ee/mapstron			Bit.ly/mapstron
+--- slide20.xml: mapstron@gmail.com 		 +420 737 303 787  		 @mapstron 		http://mapstron.cz/ | Jsme vděční za Váš čas! | A rádi za něj budeme vděční nadále! | Linktr.ee/mapstron			Bit.ly/mapstron
+--- slide21.xml: 

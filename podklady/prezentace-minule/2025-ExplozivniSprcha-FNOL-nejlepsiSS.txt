@@ -1,0 +1,13 @@
+--- slide1.xml: Explozivní sprcha | 2025 | FNOL SmartParking | explozivní sprcha
+--- slide2.xml: Kdo jsme | Martin Krychtálek | Štěpán Otruba | SPŠSOL | 3. ročník | Informatika | Web dev | krychtalek.dev | Web dev | hranice.link/ja
+--- slide3.xml: problém | identifikace problému | Obsah | naše řešení | naše řešení | použitá data | datasety | využitelnost | palší využití služby
+--- slide4.xml: problém
+--- slide5.xml: Parkování v areálu FNOL je: | komplikované | zdlouhavé | nepředvídatelné | navigačně nepřehledné
+--- slide6.xml: naše řešení
+--- slide7.xml: přehled obsazenosti parkovišť | statistiky a doporučení | AI dotazování na aktuální data | mapa areálu | FNOL SmartParking
+--- slide8.xml: 
+--- slide9.xml: Schéma řešení | React frontend | Vrstva aplikace se kterou uživatel interaguje | Data z SQL databáze | Infrastruktura s uloženými senzorickými daty | Dotazování na data pomocí AI
+--- slide10.xml: Dataset provozu | V areálu FNOL | Data průjezdů závorami mezi 2023 – 2024 | napříč parkovištěmi | čas průjezdu | datum | typ vozidla | směr | areál | React + Postgres | React  frontend | Google Gemini AI | SQL databáze
+--- slide11.xml: Využitelnost
+--- slide12.xml: Pro návštěvníky FNOL | méně stresu, rychlejší parkování | Pro management FNOL | efektivní využití parkovacích kapacit | Potenciál pro další rozšíření | integrace s reálnými daty, notifikace, rezervace
+--- slide13.xml: https://hackathon25-fnol.vercel.app/ | FNOL SmartParking

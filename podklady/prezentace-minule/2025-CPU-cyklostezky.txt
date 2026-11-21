@@ -1,0 +1,17 @@
+--- slide1.xml: 
+--- slide2.xml: Cyklostezky v Olomouci | Celková délka cyklostezek je 57 009 metrů | Plánovaný rozsah  je 161 546 metrů | To naznačuje, že stále existují „mezery“ | Kraj a město intenzivně investují do cykloinfrastruktury
+--- slide3.xml: Cyklopruhy podél parkovacích míst | Některé cyklopruhy jsou navrženy mezi jízdním pruhem a parkovacím pruhem | Dooring - člověk na kole sražen dveřmi auta | Tento typ uspořádání je obecně považován za rizikový | cyklisté musí počítat s otevřanými dveřmi od auta
+--- slide4.xml: 
+--- slide5.xml: Rizika cyklostezek u silnic a porkovišť | Velké riziko dooringu | Nedostatečný boční odstup od aut | Složitá a zmatečná křižování s vedlejšími komunikacemi | Náhlé změny trasy | Blízkost tramvajové trati
+--- slide6.xml: Problém | Intenzita dopravy a rušný průjezd | Schweitzerova je významná komunikace. Ulice Schweitzerova je identifikována jako lokace s vyšší nehodovostí | Schweitzerova je „rušný úsek“ pro cyklisty. | Technický stav komunikace | Úsek Schweitzerovy a Zikovy může mít „nevyhovující technický stav povrchu“. Nerovnosti mouho být pro cyklisty nebezpečné.
+--- slide7.xml: Příběh | Jana, dvacetiletá studentka z Olomouce, se vydala na kole do školy. Jela po cyklostezce podél ulice Zikova, kde asfalt byl místy nerovný a úzký. Přibližovala se k místu, kde cyklostezka končila a křižovala se se Schweitzerovou. | V tu chvíli z vedlejší ulice odbočovalo auto do Schweitzerovy a řidič ho přehlédl – část vozovky byla stíněná zaparkovanými auty a výhled byl omezený. Jana zabrzdila, ale kvůli mokrému listí na cyklostezce spadla a část kola byla zasažena projíždějícím autem. | Naštěstí byla jen lehce zraněná – odřeniny na koleni a lokti – a řidič okamžitě zastavil a zavolal pomoc. Policie udělala zápis, sanitka poskytla první pomoc a Jana byla varována, že podobné úseky mohou být nebezpečné.
+--- slide8.xml: Řešení | Zvýšení viditelnosti | Revize a přeznačení cyklotras | Lepší osvětlení cyklistických tras | Dlouhodobé plánování a plynulé propojení sítě | Monitoring a sběr dat na rizikových místech | Zpětná vazba | Oddělení cyklopruhů od silnic a porkovacích míst
+--- slide9.xml: Nepřehledné křižovatky a výjezdy | Ulice Zikova má velký provoz a auta mohou bránit ve výhledu. To znamená, že cyklisté nebo chodci nemají dobrý výhled při vjezdu nebo vchodu. Auta je mohou přehlédnout. | Historicky vysoká nehodovost | V PUMMO analýze je uvedeno, že Schweitzerova patří mezi ulice s vyšší nehodovostí v Olomouci. | To značí, že to není jen náhoda, ale trvalejší problémové místo. | je evidováno celkem 66 nehod cyklistů v Olomouci k 31.10.2025.
+--- slide10.xml: 
+--- slide11.xml: 
+--- slide12.xml: 
+--- slide13.xml: 
+--- slide14.xml: 
+--- slide15.xml: 
+--- slide16.xml: Použitá data | •https://data-olomouc-smol.opendata.arcgis.com/datasets/ea0770e82b3941379989303e5c5ada91_0/explore
+--- slide17.xml: Zdroje | chatgpt.com | https://cs.wikipedia.org/wiki/Dooring | https://data-olomouc-smol.opendata.arcgis.com

@@ -1,0 +1,126 @@
+síť: 4639 uzlů, 5477 úseků
+budov 18786, obyvatel rozmístěno 100134, denní přítomnost 125673, obchodní plocha 104 ha, veřejná parkoviště 67 ha
+simulace v4 načtena z mezipaměti
+vyřazené senzory (stojí na příjezdu k parkovišti, ne na ulici): Polská.IN, Polská.OUT (k ulici 17 m, k příjezdu 1 m); U Letadla.IN, U Letadla.OUT (k ulici 14 m, k příjezdu 2 m)
+
+měřených míst: 170 = 37 křižovatek + 113 ramen + 20 senzorů na ulicích
+  krizovatka  korelace log(simulace celkem) × log(měření): +0.73; přenos × měření: +0.45
+  rameno      korelace log(simulace celkem) × log(měření): +0.27; přenos × měření: +0.37
+  ulice       korelace log(simulace celkem) × log(měření): +0.77; přenos × měření: +0.66
+
+TEST: vynecháno celé místo (křižovatka i s rameny) a všechna měření do 300 m; průměr pěti modelů určený předem
+skupina                                        míst  medián chyby  do ±20 %  do ±30 %   do 2×  bez simulace
+křižovatky (celkový vjezd)                       37          34 %      24 %      46 %    84 %          34 %
+ramena: hlavní (třída 4–5)                       44          40 %      18 %      32 %    64 %          41 %
+ramena: sběrné (třída 3)                         36          43 %      19 %      25 %    67 %          46 %
+ramena: místní ulice (třída 0–2)                 33          58 %      18 %      21 %    55 %          65 %
+senzory na menších ulicích                       20          51 %      35 %      40 %    60 %          49 %
+MENŠÍ ULICE CELKEM (místní ramena + senzory)     53          58 %      25 %      28 %    57 %          56 %
+
+jednotlivé modely, medián chyby na menších ulicích celkem: lasso 60 %, huber 62 %, les 65 %, extra 60 %, boosting 57 %
+
+BEZ RAMEN v tréninku i testu (křižovatky a senzory na ulicích):
+varianta                                     křižovatky  menší ulice  malé ±20 %  malé ±30 %  malé do 2×
+budovy + parkoviště + přenos (vše)                 25 %         34 %        25 %        40 %        70 %
+totéž bez přenosu                                  25 %         40 %        20 %        35 %        70 %
+bez simulace (jen síť, okolí, přenos)              35 %         30 %        40 %        50 %        70 %
+jednotlivé modely na menších ulicích: lasso 53 %, huber 61 %, les 40 %, extra 40 %, boosting 25 %
+pro srovnání bez spádových oblastí a staré vrstvy: křižovatky 27 %, menší ulice 34 %
+
+FYZIKÁLNÍ DOPOČET pro místní ulice (třída 0–2, 14 senzorů): medián chyby 50 %, do ±20 % 14 %, do ±30 % 21 %
+  koeficienty: 0.00 aut na obyvatele za ulicí, 0.70 aut na parkovací místo za ulicí, 0.872 na osobu denní přítomnosti, 0.141 × průjezd ze simulace, konstanta 228
+                                       nazev      y  dopocet  spad3_obyv  spad3_park
+                              Šmeralova3.OUT  223.0    868.0        71.0         0.0
+                       Zikova.IN, Zikova.OUT  668.0    948.0       305.0        94.0
+            Nezvalova.Nezvalova.A.1.1.260.00  983.0    418.0       195.0         0.0
+Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vozo 1137.0   1542.0       377.0       231.0
+Edmunda Husserla.Eduarda Husserla.A.1.1.99.0 1171.0    465.0       189.0         0.0
+                 Fugnerova.IN, Fugnerova.OUT 1261.0    623.0       188.0         0.0
+                     Trnkova.IN, Trnkova.OUT 1318.0   2286.0      1483.0      3430.0
+                     Peškova.IN, Peškova.OUT 1419.0   1327.0       714.0      2360.0
+Na Vozovce.Na Vozovce.A.1.1.261.00, Na Vozov 1720.0   1171.0         0.0         0.0
+Zamenhofova.Zamenhofova.A.1.1.120.00, Zamenh 1930.0    994.0       213.0         0.0
+                 Šmeralova.IN, Šmeralova.OUT 2016.0    658.0       146.0      3677.0
+               Fischerova.IN, Fischerova.OUT 2312.0   2194.0      1466.0      3116.0
+Trnkova.Rooselvetova.IN, Trnkova.Rooselvetov 2831.0   3566.0      1505.0      4838.0
+Krapkova.Krapkova2.A.1.1.302.00, Krapkova.Kr 5398.0   1110.0       280.0       565.0
+                                       nazev  trida       y   odhad  chyba_%
+                              Šmeralova3.OUT      1   223.0  1112.0    399.0
+                       Zikova.IN, Zikova.OUT      1   668.0  1859.0    178.0
+            Nezvalova.Nezvalova.A.1.1.260.00      1   983.0   922.0     -6.0
+Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vozo      1  1137.0  2668.0    135.0
+Edmunda Husserla.Eduarda Husserla.A.1.1.99.0      1  1171.0   842.0    -28.0
+                 Fugnerova.IN, Fugnerova.OUT      1  1261.0   870.0    -31.0
+                     Trnkova.IN, Trnkova.OUT      1  1318.0  1882.0     43.0
+                     Peškova.IN, Peškova.OUT      1  1419.0  2103.0     48.0
+Na Vozovce.Na Vozovce.A.1.1.261.00, Na Vozov      1  1720.0  2323.0     35.0
+Zamenhofova.Zamenhofova.A.1.1.120.00, Zamenh      1  1930.0  1164.0    -40.0
+                 Šmeralova.IN, Šmeralova.OUT      1  2016.0  1470.0    -27.0
+               Fischerova.IN, Fischerova.OUT      1  2312.0  2924.0     26.0
+Trnkova.Rooselvetova.IN, Trnkova.Rooselvetov      1  2831.0  3176.0     12.0
+tř. Svornosti.tř.Svornosti2.A.1.1.260.00, tř      3  5264.0  5609.0      7.0
+Krapkova.Krapkova2.A.1.1.302.00, Krapkova.Kr      1  5398.0  1783.0    -67.0
+Štítného.Štítného.A.1.1.257.00, Štítného.Ští      3  5882.0  6254.0      6.0
+           Kafkova.levá.IN, Kafkova.levá.OUT      3 10493.0  1763.0    -83.0
+         Kafkova.pravá.IN, Kafkova.pravá.OUT      3 10999.0  3879.0    -65.0
+03551.17.listopadu.Sever.IN, 03551.17.listop      3 13144.0  8776.0    -33.0
+03551.17.listopadu.Jih.IN, 03551.17.listopad      3 14660.0 15199.0      4.0
+menší ulice: medián chyby 607 aut/den; správně pod/nad 3000 aut denně: 17 z 20
+
+menší ulice (senzory a místní ramena):
+   typ                                          nazev  trida       y   odhad  chyba_%
+ ulice                                 Šmeralova3.OUT      1   223.0  1651.0    640.0
+ ulice                          Zikova.IN, Zikova.OUT      1   668.0  4116.0    516.0
+rameno             129 Železniční x Chválkovi / Luční      1   689.0  9341.0   1256.0
+rameno        103 Aksamitova x tř. Svobo / Aksamitova      1   718.0  6063.0    745.0
+ ulice               Nezvalova.Nezvalova.A.1.1.260.00      1   983.0  1598.0     63.0
+ ulice   Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vozo      1  1137.0  3354.0    195.0
+ ulice   Edmunda Husserla.Eduarda Husserla.A.1.1.99.0      1  1171.0  1260.0      8.0
+ ulice                    Fugnerova.IN, Fugnerova.OUT      1  1261.0  2969.0    135.0
+ ulice                        Trnkova.IN, Trnkova.OUT      1  1318.0  2142.0     63.0
+ ulice                        Peškova.IN, Peškova.OUT      1  1419.0  3421.0    141.0
+ ulice   Na Vozovce.Na Vozovce.A.1.1.261.00, Na Vozov      1  1720.0  3656.0    112.0
+ ulice   Zamenhofova.Zamenhofova.A.1.1.120.00, Zamenh      1  1930.0  1989.0      3.0
+ ulice                    Šmeralova.IN, Šmeralova.OUT      1  2016.0  2882.0     43.0
+rameno           C107_ELTODO_Kosmonautu_Hal / Hálkova      1  2019.0  4063.0    101.0
+ ulice                  Fischerova.IN, Fischerova.OUT      1  2312.0  2906.0     26.0
+rameno          130 Komenského x Husova (B / Na Letné      1  2583.0  3656.0     42.0
+ ulice   Trnkova.Rooselvetova.IN, Trnkova.Rooselvetov      1  2831.0  2933.0      4.0
+rameno        C113_Hranicni_Cajkovskeho / Čajkovského      1  3412.0  2759.0    -19.0
+rameno            202 Zikova - přechod Weric / Zikova      1  3881.0  5697.0     47.0
+rameno        131 Rooseveltova x Trnkova / Jeronýmova      1  3958.0  3814.0     -4.0
+rameno        103 Aksamitova x tř. Svobo / Aksamitova      1  3972.0  6233.0     57.0
+rameno      131 Rooseveltova x Trnkova / Rooseveltova      1  4217.0  7937.0     88.0
+rameno        124 Rolsberská x výjezd Ho / Na výsluní      1  4521.0 13719.0    203.0
+rameno            202 Zikova - přechod Weric / Zikova      1  4751.0  6055.0     27.0
+rameno 120 Velkomoravská x Jižní  / Švýcarské nábřeží      1  4763.0  8582.0     80.0
+rameno       129 Železniční x Chválkovi / Kampelíkova      1  4822.0  8995.0     87.0
+rameno        137 Foerstrova x Na Vozovc / Na Vozovce      1  4978.0  5142.0      3.0
+rameno         137 Foerstrova x Na Vozovc / Dobnerova      1  5201.0  7422.0     43.0
+ ulice   tř. Svornosti.tř.Svornosti2.A.1.1.260.00, tř      3  5264.0  5962.0     13.0
+ ulice   Krapkova.Krapkova2.A.1.1.302.00, Krapkova.Kr      1  5398.0  3395.0    -37.0
+rameno           108 Masarykova x Husova (Ž / 1. máje      1  5614.0  5768.0      3.0
+ ulice   Štítného.Štítného.A.1.1.257.00, Štítného.Ští      3  5882.0  6334.0      8.0
+rameno         125 Lipenská x Pavelkova ( / Pavelkova      1  5955.0  6180.0      4.0
+rameno 121 Jižní spojka x výjezd  / Švýcarské nábřeží      1  7003.0  4541.0    -35.0
+rameno         K212_Masarykova_Dukelska_p / U soutoku      1  7429.0  3111.0    -58.0
+rameno          K212_Masarykova_Dukelska_p / Praskova      1  8026.0  4773.0    -41.0
+rameno               121 Jižní spojka x výjezd  / nan      1  8398.0  6809.0    -19.0
+rameno       133 Schweitzerova x Zikova / Jeremiášova      1  8996.0  4767.0    -47.0
+ ulice              Kafkova.levá.IN, Kafkova.levá.OUT      3 10493.0  3905.0    -63.0
+ ulice            Kafkova.pravá.IN, Kafkova.pravá.OUT      3 10999.0  4573.0    -58.0
+rameno    119 Kosmonautů x výjezd BE / tř. Kosmonautů      1 11247.0  6413.0    -43.0
+ ulice   03551.17.listopadu.Sever.IN, 03551.17.listop      3 13144.0 10928.0    -17.0
+ ulice   03551.17.listopadu.Jih.IN, 03551.17.listopad      3 14660.0 13692.0     -7.0
+rameno       135 Pražská x tř. Míru, Ol / Čapka Choda      1 16683.0  6339.0    -62.0
+rameno               124 Rolsberská x výjezd Ho / nan      2 20693.0  5823.0    -72.0
+rameno           135 Pražská x tř. Míru, Ol / Pražská      1 22435.0  9185.0    -59.0
+rameno       122 Velkomoravská x Schwei / kpt. Jaroše      1 25779.0 11213.0    -57.0
+rameno          128 Pavlovická x Roháče z  / Sladovní      1 28235.0  3292.0    -88.0
+rameno      132 Rooseveltova x Zikova  / Rooseveltova      0 29107.0  6057.0    -79.0
+rameno              C112_Brnenská_Hranicni / Arbesova      1 32663.0 11554.0    -65.0
+rameno      132 Rooseveltova x Zikova  / Rooseveltova      0 34231.0  4447.0    -87.0
+rameno              C112_Brnenská_Hranicni / Arbesova      1 35997.0  8070.0    -78.0
+rameno    126 Brunclíkova x Přerovsk / Přemysla Oráče      1 74983.0  7324.0    -90.0
+
+důležitost proměnných: prenos 0.10, sim_ext 0.09, dist_hlavni 0.06, bc_glob 0.05, stara_int 0.05, sim_ext_park 0.05, sim_ven 0.04, napojeni_hlavni 0.03, spad3_obyv 0.03, je_rameno 0.03, krizovatek 0.03, spad4_obyv 0.03, trida 0.03, obyv_150 0.03

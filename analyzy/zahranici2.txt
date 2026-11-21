@@ -1,0 +1,26 @@
+Toronto     bodů  4430
+Cambridge   bodů    92
+Bristol     bodů   226
+Leeds       bodů   238
+Sheffield   bodů   163
+Liverpool   bodů   371
+Manchester  bodů   374
+Edinburgh   bodů   100
+Glasgow     bodů   263
+Birmingham  bodů   264
+
+zahraniční tabulka: 6521 bodů, pod 3000 aut denně 2926
+
+KONTROLA v Torontu (model naučený na ~3544 změřených ulicích téhož města, test na zbylých; malé ulice = 2497 míst pod 3000 aut):
+  jen role ulice v síti                                  malé ulice: medián chyby 45 %, do ±20 % 23 %, do ±30 % 35 % | všechny: 40 %
+  síť + budovy + parkoviště + obchody + spádové oblasti  malé ulice: medián chyby 45 %, do ±20 % 23 %, do ±30 % 35 % | všechny: 39 %
+přenos do neviděného města se všemi vstupy (malé ulice, po srovnání na medián města): Toronto 55 %, Manchester 69 %, Birmingham 46 %, Sheffield 50 %
+
+Olomouc: korelace nového přenosu s měřením na menších ulicích: prenos2 +0.50, prenos2_male +0.72 (dřívější prenos_male +0.72)
+
+TEST v Olomouci (vynecháno místo a vše do 300 m, průměr pěti modelů; 37 křižovatek, 20 menších ulic):
+varianta                                           křižovatky  menší ulice  malé ±20 %  malé ±30 %  malé do 2×
+dosavadní nejlepší (český + zahraniční přenos)           27 %         30 %        30 %        50 %        65 %
++ nový zahraniční přenos s budovami                      27 %         44 %        25 %        40 %        65 %
+jen nový přenos místo starých                            26 %         43 %        30 %        40 %        65 %
+bez simulace: síť + okolí + všechny přenosy              36 %         39 %        40 %        50 %        55 %

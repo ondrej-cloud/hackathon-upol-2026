@@ -1,0 +1,17 @@
+# Surová stažená data se do repa nedávají (velká nebo licencovaná). Viz KONTEXT.md, část 6.
+data/raw/*
+!data/raw/akce/
+!data/raw/pocasi/
+!data/raw/mikrozony/
+!data/raw/kgi/
+!data/raw/osm/
+!data/raw/ruian/
+!data/raw/invipo/
+data/raw/invipo/*
+!data/raw/invipo/radice.json
+# odvozeno z licencovaných dat operátora
+data/zpracovano/vodafone_hodiny.csv
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store

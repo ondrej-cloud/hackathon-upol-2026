@@ -1,0 +1,110 @@
+     tvargl
+
+
+       tým YAAC
+Hackathon Olomouc 2025
+Demo
+
+
+
+
+       tvargl
+             Použité datasety
+
+dopravní profily                         dataok.cz
+
+
+
+
+             počty průjezdů automobilů
+
+olomouc.eu
+
+                                 kalendář města
+
+
+                                                     tvargl
+Jak to funguje?
+
+
+
+   T2G
+
+
+                  G2D
+
+
+
+   D2T
+
+
+                        tvargl
+         Proč používat tvargl
+
+
+
+   Spolehlivé    Transparentní   Úspora času i     Srozumitelný
+  výstupy bez        zdroje      nákladů skrze   laikům, přesný
+halucinací dat                    pre-analýzu     pro odborníky
+
+
+
+                                                          tvargl
+                          Roadmap
+
+ 1. Revize     2. Integrace          3. Pilotní        4. Vkládání
+architektury     postGIS &            nasazení        vlastních dat
+                postgreSQL
+
+
+
+
+                     7. Uzavření         6. Generování      5. Predikční
+                    partnerství v     schémat a vytvoření      modely
+                   oblasti senzorů         pipelines
+
+
+
+
+                                                                      tvargl
+                 Business cases
+
+
+01   B2B
+                          02   B2G
+     prediktivní údržba        prediktivní údržba
+     strojů                    infrastruktury se senzory
+
+
+
+
+                                                       tvargl
+Děkujeme za pozornost!
+
+
+
+                         tvargl
+       Zeptejte se našeho týmu
+
+
+
+
+Matěj Foukal   Anna Kmentová   Adam Vrba   Šimon Jůza
+
+
+
+
+                                                   tvargl
+Gemini 2.5 Pro
+
+
+
+
+tvargl s Gemini 2.5 Flash
+T2D modelem
+
+
+
+
+                            tvargl
+

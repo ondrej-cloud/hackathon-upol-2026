@@ -1,0 +1,63 @@
+Toronto     síť  21471 úseků, změřených bodů  4430, medián   2212, pod 3000: 2497
+Cambridge   síť   8815 úseků, změřených bodů    92, medián  11476, pod 3000: 12
+Bristol     síť  24472 úseků, změřených bodů   226, medián  11016, pod 3000: 53
+Leeds       síť  28065 úseků, změřených bodů   238, medián  13388, pod 3000: 42
+Sheffield   síť  20779 úseků, změřených bodů   163, medián   9202, pod 3000: 57
+Liverpool   síť  27749 úseků, změřených bodů   371, medián   9979, pod 3000: 61
+Manchester  síť  34481 úseků, změřených bodů   374, medián  10745, pod 3000: 90
+Edinburgh   síť  16487 úseků, změřených bodů   100, medián   9570, pod 3000: 18
+Glasgow     síť  26381 úseků, změřených bodů   263, medián  10353, pod 3000: 26
+Birmingham  síť  27024 úseků, změřených bodů   264, medián  11133, pod 3000: 70
+
+zahraniční tabulka: 6521 změřených bodů, z toho pod 3000 aut denně 2926
+
+KONTROLA: Toronto, model naučený na ~3544 změřených ulicích téhož města, test na zbylých:
+  všechny ulice: medián chyby 40 %, do ±20 % 26 %
+  malé ulice (pod 3000 aut denně, 2497 míst): medián chyby 45 %, do ±20 % 23 %, do ±30 % 35 %
+
+KONTROLA: přenos do města, které model neviděl (po srovnání úrovně na medián města):
+  Toronto     bodů  4430: medián chyby  45 %, malé ulice  55 % (2497 bodů)
+  Cambridge   bodů    92: medián chyby  37 %, malé ulice 135 % (12 bodů)
+  Bristol     bodů   226: medián chyby  40 %, malé ulice  59 % (53 bodů)
+  Leeds       bodů   238: medián chyby  39 %, malé ulice  79 % (42 bodů)
+  Sheffield   bodů   163: medián chyby  38 %, malé ulice  44 % (57 bodů)
+  Liverpool   bodů   371: medián chyby  36 %, malé ulice  67 % (61 bodů)
+  Manchester  bodů   374: medián chyby  34 %, malé ulice  61 % (90 bodů)
+  Edinburgh   bodů   100: medián chyby  30 %, malé ulice 149 % (18 bodů)
+  Glasgow     bodů   263: medián chyby  45 %, malé ulice  53 % (26 bodů)
+  Birmingham  bodů   264: medián chyby  33 %, malé ulice  39 % (70 bodů)
+
+Olomouc: 37 křižovatek, 20 senzorů na menších ulicích
+  korelace prenos × měření na menších ulicích: +0.66
+  korelace prenos_svet × měření na menších ulicích: +0.56
+  korelace prenos_male × měření na menších ulicích: +0.72
+  korelace prenos_vse × měření na menších ulicích: +0.67
+
+TEST v Olomouci (vynecháno místo a vše do 300 m, průměr pěti modelů):
+varianta                                     křižovatky  menší ulice  malé ±20 %  malé ±30 %  malé do 2×
+bez přenosu                                        23 %         37 %        20 %        35 %        70 %
++ přenos z českých měst (dosavadní)                26 %         36 %        25 %        40 %        70 %
++ přenos ze zahraničí                              25 %         34 %        35 %        45 %        65 %
++ přenos český i zahraniční                        27 %         30 %        30 %        50 %        65 %
+jen přenosy a typ místa (bez simulace)             33 %         51 %        15 %        35 %        50 %
+                                       nazev  trida       y   odhad  chyba_%
+                              Šmeralova3.OUT      1   223.0  1016.0    356.0
+                       Zikova.IN, Zikova.OUT      1   668.0  1707.0    156.0
+            Nezvalova.Nezvalova.A.1.1.260.00      1   983.0   944.0     -4.0
+Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vozo      1  1137.0  3621.0    218.0
+Edmunda Husserla.Eduarda Husserla.A.1.1.99.0      1  1171.0   858.0    -27.0
+                 Fugnerova.IN, Fugnerova.OUT      1  1261.0  1519.0     20.0
+                     Trnkova.IN, Trnkova.OUT      1  1318.0  1720.0     31.0
+                     Peškova.IN, Peškova.OUT      1  1419.0  2150.0     52.0
+Na Vozovce.Na Vozovce.A.1.1.261.00, Na Vozov      1  1720.0  3852.0    124.0
+Zamenhofova.Zamenhofova.A.1.1.120.00, Zamenh      1  1930.0  1259.0    -35.0
+                 Šmeralova.IN, Šmeralova.OUT      1  2016.0  1418.0    -30.0
+               Fischerova.IN, Fischerova.OUT      1  2312.0  2512.0      9.0
+Trnkova.Rooselvetova.IN, Trnkova.Rooselvetov      1  2831.0  3178.0     12.0
+tř. Svornosti.tř.Svornosti2.A.1.1.260.00, tř      3  5264.0  6141.0     17.0
+Krapkova.Krapkova2.A.1.1.302.00, Krapkova.Kr      1  5398.0  2122.0    -61.0
+Štítného.Štítného.A.1.1.257.00, Štítného.Ští      3  5882.0  6683.0     14.0
+           Kafkova.levá.IN, Kafkova.levá.OUT      3 10493.0  1793.0    -83.0
+         Kafkova.pravá.IN, Kafkova.pravá.OUT      3 10999.0  4232.0    -62.0
+03551.17.listopadu.Sever.IN, 03551.17.listop      3 13144.0  9371.0    -29.0
+03551.17.listopadu.Jih.IN, 03551.17.listopad      3 14660.0 15744.0      7.0

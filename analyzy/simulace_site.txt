@@ -1,0 +1,41 @@
+síť: 4639 uzlů, 5477 úseků, 8801 směrových hran
+zóny: 61, obyvatel 102842, denní přítomnost 130026
+vnější dojížďka: 523 zdrojových obcí a ORP -> 16 vstupních uzlů, 81219 cest osob denně do Olomouce
+přiřazeno. Nejzatíženější ulice ve vnitřních cestách: Schweitzerova, Studentská, Velkomoravská, Rooseveltova, Dobrovského, Komenského, Hynaisova, Pasteurova
+nejzatíženější ulice v dojížďce zvenku: Na trati, Svatoplukova, Řepčínská, Olomoucká, Erenburgova, Pavlovická, Chválkovická, U podjezdu
+
+měřených míst: 51 (37 křižovatek, 14 sčítačů) | denní počet aut: medián 14660, rozsah 386–73016
+  korelace log(simulace int300 max) × log(měření): +0.27
+  korelace log(simulace int300 sum) × log(měření): +0.43
+  korelace log(simulace int600 max) × log(měření): +0.28
+  korelace log(simulace int600 sum) × log(měření): +0.44
+  korelace log(simulace int1200 max) × log(měření): +0.28
+  korelace log(simulace int1200 sum) × log(měření): +0.45
+  korelace log(simulace ext max) × log(měření): +0.47
+  korelace log(simulace ext sum) × log(měření): +0.53
+
+TEST: odhad denního počtu aut na místě, které model neviděl (vynecháno vždy jedno z 51 míst)
+model                                             medián chyby  křižovatky   sčítače  do ±20 %  do ±30 %   do 2×
+medián podle typu silnice (dosavadní nejlepší)            53 %        39 %      89 %      24 %      31 %    59 %
+jen simulace (lineárně)                                   42 %        37 %      90 %      20 %      29 %    67 %
+simulace + typ silnice (lineárně)                         46 %        40 %     100 %      16 %      25 %    67 %
+náhodný les: jen dosavadní proměnné                       50 %        41 %      86 %      22 %      31 %    61 %
+náhodný les: simulace + typ silnice                       42 %        33 %     125 %      22 %      29 %    67 %
+náhodný les: všechno                                      31 %        23 %      81 %      33 %      49 %    71 %
+
+nejlepší model: náhodný les: všechno. Sčítače (menší ulice):
+                                 nazev  trida_max       y  odhad  chyba_%
+                        Šmeralova2.OUT        3.0   386.0 4477.0   1060.0
+                        Šmeralova3.OUT        1.0   399.0 3488.0    775.0
+                         Fugnerova.OUT        5.0   503.0 5729.0   1039.0
+                 Zikova.IN, Zikova.OUT        3.0   765.0 1805.0    136.0
+               Peškova.IN, Peškova.OUT        4.0  1542.0 2670.0     73.0
+               Trnkova.IN, Trnkova.OUT        3.0  1552.0 1500.0     -3.0
+           U Letadla.IN, U Letadla.OUT        4.0  1568.0 4564.0    191.0
+           Šmeralova.IN, Šmeralova.OUT        3.0  2218.0 3768.0     70.0
+                 Polská.IN, Polská.OUT        3.0  2490.0 3261.0     31.0
+Trnkova.Rooselvetova.IN, Trnkova.Roose        4.0  2661.0 2213.0    -17.0
+     Kafkova.levá.IN, Kafkova.levá.OUT        3.0 10493.0 4114.0    -61.0
+   Kafkova.pravá.IN, Kafkova.pravá.OUT        3.0 10999.0 2888.0    -74.0
+03551.17.listopadu.Sever.IN, 03551.17.        3.0 13732.0 1000.0    -93.0
+03551.17.listopadu.Jih.IN, 03551.17.li        3.0 14660.0 1676.0    -89.0

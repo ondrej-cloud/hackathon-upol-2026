@@ -1,0 +1,19 @@
+--- slide1.xml: DYNAMICKÝ JÍZDNÍ ŘÁD
+--- slide2.xml: Ulevit vytíženosti dopravy v centru Olomouce
+--- slide3.xml: Dostat více lidí do MHD
+--- slide4.xml: Náš tým | MARTIN ŠLACHTA | IVANA VOJTÁŠKOVÁ | ADÉLA VYBÍRALOVÁ | VMD
+--- slide5.xml: Atraktivnější veřejná doprava
+--- slide6.xml: Zdroj: ČSÚ
+--- slide7.xml: Park + Ride
+--- slide8.xml: PROBLÉM
+--- slide9.xml: Počet odjezdů MHD za hodinu | Víkend | Pracovní dny
+--- slide10.xml: parkoviště | P+R | větší | využití MHD | nová linka MHD přes P+R | centrum | průmyslové zóny | využití na správných místech | dynamický jízdní řád
+--- slide11.xml: 
+--- slide12.xml: zdroj: Google maps, autobusová zastávka Tržnice směr hl. n
+--- slide13.xml: Použitá data | Příjezd + odjezd aut za den | Poloha parkovišť a průmyslových zón | Poloha zastávek MHD | Počty dojíždějících | Vytíženost linek MHD | Zaplněnost parkovišť v Olomouci | Příjezd/odjezd aut za hodinu | Potřebná data
+--- slide14.xml: data o akcích | databáze dat | senzory | databáze | server | webová aplikace | export dat | analýza, sezónnost trend | API | Vyčištění | Predikce
+--- slide15.xml: 
+--- slide16.xml: Využitelnost | DPMO | Soukromý dopravce | Případně další města
+--- slide17.xml: S | W | O | T | Přizpůsobení dopravy pro měnící se zatížení MHD během týdne | Dostupnost zaměstnání bez přestupu | Nízká znalost potenciálních zákazníků | Nízká odbornost v oboru dopravy | Soukromá firma | Optimalizace současných jízdních řádu | Ušetření + výnos | Chybějící data | Dlouhá doba sběru dat
+--- slide18.xml: DĚKUJEME ZA POZORNOST
+--- slide19.xml: Čestné uznání | Všem cyklistům, co dojíždějí do práce

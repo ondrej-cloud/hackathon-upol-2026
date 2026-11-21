@@ -1,0 +1,87 @@
+křižovatek: 22, hodin: 5208, řádků: 114576
+kontrola detektorů: 125 dnů-detektorů z 66726 (0.2 %) se chovalo úplně jinak než zbytek křižovatky (porucha nebo zavřený pruh)
+akcí v kalendáři: 40 {'vystava': 11, 'hokej': 11, 'fotbal': 10, 'centrum': 5, 'dusicky': 3}
+
+VŠECHNY denní hodiny 6–22 (66175 hodin na 22 křižovatkách, 2. 5. – 20. 11. 2026)
+předpověď                                            medián    průměr   90. pct   nad 25 %   nad 50 %
+V0 typický den (posledních 4 týdny)                   5.0 %     8.9 %      18 %      5.2 %      1.7 %
+V1 + svátek se bere jako neděle                       4.9 %     7.4 %      16 %      3.7 %      0.4 %
+V2 + kontrola detektorů mezi sebou                    4.9 %     7.4 %      16 %      3.6 %      0.4 %
+V3 + naučený kalendář (prázdniny, dlouhé víkendy)     4.8 %     7.1 %      15 %      3.0 %      0.4 %
+V4 + akce (zápasy, výstavy, centrum, Dušičky)         4.8 %     7.0 %      15 %      3.0 %      0.3 %
+V5 + počasí                                           4.6 %     6.8 %      15 %      2.8 %      0.3 %
+V6 + uzavírky a práce na silnici                      4.6 %     6.8 %      15 %      2.8 %      0.4 %
+
+JEN hodiny kolem akce do 1 km od místa konání (648 hodin)
+předpověď                                            medián    průměr   90. pct   nad 25 %   nad 50 %
+V0 typický den (posledních 4 týdny)                   5.3 %     7.9 %      15 %      3.1 %      1.1 %
+V1 + svátek se bere jako neděle                       5.3 %     7.9 %      15 %      3.1 %      1.1 %
+V2 + kontrola detektorů mezi sebou                    5.3 %     7.9 %      15 %      3.4 %      1.1 %
+V3 + naučený kalendář (prázdniny, dlouhé víkendy)     5.3 %     7.9 %      15 %      3.4 %      1.1 %
+V4 + akce (zápasy, výstavy, centrum, Dušičky)         5.8 %     8.1 %      15 %      2.8 %      0.9 %
+V5 + počasí                                           5.0 %     7.5 %      15 %      3.2 %      1.1 %
+V6 + uzavírky a práce na silnici                      4.9 %     7.5 %      14 %      3.1 %      1.1 %
+
+JEN svátky (1974 hodin)
+předpověď                                            medián    průměr   90. pct   nad 25 %   nad 50 %
+V0 typický den (posledních 4 týdny)                  45.1 %    64.9 %     184 %     71.8 %     46.2 %
+V1 + svátek se bere jako neděle                      14.0 %    19.2 %      36 %     24.0 %      3.7 %
+V2 + kontrola detektorů mezi sebou                   14.1 %    19.2 %      35 %     24.1 %      3.7 %
+V3 + naučený kalendář (prázdniny, dlouhé víkendy)    10.9 %    16.1 %      32 %     16.9 %      2.6 %
+V4 + akce (zápasy, výstavy, centrum, Dušičky)        10.9 %    16.0 %      31 %     16.0 %      2.7 %
+V5 + počasí                                          10.0 %    15.4 %      30 %     15.1 %      2.5 %
+V6 + uzavírky a práce na silnici                      9.8 %    15.2 %      30 %     15.2 %      2.5 %
+  okno akce „hokej“ (66 hodin): chyba mediánem 4.4 % -> s akcemi 5.7 % | nad 25 %: 2 % -> 2 %
+  okno akce „vystava“ (334 hodin): chyba mediánem 4.7 % -> s akcemi 5.8 % | nad 25 %: 0 % -> 0 %
+  okno akce „centrum“ (134 hodin): chyba mediánem 7.0 % -> s akcemi 6.1 % | nad 25 %: 7 % -> 7 %
+  okno akce „dusicky“ (96 hodin): chyba mediánem 5.4 % -> s akcemi 4.5 % | nad 25 %: 10 % -> 6 %
+
+ČÍM JSOU ODLEHLÉ HODINY (chyba nad 25 %) v prosté předpovědi V0: celkem 3444 z 66175 hodin (5.2 %)
+možná příčina (známá předem)         odlehlých ve V0   podíl  zbylo ve V6  odstraněno  všech hodin s příčinou
+svátek                                          1417     41 %          300        79 %                    1974   (odlehlá každá 1. hodina)
+první 4 týdny prázdnin a září                    578     17 %          416        28 %                   15245   (odlehlá každá 26. hodina)
+nevysvětleno                                     555     16 %          539         3 %                   35584   (odlehlá každá 64. hodina)
+prodloužený víkend a dny kolem                   430     12 %          290        33 %                    5241   (odlehlá každá 12. hodina)
+uzavírka nebo práce do 400 m                     231      7 %          235        -2 %                    6188   (odlehlá každá 27. hodina)
+porucha detektoru / zavřený pruh                 196      6 %           51        74 %                     831   (odlehlá každá 4. hodina)
+akce do 1 km                                      20      1 %           20         0 %                     648   (odlehlá každá 32. hodina)
+déšť (3 mm za 3 h a víc)                          17      0 %           15        12 %                     464   (odlehlá každá 27. hodina)
+celkem                                          3444   100 %         1866        46 %
+
+CO DĚLÁ AKCE S PROVOZEM (skutečnost / typický den; medián přes akce a křižovatky)
+Fotbal, Andrův stadion: hodina vůči výkopu       -3     -2     -1     +0     +1     +2     +3     +4
+  do 700 m                      –      –      –      –      –      –      –      –   (křižovatek 0, zápasů 0)
+  0,7–1,5 km                 1.01   1.05   1.06   0.97   0.98   1.11   1.05   1.03   (křižovatek 11, zápasů 9)
+  nad 2,5 km (kontrola)      1.04   1.07   1.05   0.99   0.98   1.04   1.05   0.99   (křižovatek 3, zápasů 9)
+Hokej, Zimní stadion: hodina vůči výkopu       -3     -2     -1     +0     +1     +2     +3     +4
+  do 700 m                      –      –      –      –      –      –      –      –   (křižovatek 0, zápasů 0)
+  0,7–1,5 km                 1.01   1.03   1.06   1.04   0.99   1.06   1.03   0.97   (křižovatek 7, zápasů 11)
+  nad 2,5 km (kontrola)      1.02   1.03   1.03   1.03   0.99   1.02   1.00   0.98   (křižovatek 3, zápasů 11)
+Výstava na Floře: hodina dne                 8     10     12     14     16     18     20
+  do 1 km                    1.02   1.04   1.04   1.05   1.05   0.95   1.00   (křižovatek 5, dnů 7)
+  nad 2,5 km (kontrola)      1.03   1.04   1.07   1.05   1.05   0.96   1.02   (křižovatek 3, dnů 7)
+Dušičky, hřbitov Neředín: hodina dne                 8     10     12     14     16     18     20
+  do 1.2 km                  0.99   1.04   1.05   1.08   1.09   0.95   1.00   (křižovatek 4, dnů 3)
+  nad 2,5 km (kontrola)      0.98   1.00   1.04   1.05   1.03   0.93   1.01   (křižovatek 13, dnů 3)
+Akce v centru (půlmaraton, festivaly): hodina dne                 8     10     12     14     16     18     20
+  do 1 km                    0.93   0.96   0.94   0.95   0.94   1.00   1.09   (křižovatek 5, dnů 5)
+  nad 2,5 km (kontrola)      0.99   0.97   0.98   0.97   0.99   0.98   1.08   (křižovatek 3, dnů 5)
+
+NEJHORŠÍ DNY (po pravidle pro svátky a kontrole detektorů): podíl odlehlých hodin ve městě a poměr ke zvyklosti
+  2026-05-08 pá  odlehlých  43 %  provoz ×0.86  srážky  3.2 mm  svátek 
+  2026-10-28 st  odlehlých  32 %  provoz ×0.94  srážky  0.4 mm  svátek 
+  2026-05-02 so  odlehlých  30 %  provoz ×0.84  srážky  0.0 mm   
+  2026-09-28 po  odlehlých  28 %  provoz ×0.87  srážky  0.0 mm  svátek 
+  2026-06-13 so  odlehlých  23 %  provoz ×0.98  srážky  1.7 mm   Mattoni 1/2Maraton Olomouc (uzavírky v
+  2026-07-05 ne  odlehlých  21 %  provoz ×0.88  srážky  0.8 mm  svátek 
+  2026-07-03 pá  odlehlých  19 %  provoz ×0.90  srážky  0.0 mm   
+  2026-05-03 ne  odlehlých  17 %  provoz ×0.91  srážky  0.0 mm   
+  2026-06-28 ne  odlehlých  14 %  provoz ×0.97  srážky  0.0 mm   
+  2026-07-19 ne  odlehlých  13 %  provoz ×0.97  srážky  6.9 mm   
+  2026-07-10 pá  odlehlých  13 %  provoz ×0.94  srážky  0.0 mm   
+  2026-11-16 po  odlehlých  13 %  provoz ×0.98  srážky  2.0 mm   
+  2026-10-29 čt  odlehlých  13 %  provoz ×0.92  srážky  2.7 mm   
+  2026-07-09 čt  odlehlých  12 %  provoz ×0.94  srážky  0.0 mm   
+DENNÍ SOUČET 6–22 h, V0: medián chyby 3.2 %, nad 15 % 7.1 % dnů, nad 25 % 3.3 % dnů (křižovatka × den: 4128)
+                     V2: medián chyby 3.0 %, nad 15 % 4.3 % dnů, nad 25 % 1.1 % dnů
+                     V6: medián chyby 2.7 %, nad 15 % 2.6 % dnů, nad 25 % 0.6 % dnů

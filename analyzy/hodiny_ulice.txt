@@ -1,0 +1,5 @@
+HODINOVÝ počet aut, 6–22 h       se senzorem  do ±20 %   bez senzoru  do ±20 %    bez senzoru, kdyby denní součet seděl přesně
+hlavní a II/III                          7 %      91 %          16 %      56 %                                             8 %   (míst 2/22, aut/h mediánem 688)
+sběrné                                   9 %      81 %          34 %      21 %                                             9 %   (míst 12/15, aut/h mediánem 397)
+místní                                  14 %      65 %          47 %      19 %                                            12 %   (míst 43/43, aut/h mediánem 71)
+všechny ulice                           13 %      67 %          34 %      30 %                                            10 %   (míst 57/80, aut/h mediánem 79)

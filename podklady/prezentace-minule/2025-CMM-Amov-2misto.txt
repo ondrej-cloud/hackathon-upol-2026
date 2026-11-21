@@ -1,0 +1,11 @@
+--- slide1.xml: AMOV | AMORTIZACE VOZOVEK
+--- slide2.xml: „Na každou silnici jednou dojde“
+--- slide3.xml: DÍKY NAŠÍ APLIKACIBUDETE | STRATEGICKY | ROZHODOVAT | JEDNODUŠE | SPOLUPRACOVAT | DLOUHODOBĚ | PLÁNOVAT | VYDĚLÁVAT | PENÍZE
+--- slide4.xml: Výhody AMOVu pro Vás | Vyhodnotí opotřebení vozovky | Doporučí období rekonstrukce | Navrhne místa pro objížďku | Predikuje stav vozovky | Určí důvod amortizace | Uspoří peníze občanům i státní správě | Podpoří spolupráci měst, krajů a státu
+--- slide5.xml: 2 100 000 Kč | Finanční úspora ve městě Olomouc po 9 letech
+--- slide6.xml: Úspory | ROK | SVH (mil) | AMOV (mil) | 1 | 1,2 | 0,6 | 2,5 | 2 | 1,2 | 3 | 1,2 | 0,6 | 4 | 1,2 | 1,75 | 5 | 1,2 | 0,6 | 6 | 1,2 | 7 | 1,2 | 0,6 | 1,75 | 8 | 1,2 | 9 | 1,2 | 0,3 | CELKEM | 10,8 mil | 8,7 mil | + člověkohodiny | SVH = systém hospodaření s vozovkou
+--- slide7.xml: 
+--- slide8.xml: 
+--- slide9.xml: 
+--- slide10.xml: Teoretické a aktuální vyhodnocení stavu silnic | Úspora času a peněz díky doporučením oprav | Usnadňuje spolupráci mezi městem, krajem | a státem | Pomáhá plánovat objížďky a snižovat | dopravní komplikace | Závislost na kvalitě a pravidelnosti dat ze senzorů | Potřeba průběžné aktualizace a údržby | Vyšší počáteční investice | Využití pokročilých technologií | Rozšíření aplikace o další moduly | Partnerství se státními institucemi/ | Firmami zprostředkovávající senzory | Možnost financování dotacemi | Změny legislativy či financování | infrastruktury | Nízká informovanost o potenciálu | senzorů | Technické výzvy při integraci a zabezpečení dat | SWOT | SILNÉ STRÁNKY | PŘÍLEŽITOSTI | HROZBY | SLABÉ STRÁNKY
+--- slide11.xml: AMOV„Na každou silnici jednou dojde“ | TEL: +420 776 224 042 | EMAIL: tomas.nedved01@upol.cz

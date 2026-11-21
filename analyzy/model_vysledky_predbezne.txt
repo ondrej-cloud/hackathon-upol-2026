@@ -1,0 +1,54 @@
+Míst s úplným profilem: 51 (37 křižovatek, 14 sčítačů)
+Špičková hodina (voz/h v nejzatíženějším pruhu): medián 532, rozsah 32–1243
+Vývoj: 41 míst, odložený test: 10 míst (7 křižovatek, 3 sčítačů)
+
+=== 1. VELIKOST: špičková hodina na místě, které model neviděl (křížová validace, 5 foldů po místech) ===
+                                      medián chyby %  do ±30 %  do 2×  R² (log)
+průměr (bez proměnných)                         48.4      31.7   56.1      -0.0
+medián podle třídy silnice                      24.6      61.0   75.6      -0.3
+nejbližší 3 měřená místa (zeměpisně)            57.4      19.5   36.6      -0.7
+ridge regrese                                   49.0      24.4   65.9       0.1
+k nejbližších sousedů (k=5)                     38.7      43.9   68.3       0.1
+náhodný les                                     25.6      58.5   78.0       0.5
+gradient boosting                               34.6      48.8   80.5       0.5
+
+=== 2. TVAR DNE: podíl špičky po hodinách na místě, které model neviděl (křížová validace) ===
+                                     chyba (p. b. špičky)  chyba v noci 22–5  chyba ve dne    R²
+průměrný profil (bez proměnných)                     8.33               3.71         10.23  0.83
+průměrný profil podle třídy silnice                  8.20               3.82         10.00  0.83
+PCA profilů + ridge                                  8.24               3.56         10.17  0.84
+k nejbližších sousedů (k=5)                          8.22               3.41         10.19  0.84
+náhodný les                                          8.87               3.76         10.97  0.81
+gradient boosting                                    9.12               3.85         11.29  0.79
+
+Vybrané modely podle křížové validace: velikost = medián podle třídy silnice; tvar = průměrný profil podle třídy silnice
+
+=== 3. KTERÁ DATA POMÁHAJÍ (křížová validace bez dané skupiny proměnných; kladné číslo = bez ní je model horší) ===
+                      skupina  proměnných
+                  silnice OSM          14
+               body zájmu OSM          16
+poloha (centrum, nádraží, FN)           3
+                 mikrozóny UP           9
+                     Vodafone           5
+                   nehody PČR           2
+
+=== 4. CELÝ MODEL PRO LAMPY (kapacita pruhu 1500 voz/h, prahy 15% a 45% kapacity: předpoklady k ověření) ===
+test                                křížová validace: základ bez proměnných  křížová validace: vybraný model  ODLOŽENÝ TEST: základ bez proměnných  ODLOŽENÝ TEST: vybraný model  křížová validace: model + bezpečnostní přirážka  ODLOŽENÝ TEST: model + bezpečnostní přirážka  PŘENOS: trénink semafory → test sčítače  PŘENOS: trénink sčítače → test semafory  ČAS: stejné místo, rozvrh z června–října proti listopadu  ČAS + NOVÉ MÍSTO: odložená místa v listopadu
+míst                                                                   41.0                             41.0                                  10.0                          10.0                                             41.0                                          10.0                                     14.0                                     37.0                                                      46.0                                           9.0
+chyba objemu WAPE %                                                    58.2                             48.2                                  62.4                          43.3                                             54.6                                          37.8                                    213.7                                     84.7                                                       9.1                                          46.3
+WAPE v noci %                                                          63.2                             60.2                                  70.4                          60.3                                             67.8                                          68.3                                    334.0                                     89.1                                                      16.5                                          62.1
+medián chyby hodiny %                                                  47.5                             28.6                                  54.5                          29.3                                             31.1                                          21.1                                    298.6                                     89.9                                                       8.3                                          31.3
+správný stupeň intenzity %                                             69.2                             73.2                                  65.4                          74.3                                             72.6                                          79.2                                     60.9                                     49.6                                                      95.8                                          71.4
+správný stupeň v noci %                                                99.3                             99.2                                  98.2                          98.6                                             99.2                                          98.6                                    100.0                                     98.7                                                      99.6                                          97.6
+podhodnoceno (nebezpečná strana) %                                     20.6                             11.3                                  26.9                          17.4                                              5.1                                           6.7                                      4.3                                     50.4                                                       2.3                                          18.9
+čas ztlumení: do ±1 h %                                                62.5                             87.5                                  50.0                          87.5                                             84.4                                          75.0                                    100.0                                     30.6                                                     100.0                                          85.7
+čas ztlumení: prům. chyba h                                             1.3                              0.8                                   1.5                           0.8                                              0.7                                           0.6                                      1.0                                      2.2                                                       0.1                                           1.1
+
+Bezpečnostní přirážka: odhad špičky × 1.24. Na odložených místech pak skutečná špička nepřekročila odhad v 40 % případů (cíl 80 %).
+
+=== 5. CITLIVOST na kapacitu pruhu (odložený test, vybraný model) ===
+kapacita 1000 voz/h: správný stupeň 69 %, v noci 95 %, podhodnoceno 19 %, čas ztlumení do ±1 h 88 %
+kapacita 1500 voz/h: správný stupeň 74 %, v noci 99 %, podhodnoceno 17 %, čas ztlumení do ±1 h 88 %
+kapacita 2000 voz/h: správný stupeň 81 %, v noci 99 %, podhodnoceno 13 %, čas ztlumení do ±1 h 88 %
+
+Odložená místa: 103 Aksamitova x tř. Svobody,  (skut. špička 860, model 430); 129 Železniční x Chválkovická  (skut. špička 1040, model 806); 137 Foerstrova x Na Vozovce, O (skut. špička 958, model 714); 110 Pasteurova x Nábřeží (Gora (skut. špička 759, model 714); 133 Schweitzerova x Zikova (HZ (skut. špička 578, model 430); C113_Hranicni_Cajkovskeho (skut. špička 436, model 430); C115 Hraniční - I. P. Pavlova (skut. špička 617, model 430); Kafkova.levá.IN, Kafkova.levá. (skut. špička 532, model 430); Trnkova.IN, Trnkova.OUT (skut. špička 66, model 430); Šmeralova2.OUT (skut. špička 35, model 430)

@@ -1,0 +1,38 @@
+/Users/novotny/Documents/hackathon-upol-2026/model/06_uzavirky.py:69: RuntimeWarning: divide by zero encountered in scalar divide
+  tydny_s=a, tydny_bez=b, zmena=100 * (va / vb - 1)))
+událostí: 2740 | typy: {'Accident': 1101, 'Closure': 852, 'Roadworks': 787}
+ve městě (do 4,5 km od centra): 1520 | uzavírek a prací na silnici (unikátních): 704 | z toho úplných uzavírek: 101
+délka trvání uzavírek ve dnech: medián 0.1 | do 1 dne: 606 | nad 7 dní: 65
+
+měřených míst s aspoň 3 týdny: 47 | běžný rozptyl indexu mezi týdny (bez vlivu města): směr. odchylka 10.6 %
+úplných uzavírek delších než 3 dny, které pokrývají některý měřený týden a jiný ne: 17
+
+změna provozu na měřeném místě v týdnech s uzavírkou proti týdnům bez ní (%, po odečtení posunu města):
+              n  median_abs  podil_nad_15  median
+pasmo                                            
+do 300 m     14         1.9           0.0    -1.1
+300–700 m    41         2.1           9.8     0.8
+700–1500 m  159         2.5           7.5    -0.1
+
+největší změny:
+                           uzavirka         od         do                                misto  vzdal_m  zmena
+                  místní komunikace 2026-09-07 2027-05-07 211 Slavonínská - přechod Topolová,      1377    inf
+                    Hanáckého pluku 2026-10-08 2026-12-22                Polská.IN, Polská.OUT     1119   58.0
+                        Na loučkách 2026-09-14 2026-10-02 211 Slavonínská - přechod Topolová,      1174   47.0
+                  místní komunikace 2026-10-26 2026-12-06 211 Slavonínská - přechod Topolová,       530   46.0
+                        Univerzitní 2026-11-09 2026-11-30                Polská.IN, Polská.OUT      692   34.0
+                   Růženy Svobodové 2026-10-05 2026-11-03                Polská.IN, Polská.OUT      824   28.0
+                    Hanáckého pluku 2026-10-08 2026-12-22                       Šmeralova3.OUT      850   24.0
+                       Bystrovanská 2026-06-08 2026-07-08                       Šmeralova2.OUT     1166  -24.0
+místní komunikace Blažejské náměstí 2026-09-01 2026-09-30                Polská.IN, Polská.OUT      329   23.0
+                        Na loučkách 2026-09-14 2026-10-02                Polská.IN, Polská.OUT     1272   23.0
+                           Na Letné 2026-09-21 2026-11-16                       Šmeralova3.OUT      848   23.0
+                           Na Letné 2026-09-21 2026-11-16          Šmeralova.IN, Šmeralova.OUT     1176   17.0
+                       Bystrovanská 2026-06-08 2026-07-08          Šmeralova.IN, Šmeralova.OUT     1344  -17.0
+                    Hanáckého pluku 2026-10-08 2026-12-22          Šmeralova.IN, Šmeralova.OUT      844   16.0
+
+co hlásí seznam událostí u největších jednodenních skoků:
+- 126 Brunclíkova x Přerovská, 2026-10-08: krátkých událostí do 1,2 km: 0
+- 105 Kosmonautů x Wittgensteinova, 2026-11-15: krátkých událostí do 1,2 km: 2
+     Accident | silnice I/35 (ulice Velkomoravská), Olomouc, část obce Českobratrská, okr. Olomouc, Od 15.11.2026 17:00 Do 15.11.2026 19:05, nehoda, tvoří se kolona vozidel; překážka na 
+- křižovatky 13. 6. večer (např. 136 Foerstrova), 2026-06-13: krátkých událostí do 1,2 km: 0

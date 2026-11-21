@@ -1,0 +1,19 @@
+svítí se 4179 h ročně (plán uvádí 4166 h); zapnutí 10 min po západu slunce
+
+ulic se senzorem: 80 | kapacita 900 aut/h na pruh | rezerva na chybu 19 %
+intenzita ve špičce    ulic  aut/den (medián)  úspora podle plánu  úspora podle dat  ztlumit od (medián)  naplno od
+vysoká                   20             12662                24 %              40 %                19:00       7:00
+střední                  19              6041                13 %              21 %                20:00       6:00
+nízká                    41              1313                 0 %               0 %               nan:00       3:00
+hodin ročně na ulici, kdy data dovolí ztlumit víc než pevný rozpis: 501 h; kdy rozpis tlumí, i když provoz ještě neklesl: 0 h
+ulice, kde pevný rozpis tlumí dřív, než provoz klesne (aspoň 100 h ročně): 0 z 39: 
+
+rozdělení hlavních a sběrných ulic se senzorem podle intenzity: {'vysoká': '53 %', 'střední': '42 %', 'nízká': '6 %'}
+průměrná úspora na hlavní a sběrné ulici: pevný rozpis 18 %, podle provozu 30 %
+
+základ (vše LED, stmívání lineární)                             MWh/rok    pevný rozpis   podle provozu   rozdíl = přínos dat
+modernizovaná část: 5600 míst, 295 kW, vše hlavní a sběrné         1233      222 MWh         366 MWh            144 MWh
+  v korunách při 2.9 Kč/kWh                                       3.6 M       0.64 mil.       1.06 mil.          0.42 mil. Kč
+celé město na LED: 626 kW, z toho 65 % hlavní a sběrné             2615      306 MWh         504 MWh            198 MWh
+  v korunách při 2.9 Kč/kWh                                       7.6 M       0.89 mil.       1.46 mil.          0.57 mil. Kč
+pozn.: „podle provozu“ znamená tlumit už od 19–20 h. Když město dovolí tlumit až od 21–22 h, přínos dat klesne na zlomek.

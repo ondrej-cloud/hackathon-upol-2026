@@ -1,0 +1,51 @@
+síť: 4639 uzlů, 5477 úseků, úseků s linkou MHD: 1207
+simulace načtena z mezipaměti
+vyřazeno (měří jen jeden směr obousměrné ulice): Šmeralova2.OUT
+
+měřených míst: 59 (37 křižovatek, 22 menších ulic)
+nejsilnější vztahy na menších ulicích (korelace s log počtu aut):
+  napojeni_hlavni +0.64, trida +0.62, sim_bc_lok +0.57, sim_bc_glob +0.55, sim_obch +0.47, adres_150 -0.47, linky_ulice +0.45, sim_ven +0.45, sim_ext +0.44, adres_ulice +0.44, krizovatek +0.43, sim_int +0.43, sim_park +0.42, adres_400 -0.42
+
+TEST vynecháním jednoho místa (59 míst)
+model                                          křižovatky  menší ulice  malé ±20 %  malé ±30 %  malé do 2×
+medián podle typu ulice (výchozí)                    39 %         39 %        14 %        36 %        73 %
+fyzikální směs složek simulace                       45 %         63 %         5 %        23 %        32 %
+lineární: jen simulace                               30 %         66 %        14 %        18 %        45 %
+lineární: ulice bez simulace                         38 %         35 %        23 %        45 %        68 %
+lineární (lasso): všechno                            29 %         51 %        36 %        41 %        64 %
+náhodný les: ulice bez simulace                      37 %         45 %         9 %        23 %        59 %
+náhodný les: všechno                                 29 %         42 %        14 %        36 %        68 %
+extra stromy: všechno                                25 %         36 %        27 %        36 %        68 %
+boosting: všechno                                    27 %         32 %        18 %        50 %        68 %
+dvoustupňový (les + oprava pro malé ulice)           29 %         41 %        18 %        18 %        68 %
+jen menší ulice: lineární (lasso)                       —         78 %        14 %        23 %        36 %
+jen menší ulice: náhodný les                            —         50 %         9 %        32 %        59 %
+PRŮMĚR ČTYŘ MODELŮ (pevně daný)                      23 %         35 %        18 %        41 %        68 %
+
+menší ulice, model: PRŮMĚR ČTYŘ MODELŮ (pevně daný)
+chyba v autech za den na menších ulicích: medián 1055; správně pod/nad 3000 aut denně: 19 z 22
+                                       nazev  trida       y  odhad  chyba_%  sim_int  sim_obch  linky_ulice  spojka  adres_ulice
+                              Šmeralova3.OUT      1   223.0 1461.0    555.0    213.0     149.0            0       1           10
+                       Zikova.IN, Zikova.OUT      1   668.0 2235.0    235.0    901.0     479.0            0       1           24
+            Nezvalova.Nezvalova.A.1.1.260.00      1   983.0 1037.0      6.0     46.0     144.0            0       0            4
+Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vozo      1  1137.0 2008.0     77.0   1641.0    1132.0            0       1           32
+Edmunda Husserla.Eduarda Husserla.A.1.1.99.0      1  1171.0 1107.0     -5.0    249.0     203.0            0       0            5
+                 Fugnerova.IN, Fugnerova.OUT      1  1261.0 1823.0     45.0    283.0      58.0            0       1           34
+                     Trnkova.IN, Trnkova.OUT      1  1318.0 1618.0     23.0   1375.0     687.0            0       1           40
+                     Peškova.IN, Peškova.OUT      1  1419.0 1918.0     35.0   1383.0     975.0            0       0           14
+                 U Letadla.IN, U Letadla.OUT      4  1457.0 6011.0    313.0   5746.0    6559.0            2       1            5
+Na Vozovce.Na Vozovce.A.1.1.261.00, Na Vozov      1  1720.0 1374.0    -20.0    898.0     181.0            0       1           32
+Zamenhofova.Zamenhofova.A.1.1.120.00, Zamenh      1  1930.0 1515.0    -21.0   1209.0     875.0            0       0           10
+                 Šmeralova.IN, Šmeralova.OUT      1  2016.0 2152.0      7.0    540.0    1406.0            0       1           10
+               Fischerova.IN, Fischerova.OUT      1  2312.0 1761.0    -24.0   2662.0    1786.0            0       0           28
+                       Polská.IN, Polská.OUT      3  2367.0 9125.0    286.0   7946.0    9690.0            4       1           75
+Trnkova.Rooselvetova.IN, Trnkova.Rooselvetov      1  2831.0 2337.0    -17.0   3975.0    2487.0            0       1           40
+tř. Svornosti.tř.Svornosti2.A.1.1.260.00, tř      3  5264.0 3591.0    -32.0   2570.0    2039.0            4       1           57
+Krapkova.Krapkova2.A.1.1.302.00, Krapkova.Kr      1  5398.0 1728.0    -68.0    517.0     428.0            0       1           22
+Štítného.Štítného.A.1.1.257.00, Štítného.Ští      3  5882.0 4326.0    -26.0   5086.0    4406.0            0       1           25
+           Kafkova.levá.IN, Kafkova.levá.OUT      3 10493.0 3457.0    -67.0    368.0     318.0            0       1           38
+         Kafkova.pravá.IN, Kafkova.pravá.OUT      3 10999.0 3899.0    -65.0    337.0     309.0            0       1           38
+03551.17.listopadu.Sever.IN, 03551.17.listop      3 13144.0 6825.0    -48.0   9510.0   10078.0            4       1           27
+03551.17.listopadu.Jih.IN, 03551.17.listopad      3 14660.0 9622.0    -34.0   9738.0   10774.0            4       1           27
+
+důležitost proměnných (náhodný les na všech místech): sim_bc_lok 0.16, sim_ext 0.13, sim_park 0.13, sim_bc_glob 0.13, sim_ven 0.12, trida 0.07, mala 0.04, sim_obch 0.03, sim_int 0.02, napojeni_hlavni 0.02, park_250 0.01, dist_centrum 0.01

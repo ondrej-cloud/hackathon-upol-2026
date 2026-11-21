@@ -1,0 +1,55 @@
+• Koncepce rozvoje sportu  / pro města
+• Tým ActiveCities Hub
+• DĚTSKÁ HŘIŠTĚ
+• V dětském věku se utváří návyky pro zdravý a aktivní životní styl - zejména pro každodenní pravidelnou pohybovou aktivitu.
+• Pro děti (0-6 let; 6-11 let) je klíčový rozvoj základních motorických dovedností, kreativity a sociálních dovedností.
+• Podpora pohybové aktivity
+• Narůstajicí výskyt obezity
+• Podpora zdraví obyvatel
+• Podpora zdravého a aktivního životního stylu. / Motorický, kognitivní a sociální rozvoj dětí. / Sociální integrace a budování mezilidských vztahů. / Zlepšení kvality života obyvatel. / Kvalitní veřejný prostor. / Podílejí se na snížení migrace do větších měst. / Jsou vidět - politicky zajímavé téma (děti, rodiče, senioři).
+• Výhody kvalitních dětských hřišť
+• Problematické plánování hřišť v obcích
+• Na menších obcích není v rámci úřadu vyčleněný pracovník obce; nedostatečná personální kapacita. / Plánování hřišť je často nekoncepční a je zúženo pouze na posouzení nabídek komerčních firem. / Hřiště jsou často nevhodně umístěná, téměř není řešena tematická diverzifikace hřišť (motorika, kreativita, inkluze apod.). / Chyby v umístění či nevhodné herní prvky ve vztahu k cílovým skupinám - zničení/zrušení hřišť.
+• Cíl?
+• Pomáháme obcím vytvářet prostředí, které motivuje občany k aktivnímu životnímu stylu a sportu
+• 1
+• Zpracováváme kvalitní analýzy a svá doporučení obcím a městům stavíme na datových základech
+• 2
+• Navrhujeme řešení, která budou udržitelná z hlediska financí, správy sportovního majetku i potřeb obyvatel
+• 3
+• A také...
+• informovanost o možnosti využití dotací a konzultační činnost
+• 435
+• obcí a měst
+• 196
+• nemá koncepci rozvoje sportu
+• 49
+• končí koncepce v roce 2025
+• Strategické plánování  / a tvorba koncepčních dokumentů
+• Ekonomické analýzy  / a financování sportu
+• Workshopy  / a konzultace  / s klíčovými aktéry
+• Datové  / a analytické služby
+• Pocitové  / mapování
+• Indexy kvality hřišť
+• Analýza pěší dostupnosti
+• Databáze   / hřišť
+• starostové / primátoři   / členové zastupitelstva  / členové rady obcí
+• Projekt 0
+• Město Jilemnice
+• Projekt 1
+• Město Příbor
+• Projekt 2
+• Město Litovel
+• OpenStreetMap / OpenTransportMap / ČÚZK / ArcČR 3.3 /  / ArcGIS Pro 3.0.2
+• Data & Software
+• Sběr a zpracování dat
+• Síťová analýza
+• Tvorba map
+• Rozmístění obyvatel / Mapy rozmístění hřišť sportovišť / Mapy dostupností / Grafy (věková pyramida) / Report/protokol koncepce rozvoje pohyb. aktivit
+• Prostorové datové analýzy
+• Mapy rozmístění obyvatel / Mapy rozmístění hřišť sportovišť / Mapy dostupností / Grafy (věková pyramida) / Report/protokol koncepce rozvoje pohyb. aktivit / Seznam potenciálních zákazníků / Strategie rozvoje, business plán
+• Výstupy
+• Prototipy, rozpracované produkty
+• index kvality a dostupnosti hřišť / sportovně-naučné stezky / informační tabule
+• Děkujeme za pozornost
+• [notes/alt] design_viewer

@@ -1,0 +1,8 @@
+test: září–listopad, 25726 hodin na 22 křižovatkách
+předpověď                                                        medián chyby  nad 25 %  nad 50 %  síla opravy
+typický den, určený předem (bez průběžné opravy)                        4.8 %     2.5 %     0.4 %
++ oprava podle stavu před 3 hodinami                                    4.5 %     2.1 %     0.3 %        0.40
++ oprava podle stavu před 2 hodinami                                    4.4 %     1.8 %     0.3 %        0.55
++ oprava podle stavu před hodinou                                       3.8 %     1.2 %     0.2 %        0.70
++ oprava podle ostatních křižovatek ve stejnou hodinu                   3.8 %     1.6 %     0.3 %        0.70
++ stav před hodinou i ostatní křižovatky teď                            3.4 %     1.0 %     0.2 %   0.48/0.56

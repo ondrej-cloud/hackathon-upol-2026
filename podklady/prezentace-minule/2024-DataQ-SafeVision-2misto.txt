@@ -1,0 +1,68 @@
+• SafeVision
+• Team DataQ
+• Kdo je DataQ?
+• Jsme datoví analytici ze Škody X
+• Josef Strnad
+• Patrik Korsch
+• Vojtěch Flídr
+• Bezpečnost
+• Rychlost
+• Informovanost
+• Cíl SafeVision
+• Naše řešení
+• Stávající systém
+• 3 sekundy
+• 3 minuty
+• Data a Model
+• 5000 samostatných / Framů
+• Model Yolo v8
+• Záchranné složky
+• Veřejnost
+• Alert a informace
+• Instrukce
+• Jak to funguje?
+• Prototyp
+• Schéma pro LIVE verzi
+• Potenciál
+• Závěr a budoucí kroky
+• Zvýšení bezpečnosti / Rychlá reakce / 24/7 dohled
+• S
+• W
+• O
+• T
+• Snížení falešných poplachů. / Další instituce. / Integrace s jinými systémy
+• Chybná detekce  / Obavy o ochranu soukromí. / Investiční náklady
+• Ochrana osobních údajů. / Odpor vůči sledovacím systémům.
+• Děkujeme
+• Otázky
+• vojtaflidrwork@gmail.com
+• korschpatrik@gmail.com
+• Patrik Korch
+• josef.strnad@gmail.com
+• 3 minuty vs. 3 sekundy
+• Aktuálně
+• Výhody pro univerzity a bezpečnostní týmy
+• Kamery s vysokým rozlišením. / Servery pro rychlé zpracování videa. / Integrace s API KISS a GPS. / Strategické umístění kamer. / Testování AI modelu pro detekci.
+• Technické řešení a implementace
+• Find the magic and fun in presenting with Canva Presentations. Press the following keys while on Present mode!  /  / Delete or hide this page before presenting.
+• Resource Page
+• Rychlá reakce na hrozby - Snížení času mezi detekcí a zásahovou akcí. / Zvýšení bezpečnosti studentů - Transparentní komunikace, okamžitá varování. / Automatizace procesu
+• Notifikace pro studenty a zaměstnance
+• Informace o útočníkovi / Poloha útočníka / Doporučení k evakuaci / Na základě GPS pozice studentů
+• Notifikace pro bezpečnostní složky
+• Využití AI pro rozpoznávání objektů a chování v reálném čase / Identifikace hrozby během několika sekund / Pořízení screenshotu / Spuštění livestreamu / Odeslání dat přes API do systému KISS
+• Jak funguje detekce a co je computer vision?
+• Posílit bezpečnost studentů a personálu na univerzitách pomocí technologií computer vision a rychlé komunikace. / Detekce nebezpečného chování a zbraní, automatické notifikace a reakce.
+• Cíl projektu a hlavní funkce
+• Odeslání notifikace / Instrukce dle jednotlivých alertů / Na základě GPS pozice studentů
+• Notifikace pro studenty
+• Fyzické konflikty
+• Řezné zbraně
+• Palné zbraně
+• Nepřetržitý monitoring, bez lidských chyb. / Schopnost rozpoznat i skryté hrozby.
+• Přínosy technologie
+• [notes/alt] https://media.canva.com/v2/files/uri:ifs%3A%2F%2FV%2FTeWPCerM7H4ulSASZyk9fA75sCLiZ2KBzfKyVKiwm7c.jpg?csig=AAAAAAAAAAAAAAAAAAAAAA-4D8hsgFn9E1GiBk-nr2ZePqAhKpMZUU78lnYYNcjh\u0026exp=1795106640\u0026signer=video-rpc\u0026token=AAIAAVYAL1RlV1BDZXJNN0g0dWxTQVNaeWs5ZkE3NXNDTGlaMktCemZLeVZLaXdtN2MuanBnAAAAAAGh9LGQgJzdbWdlhuRfWKx7hlgyKS3YZzBDepgkeLuNRxEHNqEw
+• [notes/alt] https://media.canva.com/v2/files/uri:ifs%3A%2F%2FV%2FkXitmr24P2fAxuaKXb_HoTUMdwU4jfrh3Snfok2rBoA.jpg?csig=AAAAAAAAAAAAAAAAAAAAAIRlCDBrgbNR0VUaJmWkttxue64ej4NdyreAe2Fpej9h\u0026exp=1795105380\u0026signer=video-rpc\u0026token=AAIAAVYAL2tYaXRtcjI0UDJmQXh1YUtYYl9Ib1RVTWR3VTRqZnJoM1NuZm9rMnJCb0EuanBnAAAAAAGh9J5WoAbP4Z_lS_6Y1Brn0361Y5stfa_py7egcukEpGyeiwk9
+• [notes/alt] https://media.canva.com/v2/files/uri:ifs%3A%2F%2FV%2FxvteX_ACJPwsilyUjs-0vYEK8d1qEeRRZyVpnVnwt5o.jpg?csig=AAAAAAAAAAAAAAAAAAAAAH6XsziwEg2UBZswoWSPw4TOHZeZI_-qdHnh1fLSVch9\u0026exp=1795106520\u0026signer=video-rpc\u0026token=AAIAAVYAL3h2dGVYX0FDSlB3c2lseVVqcy0wdllFSzhkMXFFZVJSWnlWcG5Wbnd0NW8uanBnAAAAAAGh9K-7wLPprhwmoXLWPMCemgmLcj2OoLeByaEAxvSizV7u8U3m
+• [notes/alt] my.canva.site
+• [notes/alt] tACFagP1mXg

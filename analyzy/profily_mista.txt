@@ -1,0 +1,127 @@
+referenčních senzorů (aspoň 15 běžných pracovních dnů): 38, dnů s indexem: 76
+index dne, ukázka: {'11-10': 1.01, '11-11': 1.05, '11-12': 1.02, '11-13': 1.05, '11-14': 0.63, '11-15': 0.61, '11-16': 0.95, '11-17': 0.63, '11-18': 1.03}
+senzorů s odhadem: 166 ze 167 | {'běžné pracovní dny': 151, 'přepočet indexem dne': 15}
+kontrola přepočtu indexem (referenční senzory, jen z nepracovních dnů): medián odchylky 14 %
+
+profilů s měřením: 89 | kalibrované (instalace do 2025): 22 | nové nekalibrované (od 22. 10. 2026): 67
+senzorů na profil: {2: 71, 1: 15, 3: 3} | jízdních pruhů pro auta podle evidence: {2: 69, 1: 14, 3: 6}
+aut za pracovní den (kvantily 10/25/50/75/90 %): [448.0, 1471.0, 2594.0, 9438.0, 13015.0] | pod 3000: 46 | pod 1000: 17
+plánovaných profilů bez měření: 103 ({'DRAFT': 84, 'READY_FOR_INSTALLATION': 17, 'ACTIVE': 2})
+
+SROVNÁNÍ se senzory, které jsem měl dosud (stejné místo do 60 m):
+dosavadní místo                                dosud  balíček  poměr  profil v balíčku
+03551.17.listopadu.Jih.IN, 03551.17.listop     14660        –         v balíčku není (nejbližší Šmeralova1 87 m)
+03551.17.listopadu.Sever.IN, 03551.17.list     13144    13220   1.01  03551.17.listopadu2 (2 senz., kalibrovaný, 3 m)
+Edmunda Husserla.Eduarda Husserla.A.1.1.99      1171     1198   1.02  Eduarda Husserla (2 senz., nový, 11 m)
+Fischerova.IN, Fischerova.OUT                   2312     2417   1.05  Fischerova (2 senz., kalibrovaný, 3 m)
+Fugnerova.IN, Fugnerova.OUT                     1261     1336   1.06  Fugnerova (2 senz., kalibrovaný, 3 m)
+Kafkova.levá.IN, Kafkova.levá.OUT              10493        –         v balíčku není (nejbližší Jeremiášova 1451 m)
+Kafkova.pravá.IN, Kafkova.pravá.OUT            10999        –         v balíčku není (nejbližší Jeremiášova 1369 m)
+Krapkova.Krapkova2.A.1.1.302.00, Krapkova.      5398     5561   1.03  Krapkova2 (2 senz., nový, 34 m)
+Na Vozovce.Na Vozovce.A.1.1.261.00, Na Voz      1720     1868   1.09  Na Vozovce (2 senz., nový, 41 m)
+Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vo      1137     1986   1.75  Na Vozovce2 (2 senz., nový, 5 m)
+Nezvalova.Nezvalova.A.1.1.260.00                 983     1040   1.06  Nezvalova (1 senz., nový, 0 m)
+Peškova.IN, Peškova.OUT                         1419     1474   1.04  Peškova (2 senz., kalibrovaný, 6 m)
+Polská.IN, Polská.OUT                           2367     2466   1.04  Polská.Tržnice (2 senz., kalibrovaný, 1 m)
+Trnkova.IN, Trnkova.OUT                         1318     1471   1.12  Trnkova (2 senz., kalibrovaný, 2 m)
+Trnkova.Rooselvetova.IN, Trnkova.Rooselvet      2831     2969   1.05  Trnkova.Rooseveltova (3 senz., kalibrovaný, 1 m)
+U Letadla.IN, U Letadla.OUT                     1457     1497   1.03  U Letadla (2 senz., kalibrovaný, 3 m)
+Zamenhofova.Zamenhofova.A.1.1.120.00, Zame      1930     2076   1.08  Zamenhofova (2 senz., nový, 10 m)
+Zikova.IN, Zikova.OUT                            668      721   1.08  Zikova (2 senz., kalibrovaný, 4 m)
+tř. Svornosti.tř.Svornosti2.A.1.1.260.00,       5264     5416   1.03  tř.Svornosti2 (3 senz., nový, 6 m)
+Šmeralova.IN, Šmeralova.OUT                     2016     2162   1.07  Šmeralova1 (2 senz., kalibrovaný, 10 m)
+Šmeralova3.OUT                                   223      438   1.96  Šmeralova3 (1 senz., kalibrovaný, 8 m)
+Štítného.Štítného.A.1.1.257.00, Štítného.Š      5882     6108   1.04  Štítného (2 senz., nový, 12 m)
+shoda u 19 společných míst: medián poměru 1.05, medián odchylky 5 %
+
+míst celkem: 232 = 37 křižovatek + 89 profilů z balíčku + 3 dosavadních senzorů mimo balíček + 103 plánovaných profilů (jen pro odhad)
+ profil_id                           nazev               ulice        y  smery  pruhu_auta  dni  novy                                  zpusob  nesoumernost      pruh_typy        typ_kom
+       565                         Pražská             Pražská   106.00      1           1    7     1                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       566                     Čapka Choda         Čapka Choda   224.00      1           1    7     1                      běžné pracovní dny           NaN        PARKING     URBAN_ROAD
+       346                       E.Beneše1      Edvarda Beneše   255.50      2           2    6     1                      běžné pracovní dny          4.06   CAR/GREENERY     URBAN_ROAD
+       442                       Domovina2            Domovina   258.00      1           1   10     1                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       351                        Škrétova            Škrétova   338.00      1           1    7     1                      běžné pracovní dny           NaN       GREENERY     URBAN_ROAD
+       311      Třída Kosmonautů.Envelopa2      tř. Kosmonautů   374.00      2           2    3     1                      běžné pracovní dny          1.67   CAR/GREENERY     URBAN_ROAD
+       551                       Šmeralova           Šmeralova   390.50      1           1   36     0                      běžné pracovní dny           NaN       GREENERY     URBAN_ROAD
+       347                 Za Zlatou koulí     Za Zlatou koulí   396.00      1           1    7     1                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       549                      Šmeralova3           Šmeralova   437.50      1           1   36     0                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       460                      Bořivojova          Bořivojova   450.00      1           1    8     0                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       455                        Vídeňská            Vídeňská   627.97      1           1    6     1                    přepočet indexem dne           NaN       GREENERY     URBAN_ROAD
+       467                         Lazecká             Lazecká   669.50      1           1   36     0                      běžné pracovní dny           NaN        PARKING     URBAN_ROAD
+       379                          Zikova              Zikova   721.00      2           2   36     0                      běžné pracovní dny          1.06   CAR/SIDEWALK     URBAN_ROAD
+       465                       Na Struze           Na struze   728.50      2           2   36     0                      běžné pracovní dny          2.49   CAR/SIDEWALK     URBAN_ROAD
+       446                  U Husova sboru      U Husova sboru   845.00      1           1    6     1                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       444                        Domovina            Domovina   923.50      2           2   10     1                      běžné pracovní dny          1.09   CAR/SIDEWALK     URBAN_ROAD
+       543                     Jungmannova         Jungmannova   975.00      1           1   11     1                      běžné pracovní dny           NaN       GREENERY     URBAN_ROAD
+       545                       Nezvalova           Nezvalova  1040.00      1           1   11     1                      běžné pracovní dny           NaN       SIDEWALK     URBAN_ROAD
+       352                       Dvořákova           Dvořákova  1065.50      2           2   10     1                      běžné pracovní dny          1.94   CAR/SIDEWALK     URBAN_ROAD
+       410                Eduarda Husserla    Edmunda Husserla  1197.50      2           2   10     1                      běžné pracovní dny          1.26   CAR/SIDEWALK     URBAN_ROAD
+       413              Eduarda Hamburgera  Eduarda Hamburgera  1239.50      2           2   10     1                      běžné pracovní dny          1.54   CAR/GREENERY     URBAN_ROAD
+       546                       Fugnerova           Fügnerova  1335.50      2           2   36     0                      běžné pracovní dny          1.92   CAR/SIDEWALK     URBAN_ROAD
+       389                         Trnkova             Trnkova  1471.00      2           2   36     0                      běžné pracovní dny          1.02   CAR/SIDEWALK     URBAN_ROAD
+       387                         Peškova             Peškova  1474.50      2           2   36     0                      běžné pracovní dny          1.04   CAR/SIDEWALK     URBAN_ROAD
+       468                          Urxova              Urxova  1483.00      2           2   36     0                      běžné pracovní dny          1.23   CAR/GREENERY     URBAN_ROAD
+       569                       U Letadla                   -  1497.00      2           2   36     0                      běžné pracovní dny          1.12    BARRIER/CAR          OTHER
+       411                       Dobnerova           Dobnerova  1524.00      2           2    6     1                      běžné pracovní dny          1.28   CAR/SIDEWALK     URBAN_ROAD
+       416                         Čechova             Čechova  1624.00      2           2    7     1                      běžné pracovní dny          1.05   CAR/SIDEWALK     URBAN_ROAD
+       568                           Billa                   -  1693.50      2           2   36     0                      běžné pracovní dny          1.44   CAR/SIDEWALK          OTHER
+       348                       U Kovárny           U kovárny  1722.00      2           2    7     1                      běžné pracovní dny          1.42   CAR/SIDEWALK     URBAN_ROAD
+       542                        Štursova            Štursova  1776.00      2           2   11     1                      běžné pracovní dny          1.42   CAR/GREENERY     URBAN_ROAD
+       360                      Na Vozovce          Na Vozovce  1868.00      2           2    7     1                      běžné pracovní dny          1.03   CAR/SIDEWALK     URBAN_ROAD
+       409                         Polská2              Polská  1969.50      1           1   10     1                      běžné pracovní dny           NaN       GREENERY     URBAN_ROAD
+       405                     Na Vozovce2          Na Vozovce  1986.00      2           2    6     1                      běžné pracovní dny          4.34   CAR/SIDEWALK     URBAN_ROAD
+       414                     Zamenhofova         Zamenhofova  2076.00      2           2   10     1                      běžné pracovní dny          1.04   CAR/SIDEWALK     URBAN_ROAD
+       462                     Václava III        Václava III.  2082.19      2           2    4     0 běžné pracovní dny/přepočet indexem dne          1.02    CAR/PARKING     URBAN_ROAD
+       552                      Šmeralova1           Šmeralova  2161.50      2           2   36     0                      běžné pracovní dny          1.46   CAR/GREENERY     URBAN_ROAD
+       466                         Dlouhá2              Dlouhá  2196.50      1           2   22     0                      běžné pracovní dny           NaN            CAR     URBAN_ROAD
+       469                        Na Letné            Na Letné  2221.00      2           2   27     0                      běžné pracovní dny          1.58   CAR/SIDEWALK     URBAN_ROAD
+       419                       E.Beneše2      Edvarda Beneše  2313.00      2           2    6     1                      běžné pracovní dny          1.10   CAR/GREENERY     URBAN_ROAD
+       461                    Boleslavova2         Boleslavova  2335.50      2           2   36     0                      běžné pracovní dny          1.05   CAR/GREENERY     URBAN_ROAD
+       386                      Fischerova          Fischerova  2417.00      2           2   36     0                      běžné pracovní dny          1.18   CAR/SIDEWALK     URBAN_ROAD
+       454                  Polská.Tržnice              Polská  2465.50      2           2   36     0                      běžné pracovní dny          2.26   CAR/GREENERY     URBAN_ROAD
+       558                     Legionářská         Legionářská  2494.50      2           2    6     1                      běžné pracovní dny          1.02   CAR/SIDEWALK     URBAN_ROAD
+       417                          Norská              Norská  2594.00      2           2    7     1                      běžné pracovní dny          1.16   CAR/GREENERY     URBAN_ROAD
+       377            Trnkova.Rooseveltova             Trnkova  2969.00      3           3   36     0                      běžné pracovní dny          3.99     ?/GREENERY     URBAN_ROAD
+       445                      Wellnerova          Wellnerova  3022.50      2           2    6     1                      běžné pracovní dny          1.01   CAR/GREENERY     URBAN_ROAD
+       564               03551.Brunclíkova         Brunclíkova  3635.50      2           2    2     1                      běžné pracovní dny          1.51   CAR/SIDEWALK SECONDARY_ROAD
+       554                   Sladkovského2        Sladkovského  4386.50      2           2    2     1                      běžné pracovní dny          1.04   CAR/GREENERY SECONDARY_ROAD
+       309                     Jeremiášova         Jeremiášova  4435.63      2           3    5     1                    přepočet indexem dne          1.00          ?/CAR     URBAN_ROAD
+       424                   03551.Holická             Holická  4596.00      2           2    2     1                      běžné pracovní dny          1.13   CAR/GREENERY SECONDARY_ROAD
+       342                     Na Šibeníku         Na Šibeníku  5347.00      2           3    6     1                      běžné pracovní dny          1.69          ?/CAR     URBAN_ROAD
+       449                        Na Trati            Na Trati  5353.00      2           2    3     1                      běžné pracovní dny          1.30   CAR/GREENERY SECONDARY_ROAD
+       350                   tř.Svornosti2       tř. Svornosti  5416.00      3           3    7     1                      běžné pracovní dny          1.68          ?/CAR     URBAN_ROAD
+       354                       Krapkova2            Krapkova  5561.00      2           2   10     1                      běžné pracovní dny          1.08   CAR/SIDEWALK     URBAN_ROAD
+       349                   tř. Svornosti       tř. Svornosti  5806.00      2           2    7     1                      běžné pracovní dny          1.43   CAR/SIDEWALK     URBAN_ROAD
+       463                         Dlouhá1              Dlouhá  5900.00      2           2   36     0                      běžné pracovní dny          1.33   CAR/SIDEWALK     URBAN_ROAD
+       341                Holická2.Baumax3             Holická  6041.00      2           2    2     1                      běžné pracovní dny          1.21   CAR/SIDEWALK SECONDARY_ROAD
+       412                        Štítného            Štítného  6107.50      2           2    6     1                      běžné pracovní dny          1.22   CAR/SIDEWALK     URBAN_ROAD
+       440                 Dr. M. Horákové Dr. Milady Horákové  6455.00      2           2   11     1                      běžné pracovní dny          1.50   CAR/SIDEWALK     URBAN_ROAD
+       415                        Krapkova            Krapkova  6686.50      2           2   10     1                      běžné pracovní dny          1.10   CAR/SIDEWALK     URBAN_ROAD
+       324               Masarykova třída2    Masarykova třída  7067.00      2           2   11     1                      běžné pracovní dny          1.06   CAR/SIDEWALK     URBAN_ROAD
+       312         tř. Kosmonautů.Envelopa      tř. Kosmonautů  7484.10      2           2    6     1                    přepočet indexem dne          1.04   CAR/SIDEWALK     URBAN_ROAD
+       336                    Jeremenkova2         Jeremenkova  8135.00      2           2   11     1                      běžné pracovní dny          1.14   CAR/GREENERY     URBAN_ROAD
+       556                  tř. Kosmonautů      tř. Kosmonautů  8703.74      2           2    6     1 běžné pracovní dny/přepočet indexem dne          1.36   CAR/GREENERY     URBAN_ROAD
+       353                       Polívkova       tř. Svornosti  9045.00      2           2   10     1                      běžné pracovní dny          1.17   CAR/SIDEWALK     URBAN_ROAD
+       323                 4464.Sokolovská          Sokolovská  9437.50      2           2    4     1                      běžné pracovní dny          1.04   CAR/GREENERY SECONDARY_ROAD
+       338  03551.Wittgensteinova.Šantovka     Wittgensteinova  9600.28      2           2    6     1                    přepočet indexem dne          1.12          ?/CAR SECONDARY_ROAD
+       557                     Vejdovského         Vejdovského  9799.00      2           2   11     1                      běžné pracovní dny          1.10   CAR/SIDEWALK     URBAN_ROAD
+       429                        Holická3             Holická  9896.50      2           2    2     1                      běžné pracovní dny          1.36   CAR/SIDEWALK SECONDARY_ROAD
+       316                   446.Lazecká.2             Lazecká 10451.50      2           2    4     1                      běžné pracovní dny          1.11   CAR/SIDEWALK SECONDARY_ROAD
+       319                      Havlíčkova          Havlíčkova 11227.00      2           2   10     1                      běžné pracovní dny          1.08   CAR/SIDEWALK     URBAN_ROAD
+       315                  Na Střelnici.2        Na Střelnici 11424.00      2           2    4     1                      běžné pracovní dny          1.17   CAR/SIDEWALK SECONDARY_ROAD
+       344                         Tovární             Tovární 11457.00      2           2   11     1                      běžné pracovní dny          1.10   CAR/SIDEWALK     URBAN_ROAD
+       320 03551.Wittgensteinova.Šantovka2     Wittgensteinova 11681.79      2           2    6     1                    přepočet indexem dne          1.08          ?/CAR SECONDARY_ROAD
+       357                       Wolkerova           Wolkerova 11724.00      2           2   10     1                      běžné pracovní dny          1.36   CAR/SIDEWALK     URBAN_ROAD
+       490                          Husova              Husova 11754.50      3           3    4     1                      běžné pracovní dny          1.98 ?/CAR/SIDEWALK SECONDARY_ROAD
+       433             Jeremenkova.Tovární       Velkomoravská 12802.07      2           2    6     1                    přepočet indexem dne          1.22   CAR/SIDEWALK     URBAN_ROAD
+       321                   Třída Svobody         tř. Svobody 12844.00      2           3    2     1                      běžné pracovní dny          1.54         ?/BIKE     URBAN_ROAD
+       459                     448.Tř.Míru             Tř Míru 12995.00      2           2    3     1                      běžné pracovní dny          1.14   CAR/SIDEWALK SECONDARY_ROAD
+       308                        635sport                     13097.00      2           2    4     1                      běžné pracovní dny          1.00   CAR/SIDEWALK SECONDARY_ROAD
+       491                      Komenského          Komenského 13130.72      2           2    5     1                    přepočet indexem dne          1.12   CAR/SIDEWALK SECONDARY_ROAD
+       318                   448.Palackého           Palackého 13200.00      2           2    3     1                      běžné pracovní dny          1.33   CAR/SIDEWALK SECONDARY_ROAD
+       550             03551.17.listopadu2        17 listopadu 13220.00      2           2   36     0                      běžné pracovní dny          1.05   CAR/GREENERY SECONDARY_ROAD
+       443                          Polská              Polská 13585.50      2           2   10     1                      běžné pracovní dny          1.01   CAR/SIDEWALK     URBAN_ROAD
+       420                     Erenburgova         Erenburgova 14791.50      2           2    6     1                      běžné pracovní dny          1.14   CAR/SIDEWALK     URBAN_ROAD
+       448                    Na Střelnici        Na Střelnici 15901.00      2           2    4     1                      běžné pracovní dny          1.01   CAR/SIDEWALK SECONDARY_ROAD
+       421                     635.Tomkova             Tomkova 16863.00      2           2    3     1                      běžné pracovní dny          1.05   CAR/SIDEWALK SECONDARY_ROAD
+       328                  448.U Podjezdu          U Podjezdu 17461.00      2           2    5     1                      běžné pracovní dny          1.06   CAR/GREENERY SECONDARY_ROAD

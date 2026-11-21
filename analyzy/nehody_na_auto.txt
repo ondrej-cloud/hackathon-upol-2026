@@ -1,0 +1,62 @@
+nehody v Olomouci 2023–2025: {2023: 1223, 2024: 1358, 2025: 1398} | jízdních (bez zaparkovaných): 2423 | usmrceno 9 těžce 29 lehce 712
+
+křižovatek se semafory s daty: 37 | jízdních nehod do 100 m za 3 roky: 395 (16 % všech jízdních nehod ve městě) | zraněných 159
+průměrně 0.37 nehody na milion vjíždějících aut; rozsah mezi křižovatkami 0.00–2.10
+nehod v seznamu NDIC 25. 5.–20. 11. 2026: 835, z toho do 100 m od křižovatek: 106
+
+STABILITA A TEST NA DATECH, KTERÁ MODEL NEVIDĚL (Spearmanova korelace pořadí křižovatek)
+  počet aut × počet nehod 2023–25:              +0.28 (p=0.088)
+  nehody 2023 × nehody 2024–25:                 +0.48 (p=0.003)
+  riziko na auto 2023 × riziko na auto 2024–25: +0.56 (p=0.000)
+  nehody 2023–25 × nehody NDIC 2026:            +0.41 (p=0.012)
+  riziko na auto 2023–25 × riziko NDIC 2026:    +0.38 (p=0.021)
+  jen počet aut × nehody NDIC 2026:             +0.33 (p=0.049)
+
+RIZIKO PODLE HODINY (nehody u křižovatek se známým časem: 367 z 382)
+hodiny      nehod za 3 roky  mil. aut za rok  nehod na mil. aut
+0–5                      17             11.0               0.52
+5–9                      57             73.9               0.26
+9–14                    106            112.5               0.31
+14–18                   104            103.3               0.34
+18–22                    74             50.7               0.49
+22–24                     9              8.1               0.37
+
+KŘIŽOVATKY PODLE RIZIKA NA AUTO (nehody 2023–25 na milion vjíždějících aut)
+                                   nazev  mil_aut_rok  n3  zraneni3  na_mil     int90  n2026
+121 Jižní spojka x výjezd Šantovka, Olom         4.60  29       2.0    2.10 1.45–2.75      0
+ 202 Zikova - přechod Werichova, Olomouc         1.41   7       4.0    1.66 0.71–2.84      3
+        K212_Masarykova_Dukelska_prechod         2.47  10       4.0    1.35 0.67–2.02      0
+  106 Vejdovského x tř. Kosmonautů (PČR)         3.13  11       1.0    1.17 0.64–1.81      2
+          C107_ELTODO_Kosmonautu_Halkova         2.00   6       2.0    1.00 0.33–1.66      4
+ 102 Havlíčkova x třída Svobody (Drápal)         6.64  18       8.0    0.90 0.55–1.26      5
+104 Polská x 17. listopadu (tržnice), Ol         7.40  15       6.0    0.68 0.41–0.99      2
+               C113_Hranicni_Cajkovskeho         4.07   8       5.0    0.66 0.33–1.07      4
+101 Palackého x Legionářská (nám. Nár.),         6.65  13       2.0    0.65 0.35–0.95      4
+           C115 Hraniční - I. P. Pavlova         8.87  17      11.0    0.64 0.41–0.90      3
+108 Masarykova x Husova (Žižkáč), Olomou         6.30  11       1.0    0.58 0.32–0.90      4
+124 Rolsberská x výjezd Hornbach, Olomou         5.28   9       5.0    0.57 0.25–0.88      0
+       138 Albertova x Štítného, Olomouc        16.38  27       7.0    0.55 0.39–0.73      4
+130 Komenského x Husova (Bristol), Olomo         8.58  14       6.0    0.54 0.31–0.78      5
+111 Velkomoravská x Rooseveltova (Mountf        14.95  24      20.0    0.53 0.36–0.71      9
+        C109_ELTODO_Erenburgova_Na_Trati         2.70   4       2.0    0.49 0.12–0.99      1
+105 Kosmonautů x Wittgensteinova (Envelo         9.81  14       6.0    0.48 0.27–0.68      6
+110 Pasteurova x Nábřeží (Gorazd), Olomo         9.94  13       6.0    0.44 0.23–0.64      8
+    119 Kosmonautů x výjezd BEA, Olomouc         4.01   5       1.0    0.42 0.17–0.75      0
+   103 Aksamitova x tř. Svobody, Olomouc         7.53   8       6.0    0.35 0.18–0.58      1
+ 129 Železniční x Chválkovická , Olomouc         8.85   9       2.0    0.34 0.15–0.53      0
+      116 Neředínská x tř. Míru, Olomouc         5.21   5       3.0    0.32 0.13–0.58      1
+132 Rooseveltova x Zikova + přechod, Olo        12.79  10       3.0    0.26 0.13–0.39      0
+128 Pavlovická x Roháče z Dubé (Pila), O        10.38   8       4.0    0.26 0.13–0.42      2
+114 Tovární x Rolsberská (Hodolany), Olo        23.03  17       4.0    0.25 0.16–0.35      8
+133 Schweitzerova x Zikova (HZS), Olomou         9.64   7       3.0    0.24 0.10–0.42      0
+120 Velkomoravská x Jižní spojka, Olomou        19.83  14       6.0    0.24 0.13–0.34      0
+                  127 Myší díra, Olomouc         4.68   3       1.0    0.21 0.07–0.43      0
+122 Velkomoravská x Schweitzerova (Zenit        26.65  17       8.0    0.21 0.14–0.30      7
+         135 Pražská x tř. Míru, Olomouc        15.29   9       6.0    0.20 0.09–0.31      9
+                  C112_Brnenská_Hranicni        13.64   8       6.0    0.20 0.10–0.32      3
+125 Lipenská x Pavelkova (Olma), Olomouc        13.41   7       3.0    0.17 0.07–0.30      1
+126 Brunclíkova x Přerovská x Hamerská,         20.29   7       3.0    0.12 0.05–0.20      4
+136 Foerstrova x tř. Svornosti (balkon),        12.87   4       1.0    0.10 0.03–0.21      1
+    137 Foerstrova x Na Vozovce, Olomouc        13.11   4       0.0    0.10 0.03–0.20      1
+131 Rooseveltova x Trnkova + přechod, Ol        13.30   3       1.0    0.08 0.03–0.15      2
+211 Slavonínská - přechod Topolová, Olom         3.68   0       0.0    0.00 0.00–0.00      2

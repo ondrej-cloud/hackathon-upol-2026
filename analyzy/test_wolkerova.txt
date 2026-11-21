@@ -1,0 +1,23 @@
+uzavírka: ulice Wolkerova, Olomouc, okr. Olomouc, uzavřeno, stavební práce, Od 22.10.2026 07:00 Do 27.10.2026 23:59, oprava křížení tramvajové a železniční tratě - P7609-Nová Ulice;  Objížďka: Ze směru od ul. Havlíčkova po ul. Štítného, po sil. II/635H ul. Albertova. Ze směru od sil. I/46 ul. Brněnská, po sil. I/35 ul. Velkomoravská, ul. 
+
+křižovatka                                     vzdál. m detektorů změna celkem % největší nárůst % největší pokles %
+OKOLÍ UZAVÍRKY
+  138 Albertova x Štítného, Olomouc                   289        38             14         251 (DVK21)         -20 (DVJ31)
+  102 Havlíčkova x třída Svobody (Drápal)             650         0   bez srovnatelných dat
+  103 Aksamitova x tř. Svobody, Olomouc               764         8              3          13 (DVF)          -4 (DVD)
+  122 Velkomoravská x Schweitzerova (Zenit), O        785        44              2          28 (DVE21)         -17 (DVK21)
+  137 Foerstrova x Na Vozovce, Olomouc                802        15              6          18 (DVB31)          -6 (DVA12)
+  104 Polská x 17. listopadu (tržnice), Olomou        890         8             10          44 (DVB 1)         -11 (DVC 2)
+  101 Palackého x Legionářská (nám. Nár.), Olo        936         0   bez srovnatelných dat
+  136 Foerstrova x tř. Svornosti (balkon), Olo       1065        25              5          30 (DVB22)          -4 (DVA12)
+  121 Jižní spojka x výjezd Šantovka, Olomouc        1117         4              8          12 (DVDvj)          -5 (DVD)
+  111 Velkomoravská x Rooseveltova (Mountfield       1187        16              5          26 (DVE2)          -0 (DVI)
+  105 Kosmonautů x Wittgensteinova (Envelopa),       1242         6              1           7 (DVE1)          -1 (DVG)
+  133 Schweitzerova x Zikova (HZS), Olomouc          1244        17             16          26 (DVA32)           3 (DVA41)
+KONTROLA (daleko)
+  125 Lipenská x Pavelkova (Olma), Olomouc           4069        23              8          95 (DVG21)          -8 (DVD11)
+  126 Brunclíkova x Přerovská x Hamerská, Olom       3966        31              2           9 (DVG11)          -6 (DVN11)
+  129 Železniční x Chválkovická , Olomouc            3725         4              1           5 (DVB1)          -1 (DVB2)
+  124 Rolsberská x výjezd Hornbach, Olomouc          3308         5              5          19 (DVD)          -1 (DVB_udp)
+  114 Tovární x Rolsberská (Hodolany), Olomouc       3191        40              4         296 (DVA2)          -5 (DVB_F_J 1)
+  128 Pavlovická x Roháče z Dubé (Pila), Olomo       3112         8              2          12 (DVD1)           0 (DVA2)

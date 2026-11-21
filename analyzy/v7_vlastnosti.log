@@ -1,0 +1,24 @@
+síť: 4639 uzlů, 5477 úseků
+budov 18786, obyvatel rozmístěno 100134, denní přítomnost 125673, obchodní plocha 104 ha, veřejná parkoviště 67 ha
+simulace v4 načtena z mezipaměti
+vyřazené senzory (stojí na příjezdu k parkovišti, ne na ulici): Polská.Tržnice (k ulici 16 m, k příjezdu 1 m); Šmeralova (k ulici 10 m, k příjezdu 1 m); U Letadla (k ulici 11 m, k příjezdu 1 m)
+vlastnosti 229 míst uloženy do analyzy/v4_mista_v7.csv
+
+zahraniční tabulka: 6521 změřených bodů, z toho pod 3000 aut denně 2926
+
+KONTROLA: Toronto, model naučený na ~3544 změřených ulicích téhož města, test na zbylých:
+  všechny ulice: medián chyby 40 %, do ±20 % 26 %
+  malé ulice (pod 3000 aut denně, 2497 míst): medián chyby 45 %, do ±20 % 23 %, do ±30 % 35 %
+
+KONTROLA: přenos do města, které model neviděl (po srovnání úrovně na medián města):
+  Toronto     bodů  4430: medián chyby  45 %, malé ulice  55 % (2497 bodů)
+  Cambridge   bodů    92: medián chyby  37 %, malé ulice 135 % (12 bodů)
+  Bristol     bodů   226: medián chyby  40 %, malé ulice  59 % (53 bodů)
+  Leeds       bodů   238: medián chyby  39 %, malé ulice  79 % (42 bodů)
+  Sheffield   bodů   163: medián chyby  38 %, malé ulice  44 % (57 bodů)
+  Liverpool   bodů   371: medián chyby  36 %, malé ulice  67 % (61 bodů)
+  Manchester  bodů   374: medián chyby  34 %, malé ulice  61 % (90 bodů)
+  Edinburgh   bodů   100: medián chyby  30 %, malé ulice 149 % (18 bodů)
+  Glasgow     bodů   263: medián chyby  45 %, malé ulice  53 % (26 bodů)
+  Birmingham  bodů   264: medián chyby  33 %, malé ulice  39 % (70 bodů)
+přenosové proměnné pro 229 míst uloženy do analyzy/v5_mista_v7.csv

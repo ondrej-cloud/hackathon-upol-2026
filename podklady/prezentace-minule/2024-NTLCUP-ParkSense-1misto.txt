@@ -1,0 +1,14 @@
+--- slide1.xml: ParkSense | Chytrá parkovací aplikace pro chytrá města
+--- slide2.xml: NTL - CUP | SW architect | Data analyst | SW developer | Patrik Děcký | Boris Pustějovský | Lukáš Malík | Náhodný Tým Lidí – Co Umí Programovat | Project lead | Pavel Kodytek | Fullstack developerRedbull enthusiast | Přemysl Bílek
+--- slide3.xml: Váš šestý smysl pro parkování | Smyslem naší aplikace je poskytnout řidičům Real-Time informaci o dostupnosti volných parkovacích míst v cílové destinaci. | ParkSense
+--- slide4.xml: Systémová architektura | HW napojení na kamerové systémy | Databázový server | Server s AI – neuronové sítě | Webový server s návazností na webovou aplikaci | Více v kapitole 2 / 3 – HW / SW
+--- slide5.xml: Kamerový systém – neuronové sítě
+--- slide6.xml: Webová / mobilní aplikace | Aplikace přes webové rozhraní | Možnost nalezení parkoviště | Možnost navigace na parkoviště | Zjištění vytíženosti parkoviště
+--- slide7.xml: Etapy projektu | Etapa 1 | Etapa 2 – B2B | Etapa 3 – B2C | Vytvoření informačního kanálu nad veřejnou infrastrukturou | První veřejná parkoviště, možnost bookování parkovacích míst a vytvoření nabídky - poptávky | Nabídnutí aplikace veřejnosti, možnost sdílení soukromých parkovacích míst, umožnění dlouhodobých pronájmů | Etapa 4 – Scale Up
+--- slide8.xml: Project scope | 24 měsíců projektu za 4 398 200 kč | Více v kapitole 6 – Rozpočet a financování projektu | Více v kapitole 3 – Projektový harmonogram
+--- slide9.xml: Použitá Data | Data z parkoviště městské nemocnice | Snímky z veřejných kamer | Data o parkovištích na území města Olomouc | Na území města Olomouce více než 18 000 parkovacích ploch.Z toho identifikováno 126 parkovacích ploch s byznys potenciálem | Více v kapitole 4 – Market analyse
+--- slide10.xml: Return of Investment | Rozdíl mezi statickou a dynamickou cenou parkování za jeden den | Návratnost Investice do 5 let !!! | Zákaznická Cena | Více v kapitole 6.2 – Návratnost projektu | Možnost objednat s i HW, cena 10 000 kč za kus , případně možnost koupě i se sloupem veřejného osvětlení
+--- slide11.xml: SWOT analýza
+--- slide12.xml: Děkujeme za pozornost | Tým NTL - CUP | Parkuj dnes !!
+--- slide13.xml: 
+--- slide14.xml: Project scope

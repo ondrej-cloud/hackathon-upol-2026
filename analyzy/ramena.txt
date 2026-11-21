@@ -1,0 +1,21 @@
+křižovatek zpracováno: 32, ramen se změřeným vjezdem: 113
+pootočení nákresu proti severu (stupně): {-180: 1, -108: 1, -105: 1, -30: 1, -24: 1, -21: 2, -15: 1, -9: 5, -6: 5, -3: 5, 0: 5, 6: 1, 9: 2, 12: 2, 21: 1, 30: 1, 57: 1, 84: 1, 90: 1, 123: 1}
+průměrná odchylka ramen po srovnání (stupně): medián 10.1
+vjezd do křižovatky za pracovní den: medián 7616, pod 1500 (= pod 3000 v obou směrech): 9 ramen
+podle třídy ulice: {0: {'count': 1, 'median': 17116.0}, 1: {'count': 25, 'median': 2601.0}, 2: {'count': 1, 'median': 10346.0}, 3: {'count': 39, 'median': 6305.0}, 4: {'count': 38, 'median': 11737.0}, 5: {'count': 9, 'median': 10739.0}}
+
+OVĚŘENÍ: rameno × nezávislý senzor na stejné ulici (do 400 m)
+rameno křižovatky                             ulice                  vjezd × 2  senzor (oba směry)   poměr
+104 Polská x 17. listopadu (tržnice), Olomou  17. listopadu              19018               14660    1.30
+105 Kosmonautů x Wittgensteinova (Envelopa),  17. listopadu              24807               14660    1.69
+105 Kosmonautů x Wittgensteinova (Envelopa),  17. listopadu              18112               14660    1.24
+108 Masarykova x Husova (Žižkáč), Olomouc     17. listopadu              13798               13732    1.00
+137 Foerstrova x Na Vozovce, Olomouc          Na Vozovce                  4978                2013    2.47
+137 Foerstrova x Na Vozovce, Olomouc          Na Vozovce                  4978                2019    2.47
+104 Polská x 17. listopadu (tržnice), Olomou  Polská                     12726                2490    5.11
+132 Rooseveltova x Zikova + přechod, Olomouc  Zikova                     15967                 765   20.86
+133 Schweitzerova x Zikova (HZS), Olomouc     Zikova                      9007                 765   11.77
+202 Zikova - přechod Werichova, Olomouc       Zikova                      4751                 765    6.21
+202 Zikova - přechod Werichova, Olomouc       Zikova                      3881                 765    5.07
+138 Albertova x Štítného, Olomouc             Štítného                   10903                6352    1.72
+shoda: medián poměru 2.47, medián odchylky 147 %, párů 12

@@ -1,0 +1,9 @@
+--- slide1.xml: Aplikace na analýzu městských tepelných ostrovů | Para | ⟩ | Sol​
+--- slide2.xml: Tým SoloBer | Thomas Berger | Student Informatiky na přf UP | Další neexistují
+--- slide3.xml: Využití? | Městské správy!
+--- slide4.xml: OpenStreetMap data České republiky | Oříznuty na Olomouc
+--- slide5.xml: 
+--- slide6.xml: Data | Z meteostanic | meteostanice_last7d_mean_max_min.csv | 2.  Metadata o stanicích | ukazka_metadata_oblasti.json | od EnCLOD
+--- slide7.xml: Data: mikrozony.geojson | od EnCLOD
+--- slide8.xml: Co dále? | Komplexnější data | Více možností analýzy | Spefická řešení
+--- slide9.xml: Konec

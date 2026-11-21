@@ -1,0 +1,71 @@
+plzen          8740 úseků sítě, změřených bodů  410, medián  14325 aut/den, pod 3000: 58
+brno          13284 úseků sítě, změřených bodů  128, medián  16580 aut/den, pod 3000: 4
+ostrava       14720 úseků sítě, změřených bodů  146, medián  11795 aut/den, pod 3000: 8
+hradec         5120 úseků sítě, změřených bodů   50, medián  13710 aut/den, pod 3000: 0
+pardubice      5466 úseků sítě, změřených bodů   50, medián  12365 aut/den, pod 3000: 5
+budejovice     7644 úseků sítě, změřených bodů   58, medián  13206 aut/den, pod 3000: 3
+liberec        6207 úseků sítě, změřených bodů   52, medián   9085 aut/den, pod 3000: 4
+usti           3603 úseků sítě, změřených bodů   39, medián  13531 aut/den, pod 3000: 5
+zlin           3510 úseků sítě, změřených bodů   31, medián  16269 aut/den, pod 3000: 2
+opava          2709 úseků sítě, změřených bodů   52, medián   9972 aut/den, pod 3000: 5
+prostejov      2793 úseků sítě, změřených bodů   32, medián   9301 aut/den, pod 3000: 2
+prerov         2420 úseků sítě, změřených bodů   44, medián  11488 aut/den, pod 3000: 5
+jihlava        2538 úseků sítě, změřených bodů   27, medián  14427 aut/den, pod 3000: 4
+karlovyvary    3153 úseků sítě, změřených bodů   27, medián  10183 aut/den, pod 3000: 4
+
+přenos mezi městy (vynecháno vždy celé město; chyba po srovnání na medián města):
+  plzen       bodů  410: medián chyby 43 %, na ulicích pod 3000 aut 571 % (58 bodů)
+  brno        bodů  128: medián chyby 31 %, na ulicích pod 3000 aut 155 % (4 bodů)
+  ostrava     bodů  146: medián chyby 29 %, na ulicích pod 3000 aut 136 % (8 bodů)
+  hradec      bodů   50: medián chyby 27 %, na ulicích pod 3000 aut nan % (0 bodů)
+  pardubice   bodů   50: medián chyby 32 %, na ulicích pod 3000 aut 83 % (5 bodů)
+  budejovice  bodů   58: medián chyby 33 %, na ulicích pod 3000 aut 87 % (3 bodů)
+  liberec     bodů   52: medián chyby 36 %, na ulicích pod 3000 aut 75 % (4 bodů)
+  usti        bodů   39: medián chyby 34 %, na ulicích pod 3000 aut 192 % (5 bodů)
+  zlin        bodů   31: medián chyby 34 %, na ulicích pod 3000 aut 147 % (2 bodů)
+  opava       bodů   52: medián chyby 33 %, na ulicích pod 3000 aut 129 % (5 bodů)
+  prostejov   bodů   32: medián chyby 23 %, na ulicích pod 3000 aut 50 % (2 bodů)
+  prerov      bodů   44: medián chyby 36 %, na ulicích pod 3000 aut 85 % (5 bodů)
+  jihlava     bodů   27: medián chyby 20 %, na ulicích pod 3000 aut 290 % (4 bodů)
+  karlovyvary bodů   27: medián chyby 40 %, na ulicích pod 3000 aut 178 % (4 bodů)
+
+Olomouc: 113 míst = 37 křižovatek + 22 menších ulic + 54 úseků ze sčítání 2025
+korelace přenosového odhadu s měřením: menší ulice +0.60, úseky sčítání +0.70, křižovatky +0.53
+kontrola přenosu na olomouckých úsecích sčítání (model je neviděl): medián chyby 35 % po srovnání na medián
+
+TEST v Olomouci: průměr čtyř modelů, vynecháno testované místo i všechna měření do 300 m
+varianta                                             křižovatky  menší ulice  malé ±20 %  malé ±30 %  malé do 2×
+A. dosavadní model (bez přenosu)                           25 %         36 %        23 %        41 %        64 %
+C. + přenos z českých měst                                 24 %         28 %        27 %        55 %        64 %
+D. jen přenos + typ místa a třída                          45 %         42 %        18 %        18 %        68 %
+E. přenos + simulace, bez doplňků                          28 %         35 %        23 %        41 %        64 %
+F. C + olomoucké úseky sčítání v tréninku                  27 %         39 %        23 %        36 %        73 %
+G. průměr A a C                                            25 %         33 %        27 %        45 %        64 %
+
+menší ulice, varianta C:
+                                       nazev  trida       y   odhad  chyba_%  prenos
+                              Šmeralova3.OUT    1.0   399.0  1505.0    278.0    -1.0
+                       Zikova.IN, Zikova.OUT    1.0   765.0  3607.0    371.0    -1.0
+            Nezvalova.Nezvalova.A.1.1.260.00    1.0   915.0  1165.0     27.0    -2.0
+Edmunda Husserla.Eduarda Husserla.A.1.1.99.0    1.0  1233.0  1218.0     -1.0    -3.0
+                 Fugnerova.IN, Fugnerova.OUT    1.0  1378.0  1785.0     30.0    -2.0
+                     Peškova.IN, Peškova.OUT    1.0  1542.0  2038.0     32.0    -3.0
+                     Trnkova.IN, Trnkova.OUT    1.0  1552.0  3197.0    106.0    -1.0
+                 U Letadla.IN, U Letadla.OUT    4.0  1568.0  6435.0    310.0    -0.0
+Zamenhofova.Zamenhofova.A.1.1.120.00, Zamenh    1.0  2002.0  1490.0    -26.0    -2.0
+Na Vozovce.Na Vozovce.A.1.1.261.00, Na Vozov    1.0  2013.0  1569.0    -22.0    -1.0
+Na Vozovce.Na Vozovce2.A.1.1.261.00, Na Vozo    1.0  2019.0  2062.0      2.0    -1.0
+                 Šmeralova.IN, Šmeralova.OUT    1.0  2218.0  2155.0     -3.0    -2.0
+               Fischerova.IN, Fischerova.OUT    1.0  2459.0  2353.0     -4.0    -2.0
+                       Polská.IN, Polská.OUT    3.0  2490.0 10370.0    316.0     0.0
+Trnkova.Rooselvetova.IN, Trnkova.Rooselvetov    1.0  3066.0  2620.0    -15.0    -1.0
+tř. Svornosti.tř.Svornosti2.A.1.1.260.00, tř    3.0  5413.0  4669.0    -14.0    -0.0
+Krapkova.Krapkova2.A.1.1.302.00, Krapkova.Kr    1.0  5924.0  2007.0    -66.0    -1.0
+Štítného.Štítného.A.1.1.257.00, Štítného.Ští    3.0  6352.0  4717.0    -26.0     0.0
+           Kafkova.levá.IN, Kafkova.levá.OUT    3.0 10493.0  1578.0    -85.0    -0.0
+         Kafkova.pravá.IN, Kafkova.pravá.OUT    3.0 10999.0  1665.0    -85.0    -0.0
+03551.17.listopadu.Sever.IN, 03551.17.listop    3.0 13732.0  7689.0    -44.0     0.0
+03551.17.listopadu.Jih.IN, 03551.17.listopad    3.0 14660.0 11022.0    -25.0    -0.0
+
+varianta C na menších ulicích: medián chyby 925 aut/den; správně pod/nad 3000 aut denně: 14 z 22
+nejlepší varianta podle menších ulic: C. + přenos z českých měst

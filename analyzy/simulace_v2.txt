@@ -1,0 +1,49 @@
+síť: 4639 uzlů, 5477 úseků
+vnitřních zdrojů 610, cílových uzlů 2755, vnějších vstupů 16
+  průchod 1/4 hotov
+  průchod 2/4 hotov
+  průchod 3/4 hotov
+  průchod 4/4 hotov
+
+měřených míst: 62 = 37 křižovatek + 14 sčítačů + 11 nových senzorů na menších ulicích
+  korelace log(simulace) × log(měření), všechna místa: +0.80
+  korelace log(simulace) × log(měření), křižovatky: +0.68
+  korelace log(simulace) × log(měření), menší ulice: +0.26
+
+TEST: denní počet aut na místě, které model neviděl (62 míst, vynecháno vždy jedno)
+model                              medián chyby  křižovatky  menší ulice  malé do ±20 %  malé do ±30 %  malé do 2×
+medián podle typu ulice                    43 %        39 %         54 %            8 %           28 %        64 %
+jen simulace (lineárně)                    39 %        35 %         55 %           24 %           32 %        44 %
+simulace + síť (lineárně)                  39 %        31 %         64 %           12 %           16 %        48 %
+náhodný les: síť bez simulace              47 %        41 %         60 %           12 %           24 %        48 %
+náhodný les: síť + simulace                31 %        28 %         63 %            4 %           24 %        44 %
+boosting: síť + simulace                   39 %        29 %         62 %           24 %           32 %        48 %
+náhodný les: všechno                       35 %        22 %         62 %           16 %           24 %        44 %
+
+nejlepší na menších ulicích: medián podle typu ulice
+                                   nazev  trida       y     sim   odhad  chyba_%
+                          Šmeralova2.OUT      3   386.0 13309.0 10493.0   2618.0
+                          Šmeralova3.OUT      1   399.0   249.0  1552.0    289.0
+            Trnkova.Rooselvetova (1 den)      1   405.0  5730.0  1552.0    283.0
+                           Fugnerova.OUT      1   503.0   566.0  1552.0    209.0
+                   Zikova.IN, Zikova.OUT      1   765.0  1589.0  1552.0    103.0
+                       Fugnerova (1 den)      1   875.0   493.0  1552.0     77.0
+                       Nezvalova (1 den)      1   915.0    73.0  1552.0     70.0
+                Eduarda Husserla (1 den)      1  1233.0   367.0  1552.0     26.0
+                 Peškova.IN, Peškova.OUT      1  1542.0  1595.0  1552.0      1.0
+                 Trnkova.IN, Trnkova.OUT      1  1552.0  1785.0  1542.0     -1.0
+             U Letadla.IN, U Letadla.OUT      4  1568.0  7645.0  2016.0     29.0
+                     Zamenhofova (1 den)      1  2002.0  1419.0  1542.0    -23.0
+                      Na Vozovce (1 den)      1  2013.0  1202.0  1542.0    -23.0
+                     Na Vozovce2 (1 den)      1  2019.0  1074.0  1542.0    -24.0
+             Šmeralova.IN, Šmeralova.OUT      1  2218.0   837.0  1542.0    -30.0
+                      Fischerova (1 den)      1  2459.0  3267.0  1542.0    -37.0
+                   Polská.IN, Polská.OUT      3  2490.0  7531.0 10493.0    321.0
+Trnkova.Rooselvetova.IN, Trnkova.Rooselv      1  2661.0  5730.0  1542.0    -42.0
+         Svornosti.tř.Svornosti2 (1 den)      3  5413.0  3431.0 10493.0     94.0
+                       Krapkova2 (1 den)      1  5924.0   609.0  1542.0    -74.0
+                        Štítného (1 den)      3  6352.0  4216.0 10493.0     65.0
+       Kafkova.levá.IN, Kafkova.levá.OUT      3 10493.0   532.0  6352.0    -39.0
+     Kafkova.pravá.IN, Kafkova.pravá.OUT      3 10999.0   755.0  6352.0    -42.0
+03551.17.listopadu.Sever.IN, 03551.17.li      3 13732.0 13314.0  6352.0    -54.0
+03551.17.listopadu.Jih.IN, 03551.17.list      3 14660.0 13601.0  6352.0    -57.0
