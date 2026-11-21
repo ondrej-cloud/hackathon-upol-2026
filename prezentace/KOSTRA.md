@@ -1,4 +1,4 @@
-# Světlo na míru · kostra prezentace (šestá verze)
+# Světlo na míru · kostra prezentace (sedmá verze)
 
 Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro ně jsou v `deck/ZADANI.md`, úvod v `ZADANI-ANIMACE.md`.
 
@@ -10,27 +10,27 @@ Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro n
 
 **Sál je ulice.** Světlo v aule dělá celou prezentaci to, co navrhujeme pro lampy: svítí podle toho, co se zrovna děje. Na konci to porotě řekneme nahlas.
 
-## Scénář: krátká verze na 5 minut (šestá verze, 22. 11. v 0:12)
+## Scénář: krátká verze na 5 minut (sedmá verze, 22. 11. v 0:25)
 
-Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 30 stisků mezerníku. Odhad podle počtu slov a délky animací je 3:45 až 4:15; nahlas to zatím nikdo nezměřil. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
+Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad podle počtu slov a délky animací je 3:50 až 4:20; nahlas to zatím nikdo nezměřil. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
 | Čas | Č. | Snímek | Stisků | Světlo v sále | Co říct (jedna věta na stisk) |
 |---|---|---|---|---|---|
 | 0:00 | 1 | 00 úvod (Dan, video) | 7 | tma | „Jsou tři ráno. Stojíte na třídě 17. listopadu, před touhle budovou.“ · „Tahle budova. Tahle ulice.“ · „Jedno auto.“ · „V téhle ulici leží v silnici senzor. Právě ho napočítal. Ve tři ráno jich tudy projede třicet za hodinu.“ · „Ve tři odpoledne přes tisíc.“ · „Lampa neví, kolik aut pod ní jede. Svítí podle hodin.“ · „My jsme ty dva seznámili.“ Mluvit přes obraz, nečekat na dojezd videa. |
 | 0:48 | 2 | 01 titul | 2 | na půl | „Jsme tým cdn z Gymnázia Olomouc-Hejčín a tohle je Světlo na míru.“ · „Každá ulice svítí podle svého provozu.“ |
-| 1:00 | 3 | 02 problém | 2 | na půl | „Olomouc dává 375 milionů korun do nových lamp.“ · „Umí tlumit.“ · „Kdy? To řídí hodiny: aut ubývá od pěti, lampy svítí naplno do deseti.“ |
-| 1:20 | 4 | 05 mapa | 5 | tma | „Tohle je Olomouc v noci. Senzory měří na 121 místech.“ · (měřené ulice) · „Kde senzor není, dopočítá to model.“ · „Každá ulice svůj rozpis.“ · „Tady sedíte.“ · „A co když je hokej?“ |
-| 2:05 | 5 | 06 hokej | 1 | tma | „Běžný večer u stadionů.“ · „Před hokejem pětkrát víc aut. Ten večer netlumíme, dokud lidé neodjedou.“ |
-| 2:20 | 6 | 08b 365 nocí (Honza) | 1 | na půl | „Celý rok na 17. listopadu, noc po noci. Plán města ubere 24 % energie.“ · „Podle provozu 39. Co ztmavlo, je ušetřená energie.“ |
-| 2:35 | 7 | 08c přínos | 2 | na půl | „Město dostane rozpis pro každou ulici. Bez nového železa: nahraje se do lamp, které stejně kupuje.“ · „Odhadem dva a půl milionu korun ročně.“ · „Zkusme to na jedné ulici. Na 17. listopadu, před touhle budovou.“ |
-| 3:05 | 8 | 09 data a AI | 1 | na půl | „Sedm zdrojů dat, jeden model.“ · „Model jsme natrénovali sami a vyzkoušeli naslepo: u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód psal Claude podle našeho zadání, rozhodnutí jsou naše.“ |
-| 3:25 | 9 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ · „Tohle je Světlo na míru. Ptejte se.“ |
+| 1:00 | 3 | 02 problém | 2 | pomalu ubírat čtvrtinu | „Olomouc dává 375 milionů korun do nových lamp.“ · „Umí tlumit.“ · „Kdy? To řídí hodiny: aut ubývá od pěti, lampy svítí naplno do deseti.“ |
+| 1:20 | 4 | 03 všimli jste si | 2 | o čtvrtinu méně | „Všimli jste si?“ · „Ubrali jsme čtvrtinu světla.“ · „Lampa to umí taky. Jen neví kdy.“ |
+| 1:35 | 5 | 05 mapa | 5 | tma | „Tohle je Olomouc v noci. Senzory měří na 121 místech.“ · (měřené ulice) · „Kde senzor není, dopočítá to model.“ · „Každá ulice svůj rozpis.“ · „Tady sedíte.“ · „I špičky máme vyřešené: před hokejem sem přijede pětkrát víc aut, a tak se tu ten večer netlumí, dokud lidé neodjedou.“ |
+| 2:25 | 6 | 08b 365 nocí (Honza) | 1 | na půl | „Celý rok na 17. listopadu, noc po noci. Plán města ubere 24 % energie.“ · „Podle provozu 39. Co ztmavlo, je ušetřená energie.“ |
+| 2:40 | 7 | 08c přínos | 2 | na půl | „Město dostane rozpis pro každou ulici. Bez nového železa: nahraje se do lamp, které stejně kupuje.“ · „Odhadem dva a půl milionu korun ročně.“ · „Zkusme to na jedné ulici. Na 17. listopadu, před touhle budovou.“ |
+| 3:10 | 8 | 09 data a AI | 1 | na půl | „Sedm zdrojů dat, jeden model.“ · „Model jsme natrénovali sami a vyzkoušeli naslepo: u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód psal Claude podle našeho zadání, rozhodnutí jsou naše.“ |
+| 3:30 | 9 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ · „Tohle je Světlo na míru. Ptejte se.“ |
 
-**Co vypadlo 22. 11. v 0:12, protože se to nevešlo do 5 minut:**
-- „Všimli jste si?“ (ubraná čtvrtina světla) je záložní snímek 95. Jeho pointu říká úvod i snímek Problém. Skryté ztmavování snímku Problém je vypnuté.
+**Co je mimo hlavní část (22. 11. v 0:25), protože se to nevešlo do 5 minut:**
+- Samostatný snímek o hokeji (sloupy světla u stadionů) je záložní, číslo 96. Špičky zazní jednou větou na posledním kroku mapy: přelet ke stadionům, okolí se rozsvítí, „5× víc aut“.
 - „Zkouška naslepo“ je záložní snímek 94. Výsledek (74 z 84) zazní jednou větou na snímku Data a AI a je tam i napsaný.
-- Data a AI má jeden stisk místo dvou: světlo ze zdrojů steče do modelu samo. Zdroje se nevyjmenovávají.
-- Kratší věty u hokeje a 365 nocí; v úvodu se nečeká na dojezd videa.
+- Data a AI má jeden stisk: světlo ze zdrojů steče do modelu samo. Zdroje se nevyjmenovávají.
+- „Všimli jste si?“ se po krátkém vyřazení vrátilo do hlavní části.
 
 **Co se opakuje a dá se ještě ubrat, kdyby to bylo pořád dlouhé** (v tomhle pořadí):
 1. Přínos, první stav: město, které přes noc ubírá, už ukázala mapa i úvod. Říct jen jednu větu a hned stisknout: −6 s.
@@ -38,19 +38,21 @@ Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 30 st
 3. 365 nocí mezi záložní a 24 a 39 % říct ústně na snímku Přínos: −12 s.
 4. Mapa, krok s měřenými ulicemi jen prokliknout: −4 s.
 
-Záložní snímky na otázky: 90 bezpečnost, 91 úspora krok za krokem, 92 co už existuje, 93 zdroje, 94 zkouška naslepo (84 ulic v mapě), 95 všimli jste si, 97 jedna ulice za 24 hodin, 98 důkaz podrobně.
+Záložní snímky na otázky: 90 bezpečnost, 91 úspora krok za krokem, 92 co už existuje, 93 zdroje, 94 zkouška naslepo (84 ulic v mapě), 96 hokej u stadionu, 97 jedna ulice za 24 hodin, 98 důkaz podrobně.
 
 ## Lístek pro toho, kdo ovládá světla
 
 1. **„Zhasněte, prosím“:** tma.
 2. **Na plátně se rozsvítí název „Světlo na míru“:** světla na půl.
-3. **Řečník řekne „Tohle je Olomouc v noci“ (mapa):** tma.
-4. **Zmizí sloupy světla u stadionů a přijde graf celého roku:** na půl.
-5. **Zazní „svítíme naplno“:** naplno.
+3. **Začne snímek s 375 miliony:** pomalu ubrat čtvrtinu, ať to trvá aspoň 20 vteřin. Nikdo o tom nemluví.
+4. **Zazní „Lampa to umí taky“:** vrátit na půl.
+5. **Řečník řekne „Tohle je Olomouc v noci“ (mapa):** tma.
+6. **Zmizí mapa a přijde graf celého roku:** na půl.
+7. **Zazní „svítíme naplno“:** naplno.
 
 Každý pokyn je navázaný na větu nebo obraz, ne na čas. Aspoň dvakrát projít přímo v aule.
 
-**Když světla nejdou stmívat,** zůstanou tři pokyny: tma na začátek, rozsvítit na titul, rozsvítit naplno na konec. Graf světla v sále na posledním snímku pak vynechte (řekněte Ondrovi, vypne se).
+**Když světla nejdou stmívat,** zůstanou tři pokyny: tma na začátek, rozsvítit na titul, rozsvítit naplno na konec. Trik se čtvrtinou světla pak běží jen na plátně (snímek sám ztmavne o čtvrtinu) a graf světla v sále na posledním snímku vynechte (řekněte Ondrovi, vypne se).
 
 ## Úvodní video (40 s)
 

@@ -133,7 +133,7 @@ function postav(ctx) {
     else if (k === 4) { ctx.rezim('provoz'); if (!hned) blikniZnacku(); ctx.nastavCas(17, true); ctx.nastavCas('beh'); pohled = 'noc'; }
     else if (k === 5) { ctx.rezim('provoz'); ctx.nastavCas(19.5, hned); pohled = 'fakulta'; odc = ODECET.fakulta; if (usekFakulta) vyber(usekFakulta.i); }
     else if (k === 6) { ctx.rezim('provoz'); ctx.nastavCas(20.5, hned); pohled = POHLEDY.bez ? 'bez' : 'celek'; odc = ODECET.bez; if (usekBez) vyber(usekBez.i); }
-    else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(19, hned); pohled = 'stadion'; if (hned && !letLadeni) st.udZpozdeni = 0.01; else st.udPristani = true; }   /* bez čísla: 5× ukáže až další snímek (hokej); světlo zápasu najede 0,3 s před dosednutím kamery */
+    else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(20.5, hned); pohled = 'stadion'; odc = ODECET.stadion; if (hned && !letLadeni) st.udZpozdeni = 0.01; else st.udPristani = true; }   /* špičky jednou větou: 5× u stadionu a okolí, které se ten večer netlumí (samostatný snímek o hokeji je záložní); světlo zápasu najede 0,3 s před dosednutím kamery */
     else { ctx.rezim('provoz'); ctx.nastavCas('beh'); pohled = 'celek'; }
     if (st.pevnaHodina !== null) ctx.nastavCas(st.pevnaHodina, true);
     if (ladeni('rezim')) ctx.rezim(ladeni('rezim'));
@@ -288,7 +288,7 @@ function postav(ctx) {
   }, { passive: false });
   /* odečet patřící ke kroku (po zrušení výběru kliknutím do prázdna) */
   function krokOdecet() {
-    const o = st.k === 5 ? ODECET.fakulta : st.k === 6 ? ODECET.bez : null;
+    const o = st.k === 5 ? ODECET.fakulta : st.k === 6 ? ODECET.bez : st.k === 7 ? ODECET.stadion : null;
     if (st.k === 5 && usekFakulta) vyber(usekFakulta.i); else if (st.k === 6 && usekBez) vyber(usekBez.i);
     odecet.ukaz(o || null); s.classList.toggle('mp-odecet-je', !!o);
   }
