@@ -1,0 +1,25 @@
+/* 00 · úvod: obraz přes celou plochu, nad ním texty. Viditelnost a čísla řídí js/s00-uvod.js (funkce kroku a času), CSS jen rozmísťuje. */
+#s-uvod { padding: 0; background: #000; color: var(--text); }
+#s-uvod .uv-platno, #s-uvod .uv-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; background: #000; }
+#s-uvod .uv-video[hidden] { display: none; }
+#s-uvod .uv-vrstva { position: absolute; inset: 0; pointer-events: none; }
+#s-uvod .uv-vrstva > * { position: absolute; margin: 0; opacity: 0; }
+
+/* krok 1: místo a čas uprostřed černé */
+#s-uvod .uv-misto { left: 0; right: 0; top: 486px; text-align: center; font-size: 88px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+
+/* hodiny vpravo nahoře v bezpečné ploše, číslice stejně široké */
+#s-uvod .uv-hodiny { right: 200px; top: 150px; font-size: 112px; font-weight: 600; letter-spacing: -0.02em; line-height: 1;
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: right; min-width: 320px; }
+
+/* počítadlo vlevo uprostřed, mimo místo kruhu */
+#s-uvod .uv-pocitadlo { left: 240px; top: 330px; }
+#s-uvod .uv-cislo { margin: 0; font-size: 220px; font-weight: 700; letter-spacing: -0.035em; line-height: 1;
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+#s-uvod .uv-jednotka { margin: 14px 0 0 6px; font-size: 64px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; }
+
+/* výkon lampy v teplé barvě vedle svítidla (polohu dopočítá skript podle kamery) */
+#s-uvod .uv-vykon { left: 0; top: 0; font-size: 64px; font-weight: 600; color: var(--svetlo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* zdroj: jediný drobný text */
+#s-uvod .uv-zdroj { left: 240px; right: 240px; bottom: 120px; font-size: 20px; color: var(--text3); }
