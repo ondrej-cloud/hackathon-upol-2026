@@ -62,7 +62,7 @@
   font-size: 25px; color: #c9b08e; font-variant-numeric: tabular-nums; opacity: min(1, calc(3 * var(--jas)));
 }
 .ti-vykon b { color: var(--svetlo-jadro); font-weight: 700; }
-.ti-hint { position: absolute; left: 0; right: 0; top: 966px; text-align: center; font-size: 22px; color: rgba(245, 245, 247, 0.24); transition: opacity 600ms var(--ven); }
+.ti-hint { position: absolute; left: 80px; right: 80px; top: 966px; text-align: center; font-size: 22px; color: rgba(245, 245, 247, 0.24); transition: opacity 600ms var(--ven); }
 #s-titul:not([data-k="0"]) .ti-hint { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) { #s-titul.aktivni { transition: none; } }
