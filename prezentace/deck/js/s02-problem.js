@@ -787,7 +787,9 @@ void main() {
   });
   s.addEventListener('vstup', e => {
     if (e.detail.dopredu) { prichod = Svetlo.REDUKCE ? null : performance.now(); provoz.naplnit(autStart()); }
-    if (e.detail.dopredu || !tma.je) tmaNastav(UBRAT, POMALU, false, 0);   /* vstup zepředu: ztmavení začíná od nuly */
+    /* skryté ztmavení má smysl jen s navazujícím snímkem „Všimli jste si?“; ten je teď záložní (data-zaloha), takže se nespouští */
+    const vsimli = document.getElementById('s-vsimli'), trik = !!vsimli && !vsimli.hasAttribute('data-zaloha');
+    if (trik && (e.detail.dopredu || !tma.je)) tmaNastav(UBRAT, POMALU, false, 0);   /* vstup zepředu: ztmavení začíná od nuly */
     /* návrat ze snímku 03 (stejná ulice): prolnutí bez tmy jako cestou tam. Třídy na-02 a z-03 nastavuje js/s03-vsimli.js
        těsně před přechodem: snímek 03 zůstane pod tímto celý vidět, tento se přes něj rozsvítí a obě plátna ukazují stejný obraz. */
     zrcadloDo = 0;

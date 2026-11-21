@@ -95,22 +95,28 @@
     stitek.style.opacity = S.hladce((m - 0.45) / 0.4).toFixed(3);
   }
 
+  /* Krátká verze: snímek má jediný stisk. Vnější krok 0 = zdroje se rozsvítí a po AUTO_TOK vteřinách jejich světlo samo steče
+     do modelu (vnitřní stavy 0 a 1), vnější krok 1 = využití AI (vnitřní stav 2). */
+  const AUTO_TOK = 2.0;
+  let vnejsi = 0;
+  function spustTok(hned) { tTok = hned ? -1e3 : ted(); tok = 1; zdroje.forEach(z => { z.u = 0; }); }
   s.addEventListener('vstup', e => {
-    tVstup = e.detail.dopredu && k === 0 && !S.REDUKCE ? ted() : -1e3;
+    if (e.detail.dopredu && vnejsi === 0 && !S.REDUKCE) {       /* příchod zepředu: zdroje se rozsvítí znovu a tok se spustí sám */
+      k = 0; tok = 0; zdroje.forEach(z => { z.u = 0; }); tVstup = ted(); tTok = -1e3;
+    } else { tVstup = -1e3; if (k < 1) { spustTok(true); k = 1; } }   /* skok z adresy nebo návrat: hotový stav */
     minule = ''; kresli();
   });
   s.addEventListener('krok', e => {
-    const novy = e.detail.k, hned = e.detail.hned || S.REDUKCE;
-    if (novy >= 1 && k < 1) {                                   /* světlo vyrazí ke modelu */
-      tTok = hned ? -1e3 : ted(); tok = 1;
-      zdroje.forEach(z => { z.u = 0; });
-    }
+    const hned = e.detail.hned || S.REDUKCE; vnejsi = e.detail.k;
+    const novy = vnejsi >= 1 ? 2 : (k >= 1 ? 1 : 0);
+    if (novy >= 1 && k < 1) spustTok(hned);                     /* světlo vyrazí ke modelu */
     if (hned) tok = novy >= 1 ? 1 : 0;
     k = novy; minule = '';
   });
   s.addEventListener('tisk', () => { k = 2; tVstup = tTok = -1e3; tok = 1; minule = ''; kresli(); });
 
   S.smycka(s, (t, dt) => {
+    if (vnejsi === 0 && k === 0 && tVstup > 0 && ted() - tVstup > AUTO_TOK) { spustTok(false); k = 1; minule = ''; }   /* tok bez stisku */
     tok = k >= 1 ? 1 : S.plynule(tok, 0, dt, 5);               /* zpět na krok 0: dráhy pohasnou */
     kresli();
   });

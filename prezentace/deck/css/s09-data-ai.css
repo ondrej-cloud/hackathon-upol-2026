@@ -3,13 +3,13 @@
 #s-data-ai h1 { position: relative; z-index: 2; }
 
 .da-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 1480px 560px; transition: transform 1000ms var(--ven) 250ms; }
-#s-data-ai[data-k="2"] .da-scena { transform: translate(160px, -176px) scale(0.72); transition-delay: 0ms; }
+#s-data-ai[data-k="1"] .da-scena { transform: translate(160px, -176px) scale(0.72); transition-delay: 0ms; }
 /* tam: souhvězdí rychle uhne a text přijde až za ním; zpět: text nejdřív zhasne, pak se souhvězdí vrátí (zpoždění 250 ms) */
 .da-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
 /* popisky zdrojů: vlevo od svého bodu, jas řídí skript spolu se světlem bodu */
 .da-zdroje { margin: 0; padding: 0; list-style: none; transition: opacity 500ms var(--ven) 350ms; }
-#s-data-ai[data-k="2"] .da-zdroje { opacity: 0; transition-delay: 0ms; transition-duration: 300ms; }
+#s-data-ai[data-k="1"] .da-zdroje { opacity: 0; transition-delay: 0ms; transition-duration: 300ms; }
 .da-zdroj {
   position: absolute; right: calc(1920px - var(--x, 0px) + 34px); top: calc(var(--y, 0px) - 21px);
   text-align: right; white-space: nowrap; font-size: 30px; line-height: 42px; font-weight: 500; color: #f3ead9; opacity: 0;
@@ -22,7 +22,7 @@
   font-size: 34px; font-weight: 600; letter-spacing: -0.01em; color: var(--svetlo-jadro);
   transform: translate(1480px, 612px) translateX(-50%); transition: transform 1000ms var(--ven) 250ms;
 }
-#s-data-ai[data-k="2"] .da-model { transform: translate(1640px, 422px) translateX(-50%) scale(0.86); transition-delay: 0ms; }
+#s-data-ai[data-k="1"] .da-model { transform: translate(1640px, 422px) translateX(-50%) scale(0.86); transition-delay: 0ms; }
 
 /* využití AI: dvě poctivé dvojice vět, teplou barvou to, co je naše */
 .da-ai { position: absolute; left: var(--okraj-x); right: var(--okraj-x); top: 560px; }
