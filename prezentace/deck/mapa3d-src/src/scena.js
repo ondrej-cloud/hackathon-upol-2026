@@ -24,8 +24,8 @@ attribute float aDelka;
 attribute float aJm;
 
 vec2 styl() { return texture2D(uStyl, vec2((aSeg + 0.5) / uN, 0.5)).rg; }
-/* jak moc se na mapě liší 100, 75 a 50 % výkonu: jas = výkon^KONTRAST (3,0 → 1 : 0,42 : 0,13). Lampy nikdy nezhasnou úplně, jen je rozdíl vidět z dálky. */
-const float KONTRAST = 3.0;
+/* jak moc se na mapě liší 100, 75 a 50 % výkonu: jas = výkon^KONTRAST (2,0 → 1 : 0,56 : 0,25). Lampy nikdy nezhasnou úplně, jen je rozdíl vidět z dálky. */
+const float KONTRAST = 2.0;
 vec2 hodnoty(float h) { return texture2D(uRozpis, vec2((mod(h, 24.0) + 0.5) / 24.0, (aSeg + 0.5) / uN)).rg; }
 /* výkon lampy 0,5–1: plán přepíná přesně v celou, podle provozu každá ulice s vlastním malým zpožděním v první půlhodině */
 float vykon() {
@@ -46,7 +46,13 @@ float odhaleni(out float zablesk) {
   zablesk = exp(-x * x / 50000.0) * a;
   return clamp(x / 450.0, 0.0, 1.0) * a;
 }
-float zaklad(float t) { return t < 2.5 ? 0.36 + 0.03 * t : (t < 3.5 ? 0.68 : 0.95); }
+/* Základní jas ulice podle třídy. Jakmile se ukazuje rozpis (plán nebo provoz), kreslí se skutečné světlo: místní ulice mají slabší lampy
+   (nižší třídu osvětlení) a netlumí se, proto svítí celou noc slabě; hlavní silnice svítí silně a i ztlumená na 50 % zůstává
+   jasnější než místní ulice. Bez rozpisu (kroky „senzory měří“ a „model dopočítá“) je síť vidět celá. */
+float zaklad(float t) {
+  float m = clamp(max(uPlan, uProvoz), 0.0, 1.0);
+  return t < 2.5 ? mix(0.36 + 0.03 * t, 0.14 + 0.02 * t, m) : (t < 3.5 ? 0.68 : 0.95);
+}
 `;
 
 const ULICE_V = ULICE_SPOLECNE + /* glsl */`

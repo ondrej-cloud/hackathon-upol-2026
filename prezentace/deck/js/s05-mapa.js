@@ -3835,8 +3835,8 @@ attribute float aDelka;
 attribute float aJm;
 
 vec2 styl() { return texture2D(uStyl, vec2((aSeg + 0.5) / uN, 0.5)).rg; }
-/* jak moc se na map\u011B li\u0161\xED 100, 75 a 50 % v\xFDkonu: jas = v\xFDkon^KONTRAST (3,0 \u2192 1 : 0,42 : 0,13). Lampy nikdy nezhasnou \xFApln\u011B, jen je rozd\xEDl vid\u011Bt z d\xE1lky. */
-const float KONTRAST = 3.0;
+/* jak moc se na map\u011B li\u0161\xED 100, 75 a 50 % v\xFDkonu: jas = v\xFDkon^KONTRAST (2,0 \u2192 1 : 0,56 : 0,25). Lampy nikdy nezhasnou \xFApln\u011B, jen je rozd\xEDl vid\u011Bt z d\xE1lky. */
+const float KONTRAST = 2.0;
 vec2 hodnoty(float h) { return texture2D(uRozpis, vec2((mod(h, 24.0) + 0.5) / 24.0, (aSeg + 0.5) / uN)).rg; }
 /* v\xFDkon lampy 0,5\u20131: pl\xE1n p\u0159ep\xEDn\xE1 p\u0159esn\u011B v celou, podle provozu ka\u017Ed\xE1 ulice s vlastn\xEDm mal\xFDm zpo\u017Ed\u011Bn\xEDm v prvn\xED p\u016Flhodin\u011B */
 float vykon() {
@@ -3857,7 +3857,13 @@ float odhaleni(out float zablesk) {
   zablesk = exp(-x * x / 50000.0) * a;
   return clamp(x / 450.0, 0.0, 1.0) * a;
 }
-float zaklad(float t) { return t < 2.5 ? 0.36 + 0.03 * t : (t < 3.5 ? 0.68 : 0.95); }
+/* Z\xE1kladn\xED jas ulice podle t\u0159\xEDdy. Jakmile se ukazuje rozpis (pl\xE1n nebo provoz), kresl\xED se skute\u010Dn\xE9 sv\u011Btlo: m\xEDstn\xED ulice maj\xED slab\u0161\xED lampy
+   (ni\u017E\u0161\xED t\u0159\xEDdu osv\u011Btlen\xED) a netlum\xED se, proto sv\xEDt\xED celou noc slab\u011B; hlavn\xED silnice sv\xEDt\xED siln\u011B a i ztlumen\xE1 na 50 % z\u016Fst\xE1v\xE1
+   jasn\u011Bj\u0161\xED ne\u017E m\xEDstn\xED ulice. Bez rozpisu (kroky \u201Esenzory m\u011B\u0159\xED\u201C a \u201Emodel dopo\u010D\xEDt\xE1\u201C) je s\xED\u0165 vid\u011Bt cel\xE1. */
+float zaklad(float t) {
+  float m = clamp(max(uPlan, uProvoz), 0.0, 1.0);
+  return t < 2.5 ? mix(0.36 + 0.03 * t, 0.14 + 0.02 * t, m) : (t < 3.5 ? 0.68 : 0.95);
+}
 `,OS=lg+`
 uniform float uMpp;
 uniform vec4 uVyber, uNajeti;               /* \xFAsek, jm\xE9no ulice (0 = bez jm\xE9na), st\u0159ed (x, z); stejn\xE1 ulice do 650 m se zv\xFDrazn\xED s n\xEDm */
