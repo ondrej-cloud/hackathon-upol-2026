@@ -78,9 +78,11 @@ Pořadí podle důležitosti. Když nebude čas, udělej jen první.
 ## 4. Jak pracovat s repem
 
 1. `git pull`, pak vlastní větev: `git checkout -b honza`.
-2. Rozpracované věci commituj do větve `honza`. Na webu se ukáže jen to, co je v `main`.
-3. Hotový a zkontrolovaný snímek pošli do `main`: `git checkout main && git pull && git merge honza && git push`. Za minutu je na webu.
+2. Commituj a pushuj **jen do větve `honza`** (`git push -u origin honza`). Do `main` nepushuj.
+3. Až je snímek hotový a zkontrolovaný, napiš Ondrovi. Do `main` ho přidá on a za minutu je na webu.
 4. Uzávěrka vzhledu je dnes ve 22:30. V neděli ráno už jen opravy.
+
+Proč ne přímo do `main`: web běží na Ondrově účtu u Vercelu v bezplatném tarifu a ten nasadí jen commity od majitele účtu. Commit od kohokoli jiného v `main` nasazení zastaví.
 
 ## 5. Kontrola před odesláním
 
@@ -124,6 +126,6 @@ Pravidla:
 - Čísla ber jen z window.DATA. U snímku A musí součty sedět na DATA.rok.souhrn.
 - Pravidla stmívání nepočítej po svém, volej Pravidla.rozpisPlan a Pravidla.rozpisProvoz.
 - Žádné knihovny z internetu, žádné fetch na místní soubory, žádné ES moduly.
-- Pracuj ve větvi honza. Do main mergni až snímek, který jsem schválil.
+- Pracuj a pushuj jen ve větvi honza. Do main nic neposílej, to udělá Ondra.
 - Česky s diakritikou, i v komentářích.
 ```

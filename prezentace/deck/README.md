@@ -6,8 +6,9 @@
 
 1. Snímek je soubor `slajdy/NN-nazev.html` (pořadí určuje číslo). Styl patří do `css/sNN-nazev.css`, skript do `js/sNN-nazev.js`.
 2. Náhled u sebe: `python3 prezentace/deck/build.py` a otevřít `prezentace/deck/index.html` v prohlížeči.
-3. Nasazení: stačí `git push` do větve `main`. GitHub prezentaci sám sestaví a nahraje, za minutu je na odkazu nahoře.
-   Průběh je vidět na GitHubu v záložce Actions.
+3. Nasazení: pushni svou větev (`dan`, `honza`) a napiš Ondrovi. Do `main` ji přidá on; GitHub pak prezentaci sám sestaví
+   a nahraje, za minutu je na odkazu nahoře. Průběh je vidět na GitHubu v záložce Actions.
+   **Přímo do `main` nepushuj:** web běží na Ondrově účtu u Vercelu v bezplatném tarifu a ten nasadí jen commity od majitele účtu.
 
 `index.html` se skládá automaticky, do repa se nedává.
 
@@ -35,7 +36,8 @@ Adresa `#2.1` otevře druhý snímek v prvním kroku.
 
 - Projekt na Vercelu se jmenuje `svetlo-na-miru` a je pod účtem Ondry.
 - Nasazuje GitHub Action `.github/workflows/prezentace.yml` pomocí tokenu uloženého v tajných hodnotách repa (`VERCEL_TOKEN`).
-  Token nikdo z týmu nepotřebuje znát, stačí právo pushovat do repa.
+- Vercel v bezplatném tarifu nasadí jen tehdy, když poslední commit v `main` napsal majitel účtu (Ondra). Ostatní proto pracují
+  ve vlastních větvích a do `main` je slučuje Ondra (`git merge --no-ff dan`).
 - Token vytvoří Ondra na https://vercel.com/account/settings/tokens (platnost týden) a uloží příkazem
   `gh secret set VERCEL_TOKEN -R ondrej-cloud/hackathon-upol-2026`.
 - Ruční nasazení z počítače s přihlášeným Vercelem: `cd prezentace/deck && python3 build.py && vercel deploy --prod --yes`.
