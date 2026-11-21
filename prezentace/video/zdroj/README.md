@@ -78,6 +78,31 @@ node tools/jas-useku.mjs                  jas úseku přímo ze scény v malém 
 node tools/rezie-vypis.mjs                časy kroků a parametry režie
 ```
 
+## Nástroje ke snímkům 3, 4, 5 a 11
+
+Ve stejné složce `tools/` jsou i nástroje, kterými vznikla zapečená data dalších snímků, a zkoušky těch snímků.
+Pouští se odsud stejně jako nástroje úvodu (`DECK=../../deck`).
+
+| výstup v prezentaci | čím vzniká |
+|---|---|
+| `deck/media/ulice/ulice-data.js` (ulice snímků 3 a 4) | scéna `blender/ulice/scena.py` a render `blender/ulice/render.py` (Blender 5.3, Cycles: jedna vrstva světla na lampu, auta a masky karoserií zvlášť, EXR do `out/ulice/exr/`), potom `node tools/ulice-pec.mjs` (záře objektivu v Blenderu, WebP, base64, kontrola) |
+| `deck/mapa3d-src/src/bake/ao.js` (stíny mezi budovami na mapě) | `node tools/mapa-ao-bake.mjs` (ray tracing proti krabicím budov, 64 paprsků na texel, počítá procesor) |
+| `deck/media/finale/reka.js` (řeka v závěrečném městě) | `node tools/finale-reka.mjs` (z `data/nature.json`) |
+| `deck/js/s05-mapa.js` | `npm run build` ve složce `deck/mapa3d-src` |
+
+Zkoušky v prohlížeči (Chrome bez okna, snímky obrazovky do `out/test/`):
+
+| nástroj | co zkouší |
+|---|---|
+| `tools/test-pruchod.mjs` | celá prezentace: skok na konečný stav každého snímku a průchod mezerníkem od titulu do konce, chyby konzole |
+| `tools/int-shot.mjs --stavy "3.2,11.1?finale=1&finale_hodina=21@9000"` | snímek obrazovky vybraných stavů v plném rozlišení |
+| `tools/ulice-test.mjs`, `ulice-nav.mjs`, `ulice-prechod.mjs`, `ulice-zalohy.mjs` | snímky 3 a 4: zmrazené stavy, klávesy, prolnutí 3 ↔ 4, zálohy bez WebGL2 |
+| `tools/mapa-shot.mjs`, `mapa-kontrola.mjs`, `mapa-prelet.mjs`, `mapa-final.mjs` | snímek 5: 13 stavů, kontrola smlouvy snímku, přelety kamery, průchod se sousedy |
+| `tools/finale-kontrola.mjs`, `finale-vydrz.mjs`, `finale-ulice-test.mjs` | snímek 11: úvod finále, noc, kamera, výdrž dvě minuty, popisky ulic |
+
+Kontrola `mapa-kontrola.mjs` vznikla před tím, než se mapa přestěhovala do společné kulisy. Dva její body proto hlásí chybu,
+i když je vše v pořádku: hledá plátno uvnitř sekce (je ve vrstvě `.kulisa`) a nezná atribut `data-mesto`.
+
 ## Data
 
 - `data/*.json`: budovy, ulice, zeleň a trasy z OpenStreetMap (© přispěvatelé OpenStreetMap, licence ODbL), polohy lamp,

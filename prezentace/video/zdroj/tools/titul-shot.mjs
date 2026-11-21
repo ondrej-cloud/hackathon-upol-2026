@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { ROOT, launch } from './shot.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); if (i < 0) return d; const v = process.argv[i + 1]; return v === undefined || v.startsWith('--') ? true : v; };
-const DECK = path.join(ROOT, process.env.DECK || '_repo-push/repo/prezentace/deck');
+const DECK = path.join(ROOT, process.env.DECK || (process.env.DECK || '_repo-push/repo/prezentace/deck'));
 const K = String(arg('k', '0')), times = String(arg('t', '')).split(',').filter(x => x !== ''), F = arg('f', null), hash = String(arg('hash', '2'));
 const out = path.resolve(ROOT, String(arg('out', 'out/test/titul/shot.png'))); fs.mkdirSync(path.dirname(out), { recursive: true });
 const extra = String(arg('q', ''));

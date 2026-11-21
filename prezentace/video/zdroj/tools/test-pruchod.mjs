@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { ROOT, launch } from './shot.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const DECK = path.join(ROOT, process.env.DECK || '_repo-push/repo/prezentace/deck');
+const DECK = path.join(ROOT, process.env.DECK || (process.env.DECK || '_repo-push/repo/prezentace/deck'));
 const OUT = path.join(ROOT, 'out', 'test', 'cela'); fs.mkdirSync(OUT, { recursive: true });
 const TAG = String(arg('tag', 'pruchod')), OD = +arg('od', 2), CEKEJ = +arg('cekej', 2600), JEN = arg('jen', null), FINALE = +arg('finale', 14);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -25,7 +25,8 @@ async function novaStrana(kde) {
   const page = await browser.newPage();
   page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warn') && !IGNORUJ.test(m.text())) chyby.push(`[${kde()}] ${m.type()}: ${m.text().slice(0, 260)}`); });
   page.on('pageerror', e => chyby.push(`[${kde()}] výjimka: ${String(e).slice(0, 400)}`));
-  page.on('requestfailed', r => chyby.push(`[${kde()}] nenačteno: ${r.url().slice(-90)}`));
+  /* přerušený požadavek na video po přeskoku v čase (net::ERR_ABORTED, prohlížeč si hned řekne o jiný úsek souboru) není chyba */
+  page.on('requestfailed', r => { if (r.resourceType() === 'media' && r.failure() && r.failure().errorText === 'net::ERR_ABORTED') return; chyby.push(`[${kde()}] nenačteno: ${r.url().slice(-90)}`); });
   page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) chyby.push(`[${kde()}] síť: ${r.url().slice(0, 120)}`); });
   return page;
 }

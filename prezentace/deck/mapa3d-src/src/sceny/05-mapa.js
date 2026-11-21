@@ -68,7 +68,7 @@ function postav(ctx) {
 
   /* ---------- štítky v mapě ---------- */
   const STITKY = [
-    { text: 'Přírodovědecká fakulta', b: FAK, kroky: [5] },
+    { text: 'Přírodovědecká fakulta', b: FAK, kroky: [5], vyska: 26 },   /* nad střechou modelu (atika 20 m, technika 25,5 m) */
     { text: 'senzor', b: SEN, kroky: [5] },
     { text: 'Zimní stadion', b: ZS, kroky: [7], dole: true },
     { text: 'Andrův stadion', b: AS, kroky: [7] },
@@ -86,8 +86,27 @@ function postav(ctx) {
   osaEl.style.setProperty('--sviti-do', (noc(P.VYCHOD) / NOC_DELKA * 100) + '%');
 
   /* ---------- stav ---------- */
-  const st = { k: 0, pohled: null, vybrany: -1, vybranyKlik: false, najety: -1, udZpozdeni: 0, pevnaHodina: ladeni('hodina'), minulaN: null };
+  const st = {
+    k: 0, pohled: null, vybrany: -1, vybranyKlik: false, najety: -1, udZpozdeni: 0, udPristani: false, pevnaHodina: ladeni('hodina'), minulaN: null,
+    okna: { v: 0, cil: 0, ceka: false },      /* okna fakulty: 0 tma, 1 rozsvícená; ceka = rozsvítit, až přelet projde 92 % */
+  };
   const C = ctx.cil;
+
+  /* ---------- kamera jako filmová jízda (kamera.js) ----------
+     „Tady sedíte.“ a „A když je hokej?“ jsou přelety 3,8 s, štítky najedou při 90 % přeletu, okna fakulty se rozsvítí při 92 % (1,2 s),
+     večer zápasu u stadionů najede 0,3 s před dosednutím.
+     Ladění: ?let=0..1 zmrazí přelet z pózy předchozího kroku do pózy tohoto kroku v podílu u (např. #1.4?let=0.5),
+             ?poza=x,y,vzd,azim,sklon,posun přepíše pózu záběru fakulta/stadion/bez (hledání záběru bez přestavby). */
+  const DOBA_LETU = 3.8, DOBA_PREHLEDU = 4.5, K_MISTUM = ['fakulta', 'bez', 'stadion'];
+  const POZA = String(new URLSearchParams(location.search).get('poza') || '').split(',').map(Number);
+  const pozaKroku = jm => (POZA.length === 6 && POZA.every(isFinite) && K_MISTUM.includes(jm)
+    ? { x: POZA[0], y: POZA[1], vzd: POZA[2], azim: POZA[3], sklon: POZA[4], posun: POZA[5] } : POHLEDY[jm]);
+  /* pohled, který patří vnitřnímu stavu k (stejná logika jako v krok) */
+  const pohledStavu = k => {
+    let p = k <= 2 ? 'k' + Math.max(0, k) : k <= 4 ? 'noc' : k === 5 ? 'fakulta' : k === 6 ? (POHLEDY.bez ? 'bez' : 'celek') : k === 7 ? 'stadion' : 'celek';
+    const lp = ladeni('pohled'); if (lp && POHLEDY[lp]) p = lp;
+    return p;
+  };
 
   function blikniZnacku() { znackaEl.classList.add('skok'); setTimeout(() => znackaEl.classList.remove('skok'), 60); }
   const zvyrazneni = (v, i) => { const u = D.useky[i]; if (u) v.set(i, u.jm, u.cx, -u.cy); else v.set(-1, -1, 0, 0); };
@@ -103,7 +122,9 @@ function postav(ctx) {
     C.noc = k === 0 ? 0.3 : 1;
     C.velikost = k === 0 ? 46 : k <= 2 ? 24 : 18;
     C.senzorLM = k === 0 ? 1 : 0;
-    C.ud = 0; st.udZpozdeni = 0;
+    C.ud = 0; st.udZpozdeni = 0; st.udPristani = false;
+    /* ladění ?let=u: z pózy předchozího kroku přelet do pózy tohoto kroku, zastavený v podílu u (data jsou hned) */
+    const letLadeni = hned && !REDUKCE && ladeni('let') !== null && krokSnimku > 0 && KROKY[krokSnimku - 1] !== undefined;
     vyber(-1);
     U.uSenzorVyber.value = k === 5 ? senzorFakulta : -1;
     let pohled = 'k' + Math.min(k, 2), odc = null;
@@ -112,7 +133,7 @@ function postav(ctx) {
     else if (k === 4) { ctx.rezim('provoz'); if (!hned) blikniZnacku(); ctx.nastavCas(17, true); ctx.nastavCas('beh'); pohled = 'noc'; }
     else if (k === 5) { ctx.rezim('provoz'); ctx.nastavCas(19.5, hned); pohled = 'fakulta'; odc = ODECET.fakulta; if (usekFakulta) vyber(usekFakulta.i); }
     else if (k === 6) { ctx.rezim('provoz'); ctx.nastavCas(20.5, hned); pohled = POHLEDY.bez ? 'bez' : 'celek'; odc = ODECET.bez; if (usekBez) vyber(usekBez.i); }
-    else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(19, hned); pohled = 'stadion'; st.udZpozdeni = hned ? 0.01 : 2.4; }   /* bez čísla: 5× ukáže až další snímek (hokej) */
+    else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(19, hned); pohled = 'stadion'; if (hned && !letLadeni) st.udZpozdeni = 0.01; else st.udPristani = true; }   /* bez čísla: 5× ukáže až další snímek (hokej); světlo zápasu najede 0,3 s před dosednutím kamery */
     else { ctx.rezim('provoz'); ctx.nastavCas('beh'); pohled = 'celek'; }
     if (st.pevnaHodina !== null) ctx.nastavCas(st.pevnaHodina, true);
     if (ladeni('rezim')) ctx.rezim(ladeni('rezim'));
@@ -120,10 +141,20 @@ function postav(ctx) {
     const lv = ladeni('vyber'); if (lv !== null && D.useky[lv]) { vyber(lv, true); odc = odecetUseku(D.useky[lv]); }
     if (hned) { U.uPlan.value = C.plan; U.uProvoz.value = C.provoz; U.uNoc.value = C.noc; U.uVelikost.value = C.velikost; U.uSenzorLM.value = C.senzorLM; }
     /* kamera: v přehledu se jen pomalu posouvá, k místům přelétá */
-    const daleko = ['fakulta', 'bez', 'stadion'].includes(pohled) || ['fakulta', 'bez', 'stadion'].includes(st.pohled);
-    if (pohled !== st.pohled || hned) ctx.letDo(POHLEDY[pohled], hned ? 0 : daleko ? 3.6 : 4.5);
+    const daleko = K_MISTUM.includes(pohled) || K_MISTUM.includes(st.pohled);
+    if (letLadeni) {
+      const pred = pohledStavu(KROKY[krokSnimku - 1]);
+      rig.letDo(pozaKroku(pred), 0);
+      rig.letDo(pozaKroku(pohled), K_MISTUM.includes(pohled) || K_MISTUM.includes(pred) ? DOBA_LETU : DOBA_PREHLEDU);
+      rig.zmraz(+ladeni('let'));
+    } else if (pohled !== st.pohled || hned) ctx.letDo(pozaKroku(pohled), hned ? 0 : daleko ? DOBA_LETU : DOBA_PREHLEDU);
     st.pohled = pohled;
-    rig.nastavUnos(['fakulta', 'bez', 'stadion'].includes(pohled) ? 0.004 : 0.012);
+    /* okna fakulty: tma při příletu, rozsvítí se, když přelet projde 92 %; hned (skok, omezený pohyb) rovnou svítí */
+    if (pohled === 'fakulta') {
+      if (hned && !letLadeni) { st.okna.cil = 1; st.okna.v = 1; st.okna.ceka = false; }
+      else if (st.okna.cil < 1) st.okna.ceka = true;
+    } else { st.okna.cil = 0; st.okna.ceka = false; if (hned) st.okna.v = 0; }
+    rig.nastavUnos(K_MISTUM.includes(pohled) ? 0.004 : 0.012);
     odecet.ukaz(odc || null);
     s.classList.toggle('mp-odecet-je', !!odc);
     s.classList.toggle('mp-hodiny-je', k >= 3);
@@ -135,16 +166,29 @@ function postav(ctx) {
     if (dopredu && hned && st.k === 0 && !REDUKCE) {
       /* příchod ze tmy: senzory se rozsvítí od středu, kamera pomalu klesá */
       U.uObjev.value = -0.6; U.uNoc.value = 0.05;
-      ctx.letDo(POHLEDY.uvod, 0); ctx.letDo(POHLEDY.k0, 9);
+      ctx.letDo(POHLEDY.uvod, 0); ctx.letDo(POHLEDY.k0, 9, { profil: 'ven' });   /* jen dojezd: kamera už jede, když se snímek rozsvítí */
     } else U.uObjev.value = 99;
     s.classList.add('mp-hotovo');
   }
-  /* při návratu z jiného snímku města se na pohled kroku přeletí */
-  function odchod() { skryjNajeti(); st.pohled = null; }
+  /* při návratu z jiného snímku města se na pohled kroku přeletí; okna fakulty mimo tenhle snímek nesvítí */
+  function odchod() {
+    skryjNajeti(); st.pohled = null; st.udPristani = false;
+    st.okna.cil = 0; st.okna.v = 0; st.okna.ceka = false;
+    const f = ctx.fakulta(); if (f) f.okna(0);
+  }
 
   /* ---------- smyčka (po posunu kamery, před kreslením) ---------- */
   function snimek(dt) {
     if (st.udZpozdeni > 0) { st.udZpozdeni -= dt; if (st.udZpozdeni <= 0) C.ud = 1; }   /* večer zápasu: okolí stadionů se po příletu rozsvítí naplno */
+    /* večer zápasu najede 0,3 s před dosednutím kamery u stadionů */
+    if (st.udPristani && (!rig.leti() || rig.zbyva() <= 0.3)) { st.udPristani = false; C.ud = 1; }
+    /* okna fakulty: rozsvítí se jednou, za 1,2 s, když přelet k fakultě projde 92 % */
+    const ok = st.okna, fak = ctx.fakulta();
+    if (ok.ceka && (!rig.leti() || rig.postup() >= 0.92)) { ok.ceka = false; ok.cil = 1; }
+    if (REDUKCE) ok.v = ok.cil;
+    else if (ok.v < ok.cil) ok.v = Math.min(ok.cil, ok.v + dt / 1.2);
+    else if (ok.v > ok.cil) ok.v = Math.max(ok.cil, ok.v - dt / 0.6);
+    if (fak) fak.okna(ok.v * ok.v * (3 - 2 * ok.v));
     zvyrazneni(U.uNajeti.value, st.najety);
     const h = ctx.hodina(), n = noc(h);
     if (st.minulaN !== null && n < st.minulaN - 6) blikniZnacku();   /* noc v běhu začala znovu */
@@ -156,9 +200,9 @@ function postav(ctx) {
 
   function stitky() {
     STITKY.forEach(t => {
-      let vid = t.kroky.includes(st.k) && !rig.leti();
+      let vid = t.kroky.includes(st.k) && (!rig.leti() || rig.postup() >= 0.9);   /* kamera po přistání nestojí: štítky najedou ke konci přeletu */
       if (vid || t.vid) {
-        const p = ctx.naPlatno(t.b[0], t.b[1], 0);
+        const p = ctx.naPlatno(t.b[0], t.b[1], t.vyska && ctx.fakulta() ? t.vyska : 0);
         vid = vid && p.videt && p.x > 40 && p.x < 1880 && p.y > 120 && p.y < 900;
         t.e.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, ${t.dole ? '22px' : 'calc(-100% - 22px)'})`;
       }

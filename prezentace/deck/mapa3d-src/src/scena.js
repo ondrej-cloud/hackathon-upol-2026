@@ -3,6 +3,8 @@
    rozmaže se a z ní dostane světlo zem i stěny budov (stěna obrácená k rozsvícené ulici je teplejší).
    Svět Three.js: x = východ, z = jih (z = −y dat), y = nahoru; jednotka metr. Barvy jsou sRGB a jdou do výstupu bez převodu. */
 import * as THREE from 'three';
+import { vytvorPost } from './post.js';
+import { AO_ZEM, AO_S } from './bake/ao.js';
 
 export const LM_S = 12000;             /* světelná mapa: čtverec 12 × 12 km se středem na Horním náměstí */
 const LM_R = 512, LM_R2 = 128;          /* rozlišení světelné mapy: blízké světlo asi 23 m na texel, široká záře 94 m */
@@ -59,7 +61,8 @@ const ULICE_V = ULICE_SPOLECNE + /* glsl */`
 uniform float uMpp;
 uniform vec4 uVyber, uNajeti;               /* úsek, jméno ulice (0 = bez jména), střed (x, z); stejná ulice do 650 m se zvýrazní s ním */
 uniform vec4 uOhnisko;
-varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti, vChlad;
+uniform float uZisk;                        /* HDR: zisk ostrého jádra měřených ulic (0 = přímé kreslení jako dřív) */
+varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti, vChlad, vZisk;
 float zvyrazni(vec4 v) {
   float seg = 1.0 - step(0.5, abs(aSeg - v.x));
   float ul = (1.0 - step(0.5, abs(aJm - v.y))) * step(0.5, aJm) * (1.0 - step(650.0, distance(position.xz, v.zw)));
@@ -76,6 +79,7 @@ void main() {
   vPx = aSmer.z * halo / mpp; vJadroPx = jadro / mpp; vHaloPx = halo / mpp;
   vFaze = aDelka / 34.0; vRoztec = 34.0 / mpp;                     /* lampy po 34 m, vidět jen zblízka */
   vOstrost = aVlast.y;
+  vZisk = 1.0 + uZisk * ((t < 2.5 ? 1.9 : (t < 3.5 ? 2.5 : 2.8)) - 1.0);
   float z; float r = odhaleni(z);
   float vin = 1.0 - smoothstep(uOhnisko.z, uOhnisko.w, distance(position.xz, uOhnisko.xy));
   float sila = zaklad(t);
@@ -89,13 +93,13 @@ void main() {
 
 const ULICE_F = /* glsl */`
 uniform vec3 uTepla, uJadro, uBila, uStudena;
-varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti, vChlad;
+varying float vPx, vJadroPx, vHaloPx, vJas, vOstrost, vFaze, vRoztec, vZvyr, vNesviti, vChlad, vZisk;
 void main() {
   float d = abs(vPx);
   float ostra = 1.0 - smoothstep(vJadroPx - 0.7, vJadroPx + 0.7, d);
   float s = vJadroPx * 1.7 + 1.4;
   float mekka = exp(-d * d / (s * s)) * 0.62;                      /* odhad: měkká čára, nejistota jako neostrost */
-  float jadro = mix(mekka, ostra, vOstrost);
+  float jadro = mix(mekka, ostra * vZisk, vOstrost);              /* zisk jen ostrému jádru: poměry 100/75/50 % zůstanou přesné */
   float u = d / vHaloPx;
   float halo = exp(-3.4 * u) * (1.0 - smoothstep(0.6, 1.0, u)) * 0.2;
   float w = smoothstep(10.0, 28.0, vRoztec);
@@ -146,12 +150,13 @@ void main() {
 }`;
 const SENZOR_F = /* glsl */`
 uniform vec3 uTepla, uJadro;
+uniform float uZisk, uVelikost;
 varying float vA, vZ;
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float jadro = 1.0 - smoothstep(0.09, 0.17, r);
   float zar = exp(-r * 4.5) * (1.0 - smoothstep(0.7, 1.0, r));
-  float I = jadro * vA + zar * (0.5 * vA + 0.7 * vZ);
+  float I = jadro * vA * (1.0 + 2.6 * uZisk * smoothstep(22.0, 44.0, uVelikost)) + zar * (0.5 * vA + 0.7 * vZ * (1.0 + 1.5 * uZisk));
   gl_FragColor = vec4(mix(uTepla, uJadro, jadro * 0.7) * I, 1.0);
 }`;
 const SENZOR_LM_V = /* glsl */`
@@ -180,9 +185,13 @@ uniform vec3 uTepla;
 vec3 svetloMapy(vec2 xz, float a, float b) {
   vec2 uv = vec2(xz.x, -xz.y) / uLMs + 0.5;
   float L = texture2D(uL1, uv).r * a + texture2D(uL2, uv).r * b;
-  return uTepla * (1.0 - exp(-L));
+  return uTepla * (1.0 - exp(-clamp(L, 0.0, 30.0)));
 }
 float sum(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; }
+/* zapečená okolní okluze (ray tracing proti krabicím budov), 1 = volné nebe; uAoSila 0 = vypnuto */
+uniform sampler2D uAo;
+uniform float uAoS, uAoSila;
+float okluze(vec2 xz) { return texture2D(uAo, vec2(xz.x, -xz.y) / uAoS + 0.5).r; }
 `;
 const ZEM_F = SVETLO_Z_MAPY + /* glsl */`
 uniform vec3 uZem, uNocBarva;
@@ -191,7 +200,8 @@ uniform vec4 uOhnisko;
 varying vec3 vW;
 void main() {
   float vin = 1.0 - smoothstep(uOhnisko.z, uOhnisko.w * 1.3, distance(vW.xz, uOhnisko.xy));
-  vec3 c = uZem * uNoc + svetloMapy(vW.xz, 0.8, 1.2) * 0.68;
+  float ao = uAoSila > 0.0 ? okluze(vW.xz) : 1.0;
+  vec3 c = uZem * uNoc * mix(1.0, ao, 0.9 * uAoSila) + svetloMapy(vW.xz, 0.8, 1.2) * 0.68 * mix(1.0, ao, 0.55 * uAoSila);
   c = mix(uNocBarva, c, vin);
   gl_FragColor = vec4(c + sum(gl_FragCoord.xy) / 255.0, 1.0);    /* jemný šum proti pruhům v tmavém přechodu */
 }`;
@@ -214,15 +224,59 @@ uniform vec4 uOhnisko;
 varying vec3 vW, vN;
 varying float vRnd;
 void main() {
-  vec3 n = normalize(vN);
+  vec3 n = vN / max(length(vN), 1e-5);
   float strecha = step(0.6, n.y);
   vec3 L = svetloMapy(vW.xz + n.xz * 11.0, 1.0, 0.6);
   float mesic = 0.8 + 0.45 * max(0.0, dot(n, normalize(vec3(-0.45, 0.65, -0.6))));
-  vec3 c = uBudova * uNoc * (0.8 + 0.4 * vRnd) * mix(mesic, 1.2, strecha);
+  /* okluze: stěna ji bere 4 m před sebou a s výškou slábne, střecha jen trochu */
+  float ao = uAoSila > 0.0 ? okluze(vW.xz + n.xz * 4.0) : 1.0;
+  float okl = mix(mix(1.0, ao, uAoSila * (1.0 - clamp(vW.y / 18.0, 0.0, 1.0)) * (0.75 + 0.25 * vRnd)), 1.0 - 0.1 * uAoSila, strecha);
+  vec3 c = uBudova * uNoc * (0.8 + 0.4 * vRnd) * mix(mesic, 1.2, strecha) * mix(okl, 1.0, 0.25);
   float u = clamp(vW.y / 4.0, 0.0, 1.0);
-  c += L * mix((0.95 * exp(-vW.y / 14.0) + 0.06) * (0.55 + 0.45 * u), 0.10, strecha);
+  c += L * mix((0.95 * exp(-vW.y / 14.0) + 0.06) * (0.55 + 0.45 * u), 0.10, strecha) * mix(1.0, okl, 0.7);
   float vin = 1.0 - smoothstep(uOhnisko.z, uOhnisko.w, distance(vW.xz, uOhnisko.xy));
-  gl_FragColor = vec4(mix(uNocBarva, c, vin) + sum(gl_FragCoord.xy) / 255.0, 1.0);
+  gl_FragColor = vec4(clamp(mix(uNocBarva, c, vin) + sum(gl_FragCoord.xy) / 255.0, 0.0, 1.0), 1.0);
+}`;
+
+/* kaluže světla pod lampami: osvětlení roviny bodovou lampou ve výšce h, E = h³ / (h² + d²)^1,5, lampy po 34 m (fáze jako
+   „kaluz“ v ULICE_F), součet dvou nejbližších; jen zblízka (pod 3 m/px naplno, nad 10 m/px nic), v přehledu zůstává světelná mapa */
+const KALUZ_V = ULICE_SPOLECNE + /* glsl */`
+uniform float uMpp;
+uniform vec4 uOhnisko;
+varying float vNapric, vPodel, vJas, vH, vMekky;
+varying vec2 vXZ;
+void main() {
+  float t = aVlast.x;
+  vec3 w = vec3(position.x + aSmer.x * 24.0, 0.25, position.z + aSmer.y * 24.0);
+  vNapric = aSmer.z * 24.0 * length(aSmer.xy); vPodel = aDelka; vXZ = w.xz;   /* zkosený roh: skutečná vzdálenost od osy, ať z ostrých zatáček nerostou paprsky */
+  float mpp = uMpp * distance(cameraPosition, vec3(position.x, 0.0, position.z));
+  float z; float r = odhaleni(z);
+  float vin = 1.0 - smoothstep(uOhnisko.z, uOhnisko.w, distance(position.xz, uOhnisko.xy));
+  float sila = zaklad(t);
+  vMekky = 1.0 - aVlast.y;
+  vH = (t >= 3.5 ? 11.0 : 9.0) * (1.0 + 0.6 * vMekky);
+  /* stejný kontrast výkonu a stejný styl úseku jako čára ulice: ztlumená nebo zhasnutá ulice nemá jasné kaluže */
+  vJas = (sila * pow(vykon(), KONTRAST) * uZapnuto * r + 0.7 * z * sila) * vin * (1.0 - smoothstep(3.0, 10.0, mpp)) * (t < 2.5 ? 0.7 : 1.0) * (1.0 - 0.45 * vMekky) * styl().x;
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+}`;
+/* míchá se maximem (jako ulice) a nese v sobě i zem pod sebou: překryvy pásů v zatáčkách se tak nesčítají do paprsků */
+const KALUZ_F = SVETLO_Z_MAPY + /* glsl */`
+uniform float uKaluzSila, uNoc;
+uniform vec3 uZem, uNocBarva;
+uniform vec4 uOhnisko;
+varying float vNapric, vPodel, vJas, vH, vMekky;
+varying vec2 vXZ;
+float lampa(float d2, float h) { float q = h * h; return q * h / pow(q + d2, 1.5); }
+void main() {
+  if (vJas < 0.002) discard;
+  float d1 = (fract(vPodel / 34.0) - 0.5) * 34.0, d2 = 34.0 - abs(d1);
+  float a2 = vNapric * vNapric;
+  float E = lampa(a2 + d1 * d1, vH) + lampa(a2 + d2 * d2, vH);
+  E *= 1.0 - smoothstep(16.0, 24.0, abs(vNapric));
+  float ao = uAoSila > 0.0 ? okluze(vXZ) : 1.0;
+  float vinZ = 1.0 - smoothstep(uOhnisko.z, uOhnisko.w * 1.3, distance(vXZ, uOhnisko.xy));
+  vec3 zem = uZem * uNoc * mix(1.0, ao, 0.9 * uAoSila) + svetloMapy(vXZ, 0.8, 1.2) * 0.68 * mix(1.0, ao, 0.55 * uAoSila);
+  gl_FragColor = vec4(mix(uNocBarva, zem, vinZ) + uTepla * E * vJas * mix(1.0, ao, 0.8) * uKaluzSila * 0.8, 1.0);
 }`;
 
 /* rozmazání světelné mapy: oddělitelný Gauss, 5 vzorků s lineárním filtrem */
@@ -316,7 +370,8 @@ function geometrieUlic(a) {
 export function kontextWebGL(platno, zachovat) {
   try {
     return platno.getContext('webgl2', {
-      alpha: false, antialias: new URLSearchParams(location.search).get('aa') !== '0', depth: true, stencil: false,
+      /* s filmovým průchodem vyhlazuje HDR cíl (MSAA 4×), plátno samo už ne; ?vypni=post vrací původní plátno s vyhlazením */
+      alpha: false, antialias: new URLSearchParams(location.search).get('aa') !== '0' && (new URLSearchParams(location.search).get('vypni') || '').split(',').includes('post'), depth: true, stencil: false,
       premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!zachovat,
     });
   } catch (e) { return null; }
@@ -345,7 +400,29 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
     uL1: { value: null }, uL2: { value: null }, uLMs: { value: LM_S },
     uStyl: { value: null }, uStudena: { value: c3(barvy.plan) },
     uZem: { value: c3(barvy.zem) }, uNocBarva: { value: c3(barvy.noc) }, uBudova: { value: c3(barvy.budova) }, uNoc: { value: 1 },
+    /* filmový průchod (post.js): zisk jader, okluze, kaluže; v přímém kreslení (?vypni=post) vše 0 = přesně původní vzhled */
+    uZisk: { value: 0 }, uAo: { value: null }, uAoS: { value: AO_S || 12000 }, uAoSila: { value: 0 }, uKaluzSila: { value: 0 },
   };
+  const P = new URLSearchParams(location.search);
+  const cislo = (n, d, lo, hi) => { const v = parseFloat(P.get(n)); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+  const vypni = (P.get('vypni') || '').split(',');   /* ladění: ?vypni=ulice,budovy,zem,lm,senzory,post,bloom,mlha,ao,kaluze */
+  const REDUKCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* okluze: bílá, dokud se obrázek nerozbalí, pak plynule naběhne */
+  const bila = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); bila.needsUpdate = true;
+  U.uAo.value = bila;
+  const ao = { cil: 0, ted: 0, t: 0, max: cislo('ao', 1, 0, 1) };
+  if (!vypni.includes('ao') && !vypni.includes('post') && AO_ZEM) {
+    const img = new Image();
+    img.onload = () => {
+      const t = new THREE.Texture(img);
+      t.flipY = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true;
+      U.uAo.value = t; ao.cil = 1;
+    };
+    img.onerror = () => {};
+    img.src = AO_ZEM;
+  }
 
   /* rozpisy: řádek = úsek, sloupec = hodina */
   const tex = new THREE.DataTexture(D.rozpis, 24, D.N, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -397,6 +474,12 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
     uniforms: U, vertexShader: ULICE_LM_V, fragmentShader: ULICE_LM_F, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true,
   }));
   uliceLM.frustumCulled = false; lmScena.add(uliceLM);
+  /* kaluže pod lampami: po zemi, před budovami (hloubkový test je zakryje), sčítají se */
+  const kaluze = new THREE.Mesh(gUlic, new THREE.ShaderMaterial({
+    uniforms: U, vertexShader: KALUZ_V, fragmentShader: KALUZ_F, transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+  }));
+  kaluze.frustumCulled = false; kaluze.renderOrder = 0; kaluze.visible = false; scena.add(kaluze);
 
   /* senzory: objevují se od středu ven */
   const gS = new THREE.BufferGeometry();
@@ -427,15 +510,50 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
     krokBlur(lmC, lmD, 2, 0, LM_R); krokBlur(lmD, lmE, 0, 0.9, LM_R2);           /* široká záře: asi 150 m */
     renderer.setRenderTarget(null); renderer.setClearColor(noc, 1);
   }
-  const vypni = (new URLSearchParams(location.search).get('vypni') || '').split(',');   /* ladění výkonu: ?vypni=ulice,budovy,zem,lm,senzory */
   if (vypni.includes('ulice')) ulice.visible = false;
   if (vypni.includes('budovy')) budovy.visible = false;
   if (vypni.includes('zem')) zem.visible = false;
   if (vypni.includes('senzory')) senzory.visible = false;
+
+  /* filmový průchod: HDR cíl + záře + opar + rameno; když nejde (bez float cílů, výjimka), kreslí se přímo jako dřív */
+  let post = null;
+  if (!vypni.includes('post')) {
+    try {
+      post = vytvorPost(renderer, { w: 1920 * (barvy.pomer || 1), h: 1080 * (barvy.pomer || 1), msaa: P.get('aa') !== '0', vzorky: P.get('aa') === '2' ? 2 : 4 });   /* ?aa=0 bez MSAA, ?aa=2 dva vzorky */
+      if (!post || !post.ok) post = null;
+    } catch (e) { post = null; }
+  }
+  const UKAZ = { ao: 1, lm: 2, bloom: 3, zare: 3, hloubka: 4, horke: 5 };
+  const sila = {
+    zare: cislo('bloom', 1, 0, 2), mlha: cislo('mlha', 1, 0, 2), exp: cislo('expozice', 1, 0.5, 2), ukaz: UKAZ[P.get('ukaz')] || 0,
+    bezZare: vypni.includes('bloom'), bezMlhy: vypni.includes('mlha'),
+  };
+  const nocSurova = new THREE.Color().setRGB(barvy.noc[0] / 255, barvy.noc[1] / 255, barvy.noc[2] / 255, THREE.LinearSRGBColorSpace);   /* do HDR cíle bez převodu */
+  if (post) {
+    U.uZisk.value = 1;
+    U.uKaluzSila.value = vypni.includes('kaluze') ? 0 : 1;
+    kaluze.visible = U.uKaluzSila.value > 0;
+  }
+  let posledni = 0;
   function kresli() {
     U.uMpp.value = 2 * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)) / 1080;
     if (!vypni.includes('lm')) svetelnaMapa();
-    renderer.render(scena, kamera);
+    if (!post) { renderer.render(scena, kamera); return; }
+    /* náběh okluze po rozbalení obrázku (bez skoku; s omezeným pohybem hned) */
+    const ted = performance.now(), dt = posledni ? Math.min(0.1, (ted - posledni) / 1000) : 0; posledni = ted;
+    ao.ted = REDUKCE ? ao.cil : ao.ted + (ao.cil - ao.ted) * (1 - Math.exp(-dt * 2.5));
+    if (ao.cil && ao.ted > 0.995) ao.ted = 1;
+    U.uAoSila.value = ao.ted * ao.max;
+    try {
+      renderer.setClearColor(nocSurova, 1);
+      renderer.setRenderTarget(post.cil); renderer.clear(); renderer.render(scena, kamera);
+      renderer.setRenderTarget(null); renderer.setClearColor(noc, 1);
+      post.kresli({ kamera, U, vypni, sila });
+    } catch (e) {
+      /* cokoli selže: zpět na přímé kreslení, natrvalo */
+      post = null; U.uZisk.value = 0; U.uAoSila.value = 0; U.uKaluzSila.value = 0; kaluze.visible = false;
+      renderer.setRenderTarget(null); renderer.setClearColor(noc, 1); renderer.render(scena, kamera);
+    }
   }
 
   return { renderer, kamera, scena, U, kresli, budovy, ulice, LM_S, styl: { data: stylData, tex: stylTex } };

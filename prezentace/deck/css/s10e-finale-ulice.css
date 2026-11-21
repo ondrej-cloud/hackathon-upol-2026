@@ -1,0 +1,33 @@
+/* 10e · jména ulic nad městem ve 3D finále (kreslí js/s10c-95-ulice.js).
+   Popisek = tenký sloupek teplého světla z ulice, u jeho vrcholu jméno ulice a řádek „asi N aut za hodinu · lampy P %“.
+   Žádný rámeček: pod textem jen zhoustne noc (měkký ovál), stejně jako pod adresou v rohu. Polohu a průhlednost píše skript. */
+.fi-ulice { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+.fi-ul { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.fi-ul-sloupek {
+  position: absolute; left: -1px; top: 0; width: 2px; border-radius: 1px;
+  background: linear-gradient(to bottom, rgba(255, 241, 214, 0.95) 0%, rgba(255, 194, 122, 0.7) 55%, rgba(255, 194, 122, 0.08) 100%);
+}
+.fi-ul-pata {
+  position: absolute; left: -11px; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 241, 214, 1) 0%, rgba(255, 241, 214, 0.9) 16%, rgba(255, 194, 122, 0.5) 42%, rgba(255, 194, 122, 0) 100%);
+}
+/* ulice právě změnila výkon: od paty se jednou rozběhne měkký kruh (spouští skript třídou .zmena) */
+.fi-ul-pata::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 44px; margin: -22px 0 0 -60px; border-radius: 50%;
+  border: 2px solid rgba(255, 241, 214, 0.9); opacity: 0; transform: scale(0.12);
+}
+.fi-ul-pata.zmena::after { animation: fi-ul-kruh 1500ms cubic-bezier(0.2, 0.7, 0.2, 1) 1; }
+@keyframes fi-ul-kruh { 0% { opacity: 0.95; transform: scale(0.12); } 100% { opacity: 0; transform: scale(1); } }
+.fi-ul-text { position: absolute; left: 18px; top: -16px; white-space: nowrap; isolation: isolate; }
+.fi-ul.vlevo .fi-ul-text { left: auto; right: 18px; text-align: right; }
+.fi-ul-text::before {
+  content: ''; position: absolute; left: -80px; right: -90px; top: -46px; bottom: -42px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(3, 5, 9, 0.82) 0%, rgba(3, 5, 9, 0.62) 50%, rgba(3, 5, 9, 0) 100%);
+}
+.fi-ul-text b { display: block; margin: 0; font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.012em; color: #fff3dc; }
+.fi-ul-text span { display: block; margin-top: 7px; font-size: 25px; line-height: 1.2; font-weight: 500; color: var(--svetlo); font-variant-numeric: tabular-nums; }
+.fi-ul-text u { text-decoration: none; font-weight: 700; color: var(--svetlo-jadro); }
+.fi-ul-text em { font-style: normal; font-weight: 700; color: var(--svetlo-jadro); transition: color 700ms var(--ven), opacity 700ms var(--ven); }
+.fi-ul-text em.u75 { color: var(--svetlo); }
+.fi-ul-text em.u50 { color: var(--svetlo); opacity: 0.62; }
+@media print { .fi-ulice { display: none !important; } }
