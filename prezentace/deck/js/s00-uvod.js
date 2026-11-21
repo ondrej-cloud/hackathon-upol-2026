@@ -13,20 +13,20 @@
   if (!s || !window.Svetlo || !window.DATA) return;
 
   /* ---------- časová osa: jediná tabulka, ze které čte i budoucí render filmu ---------- */
-  const TRVANI = [0, 0, 3.0, 5.0, 3.5, 8.0, 6.0, 9.0];   /* sekundy animace kroku 0–7, potom drží */
+  const TRVANI = [0, 0, 3.0, 5.0, 8.0, 8.0, 6.0, 9.0];   /* sekundy animace kroku 0–7, potom drží */
   const T = {
     vynoreni: 3.0,                     /* krok 2: z černé */
     auto: { start: 0.3, z0: 53.25, v: 15 }, /* krok 3: auto 53 m daleko, 15 m/s; kameru míjí v 3.85 s (stejně jako ve videu) */
-    kles: 2.0,                         /* krok 4: kamera klesá, pak se rozběhne kruh */
+    kles: 6.7,                         /* krok 4: číslo „30“ naskočí, když auto přejede senzor (6.9 s od stisku) */
     den: [3, 15],                      /* krok 5: hodiny */
-    noc: [15, 27], noc_trvani: 3.0,    /* krok 6: hodiny 15:00 → 3:00 v prvních 3 s, pak stoupání k lampě */
+    noc: [15, 27], noc_trvani: 3.6,    /* krok 6: hodiny 15:00 → 3:00 v prvních 3,6 s, pak stoupání k lampě */
     zpet: 2.4, vecer: [17, 23.5],      /* krok 7: hodiny zpět na 17:00 téhož večera (lampy už svítí), pak večerem */
   };
   const FPS = 30;
   /* video bez textu (stupeň B a A): src prázdné = kreslí se plátno.
      kroky = [začátek, konec děje, konec klidného dojezdu] úseku kroku 1–7 v sekundách videa (tabulka z renderu: out/uvod/kroky.json).
      Krok se přehraje i s dojezdem a zastaví na jeho posledním snímku; ten je zároveň prvním snímkem dalšího úseku. */
-  const VIDEO = { src: 'media/uvod.mp4', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 32.5, 40.5], [40.5, 48.5, 54.5], [54.5, 60.5, 68.5], [68.5, 77.5, 81.5]] };
+  const VIDEO = { src: 'media/uvod.mp4', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 37, 45], [45, 53, 59], [59, 65, 73], [73, 82, 86]] };
   const zVideo = Svetlo.ladeni('video'); if (typeof zVideo === 'string') VIDEO.src = zVideo;
   const OBRAZ_3D = Svetlo.ladeni('obraz') !== null;          /* ?obraz=1: rozmístění textů jako nad videem (pro náhledy složené z renderu) */
   const VYKON_VE_VIDEU = [1104, 468];                        /* poloha údaje o výkonu lampy v kroku 6 nad videem [px] */
@@ -39,8 +39,8 @@
   const autV = h => { h = ((h % 24) + 24) % 24; const a = Math.floor(h), f = h - a; return AUT[a] + (AUT[(a + 1) % 24] - AUT[a]) * f; };
 
   /* ---------- hodiny podle kroku a času ---------- */
-  /* krok 6: 15:00 → 3:00 za 3 s; soumrak běží pomaleji, aby se jas obrazu neměnil rychleji než zhruba za vteřinu (stejná funkce jako v renderu videa) */
-  function hodina6(t) { if (t <= 1.3) return 15 + 2.67 * Math.pow(Math.max(0, t) / 1.3, 1.5); const x = Math.min(1, (t - 1.3) / 1.7); return 17.67 + 9.33 * (0.561 * (x - 2 * x * x + x * x * x) + 3 * x * x - 2 * x * x * x); }
+  /* krok 6: 15:00 → 3:00 za 3,6 s; soumrak běží pomaleji, aby se jas obrazu neměnil rychleji než zhruba za vteřinu (stejná funkce jako v renderu videa) */
+  function hodina6(t) { if (t <= 1.6) return 15 + 2.67 * Math.pow(Math.max(0, t) / 1.6, 1.5); const x = Math.min(1, (t - 1.6) / 2.0); return 17.67 + 9.33 * (0.537 * (x - 2 * x * x + x * x * x) + 3 * x * x - 2 * x * x * x); }
   function hodina(k, t) {
     if (k <= 4) return 3;
     if (k === 5) return M(T.den[0], T.den[1], H(t / TRVANI[5]));
