@@ -14,7 +14,7 @@ const css = () => readdirSync(join(tady, 'css')).filter(f => f.endsWith('.css'))
 try {
   if (rezim === 'zkouska' && jmeno) {
     await build({ ...spolecne, entryPoints: [join(tady, 'zkousky', jmeno + '.js')], outfile: join(tady, 'zkousky', '_' + jmeno + '.js'), minify: false, sourcemap: 'inline' });
-    writeFileSync(join(tady, 'zkousky', '_appka.css'), css());
+    writeFileSync(join(tady, 'zkousky', '_appka.css'), css().replaceAll('url("pisma/', 'url("../../appka/pisma/'));   /* zkušební stránky berou písmo ze složky hotové aplikace */
     console.log('zkouška sestavena: zkousky/_' + jmeno + '.js a zkousky/_appka.css');
   } else {
     mkdirSync(join(tady, '..', 'appka'), { recursive: true });

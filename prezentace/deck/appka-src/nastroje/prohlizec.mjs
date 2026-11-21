@@ -5,6 +5,7 @@
 //   --gpu           vykreslovat grafickou kartou (jinak pomalé softwarové vykreslování; pro WebGL a měření výkonu vždy --gpu)
 //   --okno=ŠxV      velikost okna, výchozí 1920x1080
 //   --redukce       předstírat prefers-reduced-motion
+//   --telefon       telefon: okno 390x844, dotykové ovládání, prohlížeč se hlásí jako iPhone (snímky mají dvojnásobné rozlišení)
 // Akce (po řadě):
 //   cekej:800               počká 800 ms
 //   foto:cesta.png          snímek obrazovky
@@ -14,6 +15,9 @@
 //   klik:x,y  dvojklik:x,y  kliknutí
 //   tah:x1,y1,x2,y2         tažení levým tlačítkem
 //   kolo:x,y,delta          kolečko myši (delta > 0 oddaluje)
+//   tuk:x,y                 klepnutí prstem (jen s --telefon)
+//   tahprst:x1,y1,x2,y2     tažení jedním prstem
+//   stah:x,y,meritko        dva prsty: meritko > 1 přiblíží, < 1 oddálí
 //   vyraz:<js>              vyhodnotí výraz na stránce a vypíše hodnotu
 //   snimky:3000             změří počet snímků za vteřinu během 3 s
 //   profil:8000             8 s měří, které funkce berou čas procesoru
@@ -25,7 +29,8 @@ import { join, dirname } from 'node:path';
 
 const argumenty = process.argv.slice(2), url = argumenty[0];
 const volby = argumenty.filter(a => a.startsWith('--')), akce = argumenty.slice(1).filter(a => !a.startsWith('--'));
-const okno = (volby.find(v => v.startsWith('--okno=')) || '--okno=1920x1080').slice(7).split('x').map(Number);
+const telefon = volby.includes('--telefon');
+const okno = (volby.find(v => v.startsWith('--okno=')) || (telefon ? '--okno=390x844' : '--okno=1920x1080')).slice(7).split('x').map(Number);
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(existsSync);
 if (!url || !CHROME) { console.log(url ? 'Chrome nenalezen' : 'chybí adresa'); process.exit(1); }
@@ -51,7 +56,11 @@ ws.onmessage = e => {
 const posli = (method, params = {}) => new Promise(r => { ceka.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const vyraz = async js => (await posli('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true })).result?.value;
 await posli('Runtime.enable'); await posli('Page.enable');
-await posli('Emulation.setDeviceMetricsOverride', { width: okno[0], height: okno[1], deviceScaleFactor: 1, mobile: false });
+await posli('Emulation.setDeviceMetricsOverride', { width: okno[0], height: okno[1], deviceScaleFactor: telefon ? 2 : 1, mobile: telefon });
+if (telefon) {
+  await posli('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await posli('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+}
 if (volby.includes('--redukce')) await posli('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await posli('Page.navigate', { url }); await cekej(1500);
 
@@ -83,6 +92,13 @@ for (const a of akce) {
     for (let k = 1; k <= 12; k++) { await mys('mouseMoved', x1 + (x2 - x1) * k / 12, y1 + (y2 - y1) * k / 12, { button: 'left', buttons: 1 }); await cekej(16); }
     await mys('mouseReleased', x2, y2, { button: 'left', clickCount: 1 });
   }
+  else if (co === 'tuk') { const [x, y] = cisla(arg); await posli('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await cekej(40); await posli('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+  else if (co === 'tahprst') {
+    const [x1, y1, x2, y2] = cisla(arg); await posli('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
+    for (let k = 1; k <= 12; k++) { await posli('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * k / 12, y: y1 + (y2 - y1) * k / 12 }] }); await cekej(16); }
+    await posli('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  else if (co === 'stah') { const [x, y, m] = cisla(arg); await posli('Input.synthesizePinchGesture', { x, y, scaleFactor: m, relativeSpeed: 600, gestureSourceType: 'touch' }); }
   else if (co === 'kolo') { const [x, y, d] = cisla(arg); await mys('mouseWheel', x, y, { deltaX: 0, deltaY: d }); }
   else if (co === 'vyraz') console.log('  ' + arg.slice(0, 70) + ' =>', JSON.stringify(await vyraz(arg)));
   else if (co === 'snimky') console.log('  snímků za vteřinu:', await vyraz(`new Promise(r => { let n = 0; const t0 = performance.now(); (function t() { n++; performance.now() - t0 < ${+arg} ? requestAnimationFrame(t) : r((n * 1000 / (performance.now() - t0)).toFixed(1)); })(); })`));

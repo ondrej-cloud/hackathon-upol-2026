@@ -122,7 +122,13 @@ export function pripojDetail(kontejner, app) { … }     // podobně pripojRozpi
 - Knihovny kromě three.js 0.170 a esbuild.
 - Git. **Žádné commity, větve ani push; o to se stará dohled.**
 
-## 9. Tenhle počítač (Windows)
+## 9. Rozhodnutí uživatele (21. 11., 18:45)
+
+- **Vzhled důsledně podle Applu.** Hlavním podkladem jsou Human Interface Guidelines; místní zrcadlo je v `C:/Users/Honza/.claude/skills/apple-design/references/` (rozcestník `topic-index.md`). Když si nejsi jistý, jak má prvek vypadat nebo se chovat, přečti si tam příslušný článek a nehádej.
+- **Písmo je SF Pro.** Sada písem je v `css/00-zaklad.css`: na zařízeních Applu se bere ze systému, jinde nastoupí přibalený Inter (`appka/pisma/`). Jiná písma nepřidávej a nikde nenastavuj vlastní `font-family`.
+- **Telefon je plnohodnotný cíl.** V prezentaci bude QR kód a porota si aplikaci otevře v ruce. Každá část musí fungovat na šířce 390 px a dotykem: dotykové cíle aspoň 44 × 44 px, bezpečné okraje (`--okraj-dole`, `--okraj-nahore`), výška okna `100dvh`, nic nesmí záviset na najetí myší. Zkoušej volbou `--telefon` v `nastroje/prohlizec.mjs` (akce `tuk`, `tahprst`, `stah`).
+
+## 10. Tenhle počítač (Windows)
 
 - Python pouštěj jako `python -X utf8 …` (jinak spadne na české diakritice ve výpisu). `python3` tu není.
 - V Bash nástroji nepiš zpětná lomítka před proměnnou (`"$A\\$B"` se pokazí). Cesty piš s běžnými lomítky: `C:/Users/…`.
