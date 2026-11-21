@@ -12,7 +12,7 @@ Každý soubor má jednoho vlastníka. **Cizí soubory neměň.** Když v nich n
 
 | Soubor | Co to je | Vlastník |
 |---|---|---|
-| `KONTRAKT.md`, `build.mjs`, `package.json`, `src/stav.js`, `css/00-zaklad.css`, `nastroje/` | společný základ | dohled |
+| `KONTRAKT.md`, `PRIORITY.md`, `build.mjs`, `package.json`, `src/stav.js`, `css/00-zaklad.css`, `css/15-okno.css`, `nastroje/` | společný základ, rozměry kontejnerů, zkušební okno | dohled |
 | `../appka/index.html`, `src/main.js`, `src/mapa/**`, `src/cas.js`, `src/hledani.js`, `src/horni.js`, `css/20-*.css` | okno aplikace, 3D mapa, čas, hledání, horní lišta, najetí a klik | **mapa** |
 | `src/pravidla.js`, `src/model.js`, `src/format.js`, `src/export.js`, `kontrola.mjs`, `API.md` | výpočty bez obrazovky a kontrola správnosti | **model** |
 | `css/10-prvky.css`, `VZHLED.md` | společné prvky rozhraní a průvodce vzhledem | **vzhled** |
@@ -30,7 +30,7 @@ Spouští se ze složky `prezentace/deck/appka-src` (závislosti jsou nainstalov
 
 ```
 node build.mjs                     # celá aplikace -> ../appka/appka.js a ../appka/appka.css
-node build.mjs zkouska detail      # jen zkušební stránka části: zkousky/detail.js -> zkousky/_detail.js (+ zkousky/_appka.css)
+node build.mjs zkouska detail      # jen zkušební stránka části: zkousky/detail.js -> zkousky/_detail.js a zkousky/_detail.css (společný základ + styly té části)
 node kontrola.mjs                  # kontrola správnosti čísel (oddíl 9 zadání)
 node nastroje/prohlizec.mjs "file:///C:/Users/Honza/Desktop/hackathon-upol-2026/prezentace/deck/appka/index.html" --gpu --okno=1440x900 cekej:3000 foto:zkousky/foto/mapa.png
 ```
@@ -39,6 +39,8 @@ node nastroje/prohlizec.mjs "file:///C:/Users/Honza/Desktop/hackathon-upol-2026/
 - **Celou aplikaci (`node build.mjs`) sestavuje jen část mapa a dohled.** Ostatní části se vyvíjejí a zkoušejí na své zkušební stránce `zkousky/<část>.html` (načte data, `_appka.css` a `_<část>.js`) a do `src/main.js` je zapojí dohled.
 - Na každou obrazovku, kterou uděláš, se **podívej** (nástroj `prohlizec.mjs` fotí, snímky si otevři) v oknech 1440 × 900 a 1920 × 1080. Opravuj, dokud to nevypadá opravdu dobře. Pro WebGL a měření výkonu vždy `--gpu`.
 - Snímky a pomocné soubory dávej do `zkousky/foto/` (do repa nepatří).
+- Zkušební stránky čtyř částí (`zkousky/detail.html`, `rozpis.html`, `pohled-model.html`, `pohled-mesto.html` a jejich `.js`) jsou připravené. Okno kolem části staví `nastroje/zkouska.js`: stejný kontejner jako v hotové aplikaci, na telefonu list zdola, pod ním noční mapa z dat. Stav řídí adresa (`…/zkousky/detail.html#usek=3292&cas=19`), na telefonu `?zarazka=mala|stredni|velka`. Z nástroje: `"vyraz:__appka.app.nastav({ulice:'tovarni'})"`, `"vyraz:JSON.stringify(__appka.akce)"`.
+- Nástroj `prohlizec.mjs` pouští nejvýš dva prohlížeče naráz, další spuštění čeká ve frontě. Tisk: `--tisk --okno=794x1123`. Telefon: `--telefon` (390 × 844), na šířku `--telefon --okno=844x390`.
 
 ## 4. Stav aplikace: `src/stav.js`
 
@@ -137,3 +139,44 @@ export function pripojDetail(kontejner, app) { … }     // podobně pripojRozpi
 - V Bash nástroji nepiš zpětná lomítka před proměnnou (`"$A\\$B"` se pokazí). Cesty piš s běžnými lomítky: `C:/Users/…`.
 - Prohlížeč bez okna pouštěj jen přes `nastroje/prohlizec.mjs` a nenechávej ho běžet déle, než je nutné; počítač má 7,6 GB paměti a pracuje na něm víc agentů naráz.
 - Český komentář nahoře v každém souboru, české názvy v kódu jako ve zbytku repa.
+
+## 11. Šev mezi oknem a částí
+
+Okno aplikace (část mapa) vyrobí kontejner, dá mu polohu, velikost a vyjíždění. Část do něj jen kreslí. Rozměry kontejnerů jsou v `css/15-okno.css` (dohled) a platí pro hotovou aplikaci i pro zkušební stránky.
+
+| Kontejner | Počítač | Telefon (do 640 px) |
+|---|---|---|
+| `#ap-detail` | `.ap-panel.ap-vyjizdi-vpravo`, vpravo, 384 px (od 1800 px 400), od 72 px dolů | `.ok-obsah` uvnitř listu zdola `.ap-list`, pod řádkem času a hledáním |
+| `#ap-pohled-rozpis` | `.ap-panel.ap-plny.ap-vyjizdi-vlevo.ok-pohled`, vlevo, až 1000 px, nad lištou času | `.ok-obsah` v listu na velké zarážce |
+| `#ap-pohled-model`, `#ap-pohled-mesto` | `.ap-panel.ap-vyjizdi-vlevo.ok-pohled`, vlevo, až 620 px | `.ok-obsah` v listu na velké zarážce |
+
+Pravidla pro část:
+- Kontejner je vždy sloupec s danou šířkou i výškou. Kresli do něj `.ap-panel-hlava` (nadpis a vpravo kulatý křížek `.ap-ikona.ap-kulata`), `.ap-panel-telo` (jediné místo, které roluje) a případně `.ap-panel-pata`. Nic jiného přímo do kontejneru nedávej.
+- Polohu, šířku, výšku, pozadí ani vyjíždění kontejneru nenastavuj. Nespoléhej na konkrétní šířku: detail musí sedět v 320–400 px, pohledy v 340–1000 px. Jestli potřebuješ jiné rozložení v úzkém kontejneru, rozhodni se podle šířky kontejneru (`ResizeObserver` nebo `@container`), ne podle šířky okna.
+- Křížek v detailu dělá `nastav({ ulice: null, usek: -1 })`, v pohledu `nastav({ pohled: 'mapa' })`. Esc, zaměření po otevření, tažení listu prstem a zarážky řeší okno.
+- **Telefon, střední zarážka listu:** vidět je jen horních asi 300 px obsahu a nedá se rolovat. Do nich se musí vejít to hlavní (u detailu jméno, číslo se zdrojem, dva pruhy rozpisu a věta). Rolovat jde až na velké zarážce.
+- Na vrstvě rozhraní je od šířky 1800 px `zoom: 1.125` (projektor). Rozměry proto neměř v pixelech okna, ale ber je z rozložení (`getBoundingClientRect` vrací už zvětšené hodnoty; pro kreslení do plátna počítej s `devicePixelRatio` a skutečnou velikostí prvku).
+
+## 12. Co v modelu přibývá (druhé kolo, 21. 11. večer)
+
+Část model tohle právě doplňuje; přesné tvary budou v `API.md`. Části obrazovky na to stavějí, nic z toho si nepočítají samy.
+
+```js
+model.vyber(stav)   // co je vybrané, jednotně pro detail, mapu i odkazy; null = nic
+  // { ulice,        objekt, podle kterého se kreslí detail (celá ulice, nebo jeden úsek)
+  //   jeUsek,       true = detail jednoho úseku (odkaz #usek=3292, ulice beze jména)
+  //   celaUlice,    celá ulice, do které úsek patří (null u úseku beze jména)
+  //   useky,        indexy úseků ke zvýraznění na mapě
+  //   nadpis, popis,   jméno a řádek pod ním ('úsek u senzoru · sběrná · 2 pruhy · celá ulice 1,7 km')
+  //   poznamka,     null | věta pod velké číslo ('Ulici měří dva senzory: … Rozpis celé ulice je podle rušnějšího.')
+  //   dalnice }     null | 'Dálnici spravuje ŘSD, ne město. Rozpis pro ni nedáváme.' (pak se neukazuje rozpis ani energie)
+model.proc(ulice, cas, den, zapas)   // proč je teď takový výkon: { text, kapacita } dva hotové řádky s dosazenými čísly
+model.texty                          // hotové poctivé věty: { plan, nebere: [...], pasport, … }
+model.hledejVse(text, n)             // ulice i místa: [{ typ: 'ulice' | 'misto', jmeno, vedlejsi, ulice | null, x, y }]
+model.pocty                          // { jmen, ulic, dalnic, … } a texty k nim; počet ulic nikde nepiš napevno
+```
+
+- **Odkaz na úsek.** `stav.ulice === null` a `stav.usek >= 0` znamená „vybraný úsek“ (takhle míří QR z prezentace: `#usek=3292&cas=19`). Detail i mapa berou výběr z `model.vyber(stav)`.
+- **Dálnice** (třída 6) nesvítí a nepočítají se do souhrnů, tabulky ani stažení; v detailu mají jen větu, komu patří.
+- Rozpis se nikdy nenazývá „spolehlivý“; správně je „rozpis vychází stejně v celém pásmu odhadu“.
+

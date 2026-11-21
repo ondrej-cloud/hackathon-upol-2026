@@ -1,0 +1,36 @@
+/* Okno aplikace: kde leží kontejnery částí (detail, pohledy) a jak se jejich obsah chová v listu zdola na telefonu. Vlastník: dohled.
+   Šev mezi oknem a částí (KONTRAKT.md, oddíl 11): okno vyrobí kontejner, dá mu polohu, velikost a vyjíždění; část do něj jen kreslí
+   .ap-panel-hlava, .ap-panel-telo (roluje) a případně .ap-panel-pata. Kontejner je vždy sloupec (flex) s danou šířkou i výškou.
+   Část polohu ani velikost kontejneru nikdy nenastavuje a nespoléhá na konkrétní šířku: detail 320–400 px, pohledy 340–1000 px. */
+:root {
+  --ok-nahore: 72px;            /* pod horní lištou (název, hledání, režim) */
+  --ok-pohled-nahore: 116px;    /* pod přepínačem pohledů */
+  --ok-cas: 72px;               /* výška lišty času dole */
+  --ok-detail: 384px;           /* šířka detailu ulice */
+}
+
+/* vrstva rozhraní nad mapou: sama klik nepohltí, její děti ano; na velké obrazovce (projektor) je všechno o osminu větší */
+.ok-vrstva { position: absolute; inset: 0; pointer-events: none; }
+.ok-vrstva > * { pointer-events: auto; }
+@media (min-width: 1800px) and (min-height: 900px) { .ok-vrstva { zoom: 1.125; } }
+
+/* počítač a tablet: detail vpravo přes celou výšku, pohledy vlevo nad lištou času */
+@media (min-width: 641px) {
+  #ap-detail { position: absolute; z-index: 20; right: var(--okraj); top: var(--ok-nahore); bottom: var(--okraj); width: var(--ok-detail); }
+  .ok-pohled { position: absolute; z-index: 19; left: var(--okraj); top: var(--ok-pohled-nahore); bottom: calc(var(--okraj) + var(--ok-cas) + 12px); }
+  #ap-pohled-rozpis { width: min(1000px, calc(100% - 2 * var(--okraj) - var(--ok-detail) - 12px)); }
+  #ap-pohled-model, #ap-pohled-mesto { width: min(620px, calc(100% - 2 * var(--okraj) - var(--ok-detail) - 12px)); }
+}
+/* úzký tablet na výšku: pohled smí přes celou šířku, detail ho překryje */
+@media (min-width: 641px) and (max-width: 1100px) {
+  #ap-pohled-rozpis, #ap-pohled-model, #ap-pohled-mesto { width: min(620px, calc(100% - 2 * var(--okraj))); }
+}
+
+/* telefon: kontejner je uvnitř listu zdola (.ap-list) pod úchytem; výšku mu dává list, roluje jen tělo a jen na velké zarážce */
+@media (max-width: 640px) {
+  .ok-obsah { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+  .ok-obsah[hidden] { display: none; }
+  .ok-obsah > .ap-panel-telo { overflow-y: hidden; }
+  .ap-list[data-zarazka="velka"] .ok-obsah > .ap-panel-telo { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .ok-obsah > .ap-panel-pata { padding-bottom: 12px; }
+}

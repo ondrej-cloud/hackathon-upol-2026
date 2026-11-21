@@ -1,0 +1,482 @@
+<!doctype html>
+<!-- Zkušební stránka části „vzhled“: všechny prvky ap-… z css/10-prvky.css nad falešnou noční mapou.
+     #aplikace (výchozí) = rozložení aplikace (na úzké obrazovce telefon s listem zdola; ?zarazka=mala|stredni|velka),
+     #katalog = všechny prvky a jejich varianty vedle sebe. Třídy zk- patří jen téhle stránce. Čísla 17. listopadu jsou z dat
+     (KONTRAKT, oddíl 9 zadání); ostatní hodnoty jsou jen ukázka. Inter se tu načítá z ../../appka/pisma, jako v sestavené aplikaci. -->
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prvky · Světlo na míru</title>
+<link rel="stylesheet" href="../css/00-zaklad.css">
+<link rel="stylesheet" href="../css/10-prvky.css">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../../appka/pisma/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../../appka/pisma/inter-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+  /* falešná mapa: ulice jako čáry světla */
+  .zk-mapa { position: fixed; inset: 0; }
+  .zk-mapa svg { display: block; width: 100%; height: 100%; }
+  .zk-mapa .zar { fill: none; stroke-linecap: round; filter: url(#rozmaz); }
+  .zk-mapa .cara { fill: none; stroke-linecap: round; }
+  .zk-mapa .t { stroke: var(--svetlo); } .zk-mapa .s { stroke: var(--plan); } .zk-mapa .j { stroke: var(--svetlo-jadro); }
+
+  /* rozložení aplikace na počítači */
+  .zk-app { position: fixed; inset: 0; pointer-events: none; }
+  .zk-app > * { pointer-events: auto; }
+  .zk-znacka { position: absolute; left: var(--okraj); top: 26px; margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+  .zk-hledani { position: absolute; left: 160px; top: 20px; width: 300px; }
+  .zk-vysledky { position: absolute; z-index: 5; left: 160px; top: 62px; width: 300px; }
+  .zk-rezim { position: absolute; right: var(--okraj); top: 20px; display: grid; justify-items: end; gap: 7px; }
+  .zk-rezim .ap-prepinac { width: 440px; }
+  .zk-pohledy { position: absolute; left: var(--okraj); top: 72px; width: 300px; }
+  .zk-prouzek { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); width: 380px; }
+  .zk-vrstvy { position: absolute; left: var(--okraj); bottom: 116px; width: 230px; padding: 12px 16px 10px; }
+  .zk-detail { position: absolute; right: var(--okraj); top: 96px; bottom: var(--okraj); width: 384px; }
+  .zk-cas { position: absolute; left: var(--okraj); right: calc(var(--okraj) + 384px + 12px); bottom: var(--okraj); flex-direction: row; align-items: center; gap: 18px; padding: 14px 20px 14px 16px; }
+  .zk-cas-cislo { flex: none; }
+  .zk-cas-cislo .ap-popisek { white-space: nowrap; }
+  .zk-cas-cislo .ap-cislo { line-height: 1.05; }
+  .zk-osa { flex: 1; min-width: 0; }
+  .zk-osa-popisky { display: flex; justify-content: space-between; margin-top: 2px; padding: 0 2px; font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
+  .zk-sloupek { position: absolute; right: calc(var(--okraj) + 384px + 12px); bottom: 128px; }
+  .zk-zdroj { position: absolute; right: calc(var(--okraj) + 384px + 14px); bottom: 104px; margin: 0; font-size: 11px; color: var(--text3); }
+  .zk-pruh { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; margin: 10px 0; }
+  .zk-pruh-osa { display: grid; grid-template-columns: 96px 1fr; gap: 12px; margin-top: -4px; }
+  .zk-pruh-osa > span:last-child { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
+  .zk-veta { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
+  .zk-dve { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .zk-zdroj-cisla { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .zk-list { display: none; }
+  .zk-telefon-rezim { display: none; }
+
+  /* telefon: mapa, režim nahoře, všechno ostatní v listu zdola */
+  @media (max-width: 640px) {
+    .zk-znacka, .zk-hledani, .zk-vysledky, .zk-pohledy, .zk-prouzek, .zk-vrstvy, .zk-detail, .zk-cas, .zk-zdroj, .zk-rezim { display: none; }
+    .zk-telefon-rezim { display: grid; position: absolute; left: 12px; right: 12px; top: calc(var(--okraj-nahore) + 10px); gap: 6px; justify-items: center; }
+    .zk-telefon-rezim .ap-prepinac { width: 100%; }
+    .zk-sloupek { right: 12px; bottom: auto; top: calc(var(--okraj-nahore) + 108px); }
+    .zk-list { display: flex; }
+    .zk-list-cas { display: flex; align-items: center; gap: 14px; padding: 0 16px 12px; }
+    .zk-list-cas .ap-cislo { width: 92px; flex: none; }
+    .zk-list .ap-hledani { margin: 0 16px 14px; }
+  }
+
+  /* katalog */
+  .zk-katalog { display: none; position: fixed; inset: 0; overflow: auto; padding: 20px; }
+  :target.zk-katalog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 16px; align-content: start; }
+  :target.zk-katalog ~ .zk-app { display: none; }
+  .zk-katalog .ap-panel { padding: 16px 18px 18px; }
+  .zk-katalog .ap-panel > * + * { margin-top: 14px; }
+  .zk-katalog .ap-panel > .ap-sekce-nadpis { margin-bottom: -4px; }
+  .zk-katalog .ap-panel > .ap-sekce-nadpis + * { margin-top: 12px; }
+  .zk-katalog .ap-panel > .ap-sekce-nadpis:not(:first-child) { margin-top: 22px; }
+  .zk-radka { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .zk-tabulka { margin: 14px -18px 0; max-height: 252px; overflow: auto; }
+  .zk-bublina-misto { position: relative; height: 96px; }
+  .zk-bublina-misto .ap-bublina { --x: 50%; --y: 88px; }
+  @media (max-width: 640px) { :target.zk-katalog { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="zk-mapa" aria-hidden="true"><svg id="mapa" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs><filter id="rozmaz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g id="ulice"></g>
+</svg></div>
+
+<!-- ====================== katalog ====================== -->
+<main class="zk-katalog" id="katalog">
+  <section class="ap-panel">
+    <h2 class="ap-sekce-nadpis">Tlačítka</h2>
+    <div class="zk-radka">
+      <button class="ap-tlacitko ap-hlavni"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>Stáhnout CSV</button>
+      <button class="ap-tlacitko">Dnes večer</button>
+      <button class="ap-tlacitko ap-tiche">Kopírovat odkaz</button>
+    </div>
+    <div class="zk-radka">
+      <button class="ap-tlacitko ap-male">Vrátit</button>
+      <button class="ap-tlacitko" aria-pressed="true">Ukázka</button>
+      <button class="ap-tlacitko" disabled>Nedostupné</button>
+    </div>
+    <div class="zk-radka">
+      <button class="ap-ikona" aria-label="Vytisknout"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
+      <button class="ap-ikona ap-kulata" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      <button class="ap-ikona ap-plovouci" aria-label="Vrstvy"><svg viewBox="0 0 24 24"><path d="M12 4l8 4.5-8 4.5-8-4.5z"/><path d="M4 13l8 4.5 8-4.5"/></svg></button>
+      <button class="ap-ikona ap-velka" aria-label="Přehrát"><svg viewBox="0 0 24 24"><path class="ap-plna" d="M8 5.6v12.8a.9.9 0 0 0 1.37.77l10.2-6.4a.9.9 0 0 0 0-1.54L9.37 4.83A.9.9 0 0 0 8 5.6z"/></svg></button>
+      <button class="ap-ikona ap-velka" aria-label="Zastavit"><svg viewBox="0 0 24 24"><rect class="ap-plna" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect class="ap-plna" x="13.5" y="5" width="4" height="14" rx="1.2"/></svg></button>
+      <span class="ap-klavesa">/</span><span class="ap-klavesa">Esc</span><span class="ap-klavesa">mezerník</span>
+    </div>
+    <h2 class="ap-sekce-nadpis">Přepínač</h2>
+    <div class="ap-prepinac" role="group" aria-label="Pohled" data-prepinac style="width:100%">
+      <button aria-pressed="true">Mapa</button><button aria-pressed="false">Rozpis</button><button aria-pressed="false">Model</button><button aria-pressed="false">Město</button>
+    </div>
+    <div class="ap-prepinac" role="group" aria-label="Režim" data-prepinac>
+      <button aria-pressed="false">Naplno</button>
+      <button aria-pressed="true" data-svetlo="studene">Plán</button>
+      <button aria-pressed="false" data-svetlo="teple">Provoz</button>
+      <button aria-pressed="false">Rozdíl</button>
+    </div>
+    <div class="zk-radka">
+      <div class="ap-prepinac ap-maly" role="group" aria-label="Rychlost" data-prepinac>
+        <button aria-pressed="true">1×</button><button aria-pressed="false">2×</button><button aria-pressed="false">4×</button>
+      </div>
+      <div class="ap-prepinac ap-maly" role="group" aria-label="Druh dne" data-prepinac>
+        <button aria-pressed="false">Pracovní</button><button aria-pressed="true">Víkend</button><button aria-pressed="false">Zápas</button>
+      </div>
+    </div>
+    <h2 class="ap-sekce-nadpis">Vypínač a posuvník</h2>
+    <label class="ap-zaskrtni"><span>Vícepruhové podle normy</span><input type="checkbox" class="ap-spinac" role="switch" checked></label>
+    <label class="ap-zaskrtni"><span>Kalendář akcí</span><input type="checkbox" class="ap-spinac" role="switch"></label>
+    <div>
+      <div class="ap-radek"><span>Kapacita na pruh</span><span><b data-hodnota-text>900</b>&nbsp;aut/h</span></div>
+      <input type="range" class="ap-posuvnik" min="600" max="1800" step="50" value="900" aria-label="Kapacita na pruh" data-posuvnik>
+    </div>
+  </section>
+
+  <section class="ap-panel">
+    <h2 class="ap-sekce-nadpis">Hledání</h2>
+    <label class="ap-hledani">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input class="ap-pole" type="search" placeholder="Hledat ulici" aria-label="Hledat ulici">
+      <span class="ap-klavesa">/</span>
+    </label>
+    <label class="ap-hledani">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input class="ap-pole" type="search" value="tř" aria-label="Hledat ulici">
+      <button class="ap-ikona ap-male" aria-label="Smazat"><svg viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8"/></svg></button>
+    </label>
+    <ul class="ap-seznam" role="listbox" aria-label="Výsledky" style="margin-left:-4px;margin-right:-4px;padding:0">
+      <li role="option" aria-selected="true"><span><mark>Tř</mark>. 17. listopadu</span><span class="ap-seznam-vedlejsi">hlavní</span></li>
+      <li role="option"><span><mark>Tř</mark>ída Svornosti</span><span class="ap-seznam-vedlejsi">hlavní</span></li>
+      <li role="option"><span><mark>Tř</mark>ída Kosmonautů</span><span class="ap-seznam-vedlejsi">sběrná</span></li>
+      <li role="option"><span>Pe<mark>tř</mark>kova</span><span class="ap-seznam-vedlejsi">místní</span></li>
+    </ul>
+    <ul class="ap-seznam" style="padding:0"><li class="ap-seznam-prazdny" style="cursor:default">Žádná ulice se nejmenuje „xyz“.</li></ul>
+    <input class="ap-pole ap-male" placeholder="Malé pole" aria-label="Malé pole">
+    <h2 class="ap-sekce-nadpis">Vrstvy</h2>
+    <div>
+      <label class="ap-zaskrtni"><input type="checkbox" checked><span>Senzory</span><small>121</small></label>
+      <label class="ap-zaskrtni"><input type="checkbox"><span>Plánované senzory</span><small>103</small></label>
+      <label class="ap-zaskrtni"><input type="checkbox"><span>Jistota</span></label>
+      <label class="ap-zaskrtni"><input type="checkbox" checked><span>Budovy</span></label>
+    </div>
+    <h2 class="ap-sekce-nadpis">Legenda</h2>
+    <div class="zk-radka" style="gap:16px;font-size:12px;color:var(--text2)">
+      <span class="ap-teple"><span class="ap-cara"></span>&ensp;<span style="color:var(--text2)">měřeno</span></span>
+      <span class="ap-teple"><span class="ap-cara ap-prerusovana"></span>&ensp;<span style="color:var(--text2)">odhad</span></span>
+      <span class="ap-studene"><span class="ap-tecka"></span>&ensp;<span style="color:var(--text2)">senzor</span></span>
+    </div>
+  </section>
+
+  <section class="ap-panel">
+    <h2 class="ap-sekce-nadpis">Text a čísla</h2>
+    <div>
+      <h3 class="ap-nadpis ap-velky">Tř. 17. listopadu</h3>
+      <p class="ap-podnadpis">hlavní · 4 pruhy · 1,2 km</p>
+    </div>
+    <h3 class="ap-nadpis">Rozpis pro lampy</h3>
+    <div>
+      <p class="ap-cislo">13&nbsp;200<span class="ap-jednotka">aut/den</span></p>
+      <p class="ap-popisek">měřeno městským senzorem</p>
+    </div>
+    <div>
+      <p class="ap-cislo ap-stredni ap-odhad">asi 4&nbsp;200</p>
+      <p class="ap-popisek">odhad modelu · nejspíš 2&nbsp;300–6&nbsp;300</p>
+    </div>
+    <div class="zk-dve">
+      <div><p class="ap-cislo ap-maly ap-studene">−24,0&nbsp;%</p><p class="ap-popisek">plán města</p></div>
+      <div><p class="ap-cislo ap-maly ap-jadro">−39,4&nbsp;%</p><p class="ap-popisek">podle provozu</p></div>
+    </div>
+    <ul class="ap-skupina">
+      <li class="ap-radek"><span>16:15</span><span>rozsvítit 100&nbsp;%</span></li>
+      <li class="ap-radek"><span>19:00</span><span class="ap-teple">→ 75&nbsp;%</span></li>
+      <li class="ap-radek"><span>22:00</span><span class="ap-teple">→ 50&nbsp;%</span></li>
+    </ul>
+    <div>
+      <div class="zk-pruh" style="grid-template-columns:84px 1fr"><span class="ap-popisek">plán města</span><div class="ap-rozpis-pruh ap-studene" data-rozpis="plan"></div></div>
+      <div class="zk-pruh" style="grid-template-columns:84px 1fr"><span class="ap-popisek">podle provozu</span><div class="ap-rozpis-pruh" data-rozpis="provoz"></div></div>
+    </div>
+    <p style="margin:0;font-size:13px"><span class="ap-teple">teplá</span> · <span class="ap-jadro">jádro</span> · <span class="ap-studene">studená</span> · <span class="ap-tlumene">tlumená</span> · <span class="ap-ctecka">jen pro čtečku</span><span class="ap-cisla">1 111 · 8 888</span></p>
+  </section>
+
+  <section class="ap-panel">
+    <h2 class="ap-sekce-nadpis">Tabulka</h2>
+    <div class="zk-tabulka">
+      <table class="ap-tabulka">
+        <thead><tr>
+          <th aria-sort="none"><button>Ulice</button></th>
+          <th class="ap-c" aria-sort="descending"><button>Aut za den</button></th>
+          <th aria-sort="none"><button>Rozpis</button></th>
+        </tr></thead>
+        <tbody>
+          <tr aria-selected="true"><td>Tř. 17. listopadu</td><td class="ap-c">13&nbsp;200</td><td><div class="ap-rozpis-pruh" data-rozpis="provoz" style="width:96px;height:8px"></div></td></tr>
+          <tr><td>Třída Svornosti</td><td class="ap-c">12&nbsp;400</td><td><div class="ap-rozpis-pruh" data-rozpis="plan2" style="width:96px;height:8px"></div></td></tr>
+          <tr><td>Hodolanská</td><td class="ap-c ap-odhad">asi 9&nbsp;800</td><td><div class="ap-rozpis-pruh" data-rozpis="provoz" style="width:96px;height:8px"></div></td></tr>
+          <tr><td>Wolkerova</td><td class="ap-c">6&nbsp;300</td><td><div class="ap-rozpis-pruh" data-rozpis="stred" style="width:96px;height:8px"></div></td></tr>
+          <tr><td>Dobrovského</td><td class="ap-c ap-odhad">asi 2&nbsp;100</td><td><div class="ap-rozpis-pruh" data-rozpis="naplno" style="width:96px;height:8px"></div></td></tr>
+          <tr><td>Na Vozovce</td><td class="ap-c ap-odhad">asi 840</td><td><div class="ap-rozpis-pruh" data-rozpis="naplno" style="width:96px;height:8px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ap-prouzek" role="status">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.2v.1"/></svg>
+      <span>Vlastní nastavení, čísla se liší od prezentace.</span>
+      <button class="ap-tlacitko ap-male ap-tiche">Vrátit</button>
+    </div>
+    <details class="ap-rozklik" open><summary>Odkud je číslo</summary><p>Měřeno městským senzorem na téže ulici do 300&nbsp;m, typický pracovní den.</p></details>
+    <details class="ap-rozklik"><summary>Jak moc si jsme jistí</summary><p>Rozpis vyjde stejně pro dolní i horní okraj pásma.</p></details>
+    <div class="zk-bublina-misto">
+      <div class="ap-bublina je-videt"><p class="ap-bublina-nadpis">Tř. 17. listopadu</p><div class="ap-radek"><span>aut za den</span><span>13&nbsp;200</span></div><div class="ap-radek"><span>lampy teď</span><span class="ap-teple">75&nbsp;%</span></div></div>
+    </div>
+    <div class="ap-prazdne" style="padding:8px 0 0">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+      <strong>Vyberte ulici</strong><span>Klikněte na mapu nebo hledejte jménem.</span>
+    </div>
+    <div style="display:grid;gap:8px"><span class="ap-kostra" style="width:60%;height:22px"></span><span class="ap-kostra" style="width:90%"></span><span class="ap-kostra" style="width:75%"></span></div>
+  </section>
+</main>
+
+<!-- ====================== aplikace ====================== -->
+<div class="zk-app" id="aplikace">
+  <p class="zk-znacka">Světlo na míru</p>
+  <label class="ap-hledani ap-plovouci zk-hledani">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input class="ap-pole" type="search" placeholder="Hledat ulici" aria-label="Hledat ulici" value="hodol">
+    <span class="ap-klavesa">/</span>
+  </label>
+  <div class="ap-panel zk-vysledky">
+    <ul class="ap-seznam" role="listbox" aria-label="Výsledky hledání">
+      <li role="option" aria-selected="true"><span><mark>Hodol</mark>anská</span><span class="ap-seznam-vedlejsi">hlavní</span></li>
+      <li role="option"><span>Za <mark>Hodol</mark>anskou</span><span class="ap-seznam-vedlejsi">místní</span></li>
+      <li role="option"><span><mark>Hodol</mark>anský hřbitov</span><span class="ap-seznam-vedlejsi">místní</span></li>
+    </ul>
+  </div>
+
+  <div class="zk-rezim">
+    <div class="ap-prepinac ap-plovouci" role="group" aria-label="Režim mapy" data-prepinac>
+      <button aria-pressed="false">Naplno</button>
+      <button aria-pressed="false" data-svetlo="studene">Plán města</button>
+      <button aria-pressed="true" data-svetlo="teple">Podle provozu</button>
+      <button aria-pressed="false">Rozdíl</button>
+    </div>
+  </div>
+  <div class="zk-pohledy">
+    <div class="ap-prepinac ap-plovouci" role="group" aria-label="Pohled" data-prepinac style="width:100%">
+      <button aria-pressed="true">Mapa</button><button aria-pressed="false">Rozpis</button><button aria-pressed="false">Model</button><button aria-pressed="false">Město</button>
+    </div>
+  </div>
+  <p class="zk-zdroj">mapa © přispěvatelé OpenStreetMap</p>
+
+  <div class="ap-panel zk-vrstvy">
+    <h2 class="ap-sekce-nadpis" style="margin-bottom:4px">Vrstvy</h2>
+    <label class="ap-zaskrtni"><input type="checkbox" checked><span>Senzory</span><small>121</small></label>
+    <label class="ap-zaskrtni"><input type="checkbox"><span>Plánované senzory</span><small>103</small></label>
+    <label class="ap-zaskrtni"><input type="checkbox"><span>Jistota</span></label>
+    <label class="ap-zaskrtni"><input type="checkbox" checked><span>Budovy</span></label>
+  </div>
+
+  <div class="ap-sloupek zk-sloupek">
+    <button class="ap-ikona" aria-label="Přiblížit"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button class="ap-ikona" aria-label="Oddálit"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="ap-ikona" aria-label="Celé město"><svg viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15"/></svg></button>
+  </div>
+
+  <div class="ap-bublina je-videt" id="bublina" style="--x:610px;--y:420px">
+    <p class="ap-bublina-nadpis">Hodolanská</p>
+    <div class="ap-radek"><span>aut za den</span><span class="ap-odhad">asi 9&nbsp;800</span></div>
+    <div class="ap-radek"><span>lampy teď</span><span class="ap-teple">75&nbsp;%</span></div>
+  </div>
+
+  <aside class="ap-panel ap-vyjizdi-vpravo je-otevreny zk-detail" aria-label="Detail ulice" id="detail">
+    <div class="ap-panel-hlava">
+      <div>
+        <h2 class="ap-nadpis ap-velky">Tř. 17. listopadu</h2>
+        <p class="ap-podnadpis">hlavní · 4 pruhy · 1,2 km</p>
+      </div>
+      <button class="ap-ikona ap-kulata" aria-label="Zavřít detail" data-zavrit><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
+    <div class="ap-panel-telo">
+      <section class="ap-sekce">
+        <p class="ap-cislo">13&nbsp;200</p>
+        <p class="ap-podnadpis" style="margin-top:6px;color:var(--text2)">aut za pracovní den</p>
+        <p class="ap-popisek zk-zdroj-cisla"><span class="ap-cara ap-teple"></span>měřeno městským senzorem</p>
+      </section>
+      <section class="ap-sekce">
+        <h3 class="ap-sekce-nadpis">Rozpis lamp</h3>
+        <div class="zk-pruh"><span class="ap-popisek">plán města</span><div class="ap-rozpis-pruh ap-studene" data-rozpis="plan"></div></div>
+        <div class="zk-pruh"><span class="ap-popisek">podle provozu</span><div class="ap-rozpis-pruh" data-rozpis="provoz"></div></div>
+        <div class="zk-pruh-osa"><span></span><span><span>12:00</span><span>18:00</span><span>0:00</span><span>6:00</span><span>12:00</span></span></div>
+        <p class="zk-veta">Podle provozu ubírá už v&nbsp;19:00, plán města až ve&nbsp;22:00.</p>
+      </section>
+      <section class="ap-sekce">
+        <h3 class="ap-sekce-nadpis">Časy přepnutí</h3>
+        <ul class="ap-skupina">
+          <li class="ap-radek"><span>16:15</span><span>rozsvítit 100&nbsp;%</span></li>
+          <li class="ap-radek"><span>19:00</span><span>75&nbsp;%</span></li>
+          <li class="ap-radek"><span>22:00</span><span>50&nbsp;%</span></li>
+          <li class="ap-radek"><span>5:00</span><span>75&nbsp;%</span></li>
+          <li class="ap-radek"><span>7:00</span><span>100&nbsp;%</span></li>
+          <li class="ap-radek"><span>7:15</span><span>zhasnout</span></li>
+        </ul>
+      </section>
+      <section class="ap-sekce">
+        <h3 class="ap-sekce-nadpis">Energie za rok</h3>
+        <div class="zk-dve">
+          <div><p class="ap-cislo ap-maly ap-studene">−24,0&nbsp;%</p><p class="ap-popisek">plán města</p></div>
+          <div><p class="ap-cislo ap-maly ap-jadro">−39,4&nbsp;%</p><p class="ap-popisek">podle provozu</p></div>
+        </div>
+        <p class="ap-popisek" style="margin-top:10px">proti svícení naplno, 4&nbsp;164 hodin za rok</p>
+      </section>
+      <details class="ap-rozklik"><summary>Jak to počítáme</summary><p>Intenzita v hodině = auta ÷ kapacita (900 aut/h na pruh). Nad 45&nbsp;% vysoká, pod 15&nbsp;% nízká.</p></details>
+    </div>
+    <div class="ap-panel-pata">
+      <button class="ap-tlacitko ap-tiche"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Odkaz</button>
+      <span style="flex:1"></span>
+      <button class="ap-ikona" aria-label="Vytisknout"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
+      <button class="ap-tlacitko"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>Rozpis CSV</button>
+    </div>
+  </aside>
+
+  <div class="ap-panel zk-cas">
+    <button class="ap-ikona ap-velka" aria-label="Přehrát noc"><svg viewBox="0 0 24 24"><path class="ap-plna" d="M8 5.6v12.8a.9.9 0 0 0 1.37.77l10.2-6.4a.9.9 0 0 0 0-1.54L9.37 4.83A.9.9 0 0 0 8 5.6z"/></svg></button>
+    <div class="zk-cas-cislo"><p class="ap-cislo ap-stredni">21:30</p><p class="ap-popisek">lampy svítí 16:15–7:15</p></div>
+    <div class="zk-osa">
+      <input type="range" class="ap-posuvnik" min="15" max="33" step="0.25" value="21.5" aria-label="Čas noci" data-posuvnik>
+      <div class="zk-osa-popisky"><span>15:00</span><span>18:00</span><span>21:00</span><span>0:00</span><span>3:00</span><span>6:00</span><span>9:00</span></div>
+    </div>
+    <div class="ap-prepinac ap-maly" role="group" aria-label="Druh dne" data-prepinac>
+      <button aria-pressed="true">Pracovní</button><button aria-pressed="false">Víkend</button><button aria-pressed="false">Zápas</button>
+    </div>
+  </div>
+
+  <!-- telefon -->
+  <div class="zk-telefon-rezim">
+    <div class="ap-prepinac ap-plovouci" role="group" aria-label="Režim mapy" data-prepinac>
+      <button aria-pressed="false">Naplno</button><button aria-pressed="false" data-svetlo="studene">Plán</button>
+      <button aria-pressed="true" data-svetlo="teple">Provoz</button><button aria-pressed="false">Rozdíl</button>
+    </div>
+  </div>
+  <section class="ap-list je-otevreny zk-list" data-zarazka="stredni" aria-label="Čas a detail ulice" id="list">
+    <button class="ap-uchop" aria-label="Zvětšit nebo zmenšit list" data-uchop></button>
+    <div class="zk-list-cas">
+      <button class="ap-ikona ap-velka" aria-label="Přehrát noc"><svg viewBox="0 0 24 24"><path class="ap-plna" d="M8 5.6v12.8a.9.9 0 0 0 1.37.77l10.2-6.4a.9.9 0 0 0 0-1.54L9.37 4.83A.9.9 0 0 0 8 5.6z"/></svg></button>
+      <p class="ap-cislo ap-stredni">21:30</p>
+      <input type="range" class="ap-posuvnik" min="15" max="33" step="0.25" value="21.5" aria-label="Čas noci" data-posuvnik>
+    </div>
+    <label class="ap-hledani">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input class="ap-pole" type="search" placeholder="Hledat ulici" aria-label="Hledat ulici">
+    </label>
+    <div class="ap-panel-hlava" style="padding-top:2px">
+      <div>
+        <h2 class="ap-nadpis ap-velky">Tř. 17. listopadu</h2>
+        <p class="ap-podnadpis">hlavní · 4 pruhy · 1,2 km</p>
+      </div>
+      <button class="ap-ikona ap-kulata" aria-label="Zavřít detail"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
+    <div class="ap-panel-telo">
+      <section class="ap-sekce">
+        <p class="ap-cislo">13&nbsp;200</p>
+        <p class="ap-podnadpis" style="margin-top:6px;color:var(--text2)">aut za pracovní den</p>
+        <p class="ap-popisek zk-zdroj-cisla"><span class="ap-cara ap-teple"></span>měřeno městským senzorem</p>
+      </section>
+      <section class="ap-sekce">
+        <h3 class="ap-sekce-nadpis">Rozpis lamp</h3>
+        <div class="zk-pruh"><span class="ap-popisek">plán města</span><div class="ap-rozpis-pruh ap-studene" data-rozpis="plan"></div></div>
+        <div class="zk-pruh"><span class="ap-popisek">podle provozu</span><div class="ap-rozpis-pruh" data-rozpis="provoz"></div></div>
+        <p class="zk-veta">Podle provozu ubírá už v&nbsp;19:00, plán města až ve&nbsp;22:00.</p>
+      </section>
+      <section class="ap-sekce">
+        <h3 class="ap-sekce-nadpis">Časy přepnutí</h3>
+        <ul class="ap-skupina">
+          <li class="ap-radek"><span>16:15</span><span>rozsvítit 100&nbsp;%</span></li>
+          <li class="ap-radek"><span>19:00</span><span>75&nbsp;%</span></li>
+          <li class="ap-radek"><span>22:00</span><span>50&nbsp;%</span></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</div>
+
+<script>
+// Zkušební stránka: falešná mapa, rozpisy v pruzích, přepínače, posuvníky, úchyt listu, bublina za myší.
+(function () {
+  // mapa: pravidelná síť s pár hlavními třídami, jas podle „výkonu“
+  var g = document.getElementById('ulice'), ns = 'http://www.w3.org/2000/svg', seme = 7;
+  function nahoda() { seme = (seme * 16807) % 2147483647; return (seme - 1) / 2147483646; }
+  function cara(body, trida, sirka, jas) {
+    var d = 'M' + body.map(function (b) { return b[0].toFixed(1) + ' ' + b[1].toFixed(1); }).join(' L');
+    [['zar', sirka * 3.2, jas * 0.55], ['cara', sirka, jas]].forEach(function (v) {
+      var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('class', v[0] + ' ' + trida);
+      p.setAttribute('stroke-width', v[1]); p.setAttribute('opacity', v[2]); g.appendChild(p);
+    });
+  }
+  for (var i = 0; i < 140; i++) {
+    var x = nahoda() * 1600, y = nahoda() * 1000, uhel = nahoda() * Math.PI, delka = 60 + nahoda() * 220, body = [[x, y]];
+    for (var k = 0; k < 3; k++) { uhel += (nahoda() - 0.5) * 0.5; x += Math.cos(uhel) * delka / 3; y += Math.sin(uhel) * delka / 3; body.push([x, y]); }
+    var jas = [0.25, 0.5, 1][Math.floor(nahoda() * 3)];
+    cara(body, nahoda() < 0.12 ? 's' : 't', 0.8 + nahoda() * 1.2, jas * 0.8);
+  }
+  cara([[-50, 620], [300, 560], [620, 430], [900, 380], [1250, 300], [1700, 260]], 'j', 3.2, 1);
+  cara([[420, -40], [520, 260], [610, 430], [700, 700], [760, 1040]], 't', 2.6, 0.75);
+  cara([[980, -40], [1000, 300], [1060, 640], [1120, 1040]], 's', 2.2, 0.6);
+
+  // pruhy noci: 24 hodin od 12:00; hodnoty pro 17. listopadu (pracovní den)
+  var R = {
+    provoz: [0,0,0,0,0.75,1,1,0.75,0.75,0.75,0.5,0.5, 0.5,0.5,0.5,0.5,0.5,0.75,0.75,0.25,0,0,0,0],
+    plan:   [0,0,0,0,0.75,1,1,1,1,1,0.75,0.75, 0.5,0.5,0.5,0.5,0.75,1,1,0.25,0,0,0,0],
+    plan2:  [0,0,0,0,0.75,1,1,1,1,1,1,0.75, 0.75,0.75,0.75,0.75,0.75,1,1,0.25,0,0,0,0],
+    stred:  [0,0,0,0,0.75,1,1,1,1,0.75,0.75,0.75, 0.75,0.75,0.75,0.75,0.75,0.75,1,0.25,0,0,0,0],
+    naplno: [0,0,0,0,0.75,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,0.25,0,0,0,0]
+  };
+  document.querySelectorAll('[data-rozpis]').forEach(function (el) {
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'rozpis výkonu lamp po hodinách');
+    el.innerHTML = R[el.dataset.rozpis].map(function (v) { return '<i style="--v:' + v + '"></i>'; }).join('');
+  });
+
+  // přepínače: jeden vybraný
+  document.querySelectorAll('[data-prepinac]').forEach(function (p) {
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      p.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  // posuvníky: vyplněná část
+  document.querySelectorAll('[data-posuvnik]').forEach(function (r) {
+    function obnov() {
+      r.style.setProperty('--hodnota', (100 * (r.value - r.min) / (r.max - r.min)) + '%');
+      var t = r.parentElement.querySelector('[data-hodnota-text]'); if (t) t.textContent = r.value;
+    }
+    r.addEventListener('input', obnov); obnov();
+  });
+  // řazení tabulky (jen vzhled): sestupně → vzestupně, jiný sloupec začne sestupně
+  document.querySelectorAll('.ap-tabulka th > button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var th = b.parentElement, bylo = th.getAttribute('aria-sort');
+      th.closest('tr').querySelectorAll('th').forEach(function (x) { x.setAttribute('aria-sort', 'none'); });
+      th.setAttribute('aria-sort', bylo === 'descending' ? 'ascending' : 'descending');
+    });
+  });
+  // detail: zavřít a otevřít (Esc zavře, klik na mapu otevře)
+  var detail = document.getElementById('detail');
+  document.querySelector('[data-zavrit]').addEventListener('click', function () { detail.classList.remove('je-otevreny'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') detail.classList.remove('je-otevreny'); });
+  document.querySelector('.zk-mapa').addEventListener('click', function () { detail.classList.add('je-otevreny'); });
+  // list: zarážka z adresy, klepnutí na úchyt přepne zarážku
+  var list = document.getElementById('list'), poradi = ['mala', 'stredni', 'velka'];
+  var z = new URLSearchParams(location.search).get('zarazka'); if (z) list.dataset.zarazka = z;
+  document.querySelector('[data-uchop]').addEventListener('click', function () {
+    list.dataset.zarazka = poradi[(poradi.indexOf(list.dataset.zarazka) + 1) % 3];
+  });
+  // bublina za myší nad mapou
+  var bublina = document.getElementById('bublina');
+  document.querySelector('.zk-mapa').addEventListener('mousemove', function (e) {
+    bublina.style.setProperty('--x', e.clientX + 'px'); bublina.style.setProperty('--y', e.clientY + 'px');
+  });
+})();
+</script>
+</body>
+</html>

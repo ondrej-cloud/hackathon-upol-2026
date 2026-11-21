@@ -23,8 +23,9 @@
 //   snimky:3000             změří počet snímků za vteřinu během 3 s
 //   profil:8000             8 s měří, které funkce berou čas procesoru
 // Na konci vypíše chyby a varování z konzole stránky. Návratový kód 1, když se prohlížeč nespustí.
+// Naráz běží nejvýš dva prohlížeče (počítač má málo paměti a zkouší na něm víc agentů): další spuštění počká ve frontě, až se místo uvolní.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, existsSync, mkdirSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 
@@ -36,11 +37,27 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(existsSync);
 if (!url || !CHROME) { console.log(url ? 'Chrome nenalezen' : 'chybí adresa'); process.exit(1); }
 
+const cekej = ms => new Promise(r => setTimeout(r, ms));
+/* fronta: místo je složka v dočasném adresáři (vytvoření složky je nedělitelné); místo po spadlém běhu se uvolní samo po 3 minutách bez známky života */
+const ZAMKY = join(tmpdir(), 'svetlo-prohlizec-fronta'), MIST = 2; mkdirSync(ZAMKY, { recursive: true });
+let zamek = null;
+for (let pokus = 0; !zamek; pokus++) {
+  for (let i = 0; i < MIST && !zamek; i++) {
+    const z = join(ZAMKY, 'misto-' + i);
+    try { mkdirSync(z); zamek = z; } catch (e) { try { if (Date.now() - statSync(z).mtimeMs > 180000) rmSync(z, { recursive: true, force: true }); } catch (e2) {} }
+  }
+  if (!zamek) {
+    if (pokus === 0) console.log('  čekám ve frontě na prohlížeč (běží jiné zkoušky)…');
+    if (pokus > 720) { console.log('prohlížeč je obsazený déle než 6 minut, zkus to znovu'); process.exit(1); }
+    await cekej(500);
+  }
+}
+setInterval(() => { try { utimesSync(zamek, new Date(), new Date()); } catch (e) {} }, 20000).unref();
+process.on('exit', () => { try { rmSync(zamek, { recursive: true, force: true }); } catch (e) {} });
 const port = 9300 + Math.floor(Math.random() * 600), profil = mkdtempSync(join(tmpdir(), 'prohlizec-'));
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profil}`, `--window-size=${okno[0]},${okno[1]}`,
   '--hide-scrollbars', '--no-first-run', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files',
   ...(volby.includes('--gpu') ? [] : ['--disable-gpu']), 'about:blank'], { stdio: 'ignore' });
-const cekej = ms => new Promise(r => setTimeout(r, ms));
 const uklid = async kod => { try { chrome.kill(); } catch (e) {} await cekej(400); try { rmSync(profil, { recursive: true, force: true }); } catch (e) {} process.exit(kod); };
 
 let cil;
