@@ -1,17 +1,41 @@
-# Tři vizualizace přímo do prezentace · zadání pro Honzu
+# Finále a tři vizualizace přímo do prezentace · zadání pro Honzu
 
-Stav 21. 11. 2026, 17:00. Jde o tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
+Stav 21. 11. 2026, 17:45. Jde o finále posledního snímku a tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
 
 ## 1. Co už je hotové a na co se nesahá
 
 - Prezentace běží na https://svetlo-na-miru.vercel.app. Po každém pushi do `main` se sama sestaví a nahraje.
-- Snímky 00–10 a záložní 90–93 staví Ondra (přes Claude), úvod Dan (`prezentace/ZADANI-ANIMACE.md`). **Ty máš čísla 08b, 94 a 95.** Cizí snímky a společné soubory (`css/00-tema.css`, `js/00-svetlo.js`, `js/00-data.js`, `spolecne/`, `build.py`) neměň. Když ve společném něco chybí, napiš Ondrovi.
+- Snímky 00–10 a záložní 90–93 staví Ondra (přes Claude), úvod Dan (`prezentace/ZADANI-ANIMACE.md`). **Ty máš finále posledního snímku (soubory `s10b-finale`) a čísla 08b, 94 a 95.** Cizí snímky a společné soubory (`css/00-tema.css`, `js/00-svetlo.js`, `js/00-data.js`, `spolecne/`, `build.py`) neměň. Když ve společném něco chybí, napiš Ondrovi.
 - Pravidla pro každý snímek jsou v `prezentace/deck/ZADANI.md` a jsou závazná: světlo jako jazyk, nejvýš asi 35 slov na krok, všechno jde odehrát mezerníkem, myš je navíc, žádné rámečky.
 - Data jsou hotová v `window.DATA` (`js/00-data.js`): `DATA.rok`, `DATA.nehody`, `DATA.kalendar`. Každá část má pole `popis`, které vysvětluje sloupce. Nic se nepočítá znovu a žádné číslo se nevymýšlí.
 
-## 2. Tři snímky
+## 2. Čtyři úkoly
 
-Pořadí podle důležitosti. Když nebude čas, udělej jen první.
+Pořadí podle důležitosti. **Začni finále (D).** Když nebude čas na víc, udělej jen to.
+
+### D. „Světla města“ · finále posledního snímku · `s10b-finale` · udělej jako první
+
+**Pointa:** poslední věta prezentace zní „Teď si to představte na 13 362 lampách.“ Po posledním stisku mezerníku se vrátí lampa z titulu a rozsvítí se naplno. V tu chvíli se má stát to, co ta věta slibuje: od jedné lampy se světlo rozběhne po celém městě, lampa za lampou, až svítí všech 13 362. A pak to běží dál samo, po celou dobu otázek poroty, klidně čtvrt hodiny.
+
+**Obraz ve dvou částech:**
+1. **Rozsvícení (asi 6 s):** za lampou a pod ní se ve tmě rozprostírá noční Olomouc viděná šikmo shora. Tvoří ji 13 362 bodů teplého světla rozmístěných podél skutečných ulic (síť je v `Svetlo.nactiMapu()`, pole `useky`; body rozmísti rovnoměrně podél ulic tak, aby jich bylo přesně 13 362). Rozsvěcují se ve vlně, která se šíří od fakulty (`MAPA.mista['Přírodovědecká fakulta UP']`) do celého města.
+2. **Smyčka (běží pořád):** městem běží noc od 17:00 do 7:00, jedna noc asi za 70 vteřin, pak znovu. Každá ulice svítí podle svého rozpisu: hlavní ulice během večera tlumí na 75 a 50 %, každá jindy; vedlejší svítí pořád stejně. K ránu město pohasne se svítáním, za soumraku se vlnou znovu rozsvítí. Po hlavních ulicích občas projede pár světlometů, večer častěji, v noci skoro vůbec.
+
+**Jak se počítá jas ulice:** auta za hodinu = `aut_den × MAPA.prubeh_dne[druh][h]` (druh 0 pro třídu 0–2, 1 pro třídu 3, 2 pro třídu 4 a víc), výkon lampy `Pravidla.rozpisProvoz(hod, pruhy)` (pruhy 0 ber jako 2). Popis dat je na začátku `data/mapa.js` v poli `popis`.
+
+**Jak se to připojí (důležité):** nevzniká nový snímek a **soubory snímku 10 se nemění** (`slajdy/10-zaver.html`, `css/s10-zaver.css`, `js/s10-zaver.js`). Tvůj skript `js/s10b-finale.js` si sám vloží plátno do sekce `#s-zaver` jako první prvek uvnitř `.za-titul`, tedy za lampu a za text. Rozsvícení spusť ve chvíli, kdy sekce dostane třídu `naplno` (lampa došla na 100 %, asi 2,7 s po posledním mezerníku). Zastav se při události `odchod` a když krok není 1.
+
+**Text:** žádný nový, kromě drobných hodin a jednoho řádku 20 px v rohu: „13 362 světel podél ulic Olomouce · polohy ilustrační“. Skutečné polohy lamp nemáme, proto „ilustrační“. Nápisy „Světlo na míru“, „Ptejte se.“ a adresa už na snímku jsou a musí zůstat čitelné: město pod nimi ztmav.
+
+**Na co si dát pozor:**
+- Je to pozadí k otázkám poroty. Musí být klidné: pomalý pohyb, žádné blikání, nic, co by odvádělo pozornost od řečníků.
+- Výkon: nekresli 13 tisíc bodů šedesátkrát za vteřinu. Světla se mění pomalu, překresluj je do vlastní vrstvy nejvýš desetkrát za vteřinu; rychlé věci (auta) kresli zvlášť.
+- Musí vydržet běžet čtvrt hodiny bez zpomalení a bez růstu paměti.
+- Při `prefers-reduced-motion` ukaž klidný obraz rozsvíceného města bez pohybu.
+- Ladění v adrese: `?finale=1` spustí rozsvícení hned, `?finale_t=3` zastaví rozsvícení ve třetí vteřině, `?finale_hodina=22.5` zastaví smyčku v danou hodinu.
+
+**Kontrola:** `python3 prezentace/deck/build.py 10` (vezme i tvoje soubory `s10b-…`), pak otevřít `nahled-10.html#1.1`. Na Macu jde fotit ve skutečném čase: `node tools/prohlizec.mjs "file://$PWD/prezentace/deck/nahled-10.html#1.1" cekej:9000 foto:kontrola/finale.png`.
+
 
 ### A. „365 nocí na jedné ulici“ · `08b-rok` · kandidát do hlavní části
 
@@ -67,6 +91,7 @@ Pořadí podle důležitosti. Když nebude čas, udělej jen první.
 
 | Snímek | Soubory |
 |---|---|
+| D | `css/s10b-finale.css`, `js/s10b-finale.js` (bez vlastního snímku, připojí se ke snímku 10) |
 | A | `slajdy/08b-rok.html`, `css/s08b-rok.css`, `js/s08b-rok.js` |
 | B | `slajdy/94-nehody.html`, `css/s94-nehody.css`, `js/s94-nehody.js` |
 | C | `slajdy/95-kalendar.html`, `css/s95-kalendar.css`, `js/s95-kalendar.js` |
@@ -89,6 +114,7 @@ Proč ne přímo do `main`: web běží na Ondrově účtu u Vercelu v bezplatn�
 - [ ] Všechny kroky jdou proklikat mezerníkem tam i zpět.
 - [ ] Funguje to po otevření souboru z disku a bez internetu.
 - [ ] Součty u snímku A sedí na `DATA.rok.souhrn`.
+- [ ] Finále (D) běží deset minut bez zpomalení a nápisy na snímku 10 zůstávají čitelné.
 - [ ] Na snímku není víc než asi 35 slov a nic menšího než 24 px (kromě zdroje).
 - [ ] Barvy jsou jen z `css/00-tema.css`: teplé světlo a studená bílá.
 - [ ] Animace běží jen na aktivním snímku.
@@ -110,8 +136,9 @@ Nejdřív si přečti:
 - začátek prezentace/deck/js/00-data.js jen kvůli poli popis; soubor je na jednom řádku, nečti ho celý.
   Pole DATA.rok.popis, DATA.nehody.popis a DATA.kalendar.popis si vypiš přes node.
 
-Úkol: postav snímky A (08b-rok), B (94-nehody) a C (95-kalendar) podle části 2 zadání, v tomhle pořadí.
-Po každém snímku se zastav a nech mě ho schválit.
+Úkol: nejdřív finále posledního snímku D (s10b-finale), potom snímky A (08b-rok), B (94-nehody)
+a C (95-kalendar), všechno podle části 2 zadání. Po každém úkolu se zastav a nech mě ho schválit.
+U finále si navíc přečti slajdy/10-zaver.html, css/s10-zaver.css a js/s10-zaver.js (jen číst, neměnit).
 
 Postup u každého snímku:
 1. Navrhni obraz a kroky podle zadání. Než začneš psát kód, řekni mi ve třech větách, jak to bude vypadat.
