@@ -11,20 +11,23 @@
   if (!s || !window.Svetlo || !window.DATA) return;
 
   /* ---------- časová osa: jediná tabulka, ze které čte i budoucí render filmu ---------- */
-  const TRVANI = [0, 0, 3.0, 4.2, 3.5, 8.0, 6.0, 9.0];   /* sekundy animace kroku 0–7, potom drží */
+  const TRVANI = [0, 0, 3.0, 5.0, 3.5, 8.0, 6.0, 9.0];   /* sekundy animace kroku 0–7, potom drží */
   const T = {
     vynoreni: 3.0,                     /* krok 2: z černé */
-    auto: { start: 0.3, z0: 50, v: 17 }, /* krok 3: auto 50 m daleko, 17 m/s */
+    auto: { start: 0.3, z0: 53.25, v: 15 }, /* krok 3: auto 53 m daleko, 15 m/s; kameru míjí v 3.85 s (stejně jako ve videu) */
     kles: 2.0,                         /* krok 4: kamera klesá, pak se rozběhne kruh */
     den: [3, 15],                      /* krok 5: hodiny */
     noc: [15, 27], noc_trvani: 3.0,    /* krok 6: hodiny 15:00 → 3:00 v prvních 3 s, pak stoupání k lampě */
-    zpet: 1.2, vecer: [16, 23.5],      /* krok 7: hodiny zpět na 16:00, pak večerem */
+    zpet: 2.4, vecer: [17, 23.5],      /* krok 7: hodiny zpět na 17:00 téhož večera (lampy už svítí), pak večerem */
   };
   const FPS = 30;
-  /* video bez textu (stupeň B a A): src prázdné = kreslí se plátno; kroky = [začátek, konec] úseku kroku 1–7 v sekundách */
-  const VIDEO = { src: '', kroky: [] };
-  (function () { let a = 0; for (let k = 1; k <= 7; k++) { const d = k === 1 ? 1 : TRVANI[k]; VIDEO.kroky.push([a, a + d]); a += d; } })();
+  /* video bez textu (stupeň B a A): src prázdné = kreslí se plátno.
+     kroky = [začátek, konec děje, konec klidného dojezdu] úseku kroku 1–7 v sekundách videa (tabulka z renderu: out/uvod/kroky.json).
+     Krok se přehraje i s dojezdem a zastaví na jeho posledním snímku; ten je zároveň prvním snímkem dalšího úseku. */
+  const VIDEO = { src: '', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 32.5, 40.5], [40.5, 48.5, 54.5], [54.5, 60.5, 68.5], [68.5, 77.5, 81.5]] };
   const zVideo = Svetlo.ladeni('video'); if (typeof zVideo === 'string') VIDEO.src = zVideo;
+  const OBRAZ_3D = Svetlo.ladeni('obraz') !== null;          /* ?obraz=1: rozmístění textů jako nad videem (pro náhledy složené z renderu) */
+  const VYKON_VE_VIDEU = [1104, 468];                        /* poloha údaje o výkonu lampy v kroku 6 nad videem [px] */
   const ZVUK = Svetlo.ladeni('zvuk') !== 0;               /* jeden přepínač zvuku: ?zvuk=0 */
 
   const U = DATA.ulice.find(u => u.profil_id === 550);
@@ -34,12 +37,15 @@
   const autV = h => { h = ((h % 24) + 24) % 24; const a = Math.floor(h), f = h - a; return AUT[a] + (AUT[(a + 1) % 24] - AUT[a]) * f; };
 
   /* ---------- hodiny podle kroku a času ---------- */
+  /* krok 6: 15:00 → 3:00 za 3 s; soumrak běží pomaleji, aby se jas obrazu neměnil rychleji než zhruba za vteřinu (stejná funkce jako v renderu videa) */
+  function hodina6(t) { if (t <= 1.3) return 15 + 2.67 * Math.pow(Math.max(0, t) / 1.3, 1.5); const x = Math.min(1, (t - 1.3) / 1.7); return 17.67 + 9.33 * (0.561 * (x - 2 * x * x + x * x * x) + 3 * x * x - 2 * x * x * x); }
   function hodina(k, t) {
     if (k <= 4) return 3;
     if (k === 5) return M(T.den[0], T.den[1], H(t / TRVANI[5]));
-    if (k === 6) return M(T.noc[0], T.noc[1], H(t / T.noc_trvani));
-    if (t < T.zpet) return 3 - 11 * H(t / T.zpet);                 /* zpět přes ráno na 16:00 předchozího dne */
-    return M(T.vecer[0], T.vecer[1], (t - T.zpet) / (TRVANI[7] - T.zpet));
+    if (k === 6) return hodina6(t);
+    if (t < T.zpet) return 3 - 10 * H(t / T.zpet);                 /* zpět na 17:00 téhož večera */
+    if (t < 5.0) return 17 + 2.0 * (t - T.zpet) / (5.0 - T.zpet);  /* během výstupu jen 17:00 → 19:00 */
+    return 19 + 4.5 * Math.min(1, (t - 5.0) / (TRVANI[7] - 5.0));  /* nad městem 19:00 → 23:30: ulice se tlumí jedna po druhé (stejně jako ve videu) */
   }
   /* okamžik kroku, kdy hodiny přejdou danou hodinu (pro spínání lamp podle hodin, přechod aspoň 1 s) */
   function kdy(k, cil) { let a = 0, b = TRVANI[k] || 1; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (hodina(k, c) < cil) a = c; else b = c; } return a; }
@@ -95,7 +101,10 @@
     /* 100 % vedle svítidla nejbližší lampy: drží celý krok 6 */
     const vy = k === 6 ? cl((t - ROZ6b - 0.4) / 0.8) * (1 - 0) : 0;
     op(el.vykon, vy);
-    if (vy > 0) { const h = naObrazovku(cam, HLAVA.x, HLAVA.y), st = naObrazovku(cam, L0.x, L0.y); el.vykon.style.transform = `translate(${Math.round(st.x + 44)}px, ${Math.round(Math.max(330, h.y + 70))}px)`; }   /* vpravo od stožáru nejbližší lampy, pod hodinami */
+    if (vy > 0) {
+      if (VIDEO.src || OBRAZ_3D) el.vykon.style.transform = `translate(${VYKON_VE_VIDEU[0]}px, ${VYKON_VE_VIDEU[1]}px)`;      /* ve videu je hlava lampy uprostřed obrazu */
+      else { const h = naObrazovku(cam, HLAVA.x, HLAVA.y), st = naObrazovku(cam, L0.x, L0.y); el.vykon.style.transform = `translate(${Math.round(st.x + 44)}px, ${Math.round(Math.max(330, h.y + 70))}px)`; }
+    }   /* vpravo od stožáru nejbližší lampy, pod hodinami */
   }
 
   /* ---------- scéna ulice (perspektiva: kamera 1,6 m nad chodníkem, úběžník VX, VY) ---------- */
@@ -267,25 +276,31 @@
   }
   function kruhStopa(k, t) { if (k === 4) kruh(t); else kruh(99); }
 
-  /* ---------- video (stupeň B a A): úsek kroku, zastavení na posledním snímku, bez černé mezi kroky ---------- */
+  /* ---------- video (stupeň B a A): úsek kroku s dojezdem, zastavení na posledním snímku, bez černé a bez poskočení ---------- */
   const v = s.querySelector('.uv-video');
   let videoK = -1;
+  /* prolnutí: když řečník stiskne klávesu dřív, než úsek doběhne, poslední viděný snímek se podrží v plátně nad videem
+     a po rozběhu dalšího úseku během 0,4 s vybledne; stejně tak při kroku zpět a při skoku */
+  const pr = document.createElement('canvas'); pr.width = 1920; pr.height = 1080; pr.className = 'uv-prolnuti';
+  pr.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;pointer-events:none;';
+  v.parentNode.insertBefore(pr, v.nextSibling);
+  const pg = pr.getContext('2d');
+  function podrz() { if (v.readyState < 2) return; try { pg.drawImage(v, 0, 0, 1920, 1080); pr.style.transition = 'none'; pr.style.opacity = '1'; } catch (e) { /* video ještě nemá snímek */ } }
+  function pust() { void pr.offsetWidth; pr.style.transition = 'opacity 400ms linear'; pr.style.opacity = '0'; }
+  function poSnimku(f) { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => f()); else { const h = () => { v.removeEventListener('seeked', h); f(); }; v.addEventListener('seeked', h); } }
   if (VIDEO.src) { v.src = VIDEO.src; v.hidden = false; c.style.visibility = 'hidden'; v.load(); }
-  const konecUseku = k => k <= 0 ? VIDEO.kroky[0][0] + 0.5 / FPS : VIDEO.kroky[k - 1][1] - 0.5 / FPS;
+  const drzeni = k => k <= 0 ? 0.5 / FPS : VIDEO.kroky[k - 1][1] - 0.5 / FPS;     /* stav kroku při skoku a kroku zpět: konec děje */
   function videoKrok(k, hned) {
     if (!VIDEO.src) return;
     videoK = k;
-    if (hned || k <= 1 || REDUKCE) { v.pause(); v.currentTime = konecUseku(k); return; }     /* starý snímek zůstává, dokud se nový nenačte */
-    const [a] = VIDEO.kroky[k - 1];
-    if (Math.abs(v.currentTime - a) > 1.5 / FPS) v.currentTime = a;
+    if (hned || k <= 1 || REDUKCE) { v.pause(); podrz(); v.currentTime = drzeni(k); poSnimku(pust); return; }
+    const a = VIDEO.kroky[k - 1][0];
+    if (Math.abs(v.currentTime - a) > 1.5 / FPS) { podrz(); v.currentTime = a; poSnimku(pust); }      /* stisk před koncem dojezdu: prolnout */
     const p = v.play(); if (p && p.catch) p.catch(() => {});
   }
-  function videoHlidej() {
-    if (!VIDEO.src || videoK < 1 || v.paused) return;
-    const b = VIDEO.kroky[videoK - 1][1];
-    if (v.currentTime >= b - 1.5 / FPS) { v.pause(); v.currentTime = konecUseku(videoK); }
-  }
-  if (VIDEO.src && v.requestVideoFrameCallback) { const rv = (now, meta) => { if (videoK >= 1 && !v.paused && meta.mediaTime >= VIDEO.kroky[videoK - 1][1] - 1.5 / FPS) { v.pause(); v.currentTime = konecUseku(videoK); } v.requestVideoFrameCallback(rv); }; v.requestVideoFrameCallback(rv); }
+  const konecUseku = k => VIDEO.kroky[k - 1][2] - 1.5 / FPS;
+  function videoHlidej() { if (VIDEO.src && videoK >= 1 && !v.paused && v.currentTime >= konecUseku(videoK)) v.pause(); }
+  if (VIDEO.src && v.requestVideoFrameCallback) { const rv = (now, meta) => { if (videoK >= 1 && !v.paused && meta.mediaTime >= konecUseku(videoK)) v.pause(); v.requestVideoFrameCallback(rv); }; v.requestVideoFrameCallback(rv); }
 
   /* ---------- zvuk průjezdu: převzato z návrhu 00-prujezd (Ondra), časy podle kroku 3 ---------- */
   let zvuk = null;
@@ -328,7 +343,7 @@
 
   /* ---------- řízení kroků ---------- */
   const REDUKCE = Svetlo.REDUKCE;
-  const LK = Svetlo.ladeni('uvod'), LT = Svetlo.ladeni('uvodt');
+  let LK = Svetlo.ladeni('uvod'), LT = Svetlo.ladeni('uvodt');
   let k = 0, t0 = performance.now(), konec = true;
   const ted = () => (LK !== null && LT !== null) ? LT : (konec ? 1e6 : (performance.now() - t0) / 1000);
   function snimek() {
@@ -348,5 +363,7 @@
   });
   s.addEventListener('odchod', ticho);
   Svetlo.smycka(s, snimek);
+  /* jen pro nástroje (záložní video, náhledy): nastaví krok a čas bez klávesnice; při běžném promítání se nevolá */
+  if (LK !== null) window.uvodNastav = (kk, tt) => { LK = kk; LT = tt; k = kk; konec = false; snimek(); };
   snimek();
 })();
