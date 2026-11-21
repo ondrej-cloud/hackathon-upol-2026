@@ -1,0 +1,14 @@
+{
+  "name": "appka-src",
+  "private": true,
+  "description": "Světlo na míru · webová aplikace (noční mapa, rozpis pro lampy). Sestavení: npm run build -> ../appka/appka.js a ../appka/appka.css",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "kontrola": "node kontrola.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}
