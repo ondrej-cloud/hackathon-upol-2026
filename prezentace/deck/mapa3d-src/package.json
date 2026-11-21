@@ -1,9 +1,9 @@
 {
   "name": "mapa3d-src",
   "private": true,
-  "description": "Světlo na míru · noční 3D Olomouc jako kulisa snímků města (jádro src/mapa.js, scény src/sceny/). Sestavení: npm run build -> ../js/s05-mapa.js",
+  "description": "Světlo na míru · noční 3D Olomouc jako kulisa snímků města (jádro src/mapa.js, scény src/sceny/). Sestavení: npm run build -> ../js/s05-mapa.js (model fakulty ../modely/prf.glb je přibalený jako base64)",
   "scripts": {
-    "build": "esbuild src/mapa.js --bundle --format=iife --minify --target=es2020 --legal-comments=none --outfile=../js/s05-mapa.js"
+    "build": "esbuild src/mapa.js --bundle --format=iife --minify --target=es2020 --legal-comments=none --loader:.glb=base64 --loader:.bin=base64 --loader:.png=dataurl --loader:.jpg=dataurl --loader:.webp=dataurl --loader:.glsl=text --outfile=../js/s05-mapa.js"
   },
   "dependencies": {
     "esbuild": "0.24.0",

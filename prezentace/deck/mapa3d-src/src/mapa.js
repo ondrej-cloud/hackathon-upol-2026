@@ -9,6 +9,7 @@
    - Jeden kontext WebGL, vzniká při prvním vstupu na snímek města; data se chystají už na snímku před ním.
    - Bez WebGL dostanou všechny sekce města třídu mp-bez-3d a ukážou jen svůj HTML obsah (scény se nevolají).
    - Ladění: ?mesto=s-vykyvy,s-naslepo přidá těm sekcím data-mesto za běhu. ?fps=1 měří dobu snímku.
+     ?klid=1 kamera nepluje (opakovatelné snímky), ?vypni=post,bloom,mlha,ao,kaluze,prf vypíná části obrazu (viz slajdy/05-mapa.html).
      V konzoli window.__mapa.snimku (počet vykreslených snímků) a window.__mapa.bezi (smyčka běží).
 
    ====================================================== SCÉNA ==========================================================
@@ -50,7 +51,11 @@
      sekce                 prvek <section> této scény (sem patří HTML popisky)
      POHLEDY               pohledy kamery {x, y, vzd, azim, sklon, posun}: uvod, k0, k1, k2, noc, fakulta, bez (může být null), stadion, celek, celek0
      MISTA                 { fakulta, senzor (17. listopadu), zimniStadion, andruvStadion } jako [x, y] v metrech (x východ, y sever)
-     letDo(pohled, s)      přelet kamery na pohled (jméno z POHLEDY nebo objekt s částí klíčů) za s sekund; 0 = skok
+     letDo(pohled, s, o)   přelet kamery na pohled (jméno z POHLEDY nebo objekt s částí klíčů) za s sekund; 0 = skok.
+                           Přelet je filmová jízda (kamera.js: rozjezd, oblouk s oddálením, dojezd); o = { profil: 'ven' } je jen dojezd.
+                           rig.postup() 0–1 a rig.zbyva() v sekundách říkají, kde přelet je (např. popisky ukázat od 90 %).
+     fakulta()             ovladač modelu fakulty (modely/prf.glb, přibalený v bundle) nebo null, dokud se nenačte:
+                           fakulta().okna(0–1) rozsvítí okna; mimo scénu 05 jsou zhasnutá
      nastavCas(h, hned)    hodina 0–24 (číslo; hned = bez přeletu času) nebo 'beh' = noc 17:00–7:00 běží dokola (7 s)
      hodina()              právě zobrazená hodina (desetinná)
      rezim(r)              '' všechno 100 %, 'plan' rozpis plánu města, 'provoz' náš rozpis; píše i sekce.dataset.rezim
@@ -208,6 +213,8 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
       if (!J || s !== zaznamy.keys().next().value) return;
       (s.querySelector('.mp-scena') || s).appendChild(J.platno);       /* v tisku je plátno u prvního snímku města */
       volej(z, 'tisk', z.ctx); J.snimek(0);
+      /* tisk spuštěný z jiného snímku: scéna není aktivní, J.snimek by její štítky, hodiny a posuvník nepřepočítal */
+      if (aktivni !== z) volej(z, 'snimek', z.ctx, 0, z.t);
     });
   });
   addEventListener('afterprint', () => { if (J) kulisa.appendChild(J.platno); });
@@ -229,6 +236,8 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
     kulisa.appendChild(platno);
     const { U, kamera } = S;
     const rig = kameraRig(kamera, REDUKCE);
+    if (ladeni('klid')) rig.nastavKlid(true);   /* ?klid=1: bez kroužení a doznívání po přistání (snímky jsou přesně opakovatelné) */
+    let fakulta = null;                         /* ovladač modelu fakulty z prf.js (když se model načte): okna(0–1), ulice(0–1) */
     const mereni = ladeni('fps') !== null ? { n: 0, sum: 0, js: 0, gpu: 0, gn: 0, max: 0, t0: performance.now(), posl: performance.now(), dotazy: [] } : null;
     if (mereni) { mereni.gl = S.renderer.getContext(); mereni.ext = mereni.gl.getExtension('EXT_disjoint_timer_query_webgl2'); }
 
@@ -254,9 +263,12 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
       k1: { x: 80, y: -160, vzd: 6900, azim: -0.12, sklon: 0.92, posun: 0 },
       k2: { x: 100, y: -180, vzd: 6500, azim: -0.04, sklon: 0.86, posun: 0 },
       noc: { x: 120, y: -60, vzd: 5600, azim: 0.08, sklon: 0.74, posun: 0 },
-      fakulta: { x: (FAK[0] + SEN[0]) / 2, y: (FAK[1] + SEN[1]) / 2, vzd: 1250, azim: -0.55, sklon: 0.62, posun: 330 },
+      /* filmový záběr: nízko a blízko, ulice 17. listopadu běží šikmo do hloubky k senzoru, fakulta ve tříčtvrtečním pohledu
+         vlevo od středu, osvětlená fasáda k ulici (dříve vzd 1250, sklon 0,62, azim −0,55) */
+      fakulta: { x: FAK[0], y: FAK[1] + 40, vzd: 640, azim: -1.2, sklon: 0.44, posun: 330 },
       bez: usekBez ? { x: usekBez.cx, y: usekBez.cy, vzd: 1050, azim: smerBez, sklon: 0.64, posun: 330 } : null,
-      stadion: { x: (ZS[0] + AS[0]) / 2 - 60, y: (ZS[1] + AS[1]) / 2 - 60, vzd: 2700, azim: 0.32, sklon: 0.78, posun: 330 },
+      /* nižší úhel než dřív (vzd 2700, sklon 0,78, azim 0,32): hlavní silnice obtéká oba stadiony obloukem */
+      stadion: { x: (ZS[0] + AS[0]) / 2 - 60, y: (ZS[1] + AS[1]) / 2 - 60, vzd: 2300, azim: -0.4, sklon: 0.62, posun: 330 },
       celek: { x: 100, y: -120, vzd: 6200, azim: 0.22, sklon: 0.9, posun: 0 },
     };
     POHLEDY.celek0 = POHLEDY.k0;
@@ -285,7 +297,7 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
         if (hned) U.uOdhal.value[a === 'a1' ? 'z' : 'w'] = cil[a];
       });
     }
-    function letDo(p, T) { const k = typeof p === 'string' ? POHLEDY[p] : p; if (k) rig.letDo(k, T || 0); }
+    function letDo(p, T, o) { const k = typeof p === 'string' ? POHLEDY[p] : p; if (k) rig.letDo(k, T || 0, o); }
     const v3 = new THREE.Vector3();
     function naPlatno(x, y, vyska) {
       v3.set(x, vyska || 0, -y).project(kamera);
@@ -309,7 +321,7 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
       z.skupina = new THREE.Group(); z.skupina.visible = false; z.skupina.name = 'scena-' + z.jmeno; S.scena.add(z.skupina);
       z.ctx = {
         THREE, renderer: S.renderer, scena: S.scena, kamera, rig, U, cil, D, M, DATA, P, Sv,
-        sekce: z.sekce, POHLEDY, MISTA, styl, ladeni,
+        sekce: z.sekce, POHLEDY, MISTA, styl, ladeni, fakulta: () => fakulta,
         letDo, nastavCas, hodina: () => st.hodina, rezim: r => rezim(r, z.sekce), ulice, naPlatno,
         pridej: o => { z.skupina.add(o); return o; }, odeber: o => { z.skupina.remove(o); },
       };
@@ -344,6 +356,11 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
       U.uOdhal.value.x = st.front[0]; U.uOdhal.value.y = st.front[1];
       U.uOdhal.value.z = plyn(U.uOdhal.value.z, cil.a1, dt, 4); U.uOdhal.value.w = plyn(U.uOdhal.value.w, cil.a2, dt, 4);
       U.uUdSila.value = plyn(U.uUdSila.value, cil.ud, dt, 1.6);
+      if (fakulta) {
+        fakulta.ulice(U.uZapnuto.value);   /* světlo lamp na fasádě modelu fakulty jde s hodinou */
+        /* z dálky (přehled města) model nesvítí vlastním světlem a splyne s tmavými krabicemi okolo */
+        if (fakulta.blizko) { const bz = Math.max(0, Math.min(1, (3500 - rig.ted.vzd) / 2000)); fakulta.blizko(bz * bz * (3 - 2 * bz)); }
+      }
       /* kamera, vinětace kolem cíle */
       rig.krok(dt);
       const r = rig.ted;
@@ -376,8 +393,10 @@ const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
     const start = () => { if (bezi) return; bezi = true; minule = performance.now(); if (mereni) mereni.posl = minule; raf = requestAnimationFrame(tik); };
     const stop = () => { bezi = false; cancelAnimationFrame(raf); };
 
-    /* model fakulty, když existuje (jen přes http) */
-    nactiFakultu(S.scena, S.budovy, D, FAK);
+    /* model fakulty: přibalený v bundle, dekóduje se teď (první vstup na snímek města). Okna jsou zhasnutá, rozsvěcí je scéna
+       05-mapa při dosednutí kamery u fakulty (ctx.fakulta().okna); světlo ulice na fasádě řídí smyčka výš. */
+    nactiFakultu(S.scena, S.budovy, D, FAK, f => { fakulta = f; f.okna(0); f.ulice(U.uZapnuto.value); },
+      { renderer: S.renderer, kamera, mereni: !!mereni });
     /* Three.js si značí verzi do window.__THREE__; jiný bundle by hlásil „Multiple instances“ */
     try { delete window.__THREE__; } catch (e) { /* nevadí */ }
     rig.letDo(POHLEDY.k0, 0);
