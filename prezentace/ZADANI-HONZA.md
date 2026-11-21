@@ -1,5 +1,7 @@
 # Finále a tři vizualizace přímo do prezentace · zadání pro Honzu
 
+**Nové 21. 11. 2026, 18:10: hlavní úkol je teď aplikace, zadání je v `prezentace/ZADANI-APPKA.md`. Záložní snímky B a C z tohohle souboru nedělej. Jestli máš dělat i finále (D), řekne Ondra.**
+
 **Stav 21. 11. 2026, 17:40: úkol A (365 nocí) je hotový, sloučený do `main` a živě na webu jako snímek před Přínosem. Zbývá D (finále posledního snímku), pak B a C.** Než budeš pokračovat, stáhni si změny z `main` do své větve: `git checkout honza && git pull origin main`. V `main` se mezitím přejmenovaly dva cizí snímky (06 → `96-vykyvy`, 08 → `08c-prinos`), tvých souborů se to netýká.
 
 Jde o finále posledního snímku a tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
