@@ -5,6 +5,7 @@
 //   --gpu           vykreslovat grafickou kartou (jinak pomalé softwarové vykreslování; pro WebGL a měření výkonu vždy --gpu)
 //   --okno=ŠxV      velikost okna, výchozí 1920x1080
 //   --redukce       předstírat prefers-reduced-motion
+//   --tisk          vykreslit stránku tak, jak půjde na papír (@media print); foť s --okno=794x1123 (A4)
 //   --telefon       telefon: okno 390x844, dotykové ovládání, prohlížeč se hlásí jako iPhone (snímky mají dvojnásobné rozlišení)
 // Akce (po řadě):
 //   cekej:800               počká 800 ms
@@ -61,7 +62,7 @@ if (telefon) {
   await posli('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await posli('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
 }
-if (volby.includes('--redukce')) await posli('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+if (volby.includes('--redukce') || volby.includes('--tisk')) await posli('Emulation.setEmulatedMedia', { media: volby.includes('--tisk') ? 'print' : '', features: volby.includes('--redukce') ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [] });
 await posli('Page.navigate', { url }); await cekej(1500);
 
 const KODY = { ' ': ['Space', 32], Enter: ['Enter', 13], Escape: ['Escape', 27], Tab: ['Tab', 9], Backspace: ['Backspace', 8],
