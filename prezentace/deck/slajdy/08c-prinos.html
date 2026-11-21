@@ -1,30 +1,30 @@
-<!-- 08c · přínos. Jedna listopadová noc na 17. listopadu jako dva pásy světla od setmění do svítání: nahoře plán města (chladně),
-     dole rozpis podle provozu (teple). Tloušťka a jas pásu = výkon lampy v tu hodinu, ušetřená energie je tma, která v pásu přibude.
-     Krok 0: oba pásy naplno · 1: ztlumí se podle rozpisu, −24 % a −39 % · 2: peníze, rovně · 3: zůstane jen jedna ulice a prosba.
-     Kreslí js/s08c-prinos.js. Najetí myší na pás ukáže čas, auta a výkon. Ladění: ?prinos_hodina=19.5. -->
-<section class="slajd" id="s-prinos" data-nazev="Přínos" data-kroky="3" data-sal="50">
-  <canvas class="platno pn-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="Jedna noc na ulici 17. listopadu: výkon lamp podle plánu města a podle provozu, hodinu po hodině."></canvas>
-  <div class="pn-cas bez-vstupu" aria-hidden="true"></div>
+<!-- 08c · přínos (v prezentaci devátý). Snímek města (data-mesto): pod textem je společná 3D kulisa, řídí ji scéna mapa3d-src/src/sceny/09-prinos.js.
+     Krok 0: celé město dýchá, noc běží dokola; po příchodu ze tmy nejdřív studeně plán města, pak se přelije teplý rozpis podle provozu.
+     Krok 1: město potemní, čas stojí, obří ověřená částka (číslo z DATA.fakta.uspora.rocne_mil_kc_overeno doplní js/s08c-prinos.js).
+     Krok 2: přelet k fakultě, svítí jen 17. listopadu a řada lamp před budovou ubírá podle rozpisu ulice, jak běží noc.
+     Bez WebGL (třída mp-bez-3d) zůstane text na tmavém pozadí. Ladění: ?pn_hodina=22.5, ?pn_pohled=x,y,vzd,azim,sklon,posun. -->
+<section class="slajd" id="s-prinos" data-nazev="Přínos" data-kroky="2" data-sal="50" data-mesto>
+  <div class="pn-zastin bez-vstupu" aria-hidden="true"></div>
 
-  <p class="nad">Jedna noc na 17.&nbsp;listopadu</p>
-  <h1 class="pn-nadpis">
-    <span data-jen-krok="0,1">Rozpis pro každou ulici.<br>Bez nového železa.</span>
-    <span data-jen-krok="2">2,5 milionu korun<br>ročně.</span>
-    <span data-jen-krok="3">Zkusme to<br>na jedné ulici.</span>
-  </h1>
-  <div class="pn-pod bez-vstupu">
-    <p data-jen-krok="2">odhad úspory na elektřině za osvětlení</p>
-    <p data-jen-krok="3" class="teple">17.&nbsp;listopadu, před touhle budovou.</p>
+  <div class="pn-texty bez-vstupu">
+    <p class="nad" data-jen-krok="0,1">Co město dostane</p>
+    <h1 class="pn-h0" data-jen-krok="0">Rozpis pro každou ulici.<br>Bez nového železa.</h1>
+    <h1 class="pn-h2" data-jen-krok="2">Zkusme to na jedné ulici.</h1>
+    <p class="pod teple pn-pod2" data-jen-krok="2">17.&nbsp;listopadu, před touhle budovou.</p>
   </div>
 
-  <p class="pn-stitek pn-stitek-plan bez-vstupu">plán města</p>
-  <p class="pn-stitek pn-stitek-provoz bez-vstupu">podle provozu</p>
+  <div class="pn-castka bez-vstupu" data-jen-krok="1">
+    <p class="pn-cislo"><span class="pn-hodnota">2,5</span> <span class="pn-jednotka">milionu korun ročně.</span></p>
+    <p class="pn-popis">odhad úspory na elektřině za osvětlení</p>
+  </div>
 
-  <p class="pn-za-rok" data-krok="1">energie za rok</p>
-  <p class="pn-cislo pn-cislo-plan bez-posunu" data-krok="1">−24&nbsp;%</p>
-  <p class="pn-cislo pn-cislo-provoz bez-posunu" data-krok="1">−39&nbsp;%</p>
+  <div class="pn-hodiny bez-vstupu" aria-hidden="true">
+    <p class="pn-rezim"><span class="pn-rezim-plan">plán města</span><span class="pn-rezim-provoz">podle provozu</span></p>
+    <p class="pn-cas">17:00</p>
+  </div>
+  <div class="pn-znacka bez-vstupu" aria-hidden="true"><div class="pn-znacka-in"><p class="pn-ulice">17.&nbsp;listopadu</p><p class="pn-cas">17:00</p></div></div>
 
-  <p class="zdroj">úspora energie: vlastní výpočet na 80 ulicích se senzorem · částka: ověřeno konzultací na hackathonu, 21.&nbsp;11.&nbsp;2026</p>
+  <p class="zdroj">částka: ověřeno konzultací na hackathonu, 21.&nbsp;11.&nbsp;2026 · rozpis: vlastní výpočet ze senzorů města a modelu · mapa © přispěvatelé OpenStreetMap</p>
 
-  <script type="application/json" class="poznamky-data">["4:30 · přínos", "[sál] 50 %", "Co město dostane: rozpis pro každou ulici z letošních dat. Bez nového železa: rozpis se nahraje do lamp, které město stejně kupuje. Na obrázku je jedna noc na 17. listopadu od setmění do svítání. Nahoře plán města, dole rozpis podle provozu. Tloušťka a jas pásu je výkon lampy.", "[mezerník] Pásy se ztlumí podle rozpisu, od večera k ránu. Co ztmavne, je ušetřená energie. Na rušné ulici ušetří pevný rozpis z plánu 24 % energie za rok, tlumení podle provozu 38 až 42 %. Podle provozu jde tlumit už od 19 h, plán tlumí od 22 h.", "[mezerník] V korunách: odhad 2,5 milionu ročně na elektřině. Číslo je ověřené konzultací na hackathonu 21. 11. (doplnit s kým a co přesně se do něj počítá). Náš vlastní opatrný výpočet po výměně za LED dává 0,3 až 0,6 milionu navíc proti pevnému rozpisu z plánu; je na záložním snímku „Úspora krok za krokem“. Když se porota zeptá, říct obě čísla a z čeho jsou. Chladná čára v teplém pásu ukazuje, kde plán ještě svítí naplno a provoz už dovolí ubrat.", "[mezerník] Zhasne všechno kromě jedné ulice. Prosba: zkusme to na jedné ulici. Na 17. listopadu, tady před budovou.", "Na obrázku je jedna listopadová noc (16:15–7:15); v ní vychází úspora 18 % podle plánu a 32 % podle provozu. Čísla na snímku jsou za celý rok na ulici s vysokým provozem (v létě jsou noci kratší a větší část z nich se tlumí). Konečné slovo o tlumení má projektant osvětlení.", "Myš: najetí na pás ukáže čas, počet aut za hodinu a výkon lampy podle obou rozpisů.", "Zdroje: vlastní výpočet na 80 ulicích se senzorem (analyzy/lampy_uspora.txt, DATA.fakta.uspora), spotřeba po výměně za LED podle Plánu rozvoje VO města Olomouce (11/2021), 2,9 Kč/kWh; provoz a rozpis: senzor 03551.17.listopadu2, typický pracovní den, podzim 2026."]</script>
+  <script type="application/json" class="poznamky-data">["3:10 · přínos", "[sál] 50 %", "Město dostane rozpis pro každou ulici. Bez nového železa: nahraje se do lamp, které stejně kupuje.", "[mezerník] Odhadem dva a půl milionu korun ročně.", "[mezerník] Zkusme to na jedné ulici. Na 17. listopadu, před touhle budovou.", "Co je na plátně: v kroku 0 celé město, noc běží dokola od 17:00 do 7:00 a každá ulice ubírá ve svou hodinu; po příchodu nejdřív vteřinu a půl studeně plán města, pak se od fakulty přelije teplý rozpis podle provozu. V kroku 1 město potemní a čas stojí. V kroku 2 přelet k fakultě: svítí jen 17. listopadu a řada lamp před budovou ubírá podle rozpisu ulice, večer naplno, od 19:00 na 75 %, od 22:00 na 50 %.", "Na dotaz k částce: 2,5 milionu ročně na elektřině je číslo ověřené konzultací na hackathonu 21. 11. (doplnit s kým a co přesně se do něj počítá). Náš vlastní opatrný výpočet po výměně za LED dává 0,3 až 0,6 milionu navíc proti pevnému rozpisu z plánu; je na záložním snímku „Úspora krok za krokem“. Když se porota zeptá, říct obě čísla a z čeho jsou.", "Na dotaz k energii: na rušné ulici ušetří pevný rozpis z plánu 24 % energie za rok, tlumení podle provozu 38 až 42 % (ukazuje předchozí snímek). Za jednu listopadovou noc (16:15–7:15) na 17. listopadu vychází 18 % podle plánu a 32 % podle provozu; za rok je to víc, protože v létě jsou noci kratší a větší část z nich se tlumí. Podle provozu jde tlumit už od 19 h, plán tlumí od 22 h. Konečné slovo o tlumení má projektant osvětlení.", "Bez nového železa: rozpis se nahraje do lamp předem, nová svítidla z modernizace tlumit umějí. Neříkat „řízené v reálném čase“.", "Zdroje: částka ověřená konzultací na hackathonu 21. 11. 2026 (DATA.fakta.uspora.rocne_mil_kc_overeno); vlastní výpočet na 80 ulicích se senzorem (analyzy/lampy_uspora.txt, DATA.fakta.uspora), spotřeba po výměně za LED podle Plánu rozvoje VO města Olomouce (11/2021), 2,9 Kč/kWh; rozpis: senzorická síť města Olomouce a vlastní model, senzor 03551.17.listopadu2 (typický pracovní den, podzim 2026); mapa © přispěvatelé OpenStreetMap."]</script>
 </section>

@@ -1,30 +1,41 @@
-<!-- 06 · hokej u stadionu: večer 16:00–23:00 na vjezdu parkoviště u stadionů (senzor U Letadla) jako graf ze světla. Kreslí js/s06-vykyvy.js.
-     Sloupce ve studené bílé = auta za hodinu, v každé hodině dvojice příjezd | odjezd. Pod nimi teplý pás = výkon lamp podle našeho rozpisu.
-     Krok 0: běžný večer, nízká plochá řada. Krok 1: večer hokeje, ze stejné řady vyrostou dvě špičky (příjezd 5×, odjezd);
-     běžný večer zůstane vidět jako jasnější spodek sloupců s ryskou, pás lamp zůstane na 100 % do 21:00.
-     Myš: najetí na hodinu ukáže přesné počty aut. Ladění: ?hodina=17 ukáže počty jako při najetí na 17:00. -->
-<section class="slajd" id="s-vykyvy" data-nazev="Hokej u stadionu" data-kratce="Hokej" data-kroky="1" data-sal="50" data-prechod="prujezd">
-  <canvas class="vy-platno bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+<!-- 06 · hokej u stadionů. Snímek města (data-mesto): plátno WebGL je ve společné kulise pod snímky, 3D řídí mapa3d-src/src/sceny/06-hokej.js.
+     Mezi Zimním a Androvým stadionem stojí řada sloupů světla (studená bílá = data): pro každou hodinu 16:00–22:00 dvojice příjezd | odjezd
+     na vjezdu parkoviště (senzor U Letadla), výška = aut za hodinu. Lampy ve městě v obou krocích ve 20:30 podle provozu.
+     Krok 0: běžný večer, sloupy nízké a vyrovnané, okolí stadionů ztlumené jako celé město.
+     Krok 1: večer hokeje, sloupy zleva doprava dorostou, příjezd v 17:00 a odjezd ve 20:00 vystřelí; běžný večer zůstane ve sloupu
+     jako jasnější spodek. Okolí stadionů se rozsvítí naplno, zbytek města zůstane ztlumený.
+     Popisky v .vy-stitky přilepí k místu scéna; bez WebGL (třída mp-bez-3d) zůstane text a čísla špiček (.vy-bez, doplní js/s06-vykyvy.js z DATA).
+     Myš: najetí na hodinu ukáže přesné počty aut. Ladění: ?najeti=17 ukáže počty jako při najetí na 17:00. -->
+<section class="slajd" id="s-vykyvy" data-nazev="Hokej u stadionu" data-kratce="Hokej" data-kroky="1" data-sal="50" data-mesto>
+  <div class="vy-zastin bez-vstupu" aria-hidden="true"></div>
+
+  <div class="vy-stitky bez-vstupu" aria-hidden="true">
+    <span class="vy-hod" data-h="16">16:00</span>
+    <span class="vy-hod" data-h="18">18:00<small>začátek zápasu</small></span>
+    <span class="vy-hod" data-h="20">20:00</span>
+    <span class="vy-hod" data-h="22">22:00</span>
+    <span class="vy-spicka vy-prijezd">příjezd</span>
+    <span class="vy-spicka vy-odjezd">odjezd</span>
+    <span class="vy-cas">20:30</span>
+    <span class="vy-mys"><span></span><span></span><span class="bezne"></span><span class="bezne"></span></span>
+  </div>
 
   <div class="vy-hlava">
     <p class="nad">Parkoviště u&nbsp;stadionů</p>
-    <h1><span class="vy-t po-kroku je" data-t="0">Běžný večer.</span><span class="vy-t po-kroku" data-t="1">Večer hokeje.</span></h1>
+    <h1><span class="vy-t" data-t="0">Běžný večer.</span><span class="vy-t" data-t="1">Večer hokeje.</span></h1>
   </div>
 
-  <p class="vy-radek vy-radek-auta">aut za hodinu</p>
-  <p class="vy-radek vy-radek-lampy">lampy</p>
-  <!-- hodiny pod sloupci a procenta pod pásem doplní skript -->
-  <div class="vy-osa" aria-hidden="true"></div>
+  <p class="vy-pet bez-vstupu"><b class="vy-nasobek">5×</b><span>víc aut</span></p>
 
-  <p class="vy-zacatek" data-krok="1">začátek zápasu</p>
-  <p class="vy-pet" data-krok="1"><b class="vy-nasobek">5×</b><span>víc aut</span></p>
-  <p class="vy-odjezd" data-krok="1">odjezd</p>
+  <!-- bez WebGL: čísla špiček místo sloupů (krok 0 běžný večer, krok 1 večer zápasu místo běžného) -->
+  <div class="vy-bez">
+    <p class="vy-bez-prijezd"><b><span class="vy-bez-z">113 místo </span><span class="vy-bez-n">22</span></b><span class="vy-bez-co">příjezd v&nbsp;17:00</span></p>
+    <p class="vy-bez-odjezd"><b><span class="vy-bez-z">127 místo </span><span class="vy-bez-n">28</span></b><span class="vy-bez-co">odjezd ve&nbsp;20:00</span></p>
+  </div>
+
   <p class="vy-veta" data-krok="1">Ten večer netlumíme, dokud lidé neodjedou.<small>rozpis zápasů známe předem</small></p>
 
-  <!-- najetí myší: přesné počty aut v jedné hodině -->
-  <div class="vy-mys bez-vstupu" aria-hidden="true"><span></span><span></span><span class="bezne"></span><span class="bezne"></span></div>
+  <p class="zdroj">Zdroj: senzor U&nbsp;Letadla, 11 hokejových zápasů, podzim 2026 · rozpis zápasů hc-olomouc.cz · mapa ©&nbsp;přispěvatelé OpenStreetMap</p>
 
-  <p class="zdroj">Zdroj: senzor U&nbsp;Letadla, 11 hokejových zápasů, podzim 2026 · rozpis zápasů hc-olomouc.cz</p>
-
-  <script type="application/json" class="poznamky-data">["2:45 · hokej", "[sál] 50 %", "„Běžný večer u stadionů: na parkoviště přijede pár desítek aut za hodinu a lampy od sedmi ubírají.“", "[mezerník] „Když hraje hokej, přijede hodinu před zápasem pětkrát víc aut, a tak tu ten večer netlumíme, dokud lidé neodjedou.“", "Kdyby se ptali, co je změřeno a co je návrh: změřené je 5× na vjezdu parkoviště u stadionů (senzor U Letadla, 330 m od obou stadionů), průměr 11 hokejových zápasů. Hodinu před začátkem přijede 113 aut místo 22, dvě hodiny po začátku odjede 127 aut místo 28. Netlumit, dokud lidé neodjedou, je náš návrh pravidla, ne měření: lampy naplno od dvou hodin před zápasem do tří hodin po začátku (na snímku 16:00–21:00), pak zase podle rozpisu. Na hlavních křižovatkách 0,7–1,5 km od stadionu je zápas znát jen o 3–6 %. Čísla jsou zarovnaná na začátek zápasu; 9 z 11 zápasů začínalo v 18:00, dva v 17:00. Pás lamp je rozpis podle provozu pro Polskou, nejbližší hlavní ulici se senzorem.", "Kdyby se ptali, jak rozpis pozná, že se něco děje (tři vrstvy): kalendář (svátek se počítá jako neděle, prázdniny a prodloužené víkendy zvlášť), akce (zápasy a výstavy z veřejného kalendáře, rozpis zápasů je známý předem) a senzory (co se stane jinak, ukážou do hodiny a rozpis se posune). Svátek jako neděle a naučený kalendář ubere 46 % odlehlých hodin (22 křižovatek, květen–listopad 2026).", "Kdyby se ptali, jak se to dostane do lamp (tři stupně řízení): rozpis nahraný v lampě předem umí každá nová lampa bez dalšího železa, plán města chce u nových svítidel stmívání podle rozpisu i bez modulu. Rozvaděč řízený z dispečinku přepne celou ulici najednou. Jednotlivou lampu na dálku jen s komunikačním modulem. Oprava do hodiny potřebuje druhý nebo třetí stupeň. Neříkat „řízení v reálném čase“.", "Myš: najetí na hodinu ukáže přesné počty aut, příjezd a odjezd; ve večer zápasu i běžný večer vedle rysky.", "Zdroje: senzor U Letadla (vjezd a výjezd parkoviště u Androva a zimního stadionu), 11 hokejových zápasů září–listopad 2026, analyzy/akce_scitace.txt; rozpis zápasů hc-olomouc.cz; vliv na vzdálené křižovatky analyzy/akce.txt; odlehlé hodiny 22 křižovatek květen–listopad 2026; rozpis podle provozu Pravidla.rozpisProvoz; požadavky na nová svítidla Plán rozvoje VO 2021."]</script>
+  <script type="application/json" class="poznamky-data">["2:45 · hokej","[sál] 50 %", "Přílet ke stadionům. Mezi Zimním a Androvým stadionem stojí řada sloupů světla: každá hodina od 16:00 do 22:00 má dvojici, vlevo příjezd, vpravo odjezd z parkoviště; výška = aut za hodinu. Lampy ve městě ukazují 20:30. „Běžný večer u stadionů: na parkoviště přijede pár desítek aut za hodinu a lampy od sedmi ubírají.“", "[mezerník] Sloupy zleva doprava dorostou na večer zápasu: příjezd v 17:00 a odjezd ve 20:00 vystřelí, běžný večer zůstane vidět jako jasnější spodek sloupu. Okolí stadionů se rozsvítí naplno, zbytek města zůstane ztlumený (stejná hodina 20:30). Po hlavních ulicích kolem jede víc světel aut a většina od stadionů odjíždí (ve 20:30 je špička odjezdů). „Když hraje hokej, přijede hodinu před zápasem pětkrát víc aut, a tak tu ten večer netlumíme, dokud lidé neodjedou.“", "Kdyby se ptali, co je změřeno a co je návrh: změřené je 5× na vjezdu parkoviště u stadionů (senzor U Letadla, 330 m od obou stadionů), průměr 11 hokejových zápasů. Hodinu před začátkem přijede 113 aut místo 22, dvě hodiny po začátku odjede 127 aut místo 28. Netlumit, dokud lidé neodjedou, je náš návrh pravidla, ne měření: lampy naplno od dvou hodin před zápasem do tří hodin po začátku (16:00–21:00), pak zase podle rozpisu. Na hlavních křižovatkách 0,7–1,5 km od stadionu je zápas znát jen o 3–6 %. Čísla jsou zarovnaná na začátek zápasu; 9 z 11 zápasů začínalo v 18:00, dva v 17:00. Řada sloupů mezi stadiony je znázornění, senzor stojí na vjezdu parkoviště; rozsvícené okolí je kruh asi 500 m kolem obou stadionů.", "Kdyby se ptali, jak rozpis pozná, že se něco děje (tři vrstvy): kalendář (svátek se počítá jako neděle, prázdniny a prodloužené víkendy zvlášť), akce (zápasy a výstavy z veřejného kalendáře, rozpis zápasů je známý předem) a senzory (co se stane jinak, ukážou do hodiny a rozpis se posune). Svátek jako neděle a naučený kalendář ubere 46 % odlehlých hodin (22 křižovatek, květen–listopad 2026).", "Kdyby se ptali, jak se to dostane do lamp (tři stupně řízení): rozpis nahraný v lampě předem umí každá nová lampa bez dalšího železa, plán města chce u nových svítidel stmívání podle rozpisu i bez modulu. Rozvaděč řízený z dispečinku přepne celou ulici najednou. Jednotlivou lampu na dálku jen s komunikačním modulem. Oprava do hodiny potřebuje druhý nebo třetí stupeň. Neříkat „řízení v reálném čase“.", "Myš: najetí na hodinu ukáže nad sloupy přesné počty aut, příjezd a odjezd; ve večer zápasu i běžný večer pod prstencem uvnitř sloupu.", "Zdroje: senzor U Letadla (vjezd a výjezd parkoviště u Androva a zimního stadionu), 11 hokejových zápasů září–listopad 2026, analyzy/akce_scitace.txt; rozpis zápasů hc-olomouc.cz; vliv na vzdálené křižovatky analyzy/akce.txt; odlehlé hodiny 22 křižovatek květen–listopad 2026; rozpis podle provozu Pravidla.rozpisProvoz; požadavky na nová svítidla Plán rozvoje VO 2021; mapa © přispěvatelé OpenStreetMap."]</script>
 </section>

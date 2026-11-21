@@ -1,55 +1,65 @@
-/* 08 · přínos: nahoře nadpis, pod ním dva pásy světla (150–1390 px, středy ve výšce 565 a 785 px, kreslí js/s08-prinos.js),
-   vpravo od pásů dvě čísla. Souřadnice štítků a čísel musí sedět s konstantami ve skriptu. */
+/* 08c · přínos: snímek města (data-mesto), text stojí ve tmě nad 3D kulisou (scéna mapa3d-src/src/sceny/09-prinos.js).
+   Teplé = lampy a náš rozpis, studená bílá = plán města a hodiny. Žádné rámečky ani podložky: čitelnost dělá ztlumené město pod textem. */
+#s-prinos { padding: 0; -webkit-user-select: none; user-select: none; }
 
-#s-prinos .pn-nadpis { position: relative; height: 164px; max-width: none; }
-#s-prinos .pn-nadpis > span { position: absolute; left: 0; top: 0; width: 1500px; }
-
-/* prolínání kroků: starý text rychle zhasne, nový se rozsvítí o chvilku později */
-#s-prinos .pn-nadpis > [data-jen-krok], #s-prinos .pn-pod > [data-jen-krok] {
-  transform: translateY(10px); transition: opacity 280ms var(--ven), transform 280ms var(--ven);
-}
-#s-prinos .pn-nadpis > .je, #s-prinos .pn-pod > .je {
-  transform: none; transition: opacity 700ms var(--ven) 220ms, transform 700ms var(--ven) 220ms;
+/* noc zesílená pod nadpisem a pod řádkem se zdrojem (stejně jako na snímku mapy) */
+.pn-zastin {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1300px 470px at 0 0, rgba(4, 7, 13, 0.88), rgba(4, 7, 13, 0.5) 45%, rgba(4, 7, 13, 0) 100%),
+    linear-gradient(to top, rgba(4, 7, 13, 0.9) 0, rgba(4, 7, 13, 0.5) 110px, rgba(4, 7, 13, 0) 260px);
 }
 
-#s-prinos .pn-pod { position: absolute; left: var(--okraj-x); top: 322px; width: 1400px; height: 50px; }
-#s-prinos .pn-pod > p { position: absolute; left: 0; top: 0; font-size: 36px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }
-#s-prinos .pn-pod .teple { color: var(--svetlo); }
+/* nadpisy kroků 0 a 2 na stejném místě; starý text rychle zhasne, nový se rozsvítí o chvilku později */
+.pn-texty { position: absolute; left: var(--okraj-x); top: 84px; width: 1560px; height: 300px; pointer-events: none; }
+#s-prinos .pn-texty .nad { position: absolute; left: 0; top: 0; margin: 0; }
+#s-prinos .pn-texty h1 { position: absolute; left: 0; margin: 0; min-height: 0; font-size: 76px; line-height: 1.06; white-space: nowrap; }
+#s-prinos .pn-h0 { top: 47px; }
+#s-prinos .pn-h2 { top: 0; }
+#s-prinos .pn-pod2 { position: absolute; left: 0; top: 102px; margin: 0; font-size: 40px; white-space: nowrap; }
+#s-prinos .pn-texty > [data-jen-krok] { transform: translateY(10px); transition: opacity 280ms var(--ven), transform 280ms var(--ven); }
+#s-prinos .pn-texty > .je { transform: none; transition: opacity 800ms var(--ven) 260ms, transform 800ms var(--ven) 260ms; }
+#s-prinos .pn-texty > .pn-pod2.je { transition-delay: 1500ms; }    /* druhá věta řečníka */
+#s-prinos[data-k="1"] .pn-texty > .nad.je { transition-delay: 0ms; }
 
-/* štítky pásů: barvou patří ke svému světlu */
-#s-prinos .pn-stitek { position: absolute; left: var(--okraj-x); margin: 0; font-size: 30px; line-height: 1; font-weight: 600; transition: opacity 700ms var(--ven); }
-#s-prinos .pn-stitek-plan { top: 452px; color: var(--plan); }
-#s-prinos .pn-stitek-provoz { top: 672px; color: var(--svetlo); }
-#s-prinos[data-k="2"] .pn-stitek-plan { opacity: 0.45; }
-#s-prinos[data-k="3"] .pn-stitek-plan { opacity: 0; }
-#s-prinos.hned .pn-stitek, #s-prinos.hned .pn-cislo, #s-prinos.hned .pn-za-rok { transition: none !important; }
-/* myš nad pásy: ke štítku se připíše výkon v tu chvíli, místo popisků osy je čas pod kurzorem (kreslí skript) */
-#s-prinos .pn-stitek::after { content: ' · ' attr(data-hodnota); opacity: 0; transition: opacity 200ms var(--ven); }
-#s-prinos.mys .pn-stitek::after { opacity: 1; }
-#s-prinos.mys .pn-cas span { opacity: 0; }
+/* krok 1: obří ověřená částka v teplém jádru, nad ztlumeným městem; rozsvítí se jako lampa (z rozmazání) */
+.pn-castka { position: absolute; left: var(--okraj-x); top: 300px; width: 1640px; pointer-events: none; }
+#s-prinos .pn-castka { transform: none; filter: blur(16px); transition: opacity 300ms var(--ven), filter 300ms var(--ven); }
+#s-prinos .pn-castka.je { filter: none; transition: opacity 1100ms var(--ven) 380ms, filter 1300ms var(--ven) 380ms; }
+.pn-cislo { margin: 0; white-space: nowrap; line-height: 1; color: var(--svetlo-jadro); }
+.pn-hodnota { font-size: 360px; font-weight: 700; letter-spacing: -0.045em; line-height: 0.86; font-variant-numeric: tabular-nums; }
+.pn-jednotka { margin-left: 0.08em; font-size: 100px; font-weight: 600; letter-spacing: -0.02em; }
+.pn-popis { margin: 64px 0 0 !important; font-size: 40px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
 
-/* úspora energie za rok: číslo vpravo od svého pásu */
-#s-prinos .pn-za-rok { position: absolute; right: var(--okraj-x); top: 452px; margin: 0; font-size: 26px; line-height: 1; color: var(--text3); }
-#s-prinos .pn-cislo {
-  position: absolute; right: var(--okraj-x); margin: 0; font-size: 124px; line-height: 1; font-weight: 700; letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-#s-prinos .pn-cislo-plan { top: 501px; color: var(--plan); }
-#s-prinos .pn-cislo-provoz { top: 721px; color: var(--svetlo); }
-/* čísla naskočí, až vlna ztlumení doběhne */
-#s-prinos .pn-cislo.je, #s-prinos .pn-za-rok.je { transition: opacity 900ms var(--ven) 1500ms, transform 900ms var(--ven) 1500ms; }
-#s-prinos .pn-cislo-provoz.je { transition-delay: 1900ms; }
-#s-prinos[data-k="2"] .pn-cislo.je, #s-prinos[data-k="2"] .pn-za-rok.je { opacity: 0.3; transition: opacity 600ms var(--ven); }
-#s-prinos[data-k="3"] .pn-cislo.je, #s-prinos[data-k="3"] .pn-za-rok.je { opacity: 0; transition: opacity 600ms var(--ven); }
+/* krok 0: malé studené hodiny vpravo dole, nad nimi režim (studeně plán města, teple podle provozu) */
+.pn-hodiny { position: absolute; right: var(--okraj-x); bottom: 30px; width: 320px; text-align: right; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ven); }
+#s-prinos[data-k="0"] .pn-hodiny { opacity: 1; transition: opacity 900ms var(--ven) 400ms; }
+.pn-rezim { position: relative; height: 32px; margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; }
+.pn-rezim span { position: absolute; right: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 700ms var(--ven); }
+.pn-rezim-plan { color: var(--plan); }
+.pn-rezim-provoz { color: var(--svetlo); }
+#s-prinos[data-rezim="plan"] .pn-rezim-plan, #s-prinos[data-rezim="provoz"] .pn-rezim-provoz { opacity: 1; }
+.pn-hodiny .pn-cas { margin: 2px 0 0; font-size: 46px; line-height: 1.05; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--plan); }
 
-/* osa času pod pásy (generuje skript) */
-#s-prinos .pn-cas { position: absolute; inset: 0; pointer-events: none; }
-#s-prinos .pn-cas span { position: absolute; transform: translateX(-50%); font-size: 24px; line-height: 1; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-#s-prinos .pn-cas span.kraj { color: var(--svetlo-tlumene); }
+/* krok 2: popisek přilepený k ulici (polohu kotvy na zemi před ulicí píše scéna), visí pod ní, pod ním malé hodiny */
+.pn-znacka { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.pn-znacka-in { position: absolute; left: 0; top: 0; transform: translateX(-50%); text-align: center; white-space: nowrap; opacity: 0; transition: opacity 300ms var(--ven); }
+#s-prinos.pn-ulice-je .pn-znacka-in { opacity: 1; transition: opacity 900ms var(--ven); }
+.pn-ulice { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.005em; color: var(--text); }
+.pn-znacka .pn-cas { margin: 4px 0 0; font-size: 34px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--plan); }
+
+#s-prinos .zdroj { right: 380px; white-space: nowrap; }
+
+/* bez WebGL: jen text na tmavém pozadí, skupina svisle uprostřed; nadtitulek zůstává nad číslem */
+#s-prinos.mp-bez-3d .pn-zastin, #s-prinos.mp-bez-3d .pn-hodiny, #s-prinos.mp-bez-3d .pn-znacka { display: none; }
+#s-prinos.mp-bez-3d .pn-texty { top: 330px; }
+#s-prinos.mp-bez-3d .pn-castka { top: 390px; }
 
 @media print {
-  #s-prinos [data-jen-krok]:not([data-jen-krok="3"]) { display: none; }
+  #s-prinos { background: var(--stranka) !important; }
+  #s-prinos .pn-h0, #s-prinos .pn-h2, #s-prinos .pn-pod2, #s-prinos .pn-hodiny, #s-prinos .pn-znacka { display: none; }
+  #s-prinos .pn-castka { filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #s-prinos .pn-nadpis > *, #s-prinos .pn-pod > *, #s-prinos .pn-cislo, #s-prinos .pn-za-rok, #s-prinos .pn-stitek { transition: none !important; }
+  #s-prinos .pn-texty > *, #s-prinos .pn-castka, .pn-hodiny, .pn-rezim span, .pn-znacka-in { transition: none !important; }
 }

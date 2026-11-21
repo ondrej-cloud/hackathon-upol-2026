@@ -1,56 +1,90 @@
-/* 06 · hokej u stadionu: graf ze světla kreslí js/s06-vykyvy.js do plátna 1920 × 1080, tady je jen písmo.
-   Svislé polohy musí sedět se skriptem: základna sloupců 730 px, pás lamp 808 px. Vodorovné polohy popisků u grafu dopočítá skript. */
-#s-vykyvy { padding: 0; background: var(--stranka); }
-.vy-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+/* 06 · hokej u stadionů: snímek města (data-mesto). Pod textem je společná kulisa s nočním 3D městem (css/s05-mapa.css),
+   sloupy světla kreslí scéna mapa3d-src/src/sceny/06-hokej.js. Popisky v .vy-stitky a 5× scéna přilepí k místu (transform).
+   Studená bílá (--plan) = data a hodiny, teplá = lampy a naše řešení. Bez WebGL (.mp-bez-3d) zůstane čistý text. */
+#s-vykyvy { padding: 0; background: var(--stranka); -webkit-user-select: none; user-select: none; }
 
-/* nadpis: dvě varianty na sobě (třídu je přidává skript podle kroku); starý rychle zmizí, nový přijde až po něm */
+/* noc zesílená pod nadpisem a pod větou, ať text stojí ve tmě */
+.vy-zastin {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1100px 420px at 0 0, rgba(4, 7, 13, 0.88), rgba(4, 7, 13, 0.5) 50%, rgba(4, 7, 13, 0) 100%),
+    linear-gradient(to top, rgba(4, 7, 13, 0.9) 0, rgba(4, 7, 13, 0.62) 150px, rgba(4, 7, 13, 0) 300px);
+}
+
+/* nadpis: dvě varianty na sobě; starý rychle zmizí, nový přijde až po něm */
 .vy-hlava { position: absolute; left: var(--okraj-x); top: 84px; pointer-events: none; }
-#s-vykyvy .vy-hlava h1 { position: relative; font-size: 104px; line-height: 1.04; letter-spacing: -0.03em; white-space: nowrap; max-width: none; }
+#s-vykyvy .vy-hlava .nad { text-shadow: 0 2px 18px rgba(4, 7, 13, 0.9); }
+#s-vykyvy .vy-hlava h1 {
+  position: relative; margin: 0; font-size: 96px; line-height: 1.04; letter-spacing: -0.03em; white-space: nowrap; max-width: none;
+  text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9);
+}
 .vy-t { display: block; opacity: 0; transform: translateY(-8px); transition: opacity 180ms var(--ven), transform 180ms var(--ven); }
 .vy-t + .vy-t { position: absolute; left: 0; top: 0; }
-.vy-t.je { opacity: 1; transform: none; transition: opacity 520ms var(--ven) 170ms, transform 520ms var(--ven) 170ms; }
-
-/* popisky řádků vlevo */
-.vy-radek { position: absolute; left: var(--okraj-x); margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; white-space: nowrap; pointer-events: none; }
-.vy-radek-auta { top: 682px; color: var(--plan); }
-.vy-radek-lampy { top: 792px; color: var(--svetlo); }
-
-/* osa: hodiny pod sloupci, procenta pod pásem lamp */
-.vy-osa { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
-.vy-hod {
-  position: absolute; top: 742px; transform: translateX(-50%); font-size: 24px; line-height: 30px; color: var(--text3);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.vy-proc {
-  position: absolute; top: 840px; transform: translateX(-50%); font-size: 24px; line-height: 30px; font-weight: 600;
-  color: var(--svetlo); font-variant-numeric: tabular-nums; white-space: nowrap;
+#s-vykyvy:not([data-k="1"]) .vy-t[data-t="0"], #s-vykyvy[data-k="1"] .vy-t[data-t="1"] {
+  opacity: 1; transform: none; transition: opacity 520ms var(--ven) 170ms, transform 520ms var(--ven) 170ms;
 }
 
-/* krok 1: popisky špiček a začátku zápasu; nastupují, až špička vyroste (zpětně mizí hned) */
-.vy-zacatek, .vy-odjezd, .vy-pet { position: absolute; margin: 0; white-space: nowrap; pointer-events: none; color: var(--plan); }
-.vy-zacatek { font-size: 26px; line-height: 30px; font-weight: 500; }
-.vy-odjezd { font-size: 30px; line-height: 34px; font-weight: 600; }
-.vy-pet { text-align: right; }
-.vy-pet b { display: block; font-size: 168px; line-height: 0.8; font-weight: 800; letter-spacing: -0.045em; }
-.vy-pet span { display: block; margin-top: 12px; font-size: 30px; line-height: 34px; font-weight: 600; }
-#s-vykyvy .vy-pet.je { transition-delay: 900ms; }
-#s-vykyvy .vy-odjezd.je { transition-delay: 1250ms; }
-
-/* věta pod pásem lamp */
-.vy-veta {
-  position: absolute; left: var(--okraj-x); top: 900px; margin: 0; white-space: nowrap; pointer-events: none;
-  font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.012em; color: var(--svetlo-jadro);
+/* popisky přilepené k místu ve městě: left/top 0, polohu dává transform ze scény */
+.vy-stitky { position: absolute; inset: 0; pointer-events: none; }
+.vy-stitky > span, .vy-pet {
+  position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ven);
+  text-shadow: 0 1px 14px rgba(4, 7, 13, 0.95), 0 0 4px rgba(4, 7, 13, 0.9);
 }
-.vy-veta small { margin-left: 32px; font-size: 26px; font-weight: 500; letter-spacing: 0; color: var(--text3); }
-#s-vykyvy .vy-veta.je { transition-delay: 1500ms; }
+.vy-stitky > span.je, .vy-pet.je { opacity: 1; }
+.vy-hod { font-size: 26px; line-height: 30px; font-weight: 500; color: var(--plan); font-variant-numeric: tabular-nums; text-align: center; }
+.vy-hod small {
+  display: block; font-size: 24px; line-height: 30px; font-weight: 500; color: var(--plan-tlumena);
+  opacity: 0; transition: opacity 500ms var(--ven);
+}
+#s-vykyvy.vy-zapas .vy-hod small { opacity: 1; }
+.vy-spicka { font-size: 30px; line-height: 34px; font-weight: 600; color: var(--plan); }
+.vy-cas { font-size: 26px; line-height: 30px; font-weight: 600; color: var(--plan); font-variant-numeric: tabular-nums; }
+.vy-cas::before {                                   /* tečka na ulici, ke které čas patří */
+  content: ''; position: absolute; left: -22px; bottom: -8px; width: 8px; height: 8px; border-radius: 50%; background: var(--plan);
+}
 
-/* najetí myší: počty aut nad sloupci jedné hodiny, ve večer zápasu uvnitř sloupce i běžný večer */
-.vy-mys { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+/* 5× u vysokého sloupu příjezdu (zarovnané vpravo ke sloupu) */
+.vy-pet { text-align: right; color: var(--plan); transition: opacity 700ms var(--ven) 120ms; }
+.vy-pet b { display: block; font-size: 160px; line-height: 0.8; font-weight: 800; letter-spacing: -0.045em; text-shadow: 0 0 46px rgba(4, 7, 13, 0.9), 0 2px 18px rgba(4, 7, 13, 0.9); }
+.vy-pet span { display: block; margin-top: 14px; font-size: 30px; line-height: 34px; font-weight: 600; }
+
+/* najetí myší: počty aut nad sloupy jedné hodiny, ve večer zápasu i běžný večer uvnitř sloupu */
+.vy-mys { position: absolute; inset: 0; opacity: 1 !important; }
 .vy-mys span {
-  position: absolute; left: 0; top: 0; transform: translateX(-50%); font-size: 26px; line-height: 30px; font-weight: 600; color: var(--plan);
+  position: absolute; left: 0; top: 0; font-size: 26px; line-height: 30px; font-weight: 600; color: var(--plan);
   font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 160ms var(--ven);
+  text-shadow: 0 1px 12px rgba(4, 7, 13, 0.95), 0 0 4px rgba(4, 7, 13, 0.9);
 }
 .vy-mys span.bezne { font-size: 22px; line-height: 26px; font-weight: 500; }
 .vy-mys span.je { opacity: 1; }
 
-@media (prefers-reduced-motion: reduce) { #s-vykyvy .vy-t, #s-vykyvy .vy-t.je, #s-vykyvy .vy-mys span { transition: none; } }
+/* věta dole: naše řešení teple */
+.vy-veta {
+  position: absolute; left: var(--okraj-x); top: 914px; margin: 0; white-space: nowrap; pointer-events: none;
+  font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.012em; color: var(--svetlo-jadro);
+  text-shadow: 0 2px 22px rgba(4, 7, 13, 0.95);
+}
+.vy-veta small { margin-left: 32px; font-size: 26px; font-weight: 500; letter-spacing: 0; color: var(--text3); }
+#s-vykyvy .vy-veta.je { transition-delay: 1500ms; }
+#s-vykyvy .zdroj { text-shadow: 0 1px 10px rgba(4, 7, 13, 0.95); }
+
+/* čísla špiček jen bez WebGL */
+.vy-bez { display: none; }
+
+/* ---------- bez WebGL: text na tmavém pozadí ---------- */
+#s-vykyvy.mp-bez-3d .vy-zastin, #s-vykyvy.mp-bez-3d .vy-stitky { display: none; }
+#s-vykyvy.mp-bez-3d .vy-pet { left: var(--okraj-x); top: 380px; transform: none !important; text-align: left; }
+#s-vykyvy.mp-bez-3d[data-k="1"] .vy-pet { opacity: 1; }
+#s-vykyvy.mp-bez-3d .vy-bez { display: block; position: absolute; left: 600px; top: 384px; }
+#s-vykyvy.mp-bez-3d:not([data-k="1"]) .vy-bez { left: var(--okraj-x); }
+#s-vykyvy:not([data-k="1"]) .vy-bez-z { display: none; }
+.vy-bez p { margin: 0 0 34px; display: flex; align-items: baseline; gap: 28px; white-space: nowrap; }
+.vy-bez b { font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.025em; color: var(--plan); font-variant-numeric: tabular-nums; }
+.vy-bez-co { font-size: 30px; font-weight: 500; color: var(--text3); }
+#s-vykyvy.mp-bez-3d .vy-veta { top: 760px; }
+#s-vykyvy.mp-bez-3d .vy-hlava h1, #s-vykyvy.mp-bez-3d .vy-hlava .nad, #s-vykyvy.mp-bez-3d .vy-pet,
+#s-vykyvy.mp-bez-3d .vy-pet b, #s-vykyvy.mp-bez-3d .vy-veta, #s-vykyvy.mp-bez-3d .zdroj { text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #s-vykyvy .vy-t, #s-vykyvy .vy-stitky > span, #s-vykyvy .vy-pet, #s-vykyvy .vy-mys span, #s-vykyvy .vy-hod small { transition: none !important; }
+}

@@ -1,27 +1,26 @@
-<!-- 07 · zkouška naslepo (lehká verze důkazu pro porotu bez IT). 84 ulic jako pole světel seřazené od nejrušnější po nejklidnější:
-     svítí ta, kterou model zařadil správně (pod, nebo nad 3 000 aut za den), tmavý kroužek = spletl se. Velikost světla = provoz.
-     Bez kroků: po vstupu se světla rozsvítí vlnou a číslo doběhne na 74. Kreslí js/s07-naslepo.js z DATA.test.
-     Najetí myší na světlo ukáže ulici, změřeno a odhad. Podrobný graf (16 / 38 %, odhad proti měření) je záložní snímek 98-dukaz.
-     Ladění: ?naslepo=0.5 (průběh rozsvícení 0–1). -->
-<section class="slajd" id="s-naslepo" data-nazev="Zkouška naslepo" data-kratce="Naslepo" data-sal="50">
-  <canvas class="platno ns-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="84 ulic jako pole světel. 74 svítí: model je zařadil správně. 10 je tmavých."></canvas>
-  <div class="ns-pole bez-vstupu" data-interaktivni title="najetím se čte jedna ulice"></div>
+<!-- 07 · zkouška naslepo nad nočním městem (lehká verze důkazu pro porotu bez IT). data-mesto: snímek města, 3D plátno je ve společné
+     kulise pod snímky, děj řídí mapa3d-src/src/sceny/07-naslepo.js (84 ulic z DATA.test bez křižovatek, poloha podle senzoru).
+     Bez kroků: kamera přiletí na celé město, síť se ztlumí, nad 84 ulicemi se objeví studené kroužky (místa, která model neviděl)
+     a od středu jde vlna. Trefil: ulice se rozsvítí a vyroste teplý paprsek (výška = změřený provoz). Spletl se: tma a studený kroužek.
+     Číslo doběhne s vlnou. Najetí myší na paprsek nebo kroužek ukáže ulici, změřeno a odhad. Bez WebGL (mp-bez-3d) zůstane jen text.
+     Podrobný graf (16 / 38 %, odhad proti měření) je záložní snímek 98-dukaz. Ladění: ?naslepo=0.5 (pevný průběh vlny 0–1). -->
+<section class="slajd" id="s-naslepo" data-nazev="Zkouška naslepo" data-kratce="Naslepo" data-sal="50" data-mesto>
+  <div class="ns-zastin bez-vstupu" aria-hidden="true"></div>
+  <div class="ns-mys bez-vstupu" aria-hidden="true"></div>
 
   <p class="nad">Zkouška naslepo</p>
   <h1>Model ty ulice<br>nikdy neviděl.</h1>
 
   <div class="ns-blok">
-    <p class="ns-cislo"><span class="ns-hodnota">74</span><small>z&nbsp;84</small></p>
+    <p class="ns-cislo"><span class="ns-hodnota">74</span><small class="ns-z">z&nbsp;84</small></p>
     <p class="ns-popis">ulic zařadil správně:<br>rušná, nebo klidná</p>
     <p class="ns-dovetek">na hlavních silnicích typická chyba 16&nbsp;%<br>proti sčítání ŘSD 2025: 29&nbsp;%</p>
   </div>
 
-  <p class="ns-kraj ns-kraj-od">nejrušnější</p>
-  <p class="ns-kraj ns-kraj-do">nejklidnější</p>
-  <p class="ns-legenda"><i class="ns-sviti"></i>trefil <i class="ns-tma"></i>spletl se</p>
-  <p class="ns-cteni bez-vstupu" aria-live="polite"></p>
+  <p class="ns-legenda"><span class="ns-leg ns-leg-trefa"><i></i>trefil</span><span class="ns-leg ns-leg-chyba"><i></i>spletl se</span></p>
+  <p class="ns-najeti bez-vstupu" aria-live="polite"></p>
 
-  <p class="zdroj">vlastní test: každou ulici odhadl model, který neviděl ji ani nic do 300&nbsp;m · rušná ulice = přes 3&nbsp;000 aut za den · městské senzory, podzim 2026</p>
+  <p class="zdroj">vlastní test: každou ulici odhadl model, který neviděl ji ani nic do 300&nbsp;m · rušná ulice = přes 3&nbsp;000 aut za den · městské senzory, podzim 2026 · mapa ©&nbsp;přispěvatelé OpenStreetMap</p>
 
-  <script type="application/json" class="poznamky-data">["3:05 · zkouška naslepo (lehce, jedna až dvě věty)", "[sál] 50 %", "Bez stisku: světla se rozsvítí sama. „Model jsme zkoušeli naslepo: 84 ulic se senzorem jsme mu schovali a nechali ho hádat. U 74 poznal, jestli je rušná, nebo klidná. A to pro rozpis stačí.“", "Víc neříkat, porota není z IT. Podrobnosti až na dotaz.", "Na dotaz „jak přesné to je“: na hlavních silnicích typická chyba 16 % (22 míst), proti nezávislému sčítání ŘSD 2025 na 40 úsecích 29 %. Na vedlejších ulicích 38 % (s osmi nejistými senzory 49 %), tam ale stačí zařazení: pod 3 000 aut za den se netlumí vůbec. Kde senzor je, chyba dne 3–6 %.", "Na dotaz „proč 3 000“: pod touhle hranicí je ulice podle normy v nízké intenzitě a netlumí se. Deset omylů leží těsně kolem hranice (na snímku jsou tmavé kroužky uprostřed pole).", "Podrobný graf odhad proti měření: záložní snímek „Důkaz“ na konci.", "Zdroj: vlastní test, každé místo odhadnuto modelem, který ho neviděl, ani nic do 300 m."]</script>
+  <script type="application/json" class="poznamky-data">["3:05 · zkouška naslepo (lehce, jedna až dvě věty)", "[sál] 50 %", "Bez stisku: kamera přeletí nad celé město, síť zhasne a nad 84 ulicemi se objeví studené kroužky. Od středu jde vlna: kde model trefil, ulice se rozsvítí a vyroste teplý paprsek (čím rušnější, tím vyšší); kde se spletl, zůstane tma a studený kroužek. „Model jsme zkoušeli naslepo: 84 ulic se senzorem jsme mu schovali a nechali ho hádat. U 74 poznal, jestli je rušná, nebo klidná. A to pro rozpis stačí.“", "Víc neříkat, porota není z IT. Podrobnosti až na dotaz.", "Na dotaz „jak přesné to je“: na hlavních silnicích typická chyba 16 % (22 míst), proti nezávislému sčítání ŘSD 2025 na 40 úsecích 29 %. Na vedlejších ulicích 38 % (s osmi nejistými senzory 49 %), tam ale stačí zařazení: pod 3 000 aut za den se netlumí vůbec. Kde senzor je, chyba dne 3–6 %.", "Na dotaz „proč 3 000“: pod touhle hranicí je ulice podle normy v nízké intenzitě a netlumí se. Deset omylů: tři leží těsně u hranice (Wellnerova, Trnkova, Boleslavova), u ostatních se model spletl výrazně, například Wolkerovu odhadl na 2 600 aut a jezdí jich tam 11 700. Proto říkáme, že na vedlejších ulicích to bez měření nejde, a proto u nejistých ulic doporučujeme čtyři dny měření.", "Myš (na otázky): najetí na paprsek nebo kroužek ukáže jméno ulice, změřený provoz a odhad modelu.", "Podrobný graf odhad proti měření: záložní snímek „Důkaz“ na konci.", "Zdroj: vlastní test, každé místo odhadnuto modelem, který ho neviděl, ani nic do 300 m. Mapa © přispěvatelé OpenStreetMap."]</script>
 </section>

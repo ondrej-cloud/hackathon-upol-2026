@@ -1,30 +1,57 @@
-/* 07 · zkouška naslepo: vlevo nadpis a jedno velké číslo, vpravo pole 84 světel (14 × 6, kreslí js/s07-naslepo.js).
-   Geometrie pole (sedí s js): první světlo 960 × 372 px, rozteč 62 px. */
+/* 07 · zkouška naslepo nad nočním městem (kulisa WebGL pod snímkem, scéna mapa3d-src/src/sceny/07-naslepo.js).
+   Vlevo nadpis a jedno velké číslo, vpravo město s 84 ulicemi testu. Pod textem jen zesílená noc, žádné rámečky.
+   Teplé světlo = model trefil, studená bílá (--plan) = značka místa, které model neviděl. Bez WebGL (.mp-bez-3d) zůstane text na tmě. */
+#s-naslepo { -webkit-user-select: none; user-select: none; }
 
-#s-naslepo h1 { font-size: 88px; max-width: 760px; }
+/* noc zesílená pod textem vlevo a dole pod zdrojem a legendou */
+#s-naslepo .ns-zastin {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1180px 1180px at 0 46%, rgba(4, 7, 13, 0.94), rgba(4, 7, 13, 0.72) 42%, rgba(4, 7, 13, 0) 100%),
+    linear-gradient(to top, rgba(4, 7, 13, 0.92) 0, rgba(4, 7, 13, 0.55) 90px, rgba(4, 7, 13, 0) 210px);
+}
+#s-naslepo .ns-mys { position: absolute; inset: 0; }
+#s-naslepo .ns-mys.nad { cursor: pointer; }
 
-#s-naslepo .ns-blok { position: absolute; left: var(--okraj-x); top: 452px; width: 760px; }
+#s-naslepo .nad, #s-naslepo h1, #s-naslepo .ns-blok { position: relative; text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
+#s-naslepo h1 { font-size: 88px; max-width: 780px; }
+
+#s-naslepo .ns-blok { position: absolute; left: var(--okraj-x); top: 420px; width: 780px; pointer-events: none; }
 #s-naslepo .ns-cislo { margin: 0; font-size: 264px; line-height: 0.92; font-weight: 700; letter-spacing: -0.04em; color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#s-naslepo .ns-hodnota { display: inline-block; text-align: right; }   /* šířku konečného čísla dá js/s07-naslepo.js: „z 84“ při počítání stojí */
 #s-naslepo .ns-cislo small { margin-left: 26px; font-size: 104px; font-weight: 600; letter-spacing: -0.02em; color: var(--text3); }
 #s-naslepo .ns-popis { margin: 26px 0 0; font-size: 46px; line-height: 1.16; font-weight: 600; letter-spacing: -0.015em; }
 #s-naslepo .ns-dovetek { margin: 30px 0 0; font-size: 28px; line-height: 1.32; color: var(--text3); }
 
-/* popisky pole: odkud kam je seřazené, legenda a čtení jedné ulice */
-#s-naslepo .ns-kraj { position: absolute; margin: 0; font-size: 26px; color: var(--text3); }
-#s-naslepo .ns-kraj-od { left: 944px; top: 296px; }
-#s-naslepo .ns-kraj-do { right: 152px; top: 720px; }
-#s-naslepo .ns-legenda { position: absolute; left: 944px; top: 720px; margin: 0; font-size: 26px; color: var(--text3); display: flex; align-items: center; }
-#s-naslepo .ns-legenda i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin: 0 12px 0 0; }
-#s-naslepo .ns-legenda .ns-sviti { background: var(--svetlo-jadro); }
-#s-naslepo .ns-legenda .ns-tma { margin-left: 36px; border: 2px solid var(--text3); box-sizing: border-box; }
-
-#s-naslepo .ns-pole { position: absolute; left: 929px; top: 341px; width: 868px; height: 372px; z-index: 2; cursor: crosshair; }
-#s-naslepo .ns-cteni {
-  position: absolute; left: 944px; top: 806px; width: 830px; margin: 0; font-size: 30px; line-height: 1.3; color: var(--text);
-  opacity: 0; transition: opacity 200ms var(--plynule); font-variant-numeric: tabular-nums;
+/* legenda vpravo dole na řádku se zdrojem: teplý paprsek = trefil, studený kroužek = spletl se */
+#s-naslepo .zdroj { right: 640px; }
+#s-naslepo .ns-legenda {
+  position: absolute; right: var(--okraj-x); bottom: 36px; margin: 0; display: flex; align-items: flex-end; gap: 44px;
+  font-size: 24px; line-height: 1; color: var(--text3); pointer-events: none;
 }
-#s-naslepo .ns-cteni.je { opacity: 1; }
-#s-naslepo .ns-cteni b { font-weight: 600; color: var(--svetlo-jadro); }
-#s-naslepo .ns-cteni .slabe { color: var(--text3); }
+#s-naslepo .ns-leg { display: inline-flex; align-items: flex-end; gap: 14px; }
+#s-naslepo .ns-leg i { display: block; flex: none; }
+#s-naslepo .ns-leg-trefa i {
+  width: 4px; height: 34px; border-radius: 2px;
+  background: linear-gradient(to top, var(--svetlo-jadro) 0, var(--svetlo) 40%, transparent 100%);
+}
+#s-naslepo .ns-leg-chyba i { width: 18px; height: 18px; margin-bottom: 2px; border-radius: 50%; border: 2px solid var(--plan); }
 
-@media print { #s-naslepo .ns-cteni { display: none; } }
+/* najetí myší: text u paprsku, bez rámečku */
+#s-naslepo .ns-najeti {
+  position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; white-space: nowrap;
+  font-size: 24px; line-height: 1.35; color: var(--svetlo); font-variant-numeric: tabular-nums;
+  opacity: 0; transition: opacity 160ms var(--ven);
+  text-shadow: 0 1px 14px rgba(4, 7, 13, 1), 0 0 5px rgba(4, 7, 13, 0.95);
+}
+#s-naslepo .ns-najeti.je { opacity: 1; }
+#s-naslepo .ns-najeti.chyba { color: var(--plan); }
+#s-naslepo .ns-najeti b { font-size: 30px; font-weight: 600; color: var(--text); }
+#s-naslepo .ns-najeti .slabe { color: var(--text3); }
+
+/* bez WebGL: jen text na tmavém pozadí */
+#s-naslepo.mp-bez-3d .ns-zastin, #s-naslepo.mp-bez-3d .ns-mys, #s-naslepo.mp-bez-3d .ns-legenda, #s-naslepo.mp-bez-3d .ns-najeti { display: none; }
+#s-naslepo.mp-bez-3d .nad, #s-naslepo.mp-bez-3d h1, #s-naslepo.mp-bez-3d .ns-blok { text-shadow: none; }
+
+@media print { #s-naslepo .ns-najeti, #s-naslepo .ns-mys { display: none; } }
+@media (prefers-reduced-motion: reduce) { #s-naslepo .ns-najeti { transition: none; } }
