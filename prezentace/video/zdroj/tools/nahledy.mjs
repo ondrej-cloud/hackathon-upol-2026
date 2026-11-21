@@ -14,7 +14,7 @@ const tag = String(arg('tag', 'b')), W = +arg('w', 1920), Hh = +arg('h', 1080), 
 const steps = String(arg('kroky', '2,3,5,6')).split(',').map(Number);
 const OUT = path.join(ROOT, 'out', 'uvod', 'nahledy'); fs.mkdirSync(OUT, { recursive: true });
 // okamžik kroku pro náhled: [čas děje a (s od stisku), co ukázat ve webu]
-const WHEN = { 1: [1.0], 2: [3.0 + 2.5], 3: [3.5], 4: [D.REZ ? 8.0 : 3.5], 5: [8.0], 6: [6.0], 7: [9.0] };
+const WHEN = { 1: [1.0], 2: [3.0 + 2.5], 3: [3.5], 4: [D.AKCE[4]], 5: [8.0], 6: [6.0], 7: [9.0] };
 const DECK = path.join(ROOT, process.env.DECK || '_repo-push/repo/prezentace/deck');
 
 // 1) obraz z 3D motoru

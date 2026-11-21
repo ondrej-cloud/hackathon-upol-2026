@@ -29,8 +29,8 @@ export default {
     const UV = (x, z) => { x -= A[0]; z -= A[1]; return [x * D[0] + z * D[1], x * Rt[0] + z * Rt[1]]; };
     const SITE_U0 = 358, SITE_U1 = 575, SV0 = -16, SV1 = 16;   // povrch ulice (u 358 navazuje na faculty-set, který končí v u 362)
     const FADE_U = 553;                                        // od tud dál se povrch rozpadá do generické země
-    const CB = [476.0, 481.0, -4.35, -0.85];                     // = CUT_BOX v glsl.js
-    const SEN = [481.0, -2.6], SEN2 = [481.0, 1.4];            // = CUT_SENSOR, CUT_SENSOR2
+    const CB = [75.5, 80.5, -3.95, -0.45];                       // = CUT_BOX v glsl.js (úprava D: řez je nakreslený před fakultou)
+    const SEN = [80.5, -2.2], SEN2 = [80.5, 1.4];              // = CUT_SENSOR, CUT_SENSOR2
     const RY = 0.092;                                          // úroveň vozovky (= faculty-set, druh 1)
     const DEPTH = 1.05, SR = 0.075, SH = 0.07;                 // hloubka jámy, poloměr a výška senzoru
 
@@ -42,7 +42,8 @@ export default {
     for (const l of LAMPS) {
       if (l[7] !== 1 && l[7] !== 2) continue;
       const [u, v] = UV(l[0], l[1]);
-      if (u < SITE_U0 - 40 || u > SITE_U1 + 40 || Math.abs(v) > 25) continue;
+      const uUlice = u >= SITE_U0 - 40 && u <= SITE_U1 + 40, uRezu = u >= CB[0] - 90 && u <= CB[1] + 90;   // lampy u povrchu ulice u U Reálky a lampy kolem řezu
+      if (!(uUlice || uRezu) || Math.abs(v) > 25) continue;
       const arm = l[7] === 1 ? 2.0 : 0.0, hy = l[7] === 1 ? l[2] - 0.35 : l[2] - 0.1;
       lampArr.push(new THREE.Vector4(l[0] + l[3] * arm, hy, l[1] + l[4] * arm, l[5] * 10 + l[6]));
     }
