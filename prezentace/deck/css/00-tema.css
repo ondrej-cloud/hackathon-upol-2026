@@ -32,6 +32,6 @@
 
 /* průběh: řada malých lamp vpravo nahoře, jedna za každý hlavní snímek; rozsvícená = kde jsme (plní js/00-svetlo.js) */
 .prubeh { right: var(--okraj-x); top: 60px; width: auto; height: auto; display: flex; gap: 11px; align-items: center; }
-.prubeh i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--linka2); transition: background 500ms var(--ven), box-shadow 500ms var(--ven); }
+.prubeh i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--linka2); transition: background 500ms var(--ven), transform 500ms var(--ven); }
 .prubeh i.bylo { background: var(--svetlo-tlumene); }
-.prubeh i.ted { background: var(--svetlo-jadro); box-shadow: 0 0 10px 2px rgba(255, 194, 122, 0.55); }
+.prubeh i.ted { background: var(--svetlo-jadro); transform: scale(1.6); }      /* kde jsme: jasnější a větší, bez záře */
