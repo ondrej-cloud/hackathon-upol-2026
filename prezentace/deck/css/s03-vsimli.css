@@ -2,6 +2,10 @@
    .v3-tma je černá vrstva (ztmavení navazuje na 02), ořez zleva řídí dělicí čára (js/s03-vsimli.js). */
 #s-vsimli { padding: 0; transform: none; }
 
+/* návrat na snímek 02 (třídu na-02 dává js/s02-problem.js): ulice zůstane pod nastupujícím snímkem celá vidět, text zhasne */
+#s-vsimli.odchazi.na-02 { transition: opacity 0s linear 720ms, visibility 0s linear 720ms; }
+#s-vsimli.odchazi.na-02 .v3-stred, #s-vsimli.odchazi.na-02 .v3-stitek, #s-vsimli.odchazi.na-02 .v3-deleni { opacity: 0; transition: opacity 160ms var(--ven); }
+
 .v3-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
 /* text stojí ve tmě nad řadou lamp, na středu plátna (tam vyjede dělicí čára) */
@@ -10,35 +14,44 @@
 #s-vsimli .v3-otazka { font-size: 150px; line-height: 1; letter-spacing: -0.045em; font-weight: 700; max-width: none; }
 .v3-veta { font-size: 108px; line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; color: var(--text); }
 
-/* popisky u dělicí čáry: vodorovnou polohu nastavuje skript */
+/* popisky u dělicí čáry: stojí těsně nad hlavami lamp (kam se oko dívá při srovnání), vodorovnou polohu nastavuje skript;
+   procento je výraznější než slova, číslice mají stejnou šířku, aby popisek při tažení nepodskakoval */
 .v3-stitek {
-  position: absolute; left: 0; top: 128px; white-space: nowrap; font-size: 30px; font-weight: 600; letter-spacing: 0.01em; color: var(--text);
+  position: absolute; left: 0; top: 498px; white-space: nowrap; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: 0.005em;
+  color: var(--text3); font-variant-numeric: tabular-nums;
   opacity: 0; transition: opacity 400ms var(--ven);
 }
+.v3-stitek b { font-weight: 700; color: var(--text); letter-spacing: 0; }
 #s-vsimli[data-k="1"] .v3-stitek { opacity: 1; transition: opacity 700ms var(--ven) 650ms; }
 
 .v3-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
 
-/* dělicí čára: úzká čára světla, kolem ní široký pás pro tažení myší */
+/* dělicí čára: jemná přesná čára (2 px, světlo textu s tmavým okrajem), nahoře a dole se ztrácí, přes větu je tlumenější;
+   kolem ní široký pás pro tažení myší. Dvě šipky stojí níž než popisky, mezi hlavou lampy a zemí */
 .v3-deleni {
   position: absolute; left: -80px; top: 0; width: 160px; height: 1080px; z-index: 30; cursor: ew-resize; touch-action: none;
   opacity: 0; pointer-events: none; transition: opacity 500ms var(--ven);
 }
 #s-vsimli[data-k="1"] .v3-deleni { opacity: 1; pointer-events: auto; }
+#s-vsimli[data-k="2"] .v3-deleni { transition: opacity 300ms var(--ven); }                 /* čára zmizí první, pak se vrací světlo */
 .v3-deleni i {
-  position: absolute; left: 79px; top: 0; width: 2px; height: 100%; background: var(--text3);
-  transition: transform 250ms var(--ven), background 250ms var(--ven);
+  position: absolute; left: 78px; top: 0; width: 4px; height: 100%;
+  background: linear-gradient(90deg, rgba(3, 5, 9, 0.5) 0 1px, rgba(245, 245, 247, 0.9) 1px 3px, rgba(3, 5, 9, 0.5) 3px 4px);   /* tmavé okraje: čára je vidět i přes světlý chodník */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 110px, rgba(0, 0, 0, 0.2) 236px, rgba(0, 0, 0, 0.2) 468px, #000 540px, #000 940px, transparent 1060px);
+          mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 110px, rgba(0, 0, 0, 0.2) 236px, rgba(0, 0, 0, 0.2) 468px, #000 540px, #000 940px, transparent 1060px);
+  transition: background 250ms var(--ven);
 }
-.v3-deleni::before, .v3-deleni::after {                       /* dvě šipky naznačují tah do stran */
-  content: ''; position: absolute; top: 528px; width: 14px; height: 14px; border: solid var(--text3); border-width: 0 0 2px 2px;
+.v3-deleni::before, .v3-deleni::after {                       /* dvě tenké šipky naznačují tah do stran */
+  content: ''; position: absolute; top: 634px; width: 14px; height: 14px; border: solid rgba(245, 245, 247, 0.8); border-width: 0 0 2px 2px;
   transition: transform 250ms var(--ven), border-color 250ms var(--ven);
 }
-.v3-deleni::before { left: 52px; transform: rotate(45deg); }
-.v3-deleni::after { left: 94px; transform: rotate(-135deg); }
-.v3-deleni:hover i, .v3-deleni.tahne i { background: var(--text); transform: scaleX(2); }
+.v3-deleni::before { left: 53px; transform: rotate(45deg); }
+.v3-deleni::after { left: 97px; transform: rotate(-135deg); }
+.v3-deleni:hover i, .v3-deleni.tahne i { background: linear-gradient(90deg, rgba(3, 5, 9, 0.6) 0 1px, #fff 1px 3px, rgba(3, 5, 9, 0.6) 3px 4px); }
 .v3-deleni:hover::before, .v3-deleni.tahne::before { transform: translateX(-5px) rotate(45deg); border-color: var(--text); }
 .v3-deleni:hover::after, .v3-deleni.tahne::after { transform: translateX(5px) rotate(-135deg); border-color: var(--text); }
 #s-vsimli.hned .v3-deleni, #s-vsimli.hned .v3-stitek { transition: none; }     /* skok adresou: rovnou konečný stav */
+@media (prefers-reduced-motion: reduce) { .v3-deleni, .v3-stitek, .v3-deleni i, .v3-deleni::before, .v3-deleni::after { transition: none !important; } }
 
 @media print {
   .v3-tma, .v3-deleni, .v3-stitek { display: none !important; }

@@ -5,6 +5,8 @@
 /* při odchodu zůstane snímek pod nastupujícím celý vidět, dokud se snímek 03 (stejná ulice) úplně nerozsvítí */
 #s-problem.odchazi { transition: opacity 0s linear 720ms, visibility 0s linear 720ms; }
 #s-problem.odchazi .p2-text, #s-problem.odchazi .p2-hodiny, #s-problem.odchazi .zdroj { opacity: 0; transition: opacity 160ms var(--ven); }   /* ulice zůstane, text zhasne */
+/* návrat ze snímku 03 (stejná ulice, třídu z-03 dává js/s02-problem.js): prolnutí bez tmy, stejně jako cesta tam */
+#s-problem.aktivni.z-03 { transition: opacity 600ms var(--plynule); }
 
 .p2-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
@@ -41,5 +43,9 @@
 
 .p2-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
 
-@media print { .p2-tma { opacity: 0 !important; } .p2-konec { opacity: 1; transform: none; } }
+/* tisk: ulice bez ztmavení a s větou kroků 0–1; hodiny kroku 2 by se přes ni překrývaly (base.css v tisku odkryje všechny kroky) */
+@media print {
+  .p2-tma { opacity: 0 !important; } .p2-konec { opacity: 1; transform: none; }
+  #s-problem .p2-hodiny, #s-problem .zdroj[data-jen-krok="2"] { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .p2-text, .p2-konec, #s-problem.odchazi .p2-text, #s-problem.odchazi .p2-hodiny { transition: none !important; } }
