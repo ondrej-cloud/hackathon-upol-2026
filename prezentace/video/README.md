@@ -11,6 +11,7 @@ kreslí snímek `deck/slajdy/00-uvod.html`. Stav 21. 11. ve 21:00: hotové čás
 | `deck/js/s00-uvod.js` | kroky, texty, hodiny, počítadlo a zvuk průjezdu; tabulka `VIDEO` říká, který úsek videa patří ke kterému kroku |
 | `video/uvod-zalozni.mp4` | celý úvod i s texty jako jedno video (55,1 s, 20,9 MB), kdyby se prezentace v aule sekala |
 | `video/nahledy/` | snímky kroků 2–7 z videa, s texty i bez (`prehled.jpg` = všech šest); `A_krok7_*`, `B_krok3_*` a `C_krok4_*` jsou kontrolní snímky částí A, B a C |
+| `video/zdroj/` | zdroj 3D scény úvodu (three.js, nástroje, data bez stažených podkladů a bez renderů); jak video přerenderovat popisuje `zdroj/README.md` |
 
 ## Jak se video chová při klikání
 

@@ -1,0 +1,213 @@
+{
+ "poznamka": "skutečné lampy třídy 17. listopadu v souřadnicích ulice (u, v); odhad = poloha nepotvrzená (kryly ji stromy)",
+ "lampy": [
+  {
+   "u": -25.3,
+   "v": 10.6,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 5.4,
+   "v": 7,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 40,
+   "v": 6.5,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": true
+  },
+  {
+   "u": 76,
+   "v": 6.5,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": true
+  },
+  {
+   "u": 112.6,
+   "v": 6.3,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 145.3,
+   "v": 6.5,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 191.3,
+   "v": 6.6,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 243.3,
+   "v": 6.3,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 298.2,
+   "v": 5.8,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 316.7,
+   "v": 4.6,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 349.5,
+   "v": 5,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 405.2,
+   "v": 4.8,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 469,
+   "v": 4.5,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": false
+  },
+  {
+   "u": 526.3,
+   "v": 10.7,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": true
+  },
+  {
+   "u": 431.3,
+   "v": -7.8,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": true
+  },
+  {
+   "u": 454.6,
+   "v": -8,
+   "h": 10.5,
+   "typ": "vysoká silniční, obloukový výložník nad vozovku",
+   "priznak": 1,
+   "odhad": true
+  },
+  {
+   "u": 137.7,
+   "v": 10.7,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 165.7,
+   "v": 10.8,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 193.8,
+   "v": 10.8,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 221.9,
+   "v": 10.6,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 249.9,
+   "v": 10.7,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 276.5,
+   "v": 12,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 304.8,
+   "v": 12.3,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 109.5,
+   "v": 13,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 107.2,
+   "v": 40,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  },
+  {
+   "u": 107.2,
+   "v": 68,
+   "h": 5.5,
+   "typ": "nízká u chodníku a cyklostezky, plochá LED hlava",
+   "priznak": 2,
+   "odhad": false
+  }
+ ]
+}

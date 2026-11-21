@@ -1,0 +1,191 @@
+{
+  "poznamka": "ZÁBĚRY ÚVODU – popis toho, co je naprogramováno v src/director.js (ten je zdrojem pravdy pro render; web čte stejné časy přes tools/web-sync.mjs). Sedm kroků podle docs/ZADANI-ANIMACE.md, stanoviště na rohu Šmeralovy a 17. listopadu (rozhodnutí uživatele 21. 11. 16:55). Jeden nepřerušený záběr: poslední snímek úseku = první snímek dalšího. Souřadnice ulice: svět [x, z] = A + D*u + R*v (u podél třídy 17. listopadu na severovýchod, v kolmo k fakultě), y = výška v metrech.",
+  "ulice": {
+    "A": [
+      750,
+      340
+    ],
+    "D": [
+      0.502,
+      -0.865
+    ],
+    "R": [
+      0.865,
+      0.502
+    ]
+  },
+  "video": {
+    "sirka": 1920,
+    "vyska": 1080,
+    "fps": 30,
+    "delka_s": 81.5
+  },
+  "akce_s": [
+    0,
+    1.0,
+    3.0,
+    5.0,
+    3.5,
+    8.0,
+    6.0,
+    9.0
+  ],
+  "dojezd_s": [
+    0,
+    0.0,
+    14.0,
+    6.0,
+    8.0,
+    6.0,
+    8.0,
+    4.0
+  ],
+  "zacatky_s": [
+    0,
+    0.0,
+    1.0,
+    18.0,
+    29.0,
+    40.5,
+    54.5,
+    68.5
+  ],
+  "poznamka_casu": "akce_s[k] = délka děje kroku k po stisku klávesy (shodné s tabulkou TRVANI ve webu; krok 1 má ve videu 1 s černé). dojezd_s[k] = klidný dojezd po ději (kamera skoro stojí, jen se převaluje mlha pod lampou a doznívá provoz), aby obraz při čekání na řečníka nezamrzl. Když řečník stiskne klávesu během dojezdu, web během 0,4 s prolne do začátku dalšího úseku.",
+  "kamera": {
+    "oko": {
+      "u": 70.0,
+      "v": -6.5,
+      "y": 1.65,
+      "cil": [
+        150.0,
+        26.0,
+        7.0
+      ],
+      "fov": 40,
+      "popis": "kroky 2–3: výška očí u západního obrubníku (před řadou stromů); přes ulici fakulta (štít a dlouhé průčelí)"
+    },
+    "oko2": {
+      "u": 71.3,
+      "v": -5.9,
+      "y": 1.65,
+      "cil": [
+        150.0,
+        26.0,
+        7.0
+      ],
+      "fov": 40,
+      "popis": "konec sotva znatelného přiblížení (kroky 2 a 3 urazí asi 65 % této dráhy)"
+    },
+    "dole": {
+      "u": 75.5,
+      "v": -4.5,
+      "y": 0.95,
+      "cil": [
+        93.0,
+        1.5,
+        0.25
+      ],
+      "fov": 40,
+      "popis": "kroky 4–5: nízko nad vozovkou, pohled mírně dolů na asfalt; před kamerou místo, kudy projelo auto"
+    },
+    "lampa": {
+      "u": 106.2,
+      "v": -3.2,
+      "y": 9.85,
+      "cil": [
+        112.6,
+        4.4,
+        10.25
+      ],
+      "fov": 36,
+      "popis": "konec kroku 6: 10 m od hlavy skutečné lampy (stožár u 112,6, v 6,3), za ní rozostřená okna fakulty"
+    },
+    "nad1": {
+      "u": 96.0,
+      "v": -40.0,
+      "y": 60.0,
+      "cil": [
+        105.0,
+        70.0,
+        0.0
+      ],
+      "fov": 40,
+      "popis": "krok 7 v čase 2,0 s: nad střechami, pod kamerou fakulta a Envelopa Hub"
+    },
+    "nad2": {
+      "u": 80.0,
+      "v": -200.0,
+      "y": 330.0,
+      "cil": [
+        100.0,
+        150.0,
+        0.0
+      ],
+      "fov": 38,
+      "popis": "krok 7 v čase 3,6 s"
+    },
+    "mesto": {
+      "svet": [
+        -1700,
+        2400,
+        120
+      ],
+      "cil_svet": [
+        700,
+        0,
+        60
+      ],
+      "fov": 34,
+      "popis": "krok 7 od času 5,4 s: město od západu, strmý pohled shora; fakulta je v horní třetině, bílý bod „tady stojíme“"
+    }
+  },
+  "auto": {
+    "pruh_v": -2.2,
+    "smer_u": -1,
+    "rychlost_m_s": 15.0,
+    "u_start": 133.0,
+    "na_urovni_kamery_s": 4.2,
+    "mizi_z_obrazu_s": 3.85,
+    "popis": "krok 3: jedno auto v bližším pruhu jede k jihozápadu, tedy proti kameře zleva z dálky doprava těsně kolem ní; časy jsou od začátku kroku 3. Světla se z dálky vynoří během 1,2 s. Potkávací světla svítí úzkým svazkem: obraz zalijí nejvíc kolem 3,0–3,4 s (auto 12–18 m daleko), potom záře plynule slábne a doznívá do konce děje (5,0 s). Průměrný jas obrazu: 31 → 62 → 31, nejrychlejší změna 14 za půl vteřiny.",
+    "vrchol_zare_s": 3.2
+  },
+  "kruh": {
+    "u": 80.5,
+    "v": -2.2,
+    "start_s": 1.2,
+    "trvani_s": 2.3,
+    "polomer_m": 3.3,
+    "stopa_polomer_m": 1.9,
+    "popis": "krok 4: měkký BÍLÝ kruh se rozběhne po asfaltu v místě průjezdu (znázornění počítání, ne světlo lampy) a zůstane po něm tenký klidný kroužek se středem; mizí při návratu do noci v kroku 6. Vrstva má vlastní posun hloubky (polygonOffset), aby ji povrch silnice při nízkém pohledu neschoval."
+  },
+  "hlavni_lampa": {
+    "u": 112.6,
+    "v": 6.3,
+    "h": 10.5,
+    "rameno": "oblouk a šikmý výložník nad vozovku (směr −v), plochá LED hlava asi 2,3 m od stožáru"
+  },
+  "hodiny": {
+    "hladce": "H(u) = u*u*(3-2*u) (Svetlo.hladce)",
+    "kroky_1_4": "3:00 (stojí)",
+    "krok_5": "3 → 15 za 8,0 s: hodina = 3 + 12*H(t/8)",
+    "krok_6": "15 → 27 (= 3:00 další noci) za první 3,0 s, soumrak pomaleji: t ≤ 1,3: 15 + 2,67*(t/1,3)^1,5; pak 17,67 + 9,33*(0,561*(x − 2x² + x³) + 3x² − 2x³), x = (t − 1,3)/1,7; potom 3:00 a kamera stoupá k lampě (3,0–6,0 s)",
+    "krok_7": "0–2,4 s zpět z 3:00 na 17:00 téhož večera: 27 − 10*H(t/2,4) (pomalu, aby se okna domů nerozsvítila skokem); 2,4–5,0 s: 17:00 → 19:00 rovnoměrně (výstup); 5,0–9,0 s: 19:00 → 23:30 rovnoměrně (nad městem se ulice tlumí jedna po druhé)"
+  },
+  "pravidla": [
+    "Lampy v noci nikdy nezhasnou a nikdy nereagují na jedno auto. Přes den (7:15–16:15) jsou zhasnuté; při časosběru se zhasínají a rozsvěcují plynule (asi vteřinu filmu).",
+    "V obraze není žádný text ani číslo (všechno píše web): žádné nápisy na budovách, totemu, značkách, autech.",
+    "Čistá černá jen v kroku 1; potom je noc tmavě modrá a tvary jsou vidět.",
+    "Jas se mění nejrychleji během jedné sekundy; žádné blikání, žádné otřesy kamery.",
+    "Důležité věci ve středních 80 % obrazu."
+  ],
+  "jas": {
+    "poznamka": "průměrný jas obrazu 0–255 změřený na zkušebním videu (tools/jas-videa.mjs); krok 5 je nejjasnější místo úvodu",
+    "krok_2": "0 → 30 za 3 s",
+    "krok_3": "29–62",
+    "krok_4": "27–46",
+    "krok_5": "30–71",
+    "krok_6": "24–65",
+    "krok_7": "23–50",
+    "nejrychlejsi_zmena_za_1_s": 30
+  }
+}
