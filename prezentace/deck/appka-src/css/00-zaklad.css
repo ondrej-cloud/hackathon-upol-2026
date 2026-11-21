@@ -18,7 +18,10 @@
   --text: #f5f5f7; --text2: #c9ccd3; --text3: #8e929c;
   --svetlo: #ffc27a; --svetlo-jadro: #fff1d6; --svetlo-tlumene: #a07a4c;
   --plan: #c6cdd9; --plan-tlumena: #646c7b;
-  --pismo: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Na zařízeních Applu obojí znamená systémové SF (řez podle velikosti si vybere samo). Na Windows s nainstalovaným SF Pro
+     (nastroje/sf-pro-windows.ps1) se řez vybírá tady: drobný text SF Pro Text, velká čísla a nadpisy SF Pro Display. */
+  --pismo: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pismo-velke: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --okraj-dole: env(safe-area-inset-bottom, 0px); --okraj-nahore: env(safe-area-inset-top, 0px);   /* telefon: výřez a domovský proužek */
   --r: 14px; --r2: 10px;          /* zaoblení panelu a menších prvků */
   --ven: cubic-bezier(0.16, 1, 0.3, 1);        /* vyjetí a odhalení */
@@ -29,4 +32,14 @@
 html, body { margin: 0; height: 100%; background: var(--noc); color: var(--text); overflow: hidden; }
 body { font-family: var(--pismo); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }   /* schované je schované, i když mu styl části dává display */
+/* písmo od 20 px výš (velká čísla, nadpisy, čas) bere řez pro velké velikosti */
+.ap-cislo, .ap-nadpis, .ca-cas { font-family: var(--pismo-velke); }
+/* Prostrkání je v prvcích laděné na Inter. Skutečné SF je užší a velké řezy už mají prostrkání v sobě, proto se u něj nadpisy
+   a velká čísla nestahují (hodnoty podle toho, jak SF Pro sází Apple na svém webu). Které písmo se kreslí, zjišťuje src/pismo.js. */
+html[data-pismo^="sf"] .ap-nadpis, html[data-pismo^="sf"] .ap-nadpis.ap-velky { letter-spacing: 0.006em; }
+html[data-pismo^="sf"] .ap-cislo { letter-spacing: -0.006em; }
+html[data-pismo^="sf"] .ap-cislo.ap-stredni, html[data-pismo^="sf"] .ap-cislo.ap-maly, html[data-pismo^="sf"] .ca-cas { letter-spacing: 0; }
+/* SF Pro Text nainstalované ve Windows nemá systémové prostrkání jako na Macu: drobný text o chlup stáhnout */
+html[data-pismo="sf-mistni"] body { letter-spacing: -0.008em; }
 ::selection { background: rgba(255, 194, 122, 0.3); }

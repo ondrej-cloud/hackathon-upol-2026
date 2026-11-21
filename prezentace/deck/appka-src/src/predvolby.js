@@ -1,12 +1,15 @@
 /* Předvolby na jedno klepnutí a ukázka, která se odehraje sama (část „predvolby“).
-   pripojPredvolby(kontejner, app) nakreslí do kontejneru #ap-predvolby jeden řádek: tlumené „Zkuste“, tři kapsle a na počítači
-   s myší čtvrtou kapsli „Ukázka“. Kapsle jen nastaví stav (u večera hokeje navíc pošle kameru), nic nepočítají. Kapsle, jejíž
-   stav právě platí, má aria-pressed="true". Když je otevřený jiný pohled než mapa, řádek se schová (leží na místě levého panelu).
-   Předvolba, jejíž úsek v datech není (model.vyber vrátí null), se vůbec neukáže.
+   pripojPredvolby(kontejner, app) nakreslí do kontejneru #ap-predvolby jeden řádek: tlumené „Zkuste“ (na telefonu jen popisek
+   kontejneru), tři kapsle a na počítači s myší čtvrtou kapsli „Ukázka“. Kapsle jen nastaví stav (u večera hokeje navíc pošle
+   kameru), nic nepočítají. Kapsle, jejíž stav právě platí, má aria-pressed="true". Když je otevřený jiný pohled než mapa, řádek
+   se schová (leží na místě levého panelu). Předvolba, jejíž úsek v datech není (model.vyber vrátí null), se vůbec neukáže.
+   Jméno prostřední kapsle je začátek řádku z model.vyber (dnes „Úsek bez měření“): platí pro úsek, ne pro celou ulici.
    spustUkazku(app) přehraje čtyřicet vteřin: naplno → plán města → podle provozu s běžící nocí → 17. listopadu → večer hokeje
-   → celé město. Během ní je místo kapslí jeden klidný řádek (co je vidět a tenká linka průběhu) a „Ukázka“ se změní na „Zastavit“.
-   Jakýkoli zásah uživatele (pointerdown, touchstart, wheel, keydown) ji hned zastaví a nechá stav tak, jak zrovna je;
-   zastavUkazku() totéž zvenku. Časuje jeden časovač podle performance.now(), po zastavení už nic nenastaví.
+   → celé město. Během ní je místo kapslí jeden klidný řádek (jméno scény, dovětek a tenká linka průběhu) a „Ukázka“ se změní
+   na „Zastavit“. Jakýkoli zásah uživatele (pointerdown, touchstart, wheel, keydown kromě samotných modifikátorů a Tab) ji hned
+   zastaví a nechá stav tak, jak zrovna je: zastaví jen přehrávání noci a vrátí rychlost, kterou měl uživatel předtím. Zásah
+   tlačítkem přehrávání noci přehrávání nechá na tom tlačítku. zastavUkazku() totéž zvenku. Časuje jeden časovač podle
+   performance.now(), po zastavení už nic nenastaví.
    Jména ulic a míst bere z modelu; čísla v předvolbách jsou stav (úsek, čas), ne údaje o provozu. */
 import * as F from './format.js';
 
@@ -27,7 +30,9 @@ export const PREDVOLBY = Object.freeze([
     plati: s => s.ulice === null && s.usek === 3292 && s.den === 'pracovni',
   },
   {
-    id: 'bez-senzoru', nazev: 'Ulice bez senzoru', usek: 3680,             /* Rooseveltova z videa: odhad modelu s pásmem */
+    /* Rooseveltova z videa: úsek s odhadem modelu a pásmem. Ulice jinde měřená je (sčítání ŘSD, křižovatka 90 m odsud), proto
+       jméno kapsle bere začátek řádku z model.vyber („úsek bez měření“), ne „ulice bez senzoru“; nazev je jen záloha */
+    id: 'bez-senzoru', nazev: 'Úsek bez měření', nazevZModelu: true, usek: 3680,
     stav: Object.freeze({ ...ZAKLAD, usek: 3680, cas: 21.5, den: 'pracovni' }),
     plati: s => s.ulice === null && s.usek === 3680 && s.den === 'pracovni',
   },
@@ -48,15 +53,32 @@ function stadion(p, model) {
 }
 const vyberPredvolby = (p, model) => (p.usek >= 0 ? model.vyber({ ...p.stav }) : null);
 const jeVDatech = (p, model) => (p.zapas ? !!stadion(p, model) : !!vyberPredvolby(p, model));
+/* jméno kapsle: u úseku bez měření začátek řádku pod jménem z modelu, aby kapsle tvrdila totéž co detail */
+function nazevPredvolby(p, model) {
+  if (!p.nazevZModelu) return p.nazev;
+  const v = vyberPredvolby(p, model), prvni = v && typeof v.popis === 'string' ? v.popis.split(' · ')[0].trim() : '';
+  return prvni ? prvni.charAt(0).toLocaleUpperCase('cs') + prvni.slice(1) : p.nazev;
+}
+/* o kolik dál musí být kamera v okně na výšku: na telefonu je vedle stadionu vidět jen pár set metrů do stran.
+   Stejný tvar jako výchozí pohled mapy na celé město, jen s větším exponentem, protože tady jde o okolí do stran (1440 × 900 = 1). */
+const oddaleniNaVysku = () => (typeof innerWidth === 'number' && innerHeight > 0 ? Math.max(1, Math.pow(1.5 / (innerWidth / innerHeight), 0.8)) : 1);
 
 /* použije předvolbu: nastaví stav; přelet k vybranému úseku dělá mapa sama, k stadionu ho pošleme my */
 function pouzij(p, app) {
   const { model, stav, nastav, akce } = app;
   const zmeneno = nastav(p.stav);
   /* kamera tak daleko, aby bylo vidět celé okolí stadionu (polomer z modelu) a kolem něj město, které ubírá */
-  if (p.zapas) { const z = stadion(p, model); if (z && akce && akce.prelet) akce.prelet({ x: z.x, y: z.y }, { vzd: Math.max(1500, (z.polomer || 520) * 4.6) }); return; }
-  /* úsek už vybraný byl (druhé klepnutí): mapa se nic nedozví, tak kameru vrátíme k němu sami */
-  if (!zmeneno.has('usek') && !zmeneno.has('ulice') && akce && akce.prelet) { const v = model.vyber(stav); if (v) akce.prelet(v); }
+  if (p.zapas) {
+    const z = stadion(p, model);
+    if (z && akce && akce.prelet) akce.prelet({ x: z.x, y: z.y }, { vzd: Math.round(Math.max(1500, (z.polomer || 520) * 4.6) * oddaleniNaVysku()) });
+    return;
+  }
+  /* úsek už vybraný byl (druhé klepnutí): mapa se nic nedozví, tak kameru vrátíme k němu sami, stejně jako ji tam poslala mapa */
+  if (!zmeneno.has('usek') && !zmeneno.has('ulice') && akce && akce.prelet) {
+    const v = model.vyber(stav);
+    if (v && v.jeUsek && stav.usek >= 0) akce.prelet({ useky: [stav.usek] }, { vzd: 1100 });
+    else if (v) akce.prelet(v);
+  }
 }
 
 /* ---------- ukázka ---------- */
@@ -64,23 +86,25 @@ export const DELKA_UKAZKY = 40;                                   /* vteřin */
 const celeMesto = akce => { if (akce && typeof akce.celeMesto === 'function') akce.celeMesto(); };
 const najdi = id => PREDVOLBY.find(p => p.id === id);
 
-/* scény ukázky; text je pár slov o tom, co je právě vidět (jména z modelu, žádná čísla o provozu) */
+/* scény ukázky; jméno scény a dovětek, pár slov o tom, co je právě vidět (jména z modelu, žádná čísla o provozu) */
 function sestavKroky(app) {
   const { model } = app;
   const listopadu = najdi('listopadu'), hokej = najdi('hokej');
   const v = vyberPredvolby(listopadu, model), z = stadion(hokej, model);
   const vychoziCas = 21.5;
   return [
-    { od: 0, text: 'Naplno · tak se svítí bez regulace', proved: () => {
-      app.nastav({ pohled: 'mapa', ulice: null, usek: -1, senzor: null, den: 'pracovni', rezim: 'naplno', cas: 23, hraje: false });
+    /* vrstva Jistota obarví mapu podle zdroje čísel místo světla: ukázka ji vypne, jinak by tři režimy vypadaly stejně */
+    { od: 0, jmeno: 'Naplno', dovetek: 'tak se svítí bez regulace', proved: () => {
+      app.nastav({ pohled: 'mapa', ulice: null, usek: -1, senzor: null, den: 'pracovni', rezim: 'naplno', cas: 23, hraje: false, vrstvy: { jistota: false } });
       celeMesto(app.akce);
     } },
-    { od: 5, text: 'Plán města · tlumí podle hodin', proved: () => app.nastav({ rezim: 'plan', cas: 23, hraje: false }) },
-    /* noc běží: čas posouvá lišta času (při 1× proběhne celá noc za 20 s, tady deset vteřin od 17:00) */
-    { od: 11, text: 'Podle provozu · tlumí, kdy to provoz dovolí', proved: () => app.nastav({ rezim: 'provoz', cas: 17, rychlost: 1, hraje: true }) },
-    v && { od: 21, text: v.nadpis + ' · rozpis pro lampy', proved: () => app.nastav({ ...listopadu.stav }) },
-    z && { od: 29, text: 'Večer hokeje · ' + z.misto, proved: () => pouzij(hokej, app) },
-    { od: 36, text: 'Celé město · podle provozu', proved: () => {
+    { od: 5, jmeno: 'Plán města', dovetek: 'tlumí podle hodin', proved: () => app.nastav({ rezim: 'plan', cas: 23, hraje: false }) },
+    /* noc běží: čas posouvá lišta času (při 1× proběhne celá noc za 20 s, tady deset vteřin od 17:00). Dovětek říká, že jde
+       o rozpis spočítaný předem, ne o lampy řízené tím, co právě jede (stejně jako přepínač režimů: „Náš rozpis: …“) */
+    { od: 11, jmeno: 'Podle provozu', dovetek: 'náš rozpis spočítaný z dat', proved: () => app.nastav({ rezim: 'provoz', cas: 17, rychlost: 1, hraje: true }) },
+    v && { od: 21, jmeno: v.nadpis, dovetek: 'rozpis pro lampy', proved: () => app.nastav({ ...listopadu.stav }) },
+    z && { od: 29, jmeno: 'Večer hokeje', dovetek: z.misto, proved: () => pouzij(hokej, app) },
+    { od: 36, jmeno: 'Celé město', dovetek: 'podle provozu', proved: () => {
       app.nastav({ pohled: 'mapa', ulice: null, usek: -1, senzor: null, den: 'pracovni', rezim: 'provoz', cas: vychoziCas, hraje: false });
       celeMesto(app.akce);
     } },
@@ -92,11 +116,18 @@ const radky = new Set();            /* připojené řádky, které ukazují prů
 const oznam = (co, udalost) => radky.forEach(fn => { try { fn(co, udalost); } catch (e) { console.error(e); } });
 
 const ZASAHY = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+/* samotný modifikátor nebo Tab není zásah (stejný výčet má okno u úvodní animace, main.js) */
+const NEZASAH = /^(Tab|Shift|Control|Alt|Meta|CapsLock)$/;
 function zasah(e) {
+  if (e.type === 'keydown' && NEZASAH.test(e.key)) return;
   /* mezerník a Esc patří ukázce: zastaví ji a nic dalšího neudělají (mezerník by jinak hned rozběhl noc, Esc zavřel detail) */
   if (e.type === 'keydown' && (e.key === ' ' || e.key === 'Escape')) e.preventDefault();
   zastavUkazku(e);
 }
+/* zásah tlačítkem přehrávání noci (myš, prst, Enter): jeho vlastní klik přehrávání přepne, ukázka ho proto nezastavuje sama,
+   jinak by klik na pauzu noc hned znovu rozběhl. Mezerník a Esc ukázka spolkne (preventDefault), ty přehrávání zastaví. */
+const jePrehravani = e => !!(e && e.target && typeof e.target.closest === 'function' && e.target.closest('.ca-hraj'))
+  && !(e.type === 'keydown' && (e.key === ' ' || e.key === 'Escape'));
 const zmenaAdresy = e => zastavUkazku(e);
 
 function tik() {
@@ -129,22 +160,21 @@ export function spustUkazku(app) {
   return true;
 }
 
-/* zastaví ukázku a nechá stav, jak je (jen přehrávání noci zastaví); vrací true, když běžela */
+/* zastaví ukázku a nechá stav, jak je: zastaví jen přehrávání noci a vrátí rychlost přehrávání, kterou si uživatel zvolil
+   předtím (ukázka ji ve třetí scéně dává na 1×); vrací true, když běžela */
 export function zastavUkazku(udalost) {
   const b = beh;
   if (!b) return false;
   beh = null;
   clearInterval(b.casovac); b.odeber();
-  b.app.nastav({ hraje: false });
+  const zmeny = { rychlost: b.puvodniRychlost };
+  if (!jePrehravani(udalost)) zmeny.hraje = false;
+  b.app.nastav(zmeny);
   oznam('stop', udalost && typeof Node !== 'undefined' && udalost.target instanceof Node ? udalost : null);
   return true;
 }
-/* doběhla do konce: celé město už nastavila poslední scéna; vrátí se jen rychlost přehrávání, kterou si uživatel zvolil předtím */
-function dokonci() {
-  const b = beh;
-  zastavUkazku();
-  if (b && b.app.stav.rychlost !== b.puvodniRychlost) b.app.nastav({ rychlost: b.puvodniRychlost });
-}
+/* doběhla do konce: celé město už nastavila poslední scéna */
+const dokonci = () => { zastavUkazku(); };
 export const ukazkaBezi = () => !!beh;
 
 /* ---------- řádek v kontejneru ---------- */
@@ -164,7 +194,7 @@ export function pripojPredvolby(kontejner, app) {
   const kapsle = [];
   PREDVOLBY.forEach(p => {
     if (!jeVDatech(p, model)) return;
-    const b = el('button', 'ap-tlacitko ap-male pv-kapsle', p.nazev);
+    const b = el('button', 'ap-tlacitko ap-male pv-kapsle', nazevPredvolby(p, model));
     b.type = 'button'; b.setAttribute('aria-pressed', 'false');
     if (p.zapas) { const z = stadion(p, model); b.title = z.misto + ' · začátek ' + F.vCas(p.zapas.zacatek); }
     else { const v = vyberPredvolby(p, model); b.title = v.nadpis + ' ' + F.vCas(p.stav.cas) + ' · ' + v.popis; }
@@ -172,9 +202,12 @@ export function pripojPredvolby(kontejner, app) {
     volby.append(b); kapsle.push([p, b]);
   });
 
-  /* průběh ukázky: leží na stejném místě jako kapsle a prolne se s nimi; šířku dávají kapsle, takže nic neposkočí */
+  /* průběh ukázky: leží na stejném místě jako kapsle a prolne se s nimi; šířku dávají kapsle, takže nic neposkočí.
+     Text: jméno scény (jasně) a dovětek (tlumeně) v jednom řádku */
   const prubeh = el('div', 'pv-prubeh');
   const text = el('p', 'pv-text'); text.setAttribute('aria-live', 'polite');
+  const jmenoSceny = el('span', 'pv-jmeno'), dovetek = el('span', 'pv-dovetek');
+  text.append(jmenoSceny, dovetek);
   const linka = el('div', 'pv-linka'), plneni = el('i');
   linka.setAttribute('aria-hidden', 'true'); linka.append(plneni);
   prubeh.append(text, linka);
@@ -232,8 +265,9 @@ export function pripojPredvolby(kontejner, app) {
       return;
     }
     const k = b.kroky[Math.max(0, b.krok)];
-    if (k && text.textContent !== k.text) {
-      text.textContent = k.text;
+    const dovetekText = k && k.dovetek ? ' · ' + k.dovetek : '';
+    if (k && (jmenoSceny.textContent !== k.jmeno || dovetek.textContent !== dovetekText)) {
+      jmenoSceny.textContent = k.jmeno; dovetek.textContent = dovetekText;
       if (co === 'krok' && !b.redukce && text.animate) text.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     }
     if (co === 'start' || b.redukce) linkaOd(b);

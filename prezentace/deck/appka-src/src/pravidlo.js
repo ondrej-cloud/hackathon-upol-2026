@@ -1,11 +1,14 @@
 /* Pohled Pravidlo (nastavení pro odborníka) a proužek „vlastní nastavení“ (část pravidlo, třídy pr-…).
-   Pohled: kapacita na pruh a rezerva posuvníkem, hranice podle normy vypínačem, pevné části pravidla jen ke čtení, pod tím
-   „co to udělá“ (km, kde se tlumí, km, kde se rozpis liší od plánu, úspora; vždy s výchozí hodnotou vedle, výchozí bere
-   z druhého modelu s výchozím pravidlem, který vznikne až ve chvíli, kdy je potřeba) a tři věty, odkud pravidlo je.
+   Pohled: úvodní věta, kapacita na pruh a rezerva posuvníkem, hranice podle normy vypínačem; pod tím „co to udělá“:
+   vybraná ulice (od kdy tlumí), dvě čísla města (km, kde se tlumí, a energie tlumených ulic), která se při nízkém okně
+   přilepí ke spodnímu okraji těla, ať jsou při tažení posuvníku vidět i na telefonu, a pruh světla „ulice podle provozu
+   ve špičce“ (to, čím kapacita opravdu hýbe). Výchozí hodnota se ukáže jen tam, kde se číslo liší; bere se z druhého
+   modelu s výchozím pravidlem, který vznikne až ve chvíli, kdy je potřeba. Pak pevné části pravidla a odkud pravidlo je.
    Proužek: jakmile se pravidlo liší od výchozího, nahoře svítí upozornění s tlačítkem Vrátit; jinak je kontejner prázdný.
-   Stav se mění jen přes nastav({ kapacita | rezerva | norma }); přepočet modelu a mapy dělá okno. Při tažení posuvníku jde
-   změna do stavu nejvýš jednou za snímek, číslo u posuvníku se přepisuje hned. Čas noci tenhle pohled nezajímá.
-   Všechna čísla dává model (API.md), tady se jen kreslí. */
+   Stav se mění jen přes nastav({ kapacita | rezerva | norma }); přepočet modelu a mapy dělá okno. Při tažení posuvníku
+   se číslo u něj přepisuje hned, do stavu jde změna nejdřív za dvojnásobek doby posledního přepočtu (palec nezadrhává);
+   po puštění vždy. Když prohlížeč dotyk převezme jako rolování, posuvník se vrátí na hodnotu před dotykem.
+   Čas noci tenhle pohled nezajímá. Všechna čísla dává model (API.md), tady se jen kreslí. */
 import * as F from './format.js';
 import { VYCHOZI, vlastniPravidlo } from './stav.js';
 import { vytvorModel, zapasZeStavu } from './model.js';
@@ -15,6 +18,8 @@ const NBSP = F.NBSP;
 const KAPACITA = { min: 600, max: 1800, krok: 50 };
 const REZERVA = { min: 0, max: 40, krok: 1 };
 const VYCHOZI_PRAVIDLO = { kapacita: VYCHOZI.kapacita, rezerva: VYCHOZI.rezerva, norma: VYCHOZI.norma };
+const PROUZEK = 'Vlastní nastavení, čísla se liší od prezentace';          /* znění ze zadání 5.8 */
+const PROUZEK_KRATKY = 'Čísla se liší od prezentace';                       /* počítač pod 1 400 px: proužek se vejde mezi hledání a režim */
 
 const IKONA = {
   krizek: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
@@ -25,6 +30,7 @@ const IKONA = {
 const KLAVESY_POSUVNIKU = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 
 const redukce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const naTelefonu = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches;
 function el(znacka, trida, text) {
   const e = document.createElement(znacka);
   if (trida) e.className = trida;
@@ -63,6 +69,9 @@ function plynuleCislo(e, format) {
 }
 const desetinne = x => F.cislo(x, Math.abs(x * 10 - Math.round(x * 10)) < 1e-9 ? 1 : 2);   /* 1,2 · 1,25 */
 const casTlumeni = t => (t === null || t === undefined ? 'netlumí se' : 'od' + NBSP + F.cas(t));
+const procentoHranice = (h, k) => F.cislo(Math.round(h / k * 100));
+const energie = x => F.uspora(x, 1);                                        /* −29,5 % (rezerva tak hne číslem) */
+const kmBezJednotky = x => F.km(x).replace(NBSP + 'km', '');
 
 /* ======================================================================================================================
    Pohled Pravidlo
@@ -80,19 +89,20 @@ export function pripojPravidlo(kontejner, app) {
     pripravaCeka = typeof requestIdleCallback === 'function' ? requestIdleCallback(hotovo, { timeout: 1500 }) : setTimeout(hotovo, 400);
   }
 
-  /* ---------- hlavička ---------- */
-  const hlava = el('header', 'ap-panel-hlava');
-  const titul = el('div');
+  /* ---------- hlavička: jen nadpis a křížek (věta je v rolovaném těle, ať hlavička na telefonu a v nízkém okně nezabírá místo) ---------- */
+  const hlava = el('header', 'ap-panel-hlava pr-hlava');
   const nadpis = el('h2', 'ap-nadpis', 'Pravidlo'); nadpis.id = 'pr-nadpis'; nadpis.tabIndex = -1;
-  const uvod = el('p', 'pr-uvod', 'Evropský návod říká „maximální kapacita“ bez čísla, ' + F.cislo(VYCHOZI.kapacita) + NBSP + 'aut na pruh je náš předpoklad.');
-  titul.append(nadpis, uvod);
   const zavrit = tlacitko('ap-ikona ap-kulata', '', IKONA.krizek); zavrit.setAttribute('aria-label', 'Zavřít pohled Pravidlo');
   zavrit.addEventListener('click', () => nastav({ pohled: 'mapa' }));
-  hlava.append(titul, zavrit);
+  hlava.append(nadpis, zavrit);
   const telo = el('div', 'ap-panel-telo pr-telo');
   kontejner.replaceChildren(hlava, telo);
+  /* po odrolování oddělí hlavičku od obsahu vlasová linka */
+  telo.addEventListener('scroll', () => hlava.classList.toggle('je-odrolovano', telo.scrollTop > 0), { passive: true });
 
-  /* ---------- posuvník: hodnota se přepisuje hned, do stavu jde nejvýš jednou za snímek ---------- */
+  const uvod = el('p', 'pr-uvod', 'Evropský návod říká „maximální kapacita“ bez čísla, ' + F.cislo(VYCHOZI.kapacita) + NBSP + 'aut na pruh je náš předpoklad.');
+
+  /* ---------- posuvník ---------- */
   function vytvorPosuvnik(o) {
     const obal = el('div', 'pr-posuvnik');
     const radek = el('div', 'pr-posuvnik-hlava');
@@ -109,26 +119,53 @@ export function pripojPravidlo(kontejner, app) {
     obal.append(radek, draha);
     if (o.popis) { const p = el('p', 'ap-popisek pr-posuvnik-popis'); p.id = o.id + '-popis'; vstup.setAttribute('aria-describedby', p.id); obal.appendChild(p); o.popisEl = p; }
 
-    let ceka = null, ramec = 0;
     function ukaz(v) {
       vstup.value = v;
       vstup.style.setProperty('--hodnota', (100 * (v - o.min) / (o.max - o.min)).toFixed(2) + '%');
       text(hodnota, o.text(v));
       vstup.setAttribute('aria-valuetext', o.ctecka(v));
     }
-    const posli = () => { ramec = 0; if (ceka !== null) { const v = ceka; ceka = null; nastav({ [o.klic]: v }); } };
+    /* změna do stavu: přepočet modelu, mapy a otevřených částí zablokuje vlákno na desítky ms; další změna proto půjde
+       nejdřív za dvojnásobek té doby (od začátku přepočtu), mezitím se hýbe palec a číslo u posuvníku */
+    let ceka = null, naplanovano = false, volnoOd = 0, predDotykem = null;
+    function posli() {
+      naplanovano = false;
+      if (ceka === null) return;
+      const v = ceka; ceka = null;
+      const t0 = performance.now();
+      nastav({ [o.klic]: v });
+      const t1 = performance.now();
+      volnoOd = t1 + (t1 - t0);
+    }
+    function naplanuj() {
+      if (naplanovano) return;
+      naplanovano = true;
+      const za = volnoOd - performance.now();
+      if (za > 1) setTimeout(() => requestAnimationFrame(posli), za); else requestAnimationFrame(posli);
+    }
+    /* dotyk: Chrome na Androidu nastaví hodnotu už při dotyku dráhy; když pak gesto převezme jako rolování (pointercancel),
+       změna by zůstala. Skok po dotyku proto do stavu nejde hned: počká, jestli prst táhne posuvník (další input),
+       nebo se pustí (change); při pointercancel se vrátí hodnota před dotykem. Safari na iPhonu dotykem dráhy nemění nic. */
+    let dotykTahne = false;
     vstup.addEventListener('input', () => {
-      const v = +vstup.value;
-      ukaz(v);
-      ceka = v;
-      if (!ramec) ramec = requestAnimationFrame(posli);
+      const v = +vstup.value; ukaz(v); ceka = v;
+      if (predDotykem !== null && !dotykTahne) { dotykTahne = true; return; }
+      naplanuj();
     });
-    vstup.addEventListener('change', () => { if (ramec) cancelAnimationFrame(ramec); posli(); });
+    vstup.addEventListener('change', posli);                                  /* puštění: poslat hned */
     vstup.addEventListener('keydown', e => { if (KLAVESY_POSUVNIKU.has(e.key)) e.stopPropagation(); });
+    vstup.addEventListener('pointerdown', e => { predDotykem = e.pointerType === 'touch' ? stav[o.klic] : null; dotykTahne = false; });
+    vstup.addEventListener('pointerup', () => { predDotykem = null; if (ceka !== null) naplanuj(); });
+    vstup.addEventListener('pointercancel', () => {
+      if (predDotykem === null) return;
+      const v = predDotykem; predDotykem = null; ceka = null;
+      ukaz(v);
+      if (stav[o.klic] !== v) nastav({ [o.klic]: v });
+    });
     return {
       el: obal, vstup,
       /* stav se změnil odjinud (Vrátit, adresa): posuvník dorovná, pokud ho zrovna netáhne uživatel */
-      obnov() { if (ceka === null && +vstup.value !== stav[o.klic]) ukaz(stav[o.klic]); else if (ceka === null && !hodnota.textContent) ukaz(stav[o.klic]); },
+      obnov() { if (ceka === null && (+vstup.value !== stav[o.klic] || !hodnota.textContent)) ukaz(stav[o.klic]); },
       popis: o.popisEl || null,
     };
   }
@@ -162,60 +199,74 @@ export function pripojPravidlo(kontejner, app) {
 
   nastaveni.append(nastaveniHlava, kapacita.el, rezerva.el, norma);
 
-  /* pevné části pravidla: jen ke čtení (čísla z modelu, model.pravidlo); stojí u vět, odkud pravidlo je */
-  const pevne = el('section', 'ap-sekce pr-pevne'); pevne.setAttribute('aria-labelledby', 'pr-pevne-nadpis');
-  const pevneNadpis = el('h3', 'ap-sekce-nadpis', 'Pevně dané'); pevneNadpis.id = 'pr-pevne-nadpis';
-  pevne.append(pevneNadpis);
-  const pevneSkupina = el('ul', 'ap-skupina pr-pevne-skupina');
-  const P = model.pravidlo;
-  const radekPevny = (nazev, hodnota) => { const li = el('li', 'ap-radek'); li.append(el('span', '', nazev), el('span', 'pr-pevne-hodnota', hodnota)); return li; };
-  pevneSkupina.append(
-    radekPevny('Hranice vysoké a nízké intenzity', F.cislo(P.VYSOKA * 100) + ' a ' + F.cislo(P.NIZKA * 100) + NBSP + '%'),
-    radekPevny('Výkon lamp', P.UROVNE.join(' / ') + NBSP + '%'),
-  );
-  pevne.append(pevneSkupina);
+  /* ---------- co to udělá ----------
+     Prvky leží přímo v těle (ne v oddílu): dvě čísla se přilepují ke spodnímu okraji těla, a to jde jen uvnitř bloku,
+     který sahá od začátku obsahu. Oddělení oddílů dělají třídy (pr-oddil). */
+  const ucinekNadpis = el('h3', 'ap-sekce-nadpis pr-oddil pr-ucinek-nadpis', 'Co to udělá'); ucinekNadpis.id = 'pr-ucinek-nadpis';
 
-  /* ---------- co to udělá ---------- */
-  const ucinek = el('section', 'ap-sekce pr-ucinek'); ucinek.setAttribute('aria-labelledby', 'pr-ucinek-nadpis');
-  const ucinekNadpis = el('h3', 'ap-sekce-nadpis', 'Co to udělá'); ucinekNadpis.id = 'pr-ucinek-nadpis';
-  function radekUcinku(nazev, format) {
-    const r = el('div', 'pr-ucinek-radek');
-    const horni = el('div', 'pr-ucinek-horni');
-    const vych = el('span', 'pr-ucinek-vychozi');
-    horni.append(el('span', 'pr-ucinek-nazev', nazev), vych);
-    const dolni = el('div', 'pr-ucinek-dolni');
-    const cislo = el('span', 'ap-cislo ap-maly pr-ucinek-cislo');
-    const svetlo = el('div', 'pr-svetlo'); svetlo.setAttribute('aria-hidden', 'true');
-    svetlo.append(el('i', 'pr-svetlo-plocha'), el('b', 'pr-svetlo-vychozi'));
-    dolni.append(cislo, svetlo);
-    r.append(horni, dolni);
-    const ukazCislo = plynuleCislo(cislo, format);
-    return {
-      el: r,
-      nastav(v, v0, celek, hned) {
-        ukazCislo(v, hned);
-        text(vych, 'výchozí ' + format(v0));
-        svetlo.style.setProperty('--podil', Math.max(0, Math.min(1, v / celek)).toFixed(4));
-        svetlo.style.setProperty('--vychozi', Math.max(0, Math.min(1, v0 / celek)).toFixed(4));
-        r.classList.toggle('pr-jine', format(v) !== format(v0));
-      },
-    };
-  }
-  const tlumi = radekUcinku('Podle provozu se tlumí na', F.km);
-  const lisi = radekUcinku('Rozpis se liší od plánu města na', F.km);
-  const uspora = radekUcinku('Úspora na ulicích, kde se tlumí', x => F.uspora(x));
-  const ucinekPozn = el('p', 'ap-popisek pr-ucinek-pozn');
-  /* vybraná ulice: věta o rozpisu a od kdy tlumí, s výchozí hodnotou vedle */
+  /* vybraná ulice: věta o rozpisu a od kdy tlumí (výchozí hodnota jen tehdy, když se liší) */
   const ulice = el('div', 'pr-ulice'); ulice.hidden = true;
   const uliceJmeno = el('p', 'pr-ulice-jmeno'), uliceVeta = el('p', 'pr-ulice-veta');
   const uliceRadek = el('div', 'ap-radek pr-ulice-radek');
   const uliceOd = el('span', 'pr-ulice-od'), uliceOdVych = el('span', 'pr-ulice-vychozi');
-  const uliceHodnota = el('span'); uliceHodnota.append(uliceOd, uliceOdVych);
+  const uliceHodnota = el('span', 'pr-ulice-hodnota'); uliceHodnota.append(uliceOd, uliceOdVych);   /* výchozí se kreslí vlevo od hodnoty */
   uliceRadek.append(el('span', '', 'Podle provozu tlumí'), uliceHodnota);
   ulice.append(uliceJmeno, uliceVeta, uliceRadek);
-  /* pro čtečky: shrnutí až po doběhnutí změny, ne při každém snímku tažení */
+
+  /* dvě čísla města; výchozí hodnota pod nimi má místo vyhrazené a ukáže se, jen když se číslo liší */
+  function udaj(nazev, format) {
+    const d = el('div', 'pr-udaj');
+    const cislo = el('span', 'ap-cislo ap-maly pr-udaj-cislo');
+    const vych = el('span', 'ap-popisek pr-udaj-vychozi');
+    d.append(cislo, el('span', 'ap-popisek pr-udaj-nazev', nazev), vych);
+    const ukazCislo = plynuleCislo(cislo, format);
+    return {
+      el: d,
+      nastav(v, v0, hned) {
+        ukazCislo(v, hned);
+        text(vych, 'výchozí ' + format(v0));
+        const jine = format(v) !== format(v0);
+        d.classList.toggle('pr-jine', jine); vych.setAttribute('aria-hidden', String(!jine));
+      },
+    };
+  }
+  const tlumi = udaj('tlumí se podle provozu', F.km);
+  const usporaEnergie = udaj('energie tlumených ulic', energie);
+  const souhrn = el('div', 'pr-souhrn'); souhrn.setAttribute('role', 'group'); souhrn.setAttribute('aria-labelledby', 'pr-ucinek-nadpis');
+  souhrn.append(tlumi.el, usporaEnergie.el);
+  const strazce = el('div', 'pr-strazce'); strazce.setAttribute('aria-hidden', 'true');
+
+  /* pruh světla: ulice podle intenzity provozu ve špičce (to, čím kapacita a norma hýbou); jas = intenzita, ryska = výchozí */
+  const intenzita = el('div', 'pr-intenzita');
+  const pruh = el('div', 'pr-pruh'); pruh.setAttribute('aria-hidden', 'true');
+  const pruhSvetlo = el('div', 'pr-pruh-svetlo');
+  pruhSvetlo.append(el('i', 'pr-pruh-nizka'), el('i', 'pr-pruh-stredni'), el('i', 'pr-pruh-vysoka'));
+  pruh.append(pruhSvetlo, el('b', 'pr-pruh-ryska pr-ryska-1'), el('b', 'pr-pruh-ryska pr-ryska-2'));
+  const legenda = el('ul', 'pr-legenda');
+  const legendaKm = F.INTENZITA.map((n, i) => {
+    const li = el('li', 'pr-legenda-' + i), km = el('span', 'pr-legenda-km');
+    li.append(el('span', 'ap-tecka'), el('span', '', n), km);
+    legenda.appendChild(li);
+    return km;
+  });
+  const legendaVych = el('p', 'ap-popisek pr-legenda-vychozi');
+  intenzita.append(el('p', 'pr-intenzita-nazev', 'Ulice podle provozu ve špičce'), pruh, legenda, legendaVych);
+
+  const ucinekPozn = el('p', 'ap-popisek pr-ucinek-pozn');
+  /* pro čtečky: shrnutí až po doběhnutí změny, ne při každém snímku tažení; po chvíli se smaže, ať se čísla nečtou dvakrát */
   const hlaseni = el('p', 'ap-ctecka'); hlaseni.setAttribute('aria-live', 'polite');
-  ucinek.append(ucinekNadpis, tlumi.el, lisi.el, uspora.el, ucinekPozn, ulice, hlaseni);
+
+  /* pevné části pravidla: jen ke čtení (čísla z modelu, model.pravidlo) */
+  const pevne = el('section', 'ap-sekce pr-oddil pr-pevne'); pevne.setAttribute('aria-labelledby', 'pr-pevne-nadpis');
+  const pevneNadpis = el('h3', 'ap-sekce-nadpis', 'Pevně dané'); pevneNadpis.id = 'pr-pevne-nadpis';
+  const pevneSkupina = el('ul', 'ap-skupina pr-pevne-skupina');
+  const hraniceHodnota = el('span', 'pr-pevne-hodnota');
+  const radekPevny = (nazev, hodnota) => { const li = el('li', 'ap-radek'); li.append(el('span', '', nazev), hodnota); return li; };
+  pevneSkupina.append(
+    radekPevny('Hranice vysoké a nízké intenzity', hraniceHodnota),
+    radekPevny('Výkon lamp', el('span', 'pr-pevne-hodnota', model.pravidlo.UROVNE.join(' / ') + NBSP + '%')),
+  );
+  pevne.append(pevneNadpis, pevneSkupina);
 
   /* ---------- odkud pravidlo je (zadání 5.8, poslední bod) ---------- */
   const odkud = el('section', 'ap-sekce pr-odkud'); odkud.setAttribute('aria-labelledby', 'pr-odkud-nadpis');
@@ -227,34 +278,73 @@ export function pripojPravidlo(kontejner, app) {
     veta('Naše', ' jsou kapacita, rezerva a počítání po hodinách ze změřeného provozu.'),
   );
 
-  telo.append(nastaveni, ucinek, pevne, odkud);
+  telo.append(uvod, nastaveni, ucinekNadpis, ulice, souhrn, strazce, intenzita, ucinekPozn, hlaseni, pevne, odkud);
+
+  /* přilepená čísla dostanou pozadí a linku, jen když opravdu leží přes obsah (jejich místo v textu je pod okrajem těla) */
+  if (typeof IntersectionObserver === 'function') {
+    new IntersectionObserver(([z]) => {
+      const okraj = z.rootBounds;
+      souhrn.classList.toggle('je-prilepeny', !z.isIntersecting && !!okraj && z.boundingClientRect.top >= okraj.bottom - 1);
+    }, { root: telo }).observe(strazce);
+  }
 
   /* ---------- obnova ---------- */
-  let klicMesta = '', klicUlice = '', prvni = true, casHlaseni = 0;
+  let klicMesta = '', klicUlice = '', prvni = true, casHlaseni = 0, casSmazani = 0;
   function obnovNastaveni() {
     kapacita.obnov(); rezerva.obnov();
     if (spinac.checked !== stav.norma) spinac.checked = stav.norma;
     const vlastni = vlastniPravidlo();
     vratit.classList.toggle('pr-skryte', !vlastni);
     vratit.setAttribute('aria-hidden', String(!vlastni)); vratit.tabIndex = vlastni ? 0 : -1;
-    const R = model.pravidlo.REZERVA;
-    if (rezerva.popis) text(rezerva.popis, stav.rezerva ? 'Auta za hodinu × ' + desetinne(R) + ' před porovnáním s hranicemi' : 'Auta za hodinu se porovnávají s hranicemi bez rezervy');
+    const P = model.pravidlo;
+    if (rezerva.popis) text(rezerva.popis, stav.rezerva ? 'Auta za hodinu × ' + desetinne(P.REZERVA) + ' před porovnáním s hranicemi' : 'Auta za hodinu se porovnávají bez rezervy');
+    /* hranice: se zapnutou normou i hranice vícepruhových silnic (z pravidla modelu, ne napevno) */
+    const zaklad = F.cislo(P.VYSOKA * 100) + ' a ' + F.cislo(P.NIZKA * 100) + NBSP + '%';
+    const klicHranic = zaklad + (stav.norma ? '|n' : '');
+    if (hraniceHodnota.dataset.klic !== klicHranic) {
+      hraniceHodnota.dataset.klic = klicHranic;
+      const casti = [el('span', '', zaklad)];
+      if (stav.norma) {
+        const k = P.kapacitaUlice(2), h = P.hranice(2, true);
+        casti.push(el('span', '', 'vícepruhové ' + procentoHranice(h.vysoka, k) + ' a ' + procentoHranice(h.nizka, k) + NBSP + '%'));
+      }
+      hraniceHodnota.replaceChildren(...casti);
+    }
   }
   function obnovUcinek() {
     const zapas = zapasZeStavu(stav), vlastni = vlastniPravidlo();
     const m = model.mesto(stav.den, zapas);
     const v = vlastni ? vychozi().mesto(stav.den, zapas) : m;
     const hned = prvni;
-    tlumi.nastav(m.kmTlumi, v.kmTlumi, m.kmSRozpisem, hned);
-    lisi.nastav(m.kmLisi, v.kmLisi, m.kmSRozpisem, hned);
-    uspora.nastav(m.energie.provoz, v.energie.provoz, 100, hned);
-    text(ucinekPozn, 'Délky z ' + m.kmSRozpisemText + ' ulic s rozpisem. Úspora za rok podle provozu proti svícení naplno, ' + m.energie.pozn + '.');
+    tlumi.nastav(m.kmTlumi, v.kmTlumi, hned);
+    usporaEnergie.nastav(m.energie.provoz, v.energie.provoz, hned);
+    obnovIntenzitu(m, v, hned);
+    text(ucinekPozn, 'Délky z ' + m.kmSRozpisemText + ' ulic s rozpisem. Energie za rok podle provozu proti svícení naplno, ' + m.energie.pozn + '.');
     obnovUlici(zapas, vlastni);
-    clearTimeout(casHlaseni);
-    if (!hned) casHlaseni = setTimeout(() => {
-      hlaseni.textContent = 'Podle provozu se tlumí na ' + m.kmTlumiText + ', výchozí ' + v.kmTlumiText + '. Rozpis se liší od plánu na ' + m.kmLisiText
-        + ', výchozí ' + v.kmLisiText + '. Úspora ' + F.uspora(m.energie.provoz) + ', výchozí ' + F.uspora(v.energie.provoz) + '.';
+    clearTimeout(casHlaseni); clearTimeout(casSmazani);
+    if (hned) { hlaseni.textContent = ''; return; }
+    casHlaseni = setTimeout(() => {
+      const k = m.intenzitaKm;
+      hlaseni.textContent = 'Podle provozu se tlumí na ' + m.kmTlumiText + ', výchozí ' + v.kmTlumiText + '. Energie tlumených ulic '
+        + energie(m.energie.provoz) + ', výchozí ' + energie(v.energie.provoz) + '. Ulice podle provozu ve špičce: '
+        + F.INTENZITA.map((n, i) => n + ' ' + F.km(k[i])).join(', ') + '.';
+      casSmazani = setTimeout(() => { hlaseni.textContent = ''; }, 5000);
     }, 700);
+  }
+  function obnovIntenzitu(m, v, hned) {
+    const celek = m.kmSRozpisem || 1, k = m.intenzitaKm, k0 = v.intenzitaKm;
+    const podil = x => Math.max(0, Math.min(1, x / celek)).toFixed(4);
+    if (hned) pruh.classList.add('pr-hned');
+    pruh.style.setProperty('--stredni', podil(k[1] + k[2]));
+    pruh.style.setProperty('--vysoka', podil(k[2]));
+    pruh.style.setProperty('--r1', podil(k0[0]));
+    pruh.style.setProperty('--r2', podil(k0[0] + k0[1]));
+    if (hned) { void pruh.offsetWidth; pruh.classList.remove('pr-hned'); }
+    legendaKm.forEach((e, i) => text(e, F.km(k[i])));
+    const jine = k.some((x, i) => F.km(x) !== F.km(k0[i]));
+    intenzita.classList.toggle('pr-jine', jine);
+    text(legendaVych, 'výchozí ' + k0.map(kmBezJednotky).join(' · ') + NBSP + 'km');
+    legendaVych.setAttribute('aria-hidden', String(!jine));
   }
   function obnovUlici(zapas, vlastni) {
     const vyb = model.vyber(stav);
@@ -277,6 +367,7 @@ export function pripojPravidlo(kontejner, app) {
     text(uliceOd, casTlumeni(od), !jina);
     text(uliceOdVych, 'výchozí ' + casTlumeni(od0));
     uliceRadek.classList.toggle('pr-jine', od !== od0);
+    uliceOdVych.setAttribute('aria-hidden', String(od === od0));
   }
   function obnov(z) {
     if (stav.pohled !== 'pravidlo') return;           /* zavřený pohled nic nepočítá ani nekreslí */
@@ -285,6 +376,7 @@ export function pripojPravidlo(kontejner, app) {
     const km = [model.verze, stav.den, stav.sport, stav.zacatek].join('|');
     if (km !== klicMesta) { klicMesta = km; obnovUcinek(); }
     else if (!z || z.has('ulice') || z.has('usek') || z.has('pohled')) obnovUlici(zapasZeStavu(stav), vlastniPravidlo());
+    if (prvni && z && z.has('pohled')) { clearTimeout(casHlaseni); clearTimeout(casSmazani); hlaseni.textContent = ''; }
     prvni = false;
     if (!vlastniPravidlo()) pripravVychoziPozdeji();  /* ať je výchozí model hotový dřív, než ho první tah posuvníku bude chtít */
   }
@@ -299,24 +391,32 @@ export function pripojPravidlo(kontejner, app) {
    Proužek „vlastní nastavení“: nahoře uprostřed (telefon: pod přepínačem režimu); funguje i se zavřeným pohledem
    ====================================================================================================================== */
 export function pripojProuzek(kontejner, app) {
-  const { nastav, pri } = app;
+  const { stav, nastav, pri } = app;
   let prouzek = null, odchod = null;
 
   function postav() {
     const p = el('div', 'ap-prouzek pr-prouzek'); p.setAttribute('role', 'status');
     const otevrit = tlacitko('pr-prouzek-text', '');
-    otevrit.append(el('span', '', 'Vlastní nastavení pravidla, čísla se liší od prezentace'));
+    otevrit.append(el('span', 'pr-prouzek-dlouhy', PROUZEK), el('span', 'pr-prouzek-kratky', PROUZEK_KRATKY));
     otevrit.insertAdjacentHTML('beforeend', IKONA.sipka);
-    otevrit.setAttribute('aria-label', 'Vlastní nastavení pravidla, čísla se liší od prezentace. Otevřít nastavení pravidla.');
-    otevrit.addEventListener('click', () => nastav({ pohled: 'pravidlo' }));
+    otevrit.setAttribute('aria-label', PROUZEK + '. Otevřít nastavení pravidla.');
+    otevrit.addEventListener('click', () => {
+      /* telefon: list ukazuje vybranou ulici místo pohledu, proto výběr zrušit, jinak by klepnutí nic viditelného neudělalo */
+      nastav(naTelefonu() ? { pohled: 'pravidlo', ulice: null, usek: -1 } : { pohled: 'pravidlo' });
+      const cil = document.getElementById('pr-nadpis');                   /* zaměření na nadpis otevřeného pohledu */
+      if (cil && stav.pohled === 'pravidlo' && cil.getClientRects().length) cil.focus({ preventScroll: true });
+    });
     const vratit = tlacitko('ap-tlacitko ap-male ap-tiche pr-prouzek-vratit', 'Vrátit');
     vratit.setAttribute('aria-label', 'Vrátit výchozí pravidlo');
     vratit.addEventListener('click', () => {
       const bylZamereny = p.contains(document.activeElement);
       nastav(VYCHOZI_PRAVIDLO);
-      /* proužek zmizí; když je otevřený pohled Pravidlo, zaměření přejde na jeho posuvník, ať se neztratí */
-      const cil = document.getElementById('pr-kapacita');
-      if (bylZamereny && cil && cil.getClientRects().length) cil.focus({ preventScroll: true });
+      if (!bylZamereny) return;
+      /* proužek zmizí: zaměření na posuvník otevřeného pohledu, jinak na mapu, ať nespadne na stránku */
+      const posuvnik = document.getElementById('pr-kapacita');
+      if (posuvnik && stav.pohled === 'pravidlo' && posuvnik.getClientRects().length) { posuvnik.focus({ preventScroll: true }); return; }
+      const mapa = document.querySelector('canvas.ma-platno');
+      if (mapa) mapa.focus({ preventScroll: true });
     });
     p.innerHTML = IKONA.pozor;
     p.append(otevrit, vratit);

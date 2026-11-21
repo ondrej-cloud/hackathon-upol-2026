@@ -389,7 +389,7 @@ export function vytvorScenu(platno, gl, D, G, barvy) {
 
   /* světelná mapa: textura s poloviční přesností; kde do ní grafika kreslit neumí (některé telefony), stačí osm bitů
      a jas se do nich ukládá čtvrtinový (uLMk), aby se součet světel nepřepálil */
-  const umiPul = !!(gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float'));
+  const umiPul = !!(gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')) && new URLSearchParams(location.search).get('lm8') !== '1';   /* ladění: ?lm8=1 vynutí osm bitů */
   U.uLMk.value = umiPul ? 1 : 4;
   const rtOpt = { type: umiPul ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false };
   const lmA = new THREE.WebGLRenderTarget(LM_R, LM_R, rtOpt), lmB = new THREE.WebGLRenderTarget(LM_R, LM_R, rtOpt), lmC = new THREE.WebGLRenderTarget(LM_R, LM_R, rtOpt);

@@ -1,36 +1,61 @@
 /* Pohled Město (část pohled-mesto, třídy me-…): souhrn za celé město. Kontejner #ap-pohled-mesto i jeho polohu dává okno
-   (css/15-okno.css); tady jen obsah: úvodní věta, tři čísla, graf noci kreslený světlem, energie, peníze, Olomouc v číslech
-   a odkud jsou čísla o provozu. Barvy jen z proměnných (teplé světlo = podle provozu, studená bílá = plán města a data),
-   rozložení podle šířky kontejneru (@container), ne okna. */
+   (css/15-okno.css); tady jen obsah: úvodní věta, čísla s pruhem intenzity, graf noci kreslený světlem (zároveň posuvník
+   času), energie, peníze, silnice v mapě, odkud jsou čísla o provozu a Olomouc v číslech. Barvy jen z proměnných (teplé
+   světlo = podle provozu, studená bílá = plán města a data), rozložení podle šířky kontejneru (@container), ne okna.
+   Odstupy po 4 px. Úzký kontejner (telefon, úzký panel 340–420 px): menší mezery a krátké popisky „plán“ a „provoz“. */
 
 .me-obsah { container: me / inline-size; }
+.me-telo { overflow-x: hidden; }                       /* pojistka: tělo nikdy nejde posunout do stran */
 .me-hlava { border-bottom: 1px solid transparent; transition: border-color var(--ap-rychle) ease; }
 .me-hlava.je-odrolovano { border-bottom-color: var(--ap-hrana); }
-.me-obsah > .me-uvod + .ap-sekce { padding-top: 18px; }
+.me-obsah > .me-uvod + .ap-sekce { padding-top: 20px; }
 .me-uvod { margin: 0; max-width: 36em; font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--text2); text-wrap: pretty; }
+.me-kratke { display: none; }
 
-/* tři čísla vedle sebe, bez rámečků */
+/* čísla vedle sebe, bez rámečků; když jsou jen dvě, druhé zabere dva sloupce (sloupce dál lícují s tabulkou energie) */
 .me-trojice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
-.me-udaj .ap-cislo { margin-bottom: 6px; }
+.me-trojice.je-dve > .me-udaj:nth-child(2) { grid-column: span 2; }
+.me-udaj .ap-cislo { margin-bottom: 8px; }
 .me-udaj .ap-popisek { max-width: 15em; text-wrap: pretty; }
+.me-trojice.je-dve > .me-udaj:nth-child(2) .ap-popisek { max-width: 24em; }
 
-/* závěr nad grafem a řádek s hodnotami (pevná výška, nic neposkočí) */
-.me-zaver { margin: -4px 0 10px; font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--text); text-wrap: balance; }
+/* pruh světla: délka dílu = km */
+.me-pruh { display: flex; gap: 2px; height: 8px; margin: 0 0 8px; }
+.me-dil { flex: 1 1 0; min-width: 2px; border-radius: 2px; }
+.me-dil:first-child { border-radius: 4px 2px 2px 4px; }
+.me-dil:last-child { border-radius: 2px 4px 4px 2px; }
+/* intenzita ve špičce: nízká (nic se nemění) tlumeně, střední a vysoká teplým světlem, jas = intenzita */
+.me-pruh-int { margin-top: 16px; }
+.me-int0 { color: var(--plan-tlumena); }
+.me-int1 { color: color-mix(in srgb, var(--svetlo) 58%, transparent); }
+.me-int2 { color: var(--svetlo); }
+.me-dil.me-int0 { background: var(--plan-tlumena); }
+.me-dil.me-int1 { background: color-mix(in srgb, var(--svetlo) 58%, transparent); }
+.me-dil.me-int2 { background: var(--svetlo); box-shadow: 0 0 10px color-mix(in srgb, var(--svetlo) 35%, transparent); }
+.me-legenda { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.me-legenda > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.me-legenda .ap-cara { width: 12px; margin-right: 6px; }
+.me-legenda b { font-weight: 500; color: var(--text2); }
+/* kolik km stojí na odhadu: přerušovaná čára jako odhad všude jinde */
+.me-odhad-km { display: flex; align-items: flex-start; gap: 8px; text-wrap: pretty; }
+.me-odhad-km .ap-cara { width: 12px; margin-top: calc(0.675em - 1px); color: var(--text3); }
+
+/* závěr nad grafem a řádek s hodnotami (pevná výška a šířky, nic neposkočí; popisky čar vždy vidět) */
+.me-zaver { margin: -4px 0 12px; font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--text); text-wrap: balance; }
 .me-odecet {
-  position: relative; display: flex; align-items: baseline; gap: 14px; height: 20px; margin: 0 0 6px;
+  display: flex; align-items: baseline; gap: 16px; height: 20px; margin: 0 0 8px;
   font-size: 13px; line-height: 20px; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .me-odecet-cas { flex: none; min-width: 3em; font-weight: 600; color: var(--text); }
-.me-odecet-hodnoty { display: flex; gap: 14px; min-width: 0; }
-.me-odecet-hodnoty > span { display: inline-flex; align-items: baseline; gap: 6px; }
+.me-odecet-hodnoty { display: flex; gap: 16px; min-width: 0; }
+.me-odecet-hodnoty > span { display: inline-flex; align-items: baseline; gap: 8px; }
 .me-odecet-hodnoty .ap-cara { align-self: center; width: 12px; }
 .me-odecet-hodnoty b { display: inline-block; min-width: 2.9em; font-weight: 600; color: var(--text); text-align: right; }
-.me-odecet-nesviti { position: absolute; left: calc(3em + 14px); top: 0; color: var(--text3); visibility: hidden; }
-.me-odecet.je-tma .me-odecet-hodnoty { visibility: hidden; }
-.me-odecet.je-tma .me-odecet-nesviti { visibility: visible; }
+.me-odecet-nesviti { display: none; color: var(--text3); }
 
-/* graf: celá plocha je cíl myši i prstu; svisle se dál roluje */
-.me-graf { position: relative; border-radius: 6px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* graf: celá plocha je posuvník času pro myš i prst; svisle se dál roluje */
+.me-graf { position: relative; border-radius: 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.me-graf.je-tazeny { cursor: grabbing; }
 .me-graf:focus-visible { outline-offset: 4px; }
 .me-svg { display: block; width: 100%; overflow: visible; }
 .me-svg text { font-size: 11px; font-weight: 500; fill: var(--text3); font-variant-numeric: tabular-nums; }
@@ -42,10 +67,10 @@
 .me-provoz { stroke: var(--svetlo-jadro); }
 .me-zare { stroke-width: 4; opacity: 0.55; }
 .me-zare.me-provoz { stroke: var(--svetlo); opacity: 0.7; }
-.me-rozdil { fill: var(--plan); opacity: 0.13; }
+.me-rozdil { fill: var(--plan); opacity: 0.26; }
 .me-auta-cara { fill: none; stroke: var(--svetlo-tlumene); stroke-width: 1; opacity: 0.9; }
 .me-svg text.me-auta-popis { fill: var(--text3); }
-/* vrstva nad grafem: ryska času (plná) a čára najetí (přerušovaná) s body na obou čarách */
+/* vrstva nad grafem: ryska času (plná) a náhled pod myší (přerušovaný) s body na obou čarách */
 .me-vrstva { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .me-ryska, .me-zkoum { position: absolute; left: -0.5px; top: 0; width: 1px; will-change: transform; }
 .me-ryska { background: var(--text); }
@@ -56,57 +81,79 @@
 .me-zkoum-plan { background: var(--plan); }
 .me-zkoum-provoz { background: var(--svetlo-jadro); }
 /* při změně dne se tvar přelije; ryska ne (jede s časem) */
-.me-svg path { transition: d 420ms var(--plynule); }
+.me-svg path { transition: d 400ms var(--plynule); }
 .me-svg.me-hned path { transition: none; }
+.me-osa-popis { margin: 8px 0 0; text-wrap: pretty; }
+.me-plan-rozklik { margin-top: 8px; }
 
-/* energie: malá tabulka za rok a za jednu noc */
+/* energie: rozsah běžným písmem, pod ním malá tabulka za rok a za jednu noc; sloupce lícují s čísly nahoře
+   (buňky po třetině; druhý a třetí sloupec posunutý o 1/3 a 2/3 mezery mřížky čísel) */
+.me-rozsah { margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--text2); font-variant-numeric: tabular-nums; text-wrap: pretty; }
 .me-tabulka { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .me-tabulka th, .me-tabulka td { padding: 0; text-align: left; vertical-align: baseline; }
 .me-tabulka thead th { padding-bottom: 8px; font-size: 12px; font-weight: 500; color: var(--text3); white-space: nowrap; }
-.me-tabulka thead th .ap-cara { width: 12px; margin: -2px 6px 0 0; }
-.me-tabulka thead td, .me-tabulka tbody th { width: 34%; }
+.me-tabulka thead th .ap-cara { width: 12px; margin: -2px 8px 0 0; }
+.me-tabulka thead td, .me-tabulka tbody th { width: 33.333%; }
+.me-tabulka tr > :nth-child(2) { padding-left: 8px; }
+.me-tabulka tr > :nth-child(3) { padding-left: 16px; }
 .me-tabulka tbody th { padding-right: 12px; font-size: 13px; line-height: 1.35; font-weight: 400; color: var(--text2); }
-.me-tabulka tbody tr + tr > * { padding-top: 10px; }
+.me-tabulka tbody tr + tr > * { padding-top: 12px; }
 .me-pozn { margin-top: 12px; text-wrap: pretty; }
 
 /* peníze */
 .me-penize-cislo { margin-bottom: 8px; white-space: normal; }
 .me-penize-cislo .ap-jednotka { font-size: 17px; color: var(--text2); }
 
-/* Olomouc v číslech */
-.me-fakty > li { font-size: 13px; line-height: 1.4; color: var(--text2); }
-.me-fakty strong { font-weight: 600; color: var(--text); }
+/* silnice v mapě */
+.me-km { margin: 0 0 8px; }
+.me-km-popis { margin: 0; text-wrap: pretty; }
 
-/* silnice v mapě: pruh světla podle zdroje, jas = jistota čísla, odhad přerušovaně */
-.me-km { margin: 0 0 6px; }
-.me-km-popis { margin: 0 0 18px; text-wrap: pretty; }
-.me-odkud { margin: 0 0 8px; color: var(--text2); }
-.me-pruh { display: flex; gap: 2px; height: 8px; margin: 0 0 6px; }
-.me-dil {
-  flex: 1 1 0; min-width: 2px; border-radius: 2px;
-  background: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent);
+/* odkud jsou čísla o provozu: jas = jistota čísla, odhad přerušovaně (úzký díl „měření a odhad“ vzor 6 + 3 px a místo
+   aspoň na dvě čárky; poslední dlouhý díl 9 + 3 px vedený zprava, aby pruh končil celou čárkou) */
+.me-pruh-zdroje .me-dil { background: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent); }
+.me-pruh-zdroje .me-dil:first-child { box-shadow: 0 0 10px color-mix(in srgb, var(--plan) 35%, transparent); }
+.me-pruh-zdroje .me-dil.me-odhad {
+  min-width: 15px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent) 0 6px, transparent 6px 9px);
 }
-.me-dil:first-child { border-radius: 4px 2px 2px 4px; box-shadow: 0 0 10px color-mix(in srgb, var(--plan) 35%, transparent); }
-.me-dil:last-child { border-radius: 2px 4px 4px 2px; }
-.me-dil.me-odhad {
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent) 0 9px, transparent 9px 12px);
+.me-pruh-zdroje .me-dil.me-odhad:last-child {
+  background: repeating-linear-gradient(270deg, color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent) 0 9px, transparent 9px 12px);
 }
 .me-zdroje { margin: 0; padding: 0; list-style: none; }
 .me-zdroje .ap-radek { align-items: center; }
 .me-zdroje .ap-radek > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
-.me-zdroje .ap-cara { width: 14px; color: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent); }
+.me-zdroje .ap-cara { width: 12px; color: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent); }
 
-/* úzký kontejner (telefon, úzký panel): menší mezery mezi čísly */
+/* Olomouc v číslech (v rozkliknutí) */
+.me-olomouc { padding-top: 12px; padding-bottom: 12px; }
+.me-fakty > li { font-size: 13px; line-height: 1.4; color: var(--text2); }
+.me-fakty strong { font-weight: 600; color: var(--text); }
+
+/* široký kontejner: u řádku hodnot se vejde i „lampy nesvítí“ */
+@container me (min-width: 480px) {
+  .me-odecet.je-tma .me-odecet-nesviti { display: inline; }
+}
+/* úzký kontejner (telefon, úzký panel): menší mezery; mezera mřížky čísel 12 px, posun sloupců tabulky 4 a 8 px */
 @container me (max-width: 420px) {
-  .me-trojice { column-gap: 14px; }
-  .me-odecet, .me-odecet-hodnoty { gap: 10px; }
-  .me-odecet-nesviti { left: calc(3em + 10px); }
+  .me-trojice { column-gap: 12px; }
+  .me-odecet, .me-odecet-hodnoty { gap: 12px; }
+  .me-tabulka tr > :nth-child(2) { padding-left: 4px; }
+  .me-tabulka tr > :nth-child(3) { padding-left: 8px; }
+}
+/* velmi úzký kontejner (telefon 390 px a užší): krátké popisky jako v přepínači režimu */
+@container me (max-width: 372px) {
+  .me-dlouhe { display: none; }
+  .me-kratke { display: inline; }
+}
+/* nejužší kontejner (pohled 340 px s písmem počítače, telefon 320 px): čísla energie mají přednost před lícováním sloupců */
+@container me (max-width: 330px) {
+  .me-tabulka thead td, .me-tabulka tbody th { width: 28%; }
 }
 
 /* telefon: text podle iOS */
 @media (max-width: 640px) {
   .me-uvod { font-size: 17px; }
-  .me-tabulka tbody th, .me-fakty > li { font-size: 15px; }
+  .me-tabulka tbody th, .me-fakty > li, .me-rozsah { font-size: 15px; }
   .me-tabulka thead th { font-size: 13px; }
 }
 

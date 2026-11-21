@@ -1,41 +1,50 @@
-/* Pohled O projektu (část o-projektu, třídy op-…): stránka ke čtení. Klidné odstupy, řádky textu do 70 znaků, žádné rámečky;
-   zdroje a odkazy jako seskupené řádky .ap-skupina. Velikosti textu: nadpis 22, úvod a hlavní věta 17, text 13 (na telefonu 15),
-   nadpisy oddílů 11. QR kód jen na počítači, klávesy jen tam, kde je klávesnice. Barvy a písmo jen z proměnných. */
+/* Pohled O projektu (část o-projektu, třídy op-…): stránka ke čtení. Klidné odstupy po 4 px, text přes celý sloupec (jeden pravý
+   okraj), žádné rámečky; zdroje a odkazy jako seskupené řádky .ap-skupina. Velikosti textu: nadpis 22, úvod a hlavní věta 17,
+   text 13 (na telefonu 15), nadpisy oddílů 11. QR kód jen na počítači, klávesy jen tam, kde je klávesnice. Úzký kontejner se
+   pozná podle jeho šířky (@container), ne podle okna. Barvy a písmo jen z proměnných. */
 
 /* hlavička: po odrolování ji od textu oddělí vlasová linka (rámeček je průhledný předem, nic neposkočí) */
 .op-hlavicka { border-bottom: 1px solid transparent; transition: border-color var(--ap-rychle) ease; }
 .op-hlavicka.je-odrolovano { border-bottom-color: var(--ap-hrana); }
+.op-hlavicka > :first-child { container: op-titul / inline-size; }
 .op-akce { white-space: nowrap; }
+/* řádek pod nadpisem se do úzkého místa nevejde: hackathon na vlastní řádek a bez tečky (telefon, úzký kontejner) */
+@container op-titul (max-width: 400px) {
+  .op-tecka { display: none; }
+  .op-akce { display: block; }
+}
 
 /* text ke čtení: číslice proporcionální (nic se tu nemění za běhu), adresa bez tabulkových pomlček */
 .op-telo { font-variant-numeric: normal; }
 .op-telo:focus-visible { outline-offset: -2px; border-radius: 0 0 var(--r) var(--r); }
+/* do těla se kliklo myší nebo prstem: klávesa aplikace rámeček nerozsvítí (příchod klávesou Tab ho dál ukáže) */
+.op-telo.op-mysi:focus-visible { outline: none; }
 
 /* úvod: co to je, třemi větami */
 .op-uvod { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 400; color: var(--text2); text-wrap: pretty; }
 
 /* čemu věřit: hlavní věta, legenda čar (stejné značky jako u čísla v detailu ulice), věty */
 .op-klicova { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--text); text-wrap: pretty; }
-.op-legenda { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; color: var(--text2); }
-.op-legenda > li { display: flex; align-items: baseline; gap: 10px; }
+.op-legenda { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; color: var(--text2); }
+.op-legenda > li { display: flex; align-items: baseline; gap: 8px; }
 .op-legenda > li > span { text-wrap: pretty; }
 .op-legenda .ap-cara { width: 16px; transform: translateY(-0.3em); }
-.op-text { margin: 12px 0 0; max-width: 31em; font-size: 13px; line-height: 1.55; color: var(--text2); text-wrap: pretty; }
+.op-text { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--text2); text-wrap: pretty; }
 .op-hlava { font-weight: 600; color: var(--text); }
 .op-legenda + .op-text { margin-top: 16px; }
 
 /* co pravidlo nebere v úvahu: řádky s hlavičkou, bez odrážek */
 .op-vety { margin: 0; padding: 0; list-style: none; }
 .op-vety > .op-text:first-child { margin-top: 0; }
-.op-vety > .op-text + .op-text { margin-top: 10px; }
+.op-vety > .op-text + .op-text { margin-top: 12px; }
 
 /* zdroje dat: seskupené řádky, jméno a pod ním, co z něj bereme */
 .op-zdroj { display: grid; gap: 2px; }
 .op-zdroj-jmeno { font-size: 13px; line-height: 1.4; color: var(--text); text-wrap: pretty; }
-.op-zdroj-co { font-size: 13px; line-height: 1.4; color: var(--text3); }
-.op-pozn { margin: 10px 0 0; max-width: 31em; font-size: 13px; line-height: 1.5; color: var(--text3); text-wrap: pretty; }
+.op-zdroj-co { font-size: 13px; line-height: 1.4; color: var(--text3); text-wrap: pretty; }
+.op-pozn { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text3); text-wrap: pretty; }
 
-/* odkazy: celý řádek je cíl, šipka ven vpravo */
+/* odkazy: celý řádek je cíl, šipka ven vpravo; najetí a stisk jako řádky seznamu (výplň zřetelně nad výplní skupiny) */
 .ap-skupina.op-odkazy > li { padding: 0; }
 .op-odkaz {
   display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0 -10px; padding: 0 10px; border-radius: var(--ap-r3);
@@ -47,39 +56,42 @@
   flex: none; width: 16px; height: 16px; color: var(--text3);
   fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
-.op-odkaz:active { background: var(--ap-vypln3); }
+.op-odkaz:active { background: var(--ap-vypln2); transition-duration: 0ms; }
 .op-odkaz:focus-visible { outline-offset: 0; }
 
-/* otevřít v telefonu: QR kód (světlý čtverec s tmavými body, necháváme ho tak) a adresa */
-.op-qr { display: flex; align-items: center; gap: 20px; }
+/* otevřít v telefonu: QR kód (světlý čtverec s tmavými body, necháváme ho tak) a adresa; když se vedle kódu adresa nevejde,
+   spadne text pod něj */
+.op-qr { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
 .op-qr-obrazek { display: block; flex: none; width: 132px; height: 132px; border-radius: 8px; background: var(--svetlo-jadro); }
-.op-qr-text { min-width: 0; }
+.op-qr-text { flex: 1 1 280px; min-width: 0; }   /* 280 px = adresa 17 px na jednom řádku */
 .op-qr-text > .op-text { margin: 0; }
 .op-adresa {
-  margin: 6px 0 0; font-size: 17px; line-height: 1.3; font-weight: 500; color: var(--text); white-space: nowrap;
+  margin: 8px 0 0; font-size: 17px; line-height: 1.3; font-weight: 500; color: var(--text); overflow-wrap: anywhere;
   user-select: all; -webkit-user-select: all;
 }
 
 /* klávesy: vlevo klávesy ve sloupci stejné šířky, vpravo co dělají */
 .op-klavesy { display: none; }
-.op-klavesy-seznam { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; align-items: center; margin: 0; }
+.op-klavesy-seznam { display: grid; grid-template-columns: max-content 1fr; gap: 12px 20px; align-items: center; margin: 0; }
 .op-klavesy-seznam > dt { display: flex; align-items: center; gap: 4px; }
 .op-klavesy-seznam > dd { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text2); }
 .op-pomlcka { font-size: 13px; color: var(--text3); }
 
 /* najetí myší: rozsvítí se hned, zhasne za 150 ms */
 @media (hover: hover) {
-  .op-odkaz:hover { background: var(--ap-vypln3); transition-duration: 0ms; }
+  .op-odkaz:hover { background: var(--ap-vypln); transition-duration: 0ms; }
   .op-odkaz:hover svg { color: var(--text2); }
+  .op-odkaz:hover:active { background: var(--ap-vypln2); }
 }
 /* klávesy jen tam, kde je klávesnice a myš */
 @media (hover: hover) and (pointer: fine) {
   .op-klavesy { display: block; }
 }
 
-/* dotyk: cíle 44 px */
+/* dotyk: cíle 44 px, ikony 20 px */
 @media (pointer: coarse) {
   .op-odkaz { min-height: 44px; }
+  .op-odkaz svg { width: 20px; height: 20px; }
 }
 
 /* telefon: text podle iOS (15 px), QR kód ani klávesy tu nejsou */
@@ -88,8 +100,6 @@
   .op-text { line-height: 1.5; }
   .op-zdroj-co, .op-pozn { font-size: 13px; }
   .op-telefon, .op-klavesy { display: none; }
-  .op-tecka { display: none; }
-  .op-akce { display: block; }
 }
 /* telefon na šířku: QR kód nemá komu ukázat */
 @media (max-height: 500px) and (pointer: coarse) {

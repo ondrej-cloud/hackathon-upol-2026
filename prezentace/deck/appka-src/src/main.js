@@ -55,7 +55,8 @@ const model = vytvorModel(MAPA, DATA);
 model.nastav({ kapacita: stav.kapacita, rezerva: stav.rezerva, norma: stav.norma });
 /* co v adrese nedává smysl, se zahodí: čas mimo čtvrthodiny, neznámá ulice, úsek mimo mapu */
 nastav({ cas: ctvrt(stav.cas), hraje: false });
-if (stav.ulice && !model.najdiUlici(stav.ulice)) nastav({ ulice: null });
+let neznama = null;                                   /* klíč ulice z adresy, který v mapě není: nezahodí se potichu, otevře se s ním hledání */
+if (stav.ulice && !model.najdiUlici(stav.ulice)) { neznama = stav.ulice; nastav({ ulice: null }); }
 if (stav.usek >= model.useky.length) nastav({ usek: -1 });
 
 const akce = { prelet() {}, celeMesto() {}, stahni };
@@ -123,9 +124,12 @@ const legendaSekce = el('section', { class: 'ap-sekce' }, el('h3', { class: 'ap-
 const domovTelo = el('div', { class: 'ap-panel-telo' }), domov = el('div', { class: 'ok-obsah ma-domov' }, domovTelo);
 
 /* ---------- rozmístění: počítač, nebo telefon (do 640 px) ---------- */
-const mqTelefon = matchMedia('(max-width: 640px)');
+/* telefon = úzké okno (na výšku), nebo nízké okno (telefon na šířku: tentýž obsah v panelu vlevo místo listu zdola) */
+const mqTelefon = matchMedia('(max-width: 640px), (max-height: 500px)'), mqNalezato = matchMedia('(max-height: 500px) and (min-width: 641px)');
+let nalezato = false;
 function rozmisti() {
-  if (telefon === mqTelefon.matches) return;
+  nalezato = mqNalezato.matches; koren.classList.toggle('ma-nalezato', nalezato); list.pevny(nalezato);
+  if (telefon === mqTelefon.matches) { okno(); return; }
   telefon = mqTelefon.matches;
   koren.classList.toggle('ma-telefon', telefon);
   [detail, zapas, ...Object.values(pohledy)].forEach(k => { k.hidden = false; });
@@ -135,7 +139,7 @@ function rozmisti() {
     nocSekce.append(cas.volby); legendaSekce.append(vrstvy.legenda);
     domovTelo.replaceChildren(predvolby, horni.rozdil, cas.ted, odkazy, zapas, nocSekce, legendaSekce);
     list.el.replaceChildren(list.uchop, cas.rada, hledaniEl, detail, ...Object.values(pohledy), domov, vrstvy.zdroj);
-    rozhrani.replaceChildren(vpravoNahore, prouzek, vrstvy.sloupek, vrstvy.panel, list.el);
+    rozhrani.replaceChildren(vpravoNahore, prouzek, ...(mapa.jeWebGL ? [vrstvy.sloupek, vrstvy.panel] : []), list.el);
   } else {
     detail.className = 'ap-panel ap-vyjizdi-vpravo'; Object.entries(POHLEDY).forEach(([p, o]) => { pohledy[p].className = o.tridy; });
     zapas.className = 'ap-panel ap-vyjizdi-dole ok-karta';
@@ -180,7 +184,8 @@ function okraje() {
   const W = koren.clientWidth, sirka = e => e.getBoundingClientRect().width;
   if (telefon) {
     const nahore = vpravoNahore.getBoundingClientRect().bottom + 8;
-    mapa.vlozky({ vlevo: 0, vpravo: 0, nahore, dole: Math.min(list.vyska(list.zarazka()), list.vyska('stredni')) });
+    if (nalezato) mapa.vlozky({ vlevo: sirka(list.el), vpravo: 0, nahore, dole: 0 });
+    else mapa.vlozky({ vlevo: 0, vpravo: 0, nahore, dole: Math.min(list.vyska(list.zarazka()), list.vyska('stredni')) });
     return;
   }
   const m = sirka(rozhrani) / (rozhrani.offsetWidth || 1) || 1;                 /* zvětšení vrstvy rozhraní na velké obrazovce */
@@ -190,12 +195,16 @@ function okraje() {
   mapa.vlozky({ vlevo: Math.min(vlevo, Math.max(0, W - vpravo - 240)), vpravo, nahore: 72 * m, dole });
 }
 pri((s, z) => { if (z.has('ulice') || z.has('usek') || z.has('pohled') || z.has('rezim') || z.has('den')) okno(z); });
-mqTelefon.addEventListener('change', rozmisti);
+mqTelefon.addEventListener('change', rozmisti); mqNalezato.addEventListener('change', rozmisti);
 new ResizeObserver(okraje).observe(koren);
 rozmisti();
 /* hledání na telefonu: list vyjede celý, ať jsou výsledky vidět nad klávesnicí */
 hledani.pole.addEventListener('focus', () => { if (telefon) list.nastav('velka'); });
 hledani.pole.addEventListener('blur', () => { if (telefon && !vyber() && stav.pohled === 'mapa') list.nastav('mala'); });
+/* neznámá ulice v adresě (při startu i později): hledání se otevře s jejím textem, na telefonu list vyjede celý */
+function hledejNeznamou(text) { hledani.predvypln(text, !telefon); if (telefon) list.nastav('velka'); }
+if (neznama) hledejNeznamou(neznama);
+pri((s, z) => { if (z.has('ulice') && s.ulice && !model.najdiUlici(s.ulice)) { const text = s.ulice; nastav({ ulice: null }); hledejNeznamou(text); } });
 /* výběr z adresy (odkaz, QR kód): kamera stojí u vybraného místa hned, bez přeletu, a list je na střední zarážce */
 if (telefon && (vyber() || stav.pohled !== 'mapa')) list.nastav(vyber() ? 'stredni' : 'velka');
 mapa.kVyberu(true);
@@ -225,6 +234,7 @@ addEventListener('keydown', e => {
     e.preventDefault(); cas.posun((e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 0.25));
   } else if (/^[1-4]$/.test(e.key)) nastav({ rezim: REZIMY[+e.key - 1] });
   else if (e.key === '/') { e.preventDefault(); hledani.zamer(); }
+  else if (e.key === '+' || e.key === '-') mapa.priblizit(e.key === '-' ? 1 / 0.7 : 0.7);
 });
 /* tlačítko Zpět (hlavně Android): zavře otevřenou kartu a z aplikace neodejde. Dokud je něco otevřené, drží se v historii
    jeden záznam navíc nad označeným základem; krok zpět na základ zavře to nejvyšší. (Změna adresy rukou sem nepatří:

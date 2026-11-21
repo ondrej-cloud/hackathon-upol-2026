@@ -79,6 +79,11 @@ export function pripojHledani(kontejner, app) {
   seznam.addEventListener('pointermove', e => { const li = e.target.closest('li[data-i]'); if (li && +li.dataset.i !== vybrana) oznac(+li.dataset.i); });
   smazat.addEventListener('click', () => { pole.value = ''; hledej(); pole.focus(); });
   pole.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== pole) otevri(false); }, 120));
+  /* seznam otevřený bez zaměření pole (předvyplněné hledání) zavře klik mimo */
+  addEventListener('pointerdown', e => { if (!vysledky.hidden && document.activeElement !== pole && e.target instanceof Element && !kontejner.contains(e.target)) otevri(false); }, true);
 
-  return { zamer: () => { pole.focus(); pole.select(); }, pole };
+  /* otevře hledání s daným textem (neznámá ulice z adresy): seznam se ukáže, pole se zaměří jen na přání */
+  function predvypln(textDotazu, zamerit) { pole.value = textDotazu; hledej(); if (zamerit) pole.focus(); }
+
+  return { zamer: () => { pole.focus(); pole.select(); }, predvypln, pole };
 }

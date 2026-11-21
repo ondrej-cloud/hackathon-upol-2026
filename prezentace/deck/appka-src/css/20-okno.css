@@ -2,7 +2,6 @@
    Polohu a šířku kontejnerů částí (#ap-detail, #ap-pohled-…) i zvětšení vrstvy na projektoru dává css/15-okno.css (dohled);
    tady je všechno kolem nich. Rozměry podle VZHLED.md: 20 px od kraje, 12 px mezi panely, lišta času 72 px.
    Telefon: css/20-telefon.css. Vlastník: část „mapa“. */
-#appka [hidden] { display: none !important; }
 
 .ma-rozhrani {
   --ma-dole: calc(var(--okraj) + var(--ok-cas) + 12px);           /* kde končí všechno nad lištou času */
@@ -32,7 +31,6 @@
 
 /* nadpis panelu dostává zaměření jen kvůli čtečkám (není to ovládací prvek), rámeček zaměření nemá */
 #ap-detail .ap-nadpis:focus, .ok-pohled .ap-nadpis:focus { outline: none; }
-.ma-platno:focus { outline: none; }
 
 /* ---------- zástupná věta v pohledu, který ještě nemá svou část ---------- */
 .ma-zastupka { margin: 48px 0 0; text-align: center; font-size: 13px; color: var(--text3); }
@@ -78,6 +76,9 @@
 .ma-odkazy-pata:empty { display: none; }
 .ma-odkazy-pata > button { margin: 0; padding: 0; border: 0; background: none; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); cursor: pointer; text-shadow: 0 0 6px rgba(3, 5, 9, 0.95), 0 0 2px rgba(3, 5, 9, 0.9); }
 .ma-odkazy-pata > button:hover, .ma-odkazy-pata > button[aria-pressed="true"] { color: var(--text); }
+/* zblízka jsou vidět kaluže světla podél ulic: je to kresba, ne polohy lamp (třídu ma-kaluze dává mapa.js) */
+.ma-zdroj-lampy { display: none; }
+#appka.ma-kaluze .ma-zdroj-lampy { display: inline; }
 .ma-zdroj { margin: 0; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text3); white-space: nowrap; text-shadow: 0 0 6px rgba(3, 5, 9, 0.95), 0 0 2px rgba(3, 5, 9, 0.9); }
 
 /* ---------- jednoduchý detail (zástup za část „detail“) ---------- */
