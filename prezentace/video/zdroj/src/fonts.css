@@ -1,0 +1,53 @@
+/* Generováno tools/build-fonts.mjs – neupravovat ručně. */
+@import url('/node_modules/@fontsource/inter/latin-300.css');
+@import url('/node_modules/@fontsource/inter/latin-ext-300.css');
+@import url('/node_modules/@fontsource/inter/latin-400.css');
+@import url('/node_modules/@fontsource/inter/latin-ext-400.css');
+@import url('/node_modules/@fontsource/inter/latin-500.css');
+@import url('/node_modules/@fontsource/inter/latin-ext-500.css');
+@import url('/node_modules/@fontsource/inter/latin-600.css');
+@import url('/node_modules/@fontsource/inter/latin-ext-600.css');
+@import url('/node_modules/@fontsource/inter/latin-700.css');
+@import url('/node_modules/@fontsource/inter/latin-ext-700.css');
+@import url('/node_modules/@fontsource/inter/latin-800.css');
+@import url('/node_modules/@fontsource/inter/latin-ext-800.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-300.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-ext-300.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-400.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-ext-400.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-500.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-ext-500.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-600.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-ext-600.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-700.css');
+@import url('/node_modules/@fontsource/space-grotesk/latin-ext-700.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-300.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-ext-300.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-400.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-ext-400.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-500.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-ext-500.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-700.css');
+@import url('/node_modules/@fontsource/jetbrains-mono/latin-ext-700.css');
+@import url('/node_modules/@fontsource/sora/latin-300.css');
+@import url('/node_modules/@fontsource/sora/latin-ext-300.css');
+@import url('/node_modules/@fontsource/sora/latin-400.css');
+@import url('/node_modules/@fontsource/sora/latin-ext-400.css');
+@import url('/node_modules/@fontsource/sora/latin-600.css');
+@import url('/node_modules/@fontsource/sora/latin-ext-600.css');
+@import url('/node_modules/@fontsource/sora/latin-700.css');
+@import url('/node_modules/@fontsource/sora/latin-ext-700.css');
+@import url('/node_modules/@fontsource/sora/latin-800.css');
+@import url('/node_modules/@fontsource/sora/latin-ext-800.css');
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 300; font-display: block; src: local("SF Pro Display Light"), local("SFProDisplay-Light"), url("/node_modules/@fontsource/inter/files/inter-latin-300-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 300; font-display: block; src: local("SF Pro Display Light"), local("SFProDisplay-Light"), url("/node_modules/@fontsource/inter/files/inter-latin-ext-300-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 400; font-display: block; src: local("SF Pro Display Regular"), local("SFProDisplay-Regular"), url("/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 400; font-display: block; src: local("SF Pro Display Regular"), local("SFProDisplay-Regular"), url("/node_modules/@fontsource/inter/files/inter-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 500; font-display: block; src: local("SF Pro Display Medium"), local("SFProDisplay-Medium"), url("/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 500; font-display: block; src: local("SF Pro Display Medium"), local("SFProDisplay-Medium"), url("/node_modules/@fontsource/inter/files/inter-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 600; font-display: block; src: local("SF Pro Display Semibold"), local("SFProDisplay-Semibold"), url("/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 600; font-display: block; src: local("SF Pro Display Semibold"), local("SFProDisplay-Semibold"), url("/node_modules/@fontsource/inter/files/inter-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 700; font-display: block; src: local("SF Pro Display Bold"), local("SFProDisplay-Bold"), url("/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 700; font-display: block; src: local("SF Pro Display Bold"), local("SFProDisplay-Bold"), url("/node_modules/@fontsource/inter/files/inter-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 800; font-display: block; src: local("SF Pro Display Heavy"), local("SFProDisplay-Heavy"), url("/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }
+@font-face { font-family: "Deck UI"; font-style: normal; font-weight: 800; font-display: block; src: local("SF Pro Display Heavy"), local("SFProDisplay-Heavy"), url("/node_modules/@fontsource/inter/files/inter-latin-ext-800-normal.woff2") format("woff2"); unicode-range: U+0000-024F; }

@@ -25,7 +25,7 @@
   font-size: 300px; line-height: 0.78; font-weight: 600; letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
   color: var(--plan); min-width: 820px;
 }
-#s-problem .p2-cas { margin-left: -14px; }
+#s-problem .p2-cas { margin-left: -14px; flex: 0 1 820px; min-width: 0; }   /* box hodin se smí zúžit o volné místo za číslicemi, když je řádek širší než sloupec (širší písmo mimo Mac) */
 .p2-udaj { display: flex; flex-direction: column; }
 .p2-popis { font-size: 32px; line-height: 1.2; font-weight: 600; color: var(--text3); margin-bottom: 10px; }
 .p2-cislo { font-size: 136px; line-height: 0.86; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--text); }

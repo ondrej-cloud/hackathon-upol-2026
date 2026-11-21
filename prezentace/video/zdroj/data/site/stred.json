@@ -1,0 +1,2065 @@
+{
+ "key": "stred",
+ "area": {
+  "u": [
+   60,
+   260
+  ],
+  "v": [
+   -70,
+   32
+  ]
+ },
+ "calib": {
+  "shadowPerMetre": 0.63,
+  "shadowDir": "(du +0.15, dv -0.99) per metre of shadow (towards -v, slightly +u)",
+  "note": "Main facade footprint v=32 -> shadow edge on lawn at v=17.7 (u 112..225): 14.3 m for 22.7 m. Middle wing footprint v=20 -> shadow edge at v=6.0 (u 229..262): 14.0 m. Ratio 0.62-0.63 -> sun elevation ~58 deg. NOTE: roof edges in the photo are displaced ~-2.3 m in v vs. footprint (photo is not a true ortho: main roof edge drawn at v 29.7, middle wing roof edge at v 17.5 and its south roof edge at u 232 although footprint starts u 226). Tall thin things (flagpoles) lean towards -v/+u in the picture."
+ },
+ "road": {
+  "kerbW": [
+   [
+    60,
+    -6.3
+   ],
+   [
+    70,
+    -6.3
+   ],
+   [
+    80,
+    -6.3
+   ],
+   [
+    90,
+    -6.3
+   ],
+   [
+    100,
+    -6.3
+   ],
+   [
+    104,
+    -6.2
+   ],
+   [
+    110,
+    -6.2
+   ],
+   [
+    120,
+    -6.3
+   ],
+   [
+    130,
+    -6.3
+   ],
+   [
+    140,
+    -6.3
+   ],
+   [
+    150,
+    -6.3
+   ],
+   [
+    160,
+    -6.3
+   ],
+   [
+    170,
+    -6.2
+   ],
+   [
+    180,
+    -6.2
+   ],
+   [
+    190,
+    -6.3
+   ],
+   [
+    200,
+    -6.3
+   ],
+   [
+    210,
+    -6.3
+   ],
+   [
+    220,
+    -6.3
+   ],
+   [
+    230,
+    -6.3
+   ],
+   [
+    240,
+    -6.2
+   ],
+   [
+    250,
+    -6.2
+   ],
+   [
+    260,
+    -6.2
+   ]
+  ],
+  "kerbE": [
+   [
+    60,
+    6
+   ],
+   [
+    70,
+    6
+   ],
+   [
+    80,
+    6
+   ],
+   [
+    90,
+    6
+   ],
+   [
+    94,
+    6
+   ],
+   [
+    96.5,
+    7
+   ],
+   [
+    97.8,
+    8.5
+   ],
+   [
+    98.6,
+    10.5
+   ],
+   [
+    98.8,
+    12
+   ],
+   [
+    104.9,
+    12
+   ],
+   [
+    105.2,
+    10.5
+   ],
+   [
+    106,
+    8.8
+   ],
+   [
+    107.5,
+    7
+   ],
+   [
+    110,
+    6
+   ],
+   [
+    120,
+    6
+   ],
+   [
+    130,
+    6
+   ],
+   [
+    140,
+    6
+   ],
+   [
+    150,
+    6
+   ],
+   [
+    160,
+    5.9
+   ],
+   [
+    170,
+    5.8
+   ],
+   [
+    180,
+    5.8
+   ],
+   [
+    190,
+    5.9
+   ],
+   [
+    200,
+    5.9
+   ],
+   [
+    210,
+    5.9
+   ],
+   [
+    220,
+    5.9
+   ],
+   [
+    230,
+    5.9
+   ],
+   [
+    240,
+    5.9
+   ],
+   [
+    250,
+    5.9
+   ],
+   [
+    260,
+    5.9
+   ]
+  ],
+  "centreLine": "dashed, white, at v = -0.4 (dashes ~5-5.5 m long, gaps ~3-3.5 m, i.e. Czech V2b long-dash style); no solid line seen anywhere in u 60..260, also dashed across the Smeralova junction",
+  "width": 12.3,
+  "notes": "Two-lane street, kerb-to-kerb 12.2-12.3 m (v -6.3..+5.9), so each lane ~6 m wide (very wide lanes; cars drive at v -3..-1 and +0.2..+2.2). Kerbs are straight and parallel to u over the whole area (the red line v=0 is ~0.4 m east of the painted centre line). West kerb is under tree crowns for most of the length (est), visible at u 104-110, 140-142, 170-182, 221-226. No tram tracks, no bus bay, no on-street parking bays visible. Darker asphalt patches (repairs) in the east lane at u 143-150 / v 2.2..5, u 187-202 and u 163-175 / v 2.2..5 - ignore or subtle tint."
+ },
+ "sideRoads": [
+  {
+   "name": "Smeralova (joins from the east, T-junction)",
+   "poly": [
+    [
+     94,
+     6
+    ],
+    [
+     96.5,
+     7
+    ],
+    [
+     97.8,
+     8.5
+    ],
+    [
+     98.6,
+     10.5
+    ],
+    [
+     98.8,
+     12
+    ],
+    [
+     98.8,
+     32
+    ],
+    [
+     104.9,
+     32
+    ],
+    [
+     104.9,
+     12
+    ],
+    [
+     105.2,
+     10.5
+    ],
+    [
+     106,
+     8.8
+    ],
+    [
+     107.5,
+     7
+    ],
+    [
+     110,
+     6
+    ]
+   ],
+   "notes": "Carriageway ~6.1 m (u 98.8..104.9) running straight east (+v) to v ~55, then curves. Corner kerb radii ~5 m (south corner) and ~5.5 m (north corner). No island in the mouth. North sidewalk u 104.9..106.8 (grey, from v 15 eastwards); south side has a ~1 m light band u 98..98.8 then lawn/trees. No stop line or zebra across Smeralova clearly visible (only the cycle-path/sidewalk continuation, see crossings)."
+  }
+ ],
+ "surfaces": [
+  {
+   "kind": "verge",
+   "colour": "grass green",
+   "poly": [
+    [
+     60,
+     6
+    ],
+    [
+     94,
+     6
+    ],
+    [
+     97.2,
+     9.9
+    ],
+    [
+     60,
+     9.9
+    ]
+   ],
+   "est": false,
+   "notes": "south of the junction the grass verge is wide (v 6.0..9.9); recycling bins stand on it at u 74..85"
+  },
+  {
+   "kind": "sidewalk",
+   "colour": "light grey concrete tiles",
+   "poly": [
+    [
+     60,
+     9.9
+    ],
+    [
+     98,
+     9.9
+    ],
+    [
+     98,
+     12.3
+    ],
+    [
+     60,
+     12.3
+    ]
+   ],
+   "est": false,
+   "notes": "east sidewalk south of junction, v 9.9..12.3"
+  },
+  {
+   "kind": "cyclepath",
+   "colour": "RED (brick-red asphalt/tiles)",
+   "poly": [
+    [
+     60,
+     12.4
+    ],
+    [
+     98,
+     12.4
+    ],
+    [
+     98,
+     14.9
+    ],
+    [
+     60,
+     14.9
+    ]
+   ],
+   "est": false,
+   "notes": "south of the Smeralova junction the cycle path is RED, v 12.4..14.9"
+  },
+  {
+   "kind": "lawn",
+   "colour": "grass green",
+   "poly": [
+    [
+     60,
+     14.9
+    ],
+    [
+     98,
+     14.9
+    ],
+    [
+     98,
+     29.6
+    ],
+    [
+     87.2,
+     29.6
+    ],
+    [
+     60,
+     16
+    ]
+   ],
+   "est": false,
+   "notes": "lawn between cyclepath and parking lot, crossed by a diagonal footpath"
+  },
+  {
+   "kind": "path",
+   "colour": "light beige gravel/asphalt",
+   "poly": [
+    [
+     60,
+     15.6
+    ],
+    [
+     60,
+     17.4
+    ],
+    [
+     88.8,
+     31.6
+    ],
+    [
+     88.2,
+     30
+    ]
+   ],
+   "est": false,
+   "notes": "diagonal footpath ~1.5 m wide from (60,16.5) to the NW corner of the parking lot (88.5,31)"
+  },
+  {
+   "kind": "verge",
+   "colour": "grass green",
+   "poly": [
+    [
+     110,
+     6
+    ],
+    [
+     260,
+     5.9
+    ],
+    [
+     260,
+     7.8
+    ],
+    [
+     110,
+     7.8
+    ]
+   ],
+   "est": false,
+   "notes": "narrow grass verge v 6.0..7.8 north of junction; replaced by light paving at u 172..188.3 (see next); street lamps stand in it at v ~6.4"
+  },
+  {
+   "kind": "plaza",
+   "colour": "light grey paving",
+   "poly": [
+    [
+     172,
+     5.8
+    ],
+    [
+     188.3,
+     5.8
+    ],
+    [
+     188.3,
+     7.8
+    ],
+    [
+     172,
+     7.8
+    ]
+   ],
+   "est": false,
+   "notes": "paved gap in the verge (maybe former bus stop / bike stands), flush with sidewalk"
+  },
+  {
+   "kind": "sidewalk",
+   "colour": "light grey concrete",
+   "poly": [
+    [
+     106.8,
+     7.8
+    ],
+    [
+     260,
+     7.8
+    ],
+    [
+     260,
+     10.4
+    ],
+    [
+     106.8,
+     10.4
+    ]
+   ],
+   "est": false,
+   "notes": "east sidewalk north of junction, v 7.8..10.4"
+  },
+  {
+   "kind": "verge",
+   "colour": "grass green, very narrow",
+   "poly": [
+    [
+     107.8,
+     10.4
+    ],
+    [
+     260,
+     10.4
+    ],
+    [
+     260,
+     11.2
+    ],
+    [
+     107.8,
+     11.2
+    ]
+   ],
+   "est": false,
+   "notes": "0.7 m grass strip between sidewalk and cycle path; low path lamps stand on it"
+  },
+  {
+   "kind": "cyclepath",
+   "colour": "GREY asphalt with white bicycle pictograms",
+   "poly": [
+    [
+     107.8,
+     11.2
+    ],
+    [
+     260,
+     11.2
+    ],
+    [
+     260,
+     14.7
+    ],
+    [
+     107.8,
+     14.7
+    ]
+   ],
+   "est": false,
+   "notes": "north of junction the cycle path is GREY (v 11.2..14.7); colour change: red patch at its start u 104.9..107.8"
+  },
+  {
+   "kind": "cyclepath",
+   "colour": "RED",
+   "poly": [
+    [
+     104.9,
+     11.3
+    ],
+    [
+     107.8,
+     11.3
+    ],
+    [
+     107.8,
+     14.8
+    ],
+    [
+     104.9,
+     14.8
+    ]
+   ],
+   "est": false,
+   "notes": "short red section at the north corner of the junction (start of grey path)"
+  },
+  {
+   "kind": "lawn",
+   "colour": "grass green (in building shadow in the photo)",
+   "poly": [
+    [
+     106.8,
+     14.7
+    ],
+    [
+     226,
+     14.7
+    ],
+    [
+     226,
+     32
+    ],
+    [
+     112,
+     32
+    ],
+    [
+     106.8,
+     25
+    ]
+   ],
+   "est": false,
+   "notes": "lawn strip in front of the faculty main facade; sunny part v 14.7..17.5 is bright green, rest in shadow"
+  },
+  {
+   "kind": "plaza",
+   "colour": "light grey paving (seen only in shadow, brightened)",
+   "poly": [
+    [
+     228,
+     14.3
+    ],
+    [
+     254.5,
+     14.3
+    ],
+    [
+     254.5,
+     20
+    ],
+    [
+     228,
+     20
+    ]
+   ],
+   "est": true,
+   "notes": "paved forecourt in front of the middle wing (v 14.3..20); lighter than lawn in brightened crop"
+  },
+  {
+   "kind": "lawn",
+   "colour": "grass green",
+   "poly": [
+    [
+     254.5,
+     14.7
+    ],
+    [
+     260,
+     14.7
+    ],
+    [
+     260,
+     32
+    ],
+    [
+     257,
+     32
+    ],
+    [
+     257,
+     20
+    ],
+    [
+     254.5,
+     20
+    ]
+   ],
+   "est": true,
+   "notes": "lawn north of middle wing"
+  },
+  {
+   "kind": "path",
+   "colour": "light grey",
+   "poly": [
+    [
+     112.6,
+     14.7
+    ],
+    [
+     114.2,
+     14.7
+    ],
+    [
+     115.8,
+     18.7
+    ],
+    [
+     112.6,
+     31.5
+    ],
+    [
+     111.6,
+     31.5
+    ],
+    [
+     111.8,
+     18.7
+    ]
+   ],
+   "est": true,
+   "notes": "walkway from cycle path to the south end of the faculty (diagonal 113.3/14.7 -> 115.3/18.7, then a light strip along u ~112 to v 31)"
+  },
+  {
+   "kind": "path",
+   "colour": "light grey paving",
+   "poly": [
+    [
+     236,
+     6
+    ],
+    [
+     239.5,
+     6
+    ],
+    [
+     239.5,
+     20
+    ],
+    [
+     236,
+     20
+    ]
+   ],
+   "est": true,
+   "notes": "entrance walkway from the street to the middle-wing entrance; crosses sidewalk and cycle path (zebra on the cycle path)"
+  },
+  {
+   "kind": "sidewalk",
+   "colour": "light grey (beige) paving",
+   "poly": [
+    [
+     60,
+     -10
+    ],
+    [
+     260,
+     -10
+    ],
+    [
+     260,
+     -8
+    ],
+    [
+     60,
+     -8
+    ]
+   ],
+   "est": true,
+   "notes": "west sidewalk v -10..-8, visible only at u 138-142, 170-182, 220-226; under crowns elsewhere"
+  },
+  {
+   "kind": "verge",
+   "colour": "grass, shaded",
+   "poly": [
+    [
+     60,
+     -8
+    ],
+    [
+     260,
+     -8
+    ],
+    [
+     260,
+     -6.3
+    ],
+    [
+     60,
+     -6.3
+    ]
+   ],
+   "est": true,
+   "notes": "grass strip with the west street-tree row"
+  },
+  {
+   "kind": "other",
+   "colour": "dark green tree mass (park woodland)",
+   "poly": [
+    [
+     60,
+     -30
+    ],
+    [
+     260,
+     -30
+    ],
+    [
+     260,
+     -10
+    ],
+    [
+     60,
+     -10
+    ]
+   ],
+   "est": true,
+   "notes": "dense mature deciduous trees, continuous canopy v -30..-3; grass underneath"
+  },
+  {
+   "kind": "plaza",
+   "colour": "light beige paving",
+   "poly": [
+    [
+     237,
+     -30
+    ],
+    [
+     251,
+     -30
+    ],
+    [
+     251,
+     -12
+    ],
+    [
+     237,
+     -12
+    ]
+   ],
+   "est": false,
+   "notes": "paved area around the Infocentrum, connects park to the west sidewalk"
+  },
+  {
+   "kind": "flowerbed",
+   "colour": "red, pink, white, yellow flowers",
+   "poly": [
+    [
+     193,
+     -30
+    ],
+    [
+     240,
+     -30
+    ],
+    [
+     240,
+     -26.8
+    ],
+    [
+     193,
+     -26.8
+    ]
+   ],
+   "est": false,
+   "notes": "row of colourful beds along the park service path (rose garden edge)"
+  },
+  {
+   "kind": "path",
+   "colour": "light grey asphalt",
+   "poly": [
+    [
+     160,
+     -32
+    ],
+    [
+     245,
+     -32
+    ],
+    [
+     245,
+     -30
+    ],
+    [
+     160,
+     -30
+    ]
+   ],
+   "est": false,
+   "notes": "straight park path / service road parallel to street (strip u160)"
+  },
+  {
+   "kind": "path",
+   "colour": "light grey",
+   "poly": [
+    [
+     62,
+     -38
+    ],
+    [
+     150,
+     -38
+    ],
+    [
+     150,
+     -36
+    ],
+    [
+     62,
+     -36
+    ]
+   ],
+   "est": true,
+   "notes": "park path parallel to street in the southern part (strip u60)"
+  },
+  {
+   "kind": "lawn",
+   "colour": "grass green",
+   "poly": [
+    [
+     165,
+     -53.8
+    ],
+    [
+     238,
+     -53.8
+    ],
+    [
+     238,
+     -32
+    ],
+    [
+     165,
+     -32
+    ]
+   ],
+   "est": false,
+   "notes": "open lawn of the rose garden, few single trees"
+  },
+  {
+   "kind": "flowerbed",
+   "colour": "brown/red rose beds",
+   "poly": [
+    [
+     160,
+     -70
+    ],
+    [
+     240,
+     -70
+    ],
+    [
+     240,
+     -53.8
+    ],
+    [
+     160,
+     -53.8
+    ]
+   ],
+   "est": false,
+   "notes": "Rozarium beds with two white tent canopies (u 181-187 and 212-218, v -65..-56)"
+  },
+  {
+   "kind": "flowerbed",
+   "colour": "brown/red rose beds",
+   "poly": [
+    [
+     62,
+     -70
+    ],
+    [
+     110,
+     -70
+    ],
+    [
+     110,
+     -50.8
+    ],
+    [
+     62,
+     -50.8
+    ]
+   ],
+   "est": false,
+   "notes": "southern rose beds (strip u60)"
+  },
+  {
+   "kind": "plaza",
+   "colour": "light beige paving",
+   "poly": [
+    [
+     135,
+     -70
+    ],
+    [
+     151,
+     -70
+    ],
+    [
+     151,
+     -49.6
+    ],
+    [
+     112,
+     -49.6
+    ],
+    [
+     112,
+     -36.4
+    ],
+    [
+     151,
+     -36.4
+    ]
+   ],
+   "est": true,
+   "notes": "paved plaza with white tensile tents (Flora exhibition grounds), u 112..166, v -70..-36"
+  },
+  {
+   "kind": "court",
+   "colour": "orange-red clay",
+   "poly": [
+    [
+     258.6,
+     -56.2
+    ],
+    [
+     260,
+     -56.2
+    ],
+    [
+     260,
+     -29.2
+    ],
+    [
+     258.6,
+     -29.2
+    ]
+   ],
+   "est": false,
+   "notes": "tennis courts start at u 258.6 (v -56.2..-29.2) and continue north beyond u 260"
+  },
+  {
+   "kind": "parking",
+   "colour": "grey asphalt",
+   "poly": [
+    [
+     60,
+     29.6
+    ],
+    [
+     87.2,
+     29.6
+    ],
+    [
+     87.2,
+     48.2
+    ],
+    [
+     60,
+     48.2
+    ]
+   ],
+   "est": false,
+   "notes": "surface car park south of the junction, east of v 29.6; see parking[]"
+  }
+ ],
+ "crossings": [
+  {
+   "kind": "cycle",
+   "poly": [
+    [
+     98.8,
+     11.3
+    ],
+    [
+     104.9,
+     11.3
+    ],
+    [
+     104.9,
+     14.9
+    ],
+    [
+     98.8,
+     14.9
+    ]
+   ],
+   "notes": "cycle path continues across the mouth of Smeralova (red at both ends); markings across the asphalt not clearly visible - est"
+  },
+  {
+   "kind": "zebra",
+   "poly": [
+    [
+     236,
+     11.4
+    ],
+    [
+     239.5,
+     11.4
+    ],
+    [
+     239.5,
+     14.1
+    ],
+    [
+     236,
+     14.1
+    ]
+   ],
+   "notes": "3 white bars (each ~0.5 m, along u) across the cycle path at the faculty entrance walkway; seen in brightened shadow crop"
+  }
+ ],
+ "markings": [
+  {
+   "kind": "centre line dashed",
+   "poly": [
+    [
+     60,
+     -0.4
+    ],
+    [
+     260,
+     -0.4
+    ]
+   ],
+   "notes": "dash ~5-5.5 m, gap ~3-3.5 m"
+  },
+  {
+   "kind": "hatched island (painted, diagonal white stripes)",
+   "poly": [
+    [
+     80.7,
+     3.7
+    ],
+    [
+     94,
+     3.7
+    ],
+    [
+     96.5,
+     6
+    ],
+    [
+     80.7,
+     6
+    ]
+   ],
+   "notes": "painted along east kerb south of junction; left boundary white line curves into the corner"
+  },
+  {
+   "kind": "hatched island (painted, diagonal white stripes)",
+   "poly": [
+    [
+     107.5,
+     7
+    ],
+    [
+     109.8,
+     3.6
+    ],
+    [
+     118.8,
+     3.6
+    ],
+    [
+     118.8,
+     6
+    ],
+    [
+     110,
+     6
+    ]
+   ],
+   "notes": "painted along east kerb north of junction, boundary line curves into the north corner"
+  },
+  {
+   "kind": "arrow / pictogram in east lane",
+   "poly": [
+    [
+     147.8,
+     3
+    ],
+    [
+     147.8,
+     4.2
+    ]
+   ],
+   "notes": "small white symbol, ~1.5 m"
+  },
+  {
+   "kind": "arrow / pictogram in east lane",
+   "poly": [
+    [
+     193.8,
+     2.6
+    ],
+    [
+     193.8,
+     3.8
+    ]
+   ],
+   "notes": "small white symbol"
+  },
+  {
+   "kind": "arrow / pictogram in east lane",
+   "poly": [
+    [
+     245.8,
+     3
+    ],
+    [
+     245.8,
+     4.8
+    ]
+   ],
+   "notes": "small white symbol"
+  },
+  {
+   "kind": "bicycle pictogram on cycle path",
+   "poly": [
+    [
+     117.7,
+     13.2
+    ],
+    [
+     145.5,
+     13
+    ],
+    [
+     181.7,
+     13
+    ],
+    [
+     217.8,
+     13.2
+    ]
+   ],
+   "notes": "white bike symbols (points listed, not a line), ~1 m"
+  }
+ ],
+ "trees": [
+  {
+   "u": 66.5,
+   "v": 7.7,
+   "r": 5.5,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "large street tree on east verge, crown over road"
+  },
+  {
+   "u": 93.5,
+   "v": 24.5,
+   "r": 7,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "large tree(s) on lawn SE of junction, dark crown"
+  },
+  {
+   "u": 77.7,
+   "v": 25,
+   "r": 1.5,
+   "h": 4,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "young tree next to diagonal path"
+  },
+  {
+   "u": 65.3,
+   "v": 24.5,
+   "r": 2,
+   "h": 5,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "young tree on lawn"
+  },
+  {
+   "u": 132.3,
+   "v": 6.7,
+   "r": 6.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "single big street tree on east verge, crown covers sidewalk and half road"
+  },
+  {
+   "u": 160,
+   "v": 6,
+   "r": 4.5,
+   "h": 11,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "east verge, partly at edge of strip"
+  },
+  {
+   "u": 61,
+   "v": -7,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west street-tree row"
+  },
+  {
+   "u": 68,
+   "v": -7,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west row"
+  },
+  {
+   "u": 78,
+   "v": -7,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west row"
+  },
+  {
+   "u": 86.5,
+   "v": -7,
+   "r": 4,
+   "h": 12,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west row"
+  },
+  {
+   "u": 97.5,
+   "v": -6.5,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row, opposite junction"
+  },
+  {
+   "u": 106,
+   "v": -8,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west row"
+  },
+  {
+   "u": 116,
+   "v": -5.5,
+   "r": 5.5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west row, crown reaches v ~0"
+  },
+  {
+   "u": 124,
+   "v": -6.5,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "west row"
+  },
+  {
+   "u": 136.5,
+   "v": -7,
+   "r": 3,
+   "h": 8,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "smaller lighter crown next to path gap u 138-142"
+  },
+  {
+   "u": 147,
+   "v": -7,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 157,
+   "v": -6,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 166,
+   "v": -7,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 185,
+   "v": -7.5,
+   "r": 4.5,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row, round light crown"
+  },
+  {
+   "u": 195,
+   "v": -6,
+   "r": 4.5,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 206,
+   "v": -6.5,
+   "r": 4.5,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 216.5,
+   "v": -6,
+   "r": 5.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 233,
+   "v": -5.5,
+   "r": 5.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 244.5,
+   "v": -5.5,
+   "r": 4,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row, opposite faculty entrance"
+  },
+  {
+   "u": 256,
+   "v": -5,
+   "r": 4.5,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "west row"
+  },
+  {
+   "u": 65,
+   "v": -20,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 80,
+   "v": -16.7,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 81.7,
+   "v": -25,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 96.7,
+   "v": -16.7,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 96.7,
+   "v": -26,
+   "r": 4.5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 112,
+   "v": -18,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 126.7,
+   "v": -16.7,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 131.3,
+   "v": -26.7,
+   "r": 4,
+   "h": 12,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "yellow-green crown (e.g. robinia/gleditsia), distinct colour"
+  },
+  {
+   "u": 132.7,
+   "v": -21.3,
+   "r": 3.5,
+   "h": 11,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "yellow-green crown"
+  },
+  {
+   "u": 153.3,
+   "v": -16.7,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 165,
+   "v": -23.3,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 175,
+   "v": -18.3,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 195,
+   "v": -15,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland, casts big shadow v -20..-10"
+  },
+  {
+   "u": 205,
+   "v": -16.7,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 216.7,
+   "v": -15,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 217.5,
+   "v": -23.7,
+   "r": 2,
+   "h": 5,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "small round tree in flower lawn"
+  },
+  {
+   "u": 226.7,
+   "v": -16,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 232,
+   "v": -24.7,
+   "r": 1.5,
+   "h": 4,
+   "kind": "shrub",
+   "est": false,
+   "notes": "small round shrub/tree in flower lawn"
+  },
+  {
+   "u": 245,
+   "v": -15,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "tree over the Infocentrum plaza"
+  },
+  {
+   "u": 256.7,
+   "v": -16.7,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park woodland"
+  },
+  {
+   "u": 255.6,
+   "v": -24.4,
+   "r": 3,
+   "h": 8,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "row of small trees north of the pergola, u ~255"
+  },
+  {
+   "u": 254.4,
+   "v": -35.2,
+   "r": 3,
+   "h": 8,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "same row"
+  },
+  {
+   "u": 254.4,
+   "v": -46,
+   "r": 3,
+   "h": 8,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "same row"
+  },
+  {
+   "u": 191.4,
+   "v": -39.4,
+   "r": 3.5,
+   "h": 9,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "solitary tree on the rose-garden lawn"
+  },
+  {
+   "u": 127,
+   "v": -35,
+   "r": 6,
+   "h": 15,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "big crown west of park"
+  },
+  {
+   "u": 113.6,
+   "v": -44.8,
+   "r": 3,
+   "h": 8,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "tree near paved plaza"
+  },
+  {
+   "u": 79,
+   "v": -35,
+   "r": 5,
+   "h": 14,
+   "kind": "deciduous",
+   "est": true,
+   "notes": "park, near curved path"
+  },
+  {
+   "u": 235,
+   "v": -55.6,
+   "r": 7,
+   "h": 16,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "big solitary tree in rose garden (outside v -45, listed because it is big)"
+  },
+  {
+   "u": 202.8,
+   "v": -62.8,
+   "r": 5,
+   "h": 13,
+   "kind": "deciduous",
+   "est": false,
+   "notes": "big tree in rose garden (outside v -45)"
+  }
+ ],
+ "poles": [
+  {
+   "u": 112.6,
+   "v": 6.3,
+   "h": 11,
+   "kind": "lamp",
+   "arm": "single arm over the road towards -v, ~1.5-2 m (curved hook at shadow tip)",
+   "evidence": "shadow 8.8 m from (112.6,6.3) to (113.5,-2.5) with curved end; height = (8.8-1.5)/0.63"
+  },
+  {
+   "u": 145.3,
+   "v": 6.5,
+   "h": 11,
+   "kind": "lamp",
+   "arm": "single arm towards -v (over road), ~1.5 m",
+   "evidence": "shadow 8.6 m to (146.8,-2.0), hooked end"
+  },
+  {
+   "u": 191.3,
+   "v": 6.6,
+   "h": 12,
+   "kind": "lamp",
+   "arm": "towards -v, ~1.5 m",
+   "evidence": "shadow 9.2 m to (192.7,-2.7), passes under a car"
+  },
+  {
+   "u": 243.3,
+   "v": 6.3,
+   "h": 11,
+   "kind": "lamp",
+   "arm": "towards -v, curved",
+   "evidence": "shadow >=7.4 m with curved tip, base also visible as bright dot in brightened shadow crop"
+  },
+  {
+   "u": 137.7,
+   "v": 10.7,
+   "h": 4.8,
+   "kind": "lamp?",
+   "arm": "none visible (low path/park lamp)",
+   "evidence": "thin shadow 3.0 m towards -v from the grass strip between sidewalk and cycle path"
+  },
+  {
+   "u": 165.7,
+   "v": 10.8,
+   "h": 5.4,
+   "kind": "lamp?",
+   "arm": "none visible",
+   "evidence": "shadow 3.4 m"
+  },
+  {
+   "u": 193.8,
+   "v": 10.8,
+   "h": 5.6,
+   "kind": "lamp?",
+   "arm": "none visible",
+   "evidence": "shadow 3.5 m"
+  },
+  {
+   "u": 221.9,
+   "v": 10.6,
+   "h": 5.9,
+   "kind": "lamp?",
+   "arm": "none visible",
+   "evidence": "shadow 3.7 m to (222.7,7.0); regular spacing 28 m with the other three"
+  },
+  {
+   "u": 237.8,
+   "v": 5.8,
+   "h": 2.9,
+   "kind": "sign",
+   "arm": "",
+   "evidence": "short shadow 1.8 m at the kerb, at the faculty entrance"
+  },
+  {
+   "u": 253.8,
+   "v": 6,
+   "h": 3.2,
+   "kind": "sign",
+   "arm": "",
+   "evidence": "short shadow 2.0 m at the kerb"
+  },
+  {
+   "u": 114.1,
+   "v": 6.8,
+   "h": null,
+   "kind": "sign",
+   "arm": "",
+   "evidence": "dark blob next to lamp at north corner of junction (probably junction sign)"
+  },
+  {
+   "u": 183.3,
+   "v": 5.6,
+   "h": null,
+   "kind": "other",
+   "arm": "",
+   "evidence": "small dark dot at kerb edge, short shadow ~1 m (bollard/sign?)"
+  },
+  {
+   "u": 210.2,
+   "v": 21.6,
+   "h": 14,
+   "kind": "flagpole",
+   "arm": "",
+   "evidence": "white pole leaning in photo (top at 214.6,19.5), shadow from building-shadow edge (211,17.1) to (212.5,9.6); flag shadow near its tip; red/pink flag drawn at its top"
+  },
+  {
+   "u": 207.8,
+   "v": 21.5,
+   "h": 14,
+   "kind": "flagpole",
+   "arm": "",
+   "evidence": "second white leaning pole, shadow (208.5,17.1)->(209.9,9.6)"
+  },
+  {
+   "u": 212.6,
+   "v": 21.7,
+   "h": 14,
+   "kind": "flagpole",
+   "arm": "",
+   "evidence": "third pole not separable (bases are inside the facade shadow); position assumed 2.4 m spacing - est"
+  }
+ ],
+ "parking": [
+  {
+   "poly": [
+    [
+     60,
+     29.6
+    ],
+    [
+     87.2,
+     29.6
+    ],
+    [
+     87.2,
+     48.2
+    ],
+    [
+     60,
+     48.2
+    ]
+   ],
+   "layout": "off-street lot, two rows of perpendicular bays along v 29.6..35 and v 42..48.2 with central aisle, entrance from Smeralova at the north end",
+   "bays": 26,
+   "carsSeen": 0,
+   "notes": "bay count estimated; lot looked empty in the photo; mostly east of v 32 (shared with fakulta survey)"
+  }
+ ],
+ "structures": [
+  {
+   "kind": "container",
+   "poly": [
+    [
+     74,
+     6
+    ],
+    [
+     85,
+     6
+    ],
+    [
+     85,
+     8.3
+    ],
+    [
+     74,
+     8.3
+    ]
+   ],
+   "h": 1.4,
+   "notes": "row of ~6 dark (black/brown) waste/recycling bins on the east verge, plus 2 blue bins at u 76.7..79, v 9.7..11 on the sidewalk edge"
+  },
+  {
+   "kind": "other",
+   "poly": [
+    [
+     82.3,
+     9.3
+    ],
+    [
+     89.7,
+     9.3
+    ],
+    [
+     89.7,
+     12
+    ],
+    [
+     82.3,
+     12
+    ]
+   ],
+   "h": 2.4,
+   "notes": "white box 2.7 x 7.4 m on the sidewalk with shadow ~1.5 m: most likely a parked white van/truck (temporary) - do NOT model as permanent; could also be a bus-shelter roof but no bus stop marking found"
+  },
+  {
+   "kind": "other",
+   "poly": [
+    [
+     112.2,
+     20.2
+    ],
+    [
+     113.2,
+     20.2
+    ],
+    [
+     113.2,
+     21.2
+    ],
+    [
+     112.2,
+     21.2
+    ]
+   ],
+   "h": null,
+   "notes": "small grey object on the lawn near the south walkway (bench or small sign)"
+  },
+  {
+   "kind": "other",
+   "poly": [
+    [
+     204.3,
+     6.4
+    ],
+    [
+     206.5,
+     6.4
+    ],
+    [
+     206.5,
+     7.3
+    ],
+    [
+     204.3,
+     7.3
+    ]
+   ],
+   "h": 0,
+   "notes": "light rectangular outline in the verge (inspection cover / drain)"
+  },
+  {
+   "kind": "other",
+   "poly": [
+    [
+     240.6,
+     -59
+    ],
+    [
+     250.2,
+     -59
+    ],
+    [
+     250.2,
+     -28.6
+    ],
+    [
+     240.6,
+     -28.6
+    ]
+   ],
+   "h": 3,
+   "notes": "white pergola/colonnade along the paved plaza west of the Infocentrum (rose garden entrance)"
+  },
+  {
+   "kind": "tent",
+   "poly": [
+    [
+     154.4,
+     -52
+    ],
+    [
+     166.4,
+     -52
+    ],
+    [
+     166.4,
+     -40
+    ],
+    [
+     154.4,
+     -40
+    ]
+   ],
+   "h": 4,
+   "notes": "white tent canopies (exhibition grounds), strip u60"
+  },
+  {
+   "kind": "tent",
+   "poly": [
+    [
+     135.2,
+     -55.6
+    ],
+    [
+     153.2,
+     -55.6
+    ],
+    [
+     153.2,
+     -43.6
+    ],
+    [
+     135.2,
+     -43.6
+    ]
+   ],
+   "h": 6,
+   "notes": "big white star-shaped tensile tent"
+  },
+  {
+   "kind": "tent",
+   "poly": [
+    [
+     212.4,
+     -64
+    ],
+    [
+     218.4,
+     -64
+    ],
+    [
+     218.4,
+     -56.8
+    ],
+    [
+     212.4,
+     -56.8
+    ]
+   ],
+   "h": 4,
+   "notes": "white membrane canopy in rose garden"
+  },
+  {
+   "kind": "tent",
+   "poly": [
+    [
+     181,
+     -65
+    ],
+    [
+     187,
+     -65
+    ],
+    [
+     187,
+     -56
+    ],
+    [
+     181,
+     -56
+    ]
+   ],
+   "h": 4,
+   "notes": "white membrane canopy in rose garden"
+  }
+ ],
+ "buildings": [
+  {
+   "name": "Infocentrum (small pavilion in the park)",
+   "poly": [
+    [
+     239.8,
+     -25.2
+    ],
+    [
+     249.7,
+     -25.2
+    ],
+    [
+     249.7,
+     -19
+    ],
+    [
+     239.8,
+     -19
+    ]
+   ],
+   "h": 4.5,
+   "storeys": 1,
+   "osmCheck": "OSM cyan outline u 240.5..250.0, v -25.9..-19.75 vs photo roof u 239.8..249.7, v -25.2..-18.6: OSM is ~0.6-1.0 m too far towards -v, otherwise matches (size 9.5 x 6.2 m)",
+   "roof": "flat, brown (planted/green roof or soil) with white parapet ~0.3 m; shadow 3 m wide falls on the west side",
+   "parts": []
+  }
+ ],
+ "notes": "LAYOUT, west to east (constant from u 110 to 260): park woodland (v<-10) | west sidewalk beige v -10..-8 (under trees) | grass + tree row v -8..-6.3 | ROAD v -6.3..+5.9 (2 lanes ~6 m, white dashed centre at v -0.4) | grass verge with tall lamps v 5.9..7.8 | grey sidewalk v 7.8..10.4 | 0.7 m grass strip with low path lamps | GREY cycle path v 11.2..14.7 with bike pictograms | lawn v 14.7..32 up to the facade (forecourt v 14.3..20 at the middle wing). South of Smeralova (u<98) the cross-section shifts: verge v 6..9.9, sidewalk 9.9..12.3, RED cycle path 12.4..14.9. The east side has only 3 street trees in the whole area (u 66, 132, 160); the west side is a continuous green wall. No pedestrian crossing across tr. 17. listopadu between u 60 and 260. Lamps: tall single-arm lamps on the EAST verge only (u 112.6, 145.3, 191.3, 243.3 - irregular spacing, maybe one hidden near 168), arms reach over the road; low lamps every 28 m at v 10.7 (u 137.7, 165.7, 193.8, 221.9). Flagpoles stand at v ~21.5 (just west of the middle-wing line, inside the building shadow) at u ~208-213, not at v 19. Photo is from summer with dense crowns; everything under the west canopy is est. Check vs data overlay: generated lamp at (229.2,-4.8) is NOT real (no lamps on the west side seen); OSM tree circles in the park are only roughly right."
+}

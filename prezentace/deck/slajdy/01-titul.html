@@ -1,26 +1,22 @@
-<!-- 01 · titul. Sál je zhasnutý. Krok 0: tma. Krok 1: lampa se rozsvítí na 100 % a osvětlí název. Krok 2: lampa se ztlumí na 50 %
-     a objeví se věta projektu. Světlo řídí proměnná --jas (css/s01-titul.css), číslo výkonu počítá js/s01-titul.js. -->
+<!-- 01 · titul: světla města napíšou název (WebGL, js/s01-titul.js; polohy lamp z js/s01-titul-data.js).
+     Vstup z úvodu: první obraz je poslední snímek videa, lampy se zvednou z mapy a krouží jako hejno (krok 0, smyčka do stisku).
+     Krok 1: hejno se slije do nápisu „Světlo na míru“, písmena se rozsvítí zleva doprava. Krok 2: každé písmeno svítí jako jedna ulice
+     ve 21:00 (100, 75 nebo 50 %). Odchod: světlo steče do šesti lamp snímku 02.
+     Ladění: ?titul=K&titult=T (krok K, T s od stisku, bez titult konečný stav), ?titulf=F (doba hejna před krokem 1), ?titul=x&titult=T (odchod). -->
 <section class="slajd" id="s-titul" data-nazev="Světlo na míru" data-kroky="2" data-sal="50" data-bez-prubehu>
-  <div class="ti-noc bez-vstupu" aria-hidden="true"></div>
-  <div class="ti-kuzel bez-vstupu" aria-hidden="true"><i></i></div>
-  <div class="ti-kaluz bez-vstupu" aria-hidden="true"></div>
-  <svg class="ti-lampa bez-vstupu" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
-    <path class="stozar" d="M1580 934 V352 C1580 276 1524 250 1450 250 H1350"/>
-    <path class="stozar-svit" d="M1574 930 V352 C1574 280 1522 256 1450 256 H1362"/>
-    <rect class="pata" x="1562" y="924" width="36" height="12" rx="3"/>
-    <rect class="hlava" x="1262" y="238" width="98" height="26" rx="12"/>
-    <ellipse class="cocka" cx="1311" cy="266" rx="36" ry="6"/>
-  </svg>
-  <div class="ti-zar bez-vstupu" aria-hidden="true"></div>
+  <canvas class="ti-mapa bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <canvas class="ti-zachyt bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <p class="ti-hodiny bez-vstupu" aria-hidden="true"></p>
 
   <div class="ti-text bez-vstupu">
     <p class="ti-nad">Hackathon Olomouckého kraje 2026</p>
-    <h1 class="ti-nazev">Světlo<br>na míru</h1>
-    <p class="ti-veta bez-posunu" data-krok="2">Každá ulice svítí podle svého provozu.</p>
+    <h1 class="ti-nazev">Světlo na míru</h1>
+    <div class="ti-urovne" aria-hidden="true"></div>
+    <p class="ti-veta">Každá ulice svítí podle svého provozu.</p>
   </div>
   <p class="ti-pod bez-vstupu">Tým cdn · Ondřej Novotný · Daniel Piech · Honza Chrastecký · Gymnázium Olomouc-Hejčín</p>
-  <p class="ti-vykon bez-vstupu">výkon lampy <b><span class="ti-cislo">0</span>&nbsp;%</b></p>
-  <p class="ti-hint bez-vstupu">mezerník rozsvítí</p>
 
-  <script type="application/json" class="poznamky-data">["0:40 · titul", "Sál je zhasnutý, na plátně tma. Tenhle snímek přijde hned po úvodním videu.", "[mezerník] Lampa se rozsvítí naplno. „Jsme … z Gymnázia Olomouc-Hejčín a tohle je Světlo na míru.“", "[mezerník] Lampa se ztlumí na polovinu. „Každá ulice svítí podle svého provozu.“"]</script>
+  <canvas class="ti-gl bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <script type="application/json" class="poznamky-data">["0:40 · titul", "[sál] 0 % při vstupu (sál je pořád zhasnutý po úvodu), 50 % při prvním mezerníku, když se rozsvítí název.", "Tenhle snímek přijde hned po úvodním videu, bez střihu: první obraz je poslední záběr města.", "Samo po vstupu (asi 4 s): světla města se od fakulty zvednou z mapy a slijí se do klidně kroužícího hejna 13 362 světel (tolik lamp má Olomouc). Hejno krouží, dokud nestisknete: čas na předání mikrofonu.", "[mezerník] Hejno steče do nápisu „Světlo na míru“, písmena se rozsvítí zleva doprava (asi 2 s). „Jsme … z Gymnázia Olomouc-Hejčín a tohle je Světlo na míru.“ [sál] 50 %", "[mezerník] Každé písmeno se ztlumí na svou úroveň jako dvanáct skutečných ulic ve 21:00 podle provozu (čtyřikrát 100 %, čtyřikrát 75 %, čtyřikrát 50 %), pod písmeny čísla. „Každá ulice svítí podle svého provozu.“", "Na dotaz, které ulice: písmena zleva S Havlíčkova 100 %, v U Podjezdu 75 %, ě tř. Svornosti 100 %, t Tomkova 50 %, l Na Střelnici 75 %, o Trnkova 100 %, n Velkomoravská 50 %, a Polská 75 %, m Erenburgova 50 %, í Wellnerova 100 %, r 17. listopadu 75 %, u senzor 635sport 50 %. Výběr: ve 21:00 z každé úrovně čtyři ulice s největším denním provozem (počítá js/s01-titul.js).", "[mezerník] Světlo z písmen steče do šesti lamp dalšího snímku a rozsvítí je.","Zdroje: počet svítidel 13 362 z Plánu rozvoje veřejného osvětlení města Olomouce (11/2021); úrovně písmen = výkon podle provozu ve 21:00 pro 12 ulic se senzorem (DATA.ulice, typický pracovní den)."]</script>
 </section>
