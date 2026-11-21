@@ -1,0 +1,102 @@
+/* Okno aplikace na počítači: vrstva rozhraní nad mapou (název, hledání, pohledy, režim, vrstvy, legenda, zástupný detail).
+   Polohu a šířku kontejnerů částí (#ap-detail, #ap-pohled-…) i zvětšení vrstvy na projektoru dává css/15-okno.css (dohled);
+   tady je všechno kolem nich. Rozměry podle VZHLED.md: 20 px od kraje, 12 px mezi panely, lišta času 72 px.
+   Telefon: css/20-telefon.css. Vlastník: část „mapa“. */
+#appka [hidden] { display: none !important; }
+
+.ma-rozhrani {
+  --ma-dole: calc(var(--okraj) + var(--ok-cas) + 12px);           /* kde končí všechno nad lištou času */
+  --ok-karta-nad: 44px;                                           /* karta večera zápasu stojí nad tlačítkem Vrstvy */
+  z-index: 2;
+}
+
+/* noc zesílená nahoře, aby název stál čitelně přímo nad mapou */
+.ma-zastin {
+  position: absolute; left: 0; right: 0; top: 0; height: 150px; pointer-events: none; z-index: 1;
+  background: linear-gradient(to bottom, rgba(3, 5, 9, 0.78), rgba(3, 5, 9, 0.42) 46%, rgba(3, 5, 9, 0));
+}
+
+/* ---------- nahoře vlevo: název, hledání, pod nimi pohledy ---------- */
+.ma-vlevo-nahore { position: absolute; left: var(--okraj); top: var(--okraj); display: flex; align-items: center; gap: 18px; z-index: 30; }
+.ma-znacka { margin: 0; font-size: 15px; line-height: 36px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }
+.ma-hledani { position: relative; width: 300px; }
+.ma-vysledky { position: absolute; left: 0; top: calc(100% + 6px); width: 100%; }
+.ma-ma-text > .ap-klavesa { display: none; }
+.ma-pohledy { position: absolute; left: var(--okraj); top: 68px; z-index: 21; }
+.ma-pohledy > button svg { display: none; }
+
+/* ---------- nahoře vpravo: režim a číslo rozdílu ---------- */
+.ma-vpravo-nahore { position: absolute; right: var(--okraj); top: var(--okraj); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; z-index: 21; }
+.ma-kratky { display: none; }
+.ma-rozdil { margin: 0; padding: 0 2px; line-height: 14px; color: var(--text2); font-variant-numeric: tabular-nums; text-shadow: 0 0 6px rgba(3, 5, 9, 0.9), 0 0 2px rgba(3, 5, 9, 0.9); }
+
+/* nadpis panelu dostává zaměření jen kvůli čtečkám (není to ovládací prvek), rámeček zaměření nemá */
+#ap-detail .ap-nadpis:focus, .ok-pohled .ap-nadpis:focus { outline: none; }
+.ma-platno:focus { outline: none; }
+
+/* ---------- zástupná věta v pohledu, který ještě nemá svou část ---------- */
+.ma-zastupka { margin: 48px 0 0; text-align: center; font-size: 13px; color: var(--text3); }
+
+/* ---------- vlevo dole: vrstvy a živé číslo ---------- */
+.ma-vlevo-dole { position: absolute; left: var(--okraj); bottom: var(--ma-dole); display: flex; align-items: flex-end; gap: 12px; z-index: 3; transition: opacity var(--ap-zavreni) var(--plynule); }
+.ma-vrstvy { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ma-vrstvy-tlacitko { border-radius: var(--r2); }
+.ma-vrstvy-panel { width: 216px; padding: 8px 16px; }
+#appka:not([data-pohled="mapa"]) .ma-vlevo-dole { opacity: 0; visibility: hidden; pointer-events: none; }
+.ca-ted {
+  height: 32px; padding: 0 12px; margin: 0; border-radius: var(--r2); color: var(--text2); font-size: 12px; line-height: 1; white-space: nowrap; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- vpravo dole: tlačítka mapy, legenda, zdroj mapy ---------- */
+.ma-vpravo-dole {
+  position: absolute; right: var(--okraj); bottom: var(--ma-dole); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 3;
+  pointer-events: none; transition: right var(--ap-vyjeti) var(--ven), bottom var(--ap-stredne) var(--ven);
+}
+.ma-vpravo-dole > * { pointer-events: auto; }
+.ma-s-detailem .ma-vpravo-dole { right: calc(var(--okraj) + var(--ok-detail) + 12px); }
+/* večer zápasu: nad lištou času vyjede volba sportu a začátku, legenda jí uhne */
+#appka[data-den="zapas"] .ma-vpravo-dole { bottom: calc(var(--ma-dole) + 46px); }
+/* karta zápasu vlevo a detail vpravo: na užším okně už na legendu mezi nimi není místo */
+@media (max-width: 1560px) { #appka.ma-s-detailem[data-den="zapas"] .ma-legenda { display: none; } }
+.ma-pata { display: flex; align-items: center; gap: 12px; }
+.ma-legenda {
+  display: flex; align-items: center; gap: 12px; margin: 0; height: 26px; padding: 0 12px; border-radius: var(--ap-r3);
+  background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo); border: 1px solid var(--ap-hrana);
+  font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.ma-leg { display: inline-flex; align-items: center; gap: 6px; }
+.ma-leg-nadpis { color: var(--text3); }
+.ma-leg-mezera { width: 1px; height: 12px; background: var(--ap-hrana2); }
+/* značky legendy svítí stejně jako ulice na mapě: tři stupně téhož světla, ostrá čára měřeno, měkká odhad */
+.ma-leg-cara { display: block; width: 18px; height: 3px; border-radius: 2px; background: var(--svetlo); }
+.ma-t100 { background: var(--svetlo-jadro); } .ma-t75 { background: var(--svetlo); } .ma-t50 { background: var(--svetlo-tlumene); }
+.ma-s100 { background: var(--text); } .ma-s75 { background: var(--plan); } .ma-s50 { background: var(--plan-tlumena); }
+.ma-mekka { height: 6px; filter: blur(1.6px); opacity: 0.85; }
+/* tiché odkazy na pohledy, které nejsou v přepínači (Pravidlo, O projektu) */
+.ma-odkazy-pata { display: flex; gap: 10px; }
+.ma-odkazy-pata:empty { display: none; }
+.ma-odkazy-pata > button { margin: 0; padding: 0; border: 0; background: none; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); cursor: pointer; text-shadow: 0 0 6px rgba(3, 5, 9, 0.95), 0 0 2px rgba(3, 5, 9, 0.9); }
+.ma-odkazy-pata > button:hover, .ma-odkazy-pata > button[aria-pressed="true"] { color: var(--text); }
+.ma-zdroj { margin: 0; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text3); white-space: nowrap; text-shadow: 0 0 6px rgba(3, 5, 9, 0.95), 0 0 2px rgba(3, 5, 9, 0.9); }
+
+/* ---------- jednoduchý detail (zástup za část „detail“) ---------- */
+.ma-dj-pasmo, .ma-dj-jednotka { margin: 4px 0 0; font-size: 15px; line-height: 1.3; color: var(--text2); font-variant-numeric: tabular-nums; }
+.ma-dj-zdroj { margin-top: 10px; }
+.ma-dj-grafy { position: relative; }
+.ma-dj-grafy > .ap-popisek { margin: 12px 0 5px; }
+.ma-dj-grafy > .ap-rozpis-pruh { height: 12px; }
+.ma-dj-graf { display: block; width: 100%; height: auto; overflow: visible; }
+.ma-dj-plocha { fill: var(--svetlo); opacity: 0.16; }
+.ma-dj-krivka { fill: none; stroke: var(--svetlo-jadro); stroke-width: 1.5; stroke-linejoin: round; }
+.ma-dj-krivka.ma-dj-odhad { stroke: var(--svetlo); stroke-dasharray: 4 3; }
+.ma-dj-pracovni { fill: none; stroke: var(--text); stroke-width: 1; opacity: 0.35; }
+.ma-dj-hranice { stroke: var(--plan-tlumena); stroke-width: 1; stroke-dasharray: 3 3; }
+.ma-dj-osa { font-size: 11px; font-weight: 500; fill: var(--text3); }
+.ma-dj-osy { position: relative; height: 16px; margin-top: 6px; font-size: 11px; font-weight: 500; color: var(--text3); }
+.ma-dj-osy > span { position: absolute; top: 0; transform: translateX(-50%); }
+.ma-dj-osy > span:first-child { transform: none; }
+.ma-dj-cas { position: absolute; top: 0; bottom: 20px; width: 1px; margin-left: -0.5px; background: var(--text); opacity: 0.7; pointer-events: none; }
+.ma-dj-veta { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) { .ma-vpravo-dole, .ma-vlevo-dole { transition: none; } }

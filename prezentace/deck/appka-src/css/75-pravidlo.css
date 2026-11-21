@@ -1,0 +1,116 @@
+/* Pohled Pravidlo a proužek „vlastní nastavení“ (část pravidlo, třídy pr-…). Barvy a písmo jen z proměnných (00-zaklad.css),
+   prvky ap-… z 10-prvky.css (posuvník, vypínač, skupina, proužek). Pohled je úzký (340–400 px), aby vedle něj byla vidět mapa;
+   na telefonu leží v listu zdola. Účinek nastavení se kreslí světlem: teplá plocha = teď, tenká ryska = výchozí pravidlo. */
+
+/* ---------- hlavička ---------- */
+.pr-uvod { margin: 6px 0 0; font-size: 17px; line-height: 1.35; font-weight: 400; color: var(--text2); text-wrap: pretty; }
+
+/* ---------- oddíl s tlačítkem vpravo v nadpisu ---------- */
+.pr-sekce-hlava { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin: 0 0 10px; }
+.pr-sekce-hlava > .ap-sekce-nadpis { margin: 0; }
+.pr-vratit { margin-right: -8px; transition: opacity var(--ap-rychle) ease, background-color var(--ap-rychle) ease, color var(--ap-rychle) ease; }
+.pr-vratit.pr-skryte { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--ap-rychle) ease, visibility 0s linear var(--ap-rychle); }
+
+/* ---------- posuvník s hodnotou, krajními hodnotami a ryskou výchozí hodnoty ---------- */
+.pr-posuvnik + .pr-posuvnik { margin-top: 14px; }
+.pr-posuvnik-hlava { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pr-posuvnik-nazev { font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--text2); cursor: default; }
+.pr-posuvnik-hodnota { font-size: 13px; line-height: 1.35; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-draha { --palec: 18px; position: relative; margin-top: 2px; }
+.pr-osa { position: relative; height: 18px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-osa > span { position: absolute; top: 3px; }
+.pr-osa-od { left: 0; }
+.pr-osa-do { right: 0; }
+/* ryska pod kolejnicí přesně pod středem palce při výchozí hodnotě */
+.pr-osa-vychozi { left: calc(var(--palec) / 2 + var(--vychozi) * (100% - var(--palec))); transform: translateX(-50%); }
+.pr-osa-vychozi::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 4px; margin-left: -0.5px; background: var(--text3); }
+.pr-posuvnik-popis { margin-top: 4px; }
+/* zaměření klávesnicí: kroužek kolem palce (jako macOS), ne rámeček přes popisky nad a pod posuvníkem */
+.pr-draha .ap-posuvnik:focus-visible { outline: none; }
+.pr-draha .ap-posuvnik:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--plocha), 0 0 0 4px var(--plan); }
+.pr-draha .ap-posuvnik:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--plocha), 0 0 0 4px var(--plan); }
+
+/* ---------- vícepruhové silnice podle normy (vypínač v řádku) ---------- */
+.pr-norma { margin-top: 12px; padding-top: 6px; padding-bottom: 6px; }
+.pr-norma-text { display: flex; flex-direction: column; gap: 1px; }
+.pr-norma-nazev { font-weight: 500; }
+.pr-norma-pod { font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); }
+
+/* ---------- pevné části pravidla: jen ke čtení ---------- */
+.pr-pevne .ap-skupina > .ap-radek { padding: 8px 0; }
+.pr-pevne .pr-pevne-hodnota { color: var(--text2); white-space: nowrap; }
+
+/* ---------- co to udělá: číslo, výchozí hodnota a pruh světla ---------- */
+.pr-ucinek-radek { padding: 6px 0 8px; }
+.pr-ucinek-horni { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pr-ucinek-nazev { min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text2); }
+.pr-ucinek-vychozi { flex: none; font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-ucinek-dolni { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+.pr-ucinek-cislo { flex: none; width: 4.4em; }
+/* pruh světla: tma = nic, teplá plocha = teď; ryska = výchozí pravidlo. Jas je údaj. */
+.pr-svetlo { position: relative; flex: 1; min-width: 0; height: 4px; border-radius: 2px; background: var(--ap-vypln3); }
+.pr-svetlo-plocha {
+  position: absolute; inset: 0; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(var(--podil, 0));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--svetlo) 22%, transparent), var(--svetlo) 78%, var(--svetlo-jadro));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--svetlo) 55%, transparent));
+  transition: transform 400ms var(--ven);
+}
+.pr-svetlo-vychozi {
+  position: absolute; top: -5px; bottom: -5px; left: calc(var(--vychozi, 0) * 100%); width: 1px; margin-left: -0.5px;
+  border-radius: 1px; background: var(--text2);
+}
+.pr-ucinek-pozn { margin-top: 8px; }
+/* liší se od výchozího: výchozí hodnota vystoupí o stupeň, ať je srovnání vidět */
+.pr-jine .pr-ucinek-vychozi, .pr-jine .pr-ulice-vychozi { color: var(--text2); }
+
+/* vybraná ulice */
+.pr-ulice { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ap-hrana); }
+.pr-ulice[hidden] { display: none; }
+.pr-ulice-jmeno { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; color: var(--text); }
+.pr-ulice-veta { margin: 4px 0 2px; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+.pr-ulice-radek[hidden] { display: none; }
+.pr-ulice-radek > :first-child { color: var(--text2); }
+.pr-ulice-od { color: var(--text); font-weight: 600; }
+.pr-ulice-vychozi { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--text3); }
+
+/* ---------- odkud pravidlo je ---------- */
+/* souvislý text: běžné číslice (tabulkové by roztáhly pomlčku v „13201-1“) */
+.pr-odkud-veta { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: var(--text2); text-wrap: pretty; font-variant-numeric: normal; }
+.pr-odkud-veta:last-child { margin-bottom: 0; }
+.pr-odkud-veta > strong { font-weight: 600; color: var(--text); }
+
+/* ---------- proužek „vlastní nastavení“ ---------- */
+.pr-prouzek { animation: pr-prichod var(--ap-stredne) var(--ven); }
+@keyframes pr-prichod { from { opacity: 0; transform: translateY(-4px); } }
+.pr-prouzek-text {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; min-height: 28px; margin: 0; padding: 0; border: 0;
+  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 6px;
+}
+.pr-prouzek-text > span { min-width: 0; }
+.pr-prouzek-text > svg { width: 14px; height: 14px; flex: none; opacity: 0.7; transition: transform var(--ap-rychle) ease, opacity var(--ap-rychle) ease; }
+.pr-prouzek-text:focus-visible { outline-offset: 3px; }
+.pr-prouzek-vratit { flex: none; }
+@media (hover: hover) {
+  .pr-prouzek-text:hover > svg { opacity: 1; transform: translateX(2px); transition-duration: 0ms; }
+}
+
+/* ---------- dotyk ---------- */
+@media (pointer: coarse) {
+  .pr-draha { --palec: 24px; }
+  .pr-prouzek-text { min-height: 44px; }
+  .pr-sekce-hlava { min-height: 36px; }
+}
+
+/* ---------- telefon: text podle iOS ---------- */
+@media (max-width: 640px) {
+  .pr-posuvnik-nazev, .pr-posuvnik-hodnota, .pr-ucinek-nazev, .pr-ulice-jmeno, .pr-ulice-veta, .pr-odkud-veta { font-size: 15px; }
+  .pr-ucinek-vychozi, .pr-norma-pod, .pr-pevne-nadpis, .pr-ulice-vychozi { font-size: 13px; }
+  .pr-ucinek-radek { padding: 8px 0 10px; }
+  .pr-posuvnik + .pr-posuvnik { margin-top: 10px; }
+}
+
+/* ---------- omezený pohyb ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pr-svetlo-plocha, .pr-vratit, .pr-prouzek-text > svg { transition-duration: 0.01ms !important; }
+  .pr-prouzek { animation: none; }
+}

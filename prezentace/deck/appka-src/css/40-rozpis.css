@@ -1,0 +1,108 @@
+/* Pohled Rozpis pro lampy (část „rozpis“, src/rozpis.js): hlavička s nástroji, tabulka ulic, na úzkém kontejneru seznam.
+   Prvky jsou společné (ap-…, css/10-prvky.css); tady je jen rozvržení pohledu, šířky sloupců a řádek seznamu (třídy ro-…).
+   Úzký kontejner (pod 560 px, telefon) pozná skript podle šířky kontejneru a dá hlavičce, tělu a patě třídu ro-uzky. */
+
+/* ---------- hlavička: nadpis, stažení, křížek; pod tím hledání, den a filtry ---------- */
+.ro-hlava { flex-wrap: wrap; row-gap: 14px; padding-bottom: 14px; }
+.ro-titul { flex: 1; min-width: 0; }
+.ro-podnadpis { font-variant-numeric: tabular-nums; }
+.ro-akce { display: flex; align-items: center; gap: 6px; flex: none; margin-top: 2px; }
+.ro-nastroje { flex: 1 0 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ro-hledani { flex: none; width: 200px; }
+.ro-hledani > svg { left: 9px; width: 14px; height: 14px; margin-top: -7px; }
+.ro-hledani .ap-pole.ap-male { padding-left: 29px; padding-right: 28px; }
+.ro-hledani > .ro-smazat { right: 3px; width: 20px; height: 20px; }
+.ro-hledani > .ro-smazat svg { width: 12px; height: 12px; }
+.ro-hledani > .ro-smazat[hidden] { display: none; }
+.ro-den { flex: none; }
+.ro-filtry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+/* počítač: filtry na vlastním řádku; tichá tlačítka lícují textem s nadpisem, výplň stisknutého přesahuje do okraje */
+.ro-hlava:not(.ro-uzky) .ro-filtry { flex: 1 0 100%; margin: -2px 0 -4px -10px; }
+.ro-oddel { flex: none; width: 1px; height: 16px; margin: 0 4px; background: var(--ap-hrana2); }
+.ro-json[hidden] { display: none; }
+
+/* ---------- tělo: roluje jen tabulka (nebo seznam), od kraje ke kraji ---------- */
+.ro-telo { padding: 0; overflow-anchor: none; will-change: scroll-position; }
+/* pruh noci (.ap-rozpis-pruh) vypadá stejně, jen se jas míchá rovnou do políčka místo vrstvy ::after: přes 700 řádků při rolování
+   to ušetří polovinu kreslených ploch (měřeno: 43 → 57 snímků za vteřinu na 1920 × 1080) */
+.ro-telo .ap-rozpis-pruh > i::after { content: none; }
+.ro-telo .ap-rozpis-pruh > i { background: color-mix(in srgb, var(--barva) calc(var(--v, 0) * var(--v, 0) * 100%), var(--ap-vypln3)); }
+.ro-tabulka { table-layout: fixed; }
+.ro-tabulka:focus { outline: none; }
+.ro-tabulka th[data-sloupec="rozpis"] { padding-left: 12px; }
+.ro-tabulka td { overflow: hidden; text-overflow: ellipsis; }
+.ro-tabulka td.ro-mereno { color: var(--text); }
+.ro-tabulka td.ap-odhad { font-weight: 400; }
+.ro-tabulka td.ro-netlumi { color: var(--text3); }
+.ro-zdroj .ap-cara { width: 12px; margin: -2px 8px 0 0; color: var(--text3); }
+.ro-rozpis .ap-rozpis-pruh { height: 10px; }
+.ro-uspora > span { display: inline-block; min-width: 3.4em; text-align: right; }
+.ro-uspora > span + span { margin-left: 12px; }
+/* mezery místo nevykreslených řádků: bez linky, bez najetí */
+.ro-tabulka tr.ro-mezera td, .ro-tabulka tr.ro-mezera:hover td { padding: 0; border: 0; background: transparent; }
+.ro-tabulka tbody tr.ro-mezera { cursor: default; }
+/* zaměření klávesnicí: rámeček kolem řádku, na kterém je výběr */
+.ro-tabulka:focus-visible tbody tr[aria-selected="true"] td { box-shadow: inset 0 1.5px 0 var(--plan), inset 0 -1.5px 0 var(--plan); }
+.ro-tabulka:focus-visible tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 1.5px 1.5px 0 var(--plan), inset 0 -1.5px 0 var(--plan); }
+.ro-tabulka:focus-visible tbody tr[aria-selected="true"] td:last-child { box-shadow: inset -1.5px 1.5px 0 var(--plan), inset 0 -1.5px 0 var(--plan); }
+
+/* ---------- pata: kolik je vidět a poctivá poznámka ---------- */
+.ro-pata { align-items: baseline; gap: 20px; padding-top: 12px; padding-bottom: 14px; }
+.ro-pocet { flex: none; min-width: 156px; font-variant-numeric: tabular-nums; color: var(--text2); }
+.ro-pasport { flex: 1; min-width: 0; text-wrap: pretty; }
+.ro-pasport[hidden] { display: none; }
+.ro-prazdne[hidden] { display: none; }
+.ro-prazdne > span { max-width: 32em; }
+
+/* ---------- úzký kontejner (telefon): seznam ulic ---------- */
+.ro-hlava.ro-uzky { row-gap: 12px; }
+.ro-uzky .ro-nastroje { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ro-uzky .ro-hledani { width: auto; }
+.ro-uzky .ro-hledani > svg { left: 13px; width: 18px; height: 18px; margin-top: -9px; }
+.ro-uzky .ro-hledani .ap-pole { padding-left: 40px; padding-right: 44px; }
+.ro-uzky .ro-hledani > .ro-smazat { right: 4px; width: 36px; height: 36px; }
+.ro-uzky .ro-hledani > .ro-smazat svg { width: 16px; height: 16px; }
+/* filtry v jednom řádku, posouvají se do stran až ke krajům listu */
+.ro-uzky .ro-filtry {
+  flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  margin: 0 -16px; padding: 4px 16px; scroll-padding: 0 16px;
+}
+.ro-uzky .ro-filtry::-webkit-scrollbar { display: none; }
+.ro-uzky .ro-filtry > .ap-tlacitko { flex: none; }
+.ro-uzky .ro-filtry > .ap-tlacitko::after { height: 44px; }
+.ro-radek-den { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ro-akce.ro-akce-uzke { margin: 0; }
+
+.ro-seznam-hlava {
+  display: flex; justify-content: space-between; gap: 16px; padding: 10px 16px 6px; border-bottom: 1px solid var(--ap-hrana);
+  font-size: 13px; line-height: 1.3; font-weight: 500; color: var(--text3);
+}
+.ro-seznam-hlava[hidden], .ro-seznam[hidden] { display: none; }
+.ro-seznam { list-style: none; margin: 0; padding: 0; }
+.ro-seznam:focus { outline: none; }
+.ro-polozka {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 16px; row-gap: 3px;
+  height: 64px; padding: 0 16px; border-bottom: 1px solid var(--linka); cursor: pointer;
+  transition: background-color var(--ap-rychle) ease;
+}
+.ro-p-jmeno { font-size: 17px; line-height: 22px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-p-aut { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ro-p-aut.ap-odhad { font-weight: 400; color: var(--text2); }
+.ro-p-pod { font-size: 15px; line-height: 20px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.ro-p-pruh.ap-rozpis-pruh { width: 96px; height: 6px; justify-self: end; align-self: center; border-radius: 2px; }
+.ro-polozka[aria-selected="true"] { background: var(--ap-vypln2); transition-duration: 0ms; }
+.ro-polozka:active { background: var(--ap-vypln3); transition-duration: 0ms; }
+.ro-seznam:focus-visible .ro-polozka[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--plan); }
+.ro-seznam .ro-mezera { list-style: none; }
+.ro-konec { padding: 16px 16px 8px; text-wrap: pretty; }
+.ro-telo:not(.ro-uzky) .ro-konec { padding: 14px 20px 10px; }
+.ro-konec[hidden] { display: none; }
+.ro-pata.ro-uzky { padding-top: 10px; }
+
+@media (hover: hover) {
+  .ro-polozka:hover { background: var(--ap-vypln3); transition-duration: 0ms; }
+  .ro-polozka[aria-selected="true"]:hover { background: var(--ap-vypln2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ro-polozka { transition-duration: 0.01ms; }
+}
