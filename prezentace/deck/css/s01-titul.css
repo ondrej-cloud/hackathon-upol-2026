@@ -1,0 +1,68 @@
+/* 01 · titul: noční ulice a jedna lampa. Všechno světlo na snímku řídí jediné číslo --jas (0 = tma, 1 = plný výkon).
+   Krok 0: tma · krok 1: 100 % · krok 2: 50 %. Souřadnice jsou v ploše 1920 × 1080; světlo vychází z bodu 1311 × 268. */
+@property --jas { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+#s-titul { padding: 0; background: var(--stranka); --jas: 0; }
+#s-titul.aktivni { transition: opacity 400ms var(--ven), transform 400ms var(--ven), --jas 1600ms var(--plynule); }
+#s-titul.hned { transition: none; }
+#s-titul[data-k="1"] { --jas: 1; }
+#s-titul[data-k="2"] { --jas: 0.5; }
+
+/* obloha a zem; obzor ve výšce 930 px */
+.ti-noc {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1300px 620px at 68.3% 86%, rgba(255, 194, 122, calc(0.11 * var(--jas))), rgba(255, 194, 122, 0) 70%),
+    linear-gradient(to bottom, #030509 0, #060a13 58%, #0a101c 86.1%, #05070c 86.2%, #030509 100%);
+}
+
+/* kužel světla, kaluž na zemi a záře kolem svítidla */
+.ti-kuzel { position: absolute; left: 836px; top: 268px; width: 950px; height: 664px; filter: blur(26px); opacity: var(--jas); }
+.ti-kuzel i {                                   /* ořez je na vnitřním prvku, aby rozmazání změkčilo i hrany kužele */
+  position: absolute; inset: 0; clip-path: polygon(46.4% 0, 53.6% 0, 96% 100%, 4% 100%);
+  background: linear-gradient(to bottom, rgba(255, 214, 160, 0.50) 0, rgba(255, 196, 128, 0.20) 45%, rgba(255, 190, 120, 0.07) 100%);
+}
+.ti-kaluz {
+  position: absolute; left: 771px; top: 872px; width: 1080px; height: 130px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 180, 0.62) 0, rgba(255, 198, 132, 0.26) 46%, rgba(255, 190, 120, 0) 100%);
+  filter: blur(5px); opacity: var(--jas);
+}
+.ti-zar {
+  position: absolute; left: 1311px; top: 268px; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 236, 204, 0.55) 0, rgba(255, 200, 136, 0.16) 30%, rgba(255, 190, 120, 0) 70%);
+  opacity: var(--jas);
+}
+
+/* lampa: tmavá silueta, hrana stožáru přivrácená ke světlu se s výkonem rozsvěcí */
+.ti-lampa { position: absolute; left: 0; top: 0; }
+.ti-lampa .stozar { fill: none; stroke: #131a27; stroke-width: 14; stroke-linecap: round; }
+.ti-lampa .stozar-svit { fill: none; stroke: var(--svetlo); stroke-width: 3; stroke-linecap: round; opacity: calc(0.3 * var(--jas)); }
+.ti-lampa .pata, .ti-lampa .hlava { fill: #161d2b; }
+.ti-lampa .cocka { fill: var(--svetlo-jadro); opacity: calc(0.05 + 0.95 * var(--jas)); filter: drop-shadow(0 0 14px rgba(255, 214, 160, 0.9)); }
+
+/* text osvětlený lampou: písmena blíž ke světlu jsou jasnější */
+.ti-text { position: absolute; left: 150px; top: 236px; width: 1040px; }
+.ti-nad {
+  font-size: 27px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo);
+  opacity: calc(min(1, 1.6 * var(--jas)) * 0.85); margin: 0 0 30px;
+}
+.slajd h1.ti-nazev {
+  font-size: 204px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; min-height: 0; max-width: none; margin: 0 0 0 -8px; padding-bottom: 0.08em;
+  background: radial-gradient(1500px 1100px at 116% 2%, #fff6e6 0%, #f3d9b1 30%, #a89983 58%, #55545a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  opacity: min(1, calc(1.5 * var(--jas)));        /* ve tmě není vidět vůbec, objeví se až se světlem */
+}
+.ti-veta { margin-top: 30px; font-size: 48px; line-height: 1.2; font-weight: 500; letter-spacing: -0.012em; color: var(--text); }
+.ti-pod { position: absolute; left: 150px; top: 966px; font-size: 25px; color: var(--text3); opacity: min(1, calc(1.6 * var(--jas))); }
+
+/* stav lampy: změna výkonu nikdy neproběhne beze slova */
+.ti-vykon {
+  position: absolute; left: 1311px; top: 966px; transform: translateX(-50%); white-space: nowrap;
+  font-size: 25px; color: #c9b08e; font-variant-numeric: tabular-nums; opacity: min(1, calc(3 * var(--jas)));
+}
+.ti-vykon b { color: var(--svetlo-jadro); font-weight: 700; }
+.ti-hint { position: absolute; left: 0; right: 0; top: 966px; text-align: center; font-size: 22px; color: rgba(245, 245, 247, 0.24); transition: opacity 600ms var(--ven); }
+#s-titul:not([data-k="0"]) .ti-hint { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { #s-titul.aktivni { transition: none; } }
+@media print { #s-titul { --jas: 1; } .ti-hint { display: none; } }

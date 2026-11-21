@@ -15,3 +15,7 @@ __pycache__/
 *.pyc
 *.tmp
 .DS_Store
+# prezentace: index.html se skládá skriptem build.py (lokálně i při nasazení), do repa nepatří
+prezentace/deck/index.html
+.vercel/
+.env*

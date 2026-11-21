@@ -1,0 +1,27 @@
+<!-- 01 · titul. Sál je zhasnutý. Krok 0: tma. Krok 1: lampa se rozsvítí na 100 % a osvětlí název. Krok 2: lampa se ztlumí na 50 %
+     a objeví se věta projektu. Světlo řídí proměnná --jas (css/s01-titul.css), číslo výkonu počítá js/s01-titul.js. -->
+<section class="slajd" id="s-titul" data-nazev="Světlo na míru" data-kroky="2" data-bez-prubehu>
+  <div class="ti-noc bez-vstupu" aria-hidden="true"></div>
+  <div class="ti-kuzel bez-vstupu" aria-hidden="true"><i></i></div>
+  <div class="ti-kaluz bez-vstupu" aria-hidden="true"></div>
+  <svg class="ti-lampa bez-vstupu" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <path class="stozar" d="M1580 934 V352 C1580 276 1524 250 1450 250 H1350"/>
+    <path class="stozar-svit" d="M1574 930 V352 C1574 280 1522 256 1450 256 H1362"/>
+    <rect class="pata" x="1562" y="924" width="36" height="12" rx="3"/>
+    <rect class="hlava" x="1262" y="238" width="98" height="26" rx="12"/>
+    <ellipse class="cocka" cx="1311" cy="266" rx="36" ry="6"/>
+  </svg>
+  <div class="ti-zar bez-vstupu" aria-hidden="true"></div>
+
+  <div class="ti-text bez-vstupu">
+    <p class="ti-nad">Hackathon Olomouckého kraje 2026</p>
+    <h1 class="ti-nazev">Světlo<br>na míru</h1>
+    <p class="ti-veta bez-posunu" data-krok="2">Každá ulice svítí podle svého provozu.</p>
+  </div>
+  <!-- sem doplnit název týmu a jména (pravidla je v prezentaci vyžadují) -->
+  <p class="ti-pod bez-vstupu">Gymnázium Olomouc-Hejčín</p>
+  <p class="ti-vykon bez-vstupu">výkon lampy <b><span class="ti-cislo">0</span>&nbsp;%</b></p>
+  <p class="ti-hint bez-vstupu">mezerník rozsvítí</p>
+
+  <script type="application/json" class="poznamky-data">["0:40 · titul", "Sál je zhasnutý, na plátně tma. Tenhle snímek přijde hned po úvodním videu.", "[mezerník] Lampa se rozsvítí naplno. „Jsme … z Gymnázia Olomouc-Hejčín a tohle je Světlo na míru.“", "[mezerník] Lampa se ztlumí na polovinu. „Každá ulice svítí podle svého provozu.“"]</script>
+</section>

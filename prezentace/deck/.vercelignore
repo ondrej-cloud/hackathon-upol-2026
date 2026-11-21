@@ -1,0 +1,7 @@
+# Na Vercel jde jen hotová prezentace (index.html, css, js, spolecne). Soubor musí existovat, jinak by Vercel vynechal i index.html, který je v .gitignore.
+slajdy
+build.py
+balik.json
+README.md
+.vercel
+.env*

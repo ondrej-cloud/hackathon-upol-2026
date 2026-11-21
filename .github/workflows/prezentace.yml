@@ -1,0 +1,33 @@
+# Po každém pushi do main, který změní prezentaci, se prezentace sestaví a nahraje na https://svetlo-na-miru.vercel.app
+# Potřebuje jedinou tajnou hodnotu VERCEL_TOKEN (Settings → Secrets and variables → Actions). Postup: prezentace/deck/README.md
+name: Prezentace na Vercel
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prezentace/deck/**'
+      - '.github/workflows/prezentace.yml'
+  workflow_dispatch:
+concurrency:
+  group: prezentace
+  cancel-in-progress: true
+jobs:
+  nasadit:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # označení týmu a projektu na Vercelu (nejsou tajná, sama o sobě přístup nedávají)
+      VERCEL_ORG_ID: team_27mJwYdMttnC2Oj9tHy8s6t6
+      VERCEL_PROJECT_ID: prj_NWp2zIVJigGo12LIcoOHZv4FQQyq
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sestavit prezentaci
+        run: python3 prezentace/deck/build.py
+      - name: Chybí token
+        if: env.VERCEL_TOKEN == ''
+        run: |
+          echo "::error::Chybí tajná hodnota VERCEL_TOKEN, prezentace se nenahrála. Postup je v prezentace/deck/README.md."
+          exit 1
+      - name: Nahrát na Vercel
+        working-directory: prezentace/deck
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
