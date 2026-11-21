@@ -21,6 +21,20 @@
   #ap-pohled-rozpis { width: min(1000px, calc(100% - 2 * var(--okraj) - var(--ok-detail) - 12px)); }
   #ap-pohled-model, #ap-pohled-mesto { width: min(620px, calc(100% - 2 * var(--okraj) - var(--ok-detail) - 12px)); }
 }
+/* další pohledy vlevo: nastavení pravidla (úzké, ať je vedle něj vidět mapa) a O projektu; otevírají se odkazem, ne přepínačem pohledů */
+@media (min-width: 641px) {
+  #ap-pohled-pravidlo { width: min(400px, calc(100% - 2 * var(--okraj))); }
+  #ap-pohled-oprojektu { width: min(520px, calc(100% - 2 * var(--okraj))); }
+  /* karta vlevo dole nad lištou času (večer zápasu): výška podle obsahu; --ok-karta-nad ji zvedne nad to, co leží pod ní */
+  .ok-karta {
+    position: absolute; z-index: 18; left: var(--okraj); bottom: calc(var(--okraj) + var(--ok-cas) + 12px + var(--ok-karta-nad, 0px)); width: 360px;
+    max-height: calc(100% - var(--ok-pohled-nahore) - var(--okraj) - var(--ok-cas) - 24px - var(--ok-karta-nad, 0px));
+  }
+  /* předvolby: řádek kapslí pod přepínačem pohledů */
+  #ap-predvolby { position: absolute; z-index: 18; left: var(--okraj); top: var(--ok-pohled-nahore); display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px; }
+  /* proužek „vlastní nastavení“ nahoře uprostřed mezi hledáním a přepínačem režimu */
+  #ap-prouzek { position: absolute; z-index: 22; left: 50%; top: var(--okraj); transform: translateX(-50%); max-width: min(480px, calc(100% - 2 * var(--okraj))); }
+}
 /* úzký tablet na výšku: pohled smí přes celou šířku, detail ho překryje */
 @media (min-width: 641px) and (max-width: 1100px) {
   #ap-pohled-rozpis, #ap-pohled-model, #ap-pohled-mesto { width: min(620px, calc(100% - 2 * var(--okraj))); }
@@ -33,4 +47,13 @@
   .ok-obsah > .ap-panel-telo { overflow-y: hidden; }
   .ap-list[data-zarazka="velka"] .ok-obsah > .ap-panel-telo { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .ok-obsah > .ap-panel-pata { padding-bottom: 12px; }
+}
+/* telefon: karta a předvolby jsou obyčejné oddíly v úvodním obsahu listu, proužek leží pod přepínačem režimu */
+@media (max-width: 640px) {
+  .ok-karta > .ap-panel-hlava { padding-left: 0; padding-right: 0; }
+  .ok-karta > .ap-panel-telo { padding-left: 0; padding-right: 0; overflow: visible; }
+  #ap-predvolby { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; }
+  #ap-predvolby::-webkit-scrollbar { display: none; }
+  #ap-predvolby > * { flex: none; }
+  #ap-prouzek { position: absolute; z-index: 22; left: 12px; right: 12px; top: calc(var(--okraj-nahore) + 60px); }
 }

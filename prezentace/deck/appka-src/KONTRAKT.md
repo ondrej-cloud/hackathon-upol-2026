@@ -20,6 +20,10 @@ Každý soubor má jednoho vlastníka. **Cizí soubory neměň.** Když v nich n
 | `src/rozpis.js`, `css/40-rozpis.css` | tabulka ulic a stažení | **rozpis** |
 | `src/pohled-model.js`, `css/50-model.css` | pohled Model | **pohled-model** |
 | `src/pohled-mesto.js`, `css/60-mesto.css` | pohled Město | **pohled-mesto** |
+| `src/zapas.js`, `css/70-zapas.css` | karta Večer zápasu (graf u stadionu, co je změřeno a co je návrh) | **zapas** |
+| `src/pravidlo.js`, `css/75-pravidlo.css` | pohled Pravidlo (nastavení pro odborníka) a proužek „vlastní nastavení“ | **pravidlo** |
+| `src/o-projektu.js`, `css/80-o-projektu.css` | pohled O projektu | **o-projektu** |
+| `src/predvolby.js`, `css/85-predvolby.css` | předvolby na jedno klepnutí a ukázka, která se odehraje sama | **predvolby** |
 | `zkousky/<část>.html`, `zkousky/<část>.js` | zkušební stránka části | ten, komu část patří |
 
 Hotová aplikace se sestavuje do `../appka/` (`appka.js`, `appka.css`). Nic jiného v repu se nemění: ani `data/mapa.js`, `js/00-data.js`, `js/00-svetlo.js`, `css/00-tema.css`, `mapa3d-src/`, ani snímky prezentace.
@@ -149,6 +153,12 @@ Okno aplikace (část mapa) vyrobí kontejner, dá mu polohu, velikost a vyjíž
 | `#ap-detail` | `.ap-panel.ap-vyjizdi-vpravo`, vpravo, 384 px (od 1800 px 400), od 72 px dolů | `.ok-obsah` uvnitř listu zdola `.ap-list`, pod řádkem času a hledáním |
 | `#ap-pohled-rozpis` | `.ap-panel.ap-plny.ap-vyjizdi-vlevo.ok-pohled`, vlevo, až 1000 px, nad lištou času | `.ok-obsah` v listu na velké zarážce |
 | `#ap-pohled-model`, `#ap-pohled-mesto` | `.ap-panel.ap-vyjizdi-vlevo.ok-pohled`, vlevo, až 620 px | `.ok-obsah` v listu na velké zarážce |
+| `#ap-pohled-pravidlo`, `#ap-pohled-oprojektu` | totéž, 400 a 520 px; `stav.pohled` je `pravidlo` nebo `oprojektu` (v přepínači pohledů nejsou, otevírají se odkazem) | `.ok-obsah` v listu na velké zarážce |
+| `#ap-zapas` | karta `.ap-panel.ap-vyjizdi-dole.ok-karta`, vlevo dole nad lištou času, 360 px, výška podle obsahu; otevřená, když `stav.den === 'zapas'` | oddíl `.ok-karta` v úvodním obsahu listu (list roluje jako celek) |
+| `#ap-predvolby` | řádek kapslí pod přepínačem pohledů; část do něj dává rovnou tlačítka | řádek kapslí nahoře v úvodním obsahu listu, jde posouvat do stran |
+| `#ap-prouzek` | nahoře uprostřed; část do něj dává `.ap-prouzek`, jen když je pravidlo jiné než výchozí | pod přepínačem režimu |
+
+Akce pro části: `akce.prelet(ulice | { x, y }, volby)`, `akce.celeMesto()` (kamera zpět na celé město), `akce.stahni(jmeno, obsah, typ)`.
 
 Pravidla pro část:
 - Kontejner je vždy sloupec s danou šířkou i výškou. Kresli do něj `.ap-panel-hlava` (nadpis a vpravo kulatý křížek `.ap-ikona.ap-kulata`), `.ap-panel-telo` (jediné místo, které roluje) a případně `.ap-panel-pata`. Nic jiného přímo do kontejneru nedávej.

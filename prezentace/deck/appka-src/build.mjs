@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const tady = dirname(fileURLToPath(import.meta.url)), [rezim, jmeno] = process.argv.slice(2);
 const spolecne = { bundle: true, format: 'iife', target: 'es2020', legalComments: 'none', logLevel: 'warning', charset: 'utf8' };
 /* styly: všechny, nebo jen společný základ (00, 10, 15) a soubory jedné části, aby rozdělaný styl jedné části nerozbil zkoušku jiné */
-const CSS_CASTI = { detail: ['30-', '90-'], rozpis: ['40-'], 'pohled-model': ['50-'], 'pohled-mesto': ['60-'] };
+const CSS_CASTI = { detail: ['30-', '90-'], rozpis: ['40-'], 'pohled-model': ['50-'], 'pohled-mesto': ['60-'], zapas: ['70-'], pravidlo: ['75-'], 'o-projektu': ['80-'], predvolby: ['85-'] };
 const css = (jen) => readdirSync(join(tady, 'css')).filter(f => f.endsWith('.css') && (!jen || /^(00|10|15)-/.test(f) || jen.some(p => f.startsWith(p)))).sort()
   .map(f => `/* ${f} */\n` + readFileSync(join(tady, 'css', f), 'utf8')).join('\n\n');
 const proZkousku = t => t.replaceAll('url("pisma/', 'url("../../appka/pisma/');   /* zkušební stránky berou písmo ze složky hotové aplikace */

@@ -5,7 +5,8 @@
    Použití ve zkousky/<část>.js:
      import { zkusebniOkno } from '../nastroje/zkouska.js';
      import { pripojDetail } from '../src/detail.js';
-     const { app, kontejner } = zkusebniOkno('detail');        // 'detail' | 'rozpis' | 'model' | 'mesto'
+     const { app, kontejner } = zkusebniOkno('detail');        // 'detail' | 'rozpis' | 'model' | 'mesto' | 'pravidlo' | 'oprojektu' | 'zapas' | 'predvolby'
+   U místa 'pravidlo' vrací navíc `prouzek` (kontejner #ap-prouzek pro proužek „vlastní nastavení“).
      pripojDetail(kontejner, app);
 
    Stav řídí adresa jako v aplikaci (#ulice=tovarni&cas=21.5&den=vikend, #usek=3292&cas=19 …). Navíc ?zarazka=mala|stredni|velka
@@ -29,13 +30,21 @@ const MISTA = {
   rozpis: { id: 'ap-pohled-rozpis', znacka: 'section', tridy: 'ap-panel ap-plny ap-vyjizdi-vlevo ok-pohled', popis: 'Rozpis pro lampy' },
   model: { id: 'ap-pohled-model', znacka: 'section', tridy: 'ap-panel ap-vyjizdi-vlevo ok-pohled', popis: 'Model' },
   mesto: { id: 'ap-pohled-mesto', znacka: 'section', tridy: 'ap-panel ap-vyjizdi-vlevo ok-pohled', popis: 'Město' },
+  pravidlo: { id: 'ap-pohled-pravidlo', znacka: 'section', tridy: 'ap-panel ap-vyjizdi-vlevo ok-pohled', popis: 'Pravidlo' },
+  oprojektu: { id: 'ap-pohled-oprojektu', znacka: 'section', tridy: 'ap-panel ap-vyjizdi-vlevo ok-pohled', popis: 'O projektu' },
+  /* karta nad lištou času (počítač) nebo oddíl v úvodním obsahu listu (telefon); otevřená, když je zvolen večer zápasu */
+  zapas: { id: 'ap-zapas', znacka: 'section', tridy: 'ap-panel ap-vyjizdi-dole ok-karta', popis: 'Večer zápasu', karta: true },
+  /* řádek kapslí pod přepínačem pohledů (počítač) nebo nahoře v úvodním obsahu listu (telefon) */
+  predvolby: { id: 'ap-predvolby', znacka: 'nav', tridy: '', popis: 'Zkuste', volne: true },
 };
 
 export function zkusebniOkno(misto) {
   const M = MISTA[misto]; if (!M) throw new Error('neznámé místo: ' + misto);
   const dotaz = new URLSearchParams(location.search), telefon = innerWidth <= 640;
   nactiZAdresy();
-  if (misto !== 'detail' && !/pohled=/.test(location.hash)) nastav({ pohled: misto });
+  const jePohled = !M.karta && !M.volne && misto !== 'detail';
+  if (jePohled && !/pohled=/.test(location.hash)) nastav({ pohled: misto });
+  if (M.karta && !/den=/.test(location.hash)) nastav({ den: 'zapas' });
 
   const model = vytvorModel(window.MAPA, window.DATA);
   const pravidlo = () => model.nastav({ kapacita: stav.kapacita, rezerva: stav.rezerva, norma: stav.norma });
@@ -46,6 +55,7 @@ export function zkusebniOkno(misto) {
   const zaznam = [];
   const akce = {
     prelet: (kam) => { zaznam.push(['prelet', kam && (kam.klic || kam.jmeno || [kam.x, kam.y])]); },
+    celeMesto: () => { zaznam.push(['celeMesto']); },
     stahni: (jmeno, obsah, typ) => { zaznam.push(['stahni', jmeno, String(obsah).length, typ]); },
   };
   const app = { model, stav, nastav, pri, akce };
@@ -72,17 +82,26 @@ export function zkusebniOkno(misto) {
       const hledani = Object.assign(document.createElement('div'), { className: 'zk-kulisa', textContent: 'Hledat ulici' }); hledani.style.height = '44px';
       list.append(cas, hledani);
     }
-    kontejner.className = 'ok-obsah';
-    list.appendChild(kontejner); vrstva.appendChild(list);
+    if (M.karta || M.volne) {
+      /* oddíl v úvodním obsahu listu: list roluje jako celek, oddíl má výšku podle obsahu */
+      const telo = Object.assign(document.createElement('div'), { className: 'ap-panel-telo' }), domov = Object.assign(document.createElement('div'), { className: 'ok-obsah' });
+      kontejner.className = M.karta ? 'ok-karta' : '';
+      const dalsi = Object.assign(document.createElement('div'), { className: 'zk-kulisa', textContent: 'další obsah listu (pohledy, noc, legenda)' }); dalsi.style.cssText = 'height:220px;margin:16px 0 0';
+      telo.append(kontejner, dalsi); domov.appendChild(telo); list.appendChild(domov);
+    } else { kontejner.className = 'ok-obsah'; list.appendChild(kontejner); }
+    vrstva.appendChild(list);
   } else {
     kontejner.className = M.tridy;
     vrstva.appendChild(kontejner);
   }
 
+  let prouzek = null;
+  if (misto === 'pravidlo') { prouzek = document.createElement('div'); prouzek.id = 'ap-prouzek'; vrstva.appendChild(prouzek); }
   const vybrano = () => !!(stav.ulice || stav.usek >= 0);
   function rozloz() {
     if (telefon) list.dataset.zarazka = dotaz.get('zarazka') || (misto !== 'detail' ? 'velka' : vybrano() ? 'stredni' : 'mala');
-    else kontejner.classList.toggle('je-otevreny', misto === 'detail' ? vybrano() : stav.pohled === misto);
+    else if (!M.volne) kontejner.classList.toggle('je-otevreny', misto === 'detail' ? vybrano() : M.karta ? stav.den === 'zapas' : stav.pohled === misto);
+    if (telefon && M.karta) kontejner.hidden = stav.den !== 'zapas';
     if (telefon && misto === 'detail') kontejner.hidden = !vybrano();
   }
 
@@ -116,7 +135,7 @@ export function zkusebniOkno(misto) {
   addEventListener('resize', prekresli);
   rozloz(); kresli();
 
-  window.__appka = { app, akce: zaznam, kontejner, list };
+  window.__appka = { app, akce: zaznam, kontejner, list, prouzek };
   document.documentElement.dataset.pripraveno = '1';
-  return { app, kontejner, list, telefon };
+  return { app, kontejner, list, telefon, prouzek };
 }
