@@ -179,6 +179,8 @@ Tomáš Burian (město):
 
 ## 10. Co zbývá do odevzdání
 
+První návrh kostry prezentace je v `prezentace/KOSTRA.md`.
+
 - Mapa města s rozpisem stmívání pro každou hlavní a sběrnou ulici (měřené ulice z `analyzy/lampy_ulice.csv`, ostatní z odhadu modelu). Odhad pro celou síť zatím není spočítaný, jen pro měřená a plánovaná místa.
 - Graf „kdy smí která ulice ztlumit“ proti pevnému rozpisu z plánu.
 - Vrstva akcí kolem stadionů a výstaviště.
