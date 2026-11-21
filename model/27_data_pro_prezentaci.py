@@ -76,7 +76,7 @@ FAKTA = dict(
                nevidenych_ulic=56, chyba_na_nevidenych=41, trefa_pod_nad_3000=[74, 84],
                kontrola_rsd=dict(useku=40, chyba=29, popis="nezávislá kontrola proti celostátnímu sčítání ŘSD 2025 na hlavní síti bez senzoru poblíž"),
                senzor_vs_rsd=1.10, zdroj="vlastní test: každé místo odhadnuto modelem, který ho neviděl, ani nic do 300 m"),
-    uspora=dict(vysoka=dict(plan=24, provoz=[38, 42]), stredni=dict(plan=13, provoz=21), prinos_mil_kc_rocne=[0.3, 0.6], cena_kc_kwh=2.9, tlumit_od=dict(plan=22, provoz=19),
+    uspora=dict(vysoka=dict(plan=24, provoz=[38, 42]), stredni=dict(plan=13, provoz=21), prinos_mil_kc_rocne=[0.3, 0.6], cena_kc_kwh=2.9, rocne_mil_kc_overeno=2.5, rocne_zdroj="ověřeno týmem konzultací na hackathonu 21. 11. 2026 (doplnit s kým a co se počítá)", tlumit_od=dict(plan=22, provoz=19),
                 zdroj="vlastní výpočet na 80 ulicích se senzorem; spotřeba po výměně za LED podle plánu města"),
     akce=dict(hokej_vjezd=[113, 22], hokej_vyjezd=[127, 28], nasobek=5, zapasu=16, chyba_ve_spicce=[75, 25], zdroj="senzor U Letadla, 11 hokejových a 5 fotbalových zápasů, podzim 2026"),
     vykyvy=dict(odlehlych_hodin_pct=5.2, po_kalendari_pct=2.8, ubytek_pct=46, priciny=dict(svatky=41, prazdniny=17, prodlouzene_vikendy=12, uzavirky=7, porucha_detektoru=6, akce=1, dest=0, nevysvetleno=16),

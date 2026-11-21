@@ -24,7 +24,7 @@ Limit je **5 minut**, potom 1–2 otázky. Úvod smí zabrat nejvýš 45 sekund 
 | 2:25 | 05 mapa | tma | noční 3D město: senzory, model, každá ulice svůj rozpis; fakulta, ulice bez senzoru, stadion | „Každá ulice svůj rozpis.“ |
 | 3:25 | 06 když se něco děje | na půl | večer hokeje u stadionu; tři vrstvy; tři stupně řízení | 5× víc aut před zápasem, ten večer se netlumí |
 | 3:50 | 07 důkaz | na půl | 121 míst jako body světla | hlavní silnice 16 %, vedlejší 49 % a říkáme to |
-| 4:15 | 08 přínos | na půl | noc na jedné ulici jako dva pruhy světla | rozpis bez nového železa; stovky tisíc ročně; „Zkusme to na jedné ulici.“ |
+| 4:15 | 08 přínos | na půl | noc na jedné ulici jako dva pruhy světla | rozpis bez nového železa; 2,5 milionu ročně; „Zkusme to na jedné ulici.“ |
 | 4:35 | 09 data a AI | na půl | zdroje dat jako světla, dvě věty o AI | povinná část |
 | 4:50 | 10 závěr | naplno | graf světla téhle prezentace, pak lampa na 100 % | „Celou dobu jsme svítili podle toho, co se dělo. Ptejte se.“ |
 
@@ -97,7 +97,7 @@ Plán osvětlení sám píše, že nová soustava má „reagovat na hlášení 
 
 - Nejvýš pět čísel nahlas za celou prezentaci: 375 milionů, 30 a 1 032 aut, 19:00 proti 22:00, 16 %, 5×.
 - Každé číslo se zdrojem drobným písmem dole.
-- Úsporu neschovávat ani nenafukovat. Je malá, řekne se jednou a rovně.
+- Úspora: říká se 2,5 mil. Kč ročně (ověřeno konzultací na hackathonu 21. 11.). Náš vlastní opatrný výpočet po výměně za LED (0,3–0,6 mil. Kč navíc proti pevnému rozpisu) je na záložním snímku; na dotaz říct obě čísla a z čeho jsou.
 - Vzhled: tmavé pozadí, teplé světlo lamp jako jediná barva, jedna myšlenka na snímek.
 - Neříkat „rozpis je stejný pro všechny ulice“. Doložené je: plán z roku 2021 tlumí podle hodin (dva rozpisy podle intenzity) a provoz bere ze sčítání z roku 2016.
 - Neříkat „lampy řízené v reálném čase“. Nové lampy umí tlumit všechny, na dálku jen s komunikačním modulem.
@@ -137,7 +137,7 @@ Plán osvětlení sám píše, že nová soustava má „reagovat na hlášení 
 | 16 % | `analyzy/v7.txt`, hlavní silnice a silnice II. a III. třídy bez senzoru, 22 míst |
 | 56 ulic | `analyzy/v7.txt`, test A: nové senzory, které model při učení neviděl |
 | 5× u stadionu | `analyzy/akce_scitace.txt`, senzor „U Letadla“, 11 hokejových zápasů |
-| stovky tisíc Kč ročně | `analyzy/lampy_uspora.txt`: přínos dat 0,3–0,6 mil. Kč ročně po výměně za LED |
+| 2,5 mil. Kč ročně | ověřeno týmem konzultací na hackathonu 21. 11. (doplnit s kým); náš opatrný výpočet: `analyzy/lampy_uspora.txt`, 0,3–0,6 mil. Kč ročně navíc proti pevnému rozpisu po výměně za LED |
 
 ## Co nafotit u fakulty
 

@@ -99,7 +99,7 @@ svg text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
 <ul class="shrnuti">
 <li><b>Co děláme:</b> Olomouc kupuje lampy, které umí tlumit. Dnes se tlumí podle hodin. My z městských senzorů dopravy spočítáme pro každou ulici, kdy smí světlo ubrat. Kde senzor není, provoz odhadne model.</li>
 <li><b>Co vychází:</b> na rušné ulici klesne provoz na polovinu už v 19:00, plán města ale tlumí až ve 22:00. Rozpis podle provozu ušetří na takové ulici 39 % energie na svícení, pevný rozpis 24 %.</li>
-<li><b>Co neslibujeme:</b> miliony. Po výměně za LED je úspora díky datům 0,3–0,6 mil. Kč ročně. Prodáváme přesnější a aktuální rozpis bez nového železa.</li>
+<li><b>Kolik to ušetří:</b> v prezentaci říkáme 2,5 mil. Kč ročně (ověřeno konzultací na hackathonu). Náš vlastní opatrný výpočet po výměně za LED dává 0,3–0,6 mil. Kč navíc proti pevnému rozpisu. Kapitola 10 vysvětluje obě čísla.</li>
 </ul>
 
 <div class="cisla">
@@ -293,7 +293,8 @@ Norma má navíc pro vícepruhové silnice jiné hranice (65 a 35 %), to zatím 
 <ul>
 <li><b>Proč tak málo:</b> miliony ušetří samotná výměna za LED (příkon klesne o 62 %, to je kolem 6 mil. Kč ročně). Tu ale město dělá samo. Z toho, co zbude, se dá stmíváním ubrat už jen část.</li>
 <li><b>Platí jen</b>, když město dovolí tlumit už od 19–20 h. Při tlumení až od 21–22 h zbude z přínosu asi 0,1 mil. Kč.</li>
-<li><b>Jak to říkat:</b> „stovky tisíc korun ročně, ne miliony“. Jednou a rovně. Hlavní přínos není v korunách, ale v tom, že město dostane rozpis podle skutečného provozu místo podle hodin, a to z dat, která už sbírá.</li>
+<li><b>Číslo do prezentace: 2,5 mil. Kč ročně.</b> Ověřili jste ho 21. 11. konzultací na hackathonu. Doplňte si, s kým přesně a co se do něj počítá (celková úspora ze stmívání, nebo jen navíc proti dnešnímu rozpisu; dnešní soustava, nebo po výměně za LED).</li>
+<li><b>Proč se liší od tabulky výše:</b> náš výpočet bere spotřebu až po výměně za LED a počítá jen přínos navíc proti pevnému rozpisu. S dnešní spotřebou (7,7 GWh) a celkovou úsporou ze stmívání vychází i nám 2,7–3,9 mil. Kč. Na dotaz říct obě čísla a z čeho jsou.</li>
 </ul>
 
 <h2><span>11</span>Co je hotové a co je návrh</h2>
@@ -331,7 +332,7 @@ Norma má navíc pro vícepruhové silnice jiné hranice (65 a 35 %), to zatím 
 <dt>Co když senzor vypadne nebo měří špatně?</dt><dd>Rozpis je nahraný předem z typického dne, výpadek jednoho senzoru nic nezmění. Nové senzory nejsou zkalibrované, proto je kontrolujeme proti sčítání ŘSD.</dd>
 <dt>Je to v reálném čase?</dt><dd>Data ano, každých 15 minut. Lampy podle toho, co umí: základ je rozpis nahraný předem, na dálku řízené lampy se dají opravit do hodiny.</dd>
 <dt>Město už dopravní model má.</dt><dd>Ano, dává denní počty a výhled do roku 2030. My přidáváme hodiny, noc a každodenní data ze senzorů. Jsme doplněk.</dd>
-<dt>Kolik to ušetří?</dt><dd>Stovky tisíc korun ročně, ne miliony. Na rušné ulici 39 % energie místo 24 %.</dd>
+<dt>Kolik to ušetří?</dt><dd>Odhadem 2,5 mil. Kč ročně na elektřině (ověřeno konzultací). Na rušné ulici 39 % energie místo 24 %. Náš opatrný výpočet po výměně za LED: 0,3–0,6 mil. Kč navíc proti pevnému rozpisu.</dd>
 <dt>Kolik to stojí?</dt><dd>Data město už sbírá a lampy kupuje. Zbývá výpočet a nahrání rozpisu. Cenu provozu jsme neodhadovali.</dd>
 <dt>Proč 900 aut na pruh?</dt><dd>Je to náš předpoklad. Přepočítali jsme to i s vyšší kapacitou; čísla se změní, pořadí ne (kapitola 3).</dd>
 <dt>Jak jste použili AI?</dt><dd>Model provozu je pět modelů strojového učení, které jsme natrénovali a ověřili, žádný chatbot. Kód a analýzy psal AI asistent Claude podle našeho zadání. Směr, rozhodnutí a prezentace jsou naše.</dd>
@@ -345,7 +346,7 @@ Norma má navíc pro vícepruhové silnice jiné hranice (65 a 35 %), to zatím 
 <tr><td>„Vylepšíme váš plán.“</td><td>„Doplníme plán o data, která v roce 2021 nebyla.“</td></tr>
 <tr><td>„Přesný AI model.“</td><td>„Ověřený model, u kterého víme, kde funguje a kde ne.“</td></tr>
 <tr><td>„První model provozu v Olomouci“, „živá mapa dopravy“.</td><td>„Kolik aut jezdí v každé ulici po hodinách, i tam, kde senzor není.“</td></tr>
-<tr><td>„Ušetříme miliony.“</td><td>„Stovky tisíc korun ročně.“</td></tr>
+<tr><td>„Ušetříme desítky milionů.“</td><td>„Odhadem 2,5 milionu korun ročně.“</td></tr>
 <tr><td>„Senzor je sto metrů odsud.“</td><td>„Čtvrt kilometru odsud“ (je to 260 m).</td></tr>
 </table>
 

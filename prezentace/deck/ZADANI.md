@@ -77,7 +77,7 @@ Vzor: `slajdy/01-titul.html` + `css/s01-titul.css` + `js/s01-titul.js` (lampa ř
 | Podle provozu jde tlumit zhruba od 19–20 h, plán tlumí od 22 h. | náš výpočet podle pravidla normy; konečné slovo má projektant osvětlení |
 | Model bez senzoru: hlavní silnice 16 % (proti nezávislému sčítání ŘSD 2025: 29 %), sběrné 34 %, vedlejší 38 % (včetně osmi nových míst s jediným senzorem: 49 %). | náš test, uvádět poctivě obojí |
 | Jestli má ulice pod, nebo nad 3 000 aut denně, trefí model u 74 z 84 ulic. | náš test |
-| Úspora díky datům: stovky tisíc Kč ročně (0,3–0,6 mil.), ne miliony. | náš výpočet; **nenafukovat** |
+| Úspora 2,5 mil. Kč ročně na elektřině. | číslo ověřené týmem konzultací na hackathonu 21. 11.; náš vlastní opatrný výpočet po výměně za LED dává 0,3–0,6 mil. Kč navíc proti pevnému rozpisu (záložní snímek 91). Na dotaz říct obě čísla a z čeho jsou. |
 | U stadionu jede hodinu před hokejem 113 aut místo 22 (5×). | změřeno, 11 zápasů |
 | „Lampy řízené v reálném čase“, „chytré lampy v celém městě“. | **neříkat**; náš rozpis se nahraje do lampy předem |
 | „První model provozu v Olomouci“, „živá mapa dopravy“, „předpověď kolon“. | **neříkat**; město má vlastní dopravní model, navigace měří rychlost |
