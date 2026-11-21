@@ -1,10 +1,12 @@
-/* 00 · úvod: sedm kroků mezerníkem. Stupeň C: obraz kreslí plátno, později ho nahradí video (VIDEO.src).
+/* 00 · úvod: sedm kroků mezerníkem. Obraz je video bez textu (VIDEO.src = media/uvod.mp4, render 3D scény od Dana);
+   texty, hodiny a počítadlo kreslí tenhle soubor nad ním. S prázdným VIDEO.src kreslí obraz plátno (původní stupeň C, záloha).
    Obraz i texty jsou čistá funkce (krok k, čas t od stisku); po uplynutí TRVANI[k] krok drží konečný stav.
    Ladění bez klávesnice:
      ?uvod=5            krok 5, konečný stav (totéž co #1.5)
      ?uvod=5&uvodt=3.2  krok 5 v čase 3,2 s od stisku, zastavený obraz (pro snímky obrazovky)
      ?zvuk=0            bez zvuku průjezdu (úvod je úplný i potichu)
-     ?video=media/uvod-test.mp4  zkouška cesty s videem bez úpravy souboru */
+     ?video=            bez videa, obraz kreslí plátno
+     ?video=media/jine.mp4  zkouška jiného videa bez úpravy souboru */
 (function () {
   'use strict';
   const s = document.getElementById('s-uvod');
@@ -24,7 +26,7 @@
   /* video bez textu (stupeň B a A): src prázdné = kreslí se plátno.
      kroky = [začátek, konec děje, konec klidného dojezdu] úseku kroku 1–7 v sekundách videa (tabulka z renderu: out/uvod/kroky.json).
      Krok se přehraje i s dojezdem a zastaví na jeho posledním snímku; ten je zároveň prvním snímkem dalšího úseku. */
-  const VIDEO = { src: '', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 32.5, 40.5], [40.5, 48.5, 54.5], [54.5, 60.5, 68.5], [68.5, 77.5, 81.5]] };
+  const VIDEO = { src: 'media/uvod.mp4', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 32.5, 40.5], [40.5, 48.5, 54.5], [54.5, 60.5, 68.5], [68.5, 77.5, 81.5]] };
   const zVideo = Svetlo.ladeni('video'); if (typeof zVideo === 'string') VIDEO.src = zVideo;
   const OBRAZ_3D = Svetlo.ladeni('obraz') !== null;          /* ?obraz=1: rozmístění textů jako nad videem (pro náhledy složené z renderu) */
   const VYKON_VE_VIDEU = [1104, 468];                        /* poloha údaje o výkonu lampy v kroku 6 nad videem [px] */
@@ -98,11 +100,14 @@
     else if (k === 6) { pa = 1 - (t - T.noc_trvani) / 1.0; n = h >= T.noc[1] - 1e-6 ? AUT[3] : autV(h); }
     op(el.poc, pa); txt(el.cislo, cz(Math.round(n)));
     op(el.zdroj, k === 4 ? (t - T.kles - 0.3) / 0.8 : 0);
-    /* 100 % vedle svítidla nejbližší lampy: drží celý krok 6 */
-    const vy = k === 6 ? cl((t - ROZ6b - 0.4) / 0.8) * (1 - 0) : 0;
+    /* 100 % vedle svítidla nejbližší lampy. Plátno: lampa je v obraze pořád, údaj drží celý krok 6.
+       Video: kamera k lampě teprve stoupá, údaj se objeví až v posledních 0,7 s děje a při odjezdu v kroku 7 rychle zmizí. */
+    const NAD_VIDEEM = VIDEO.src || OBRAZ_3D;
+    const vy = NAD_VIDEEM ? (k === 6 ? cl((t - (TRVANI[6] - 0.7)) / 0.7) : k === 7 ? cl(1 - t / 0.35) : 0)
+                          : (k === 6 ? cl((t - ROZ6b - 0.4) / 0.8) : 0);
     op(el.vykon, vy);
     if (vy > 0) {
-      if (VIDEO.src || OBRAZ_3D) el.vykon.style.transform = `translate(${VYKON_VE_VIDEU[0]}px, ${VYKON_VE_VIDEU[1]}px)`;      /* ve videu je hlava lampy uprostřed obrazu */
+      if (NAD_VIDEEM) el.vykon.style.transform = `translate(${VYKON_VE_VIDEU[0]}px, ${VYKON_VE_VIDEU[1]}px)`;      /* ve videu je hlava lampy uprostřed obrazu */
       else { const h = naObrazovku(cam, HLAVA.x, HLAVA.y), st = naObrazovku(cam, L0.x, L0.y); el.vykon.style.transform = `translate(${Math.round(st.x + 44)}px, ${Math.round(Math.max(330, h.y + 70))}px)`; }
     }   /* vpravo od stožáru nejbližší lampy, pod hodinami */
   }
@@ -303,10 +308,22 @@
   if (VIDEO.src && v.requestVideoFrameCallback) { const rv = (now, meta) => { if (videoK >= 1 && !v.paused && meta.mediaTime >= konecUseku(videoK)) v.pause(); v.requestVideoFrameCallback(rv); }; v.requestVideoFrameCallback(rv); }
 
   /* ---------- zvuk průjezdu: převzato z návrhu 00-prujezd (Ondra), časy podle kroku 3 ---------- */
-  let zvuk = null;
+  /* Skutečná nahrávka průjezdu (Honza): soubor dát do media/ a jméno napsat do src. vrchol = kolikátá sekunda nahrávky je nejhlasitější
+     (auto míjí mikrofon). Nahrávka se pustí tak, aby tenhle okamžik vyšel na chvíli, kdy auto ve videu míjí kameru.
+     Prázdné src = umělý zvuk níže. Obojí vypíná ?zvuk=0. */
+  const NAHRAVKA = { src: '', vrchol: 4.0, hlasitost: 1 };
+  let zvuk = null, nahr = null, nahrT = 0;
+  function hrajNahravku() {
+    const mine = T.auto.start + T.auto.z0 / T.auto.v, posun = NAHRAVKA.vrchol - mine;     /* mine = kdy auto míjí kameru, v sekundách od stisku */
+    const a = new Audio(NAHRAVKA.src); a.volume = NAHRAVKA.hlasitost; nahr = a;
+    const pust = () => { if (nahr !== a) return; const p = a.play(); if (p && p.catch) p.catch(() => {}); };
+    if (posun >= 0) { a.currentTime = posun; pust(); } else nahrT = setTimeout(pust, -posun * 1000);
+  }
   function hraj() {
+    if (!ZVUK) return;
+    if (NAHRAVKA.src) { hrajNahravku(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC || !ZVUK) return;
+    if (!AC) return;
     const A = T.auto, KONEC = TRVANI[3], Z0 = A.z0, V = A.v, T0 = A.start;
     const a = new AC(), t = a.currentTime + 0.02, N = 90, DT = KONEC / (N - 1);
     const hlas = new Float32Array(N), vyska = new Float32Array(N), strana = new Float32Array(N), filtr = new Float32Array(N);
@@ -339,7 +356,10 @@
     sum.start(t); sum.stop(t + KONEC + 0.1);
     zvuk = a; setTimeout(() => { if (zvuk === a) { a.close(); zvuk = null; } }, (KONEC + 0.6) * 1000);
   }
-  function ticho() { if (zvuk) { try { zvuk.close(); } catch (e) { /* už zavřený */ } zvuk = null; } }
+  function ticho() {
+    if (zvuk) { try { zvuk.close(); } catch (e) { /* už zavřený */ } zvuk = null; }
+    if (nahr) { clearTimeout(nahrT); try { nahr.pause(); } catch (e) { /* nic nehraje */ } nahr = null; }
+  }
 
   /* ---------- řízení kroků ---------- */
   const REDUKCE = Svetlo.REDUKCE;
