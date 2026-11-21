@@ -305,7 +305,9 @@
   }
 
   function snimek(dt) {
-    const ma = (s.dataset.k === '1' && s.classList.contains('naplno')) || ladStart;
+    /* 3D finále (js/s10c-9-rezie.js) má přednost; tohle 2D finále běží, jen když 3D nejde (nebo s ?finale_2d=1) */
+    if (window.Finale && Finale.rezie && Finale.rezie.aktivni()) { zastav(); return; }
+    const ma =(s.dataset.k === '1' && s.classList.contains('naplno')) || ladStart;
     if (!ma) { zastav(); return; }
     if (!pripraveno) { nacti(); return; }
     if (faze === 'nic') {

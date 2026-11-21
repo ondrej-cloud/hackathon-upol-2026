@@ -1,0 +1,55 @@
+/* 10c · 3D finále posledního snímku (živá Olomouc). Třídy na #s-zaver nastavuje režie js/s10c-9-rezie.js:
+   .fi-3d (3D drží finále: plátno .fi-gl je vidět), .fi-rozpad (velký název se rozpadá do světel), .fi-mesto (lampa snímku 10,
+   „výkon lampy“ a řádek s týmem zmizí, „Ptejte se.“ vyjede na oblohu), .fi-klid (klidný text a čísla v rozích).
+   Průběh mizení řídí proměnné --fi-nazev, --fi-titul (1 -> 0) a --fi-vzhuru (0 -> 1), které režie píše podle času finále,
+   takže jde každý okamžik zastavit (?finale_t=S). Bez tříd .fi-* platí snímek 10 přesně jako dřív. */
+
+/* ---------- plátno 3D města (první prvek v .za-titul: za lampou i za textem) ---------- */
+.za-titul canvas.fi-gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; opacity: 0; transition: opacity 450ms var(--ven); }
+#s-zaver.fi-3d .za-titul canvas.fi-gl { opacity: 1; }
+
+/* ---------- nápis se rozpadne do světel ---------- */
+#s-zaver.fi-rozpad .za-text .za-nazev { opacity: calc(min(1, calc(1.5 * var(--jas))) * var(--fi-nazev, 0)); }
+
+/* ---------- lampa snímku 10, její záře a „výkon lampy“ zmizí, město převezme světlo ---------- */
+#s-zaver.fi-mesto .za-titul canvas.za-svetlo, #s-zaver.fi-mesto .za-titul canvas.za-cocka { opacity: calc(var(--jas) * var(--fi-titul, 0)); }
+#s-zaver.fi-mesto .za-titul canvas.za-stozar { opacity: var(--fi-titul, 0); transition: none; }
+#s-zaver.fi-mesto p.za-vykon { opacity: calc(min(1, calc(3 * var(--jas))) * var(--fi-titul, 0)); }
+#s-zaver.fi-mesto .za-text .za-tym { opacity: calc(min(1, calc(1.6 * var(--jas))) * 0.85 * var(--fi-titul, 0)); }
+#s-zaver.fi-mesto .za-noc {           /* stejné pozadí jako snímek 10, jen teplá záře u lampy pohasne s lampou */
+  background:
+    radial-gradient(1300px 620px at 68.3% 86%, rgba(255, 194, 122, calc(0.11 * var(--jas) * var(--fi-titul, 0))), rgba(255, 194, 122, 0) 70%),
+    linear-gradient(to bottom, #030509 0, #060a13 58%, #0a101c 86.1%, #05070c 86.2%, #030509 100%);
+}
+/* „Ptejte se.“ vyjede na své klidné místo na obloze (posun --fi-dy změří režie) */
+#s-zaver.fi-mesto .za-text .za-ptejte { transform: translateY(calc(var(--fi-dy, 0px) * var(--fi-vzhuru, 1))); transition: opacity 900ms var(--ven); }
+
+/* ---------- klidný text: vlevo nahoře tým a název, vpravo nahoře hodiny a čísla ---------- */
+.fi-k { position: absolute; margin: 0; opacity: 0; pointer-events: none; transition: opacity 450ms var(--ven); }
+#s-zaver.fi-klid .fi-k { opacity: 1; transition: opacity 900ms var(--ven); }
+.fi-k p { margin: 0; }
+.fi-k-vlevo { left: var(--okraj-x); top: 66px; }
+.fi-k-tym { font-size: 27px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo); opacity: 0.85; }
+.fi-k-vlevo .fi-k-nazev { margin: 4px 0 0 -5px; font-size: 120px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; color: #fff3dc; white-space: nowrap; }
+.fi-k-vpravo { right: var(--okraj-x); top: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+.fi-k-vpravo .fi-cas { font-size: 84px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; color: var(--plan); margin-bottom: 14px; }
+.fi-k-vpravo .fi-cteni { font-size: 30px; line-height: 1.4; font-weight: 500; white-space: nowrap; }
+.fi-k-vpravo .fi-c1 { color: var(--svetlo); }
+.fi-k-vpravo .fi-c1 b, .fi-k-vpravo .fi-c3 b { color: var(--svetlo-jadro); font-weight: 700; }
+.fi-k-vpravo .fi-c2 { color: var(--plan); }
+.fi-k-vpravo .fi-c2 b { font-weight: 700; }
+.fi-k-vpravo .fi-c3 { color: var(--svetlo); opacity: 0; transition: opacity 900ms var(--ven); }
+.fi-k-vpravo .fi-c3.je { opacity: 1; }
+/* noc zhoustne vlevo dole pod adresou a zdrojem (prvek leží mezi městem a textem) */
+.fi-k-pod {
+  left: 0; bottom: 0; width: 1400px; height: 400px;
+  background: radial-gradient(1300px 360px at 0% 100%, color-mix(in srgb, var(--stranka) 92%, transparent) 0%, color-mix(in srgb, var(--stranka) 82%, transparent) 40%, color-mix(in srgb, var(--stranka) 40%, transparent) 70%, color-mix(in srgb, var(--stranka) 0%, transparent) 100%);
+}
+/* tma pod adresou přijde už s městem (dřív než klidný text), jinak adresa během rozsvěcení leží na rozsvícených ulicích */
+#s-zaver.fi-3d.fi-mesto .fi-k-pod { opacity: 1; transition: opacity 1800ms var(--ven) 1200ms; }
+#s-zaver.fi-klid .fi-radek { opacity: 1; }         /* řádek „13 362 světel podél ulic Olomouce · polohy ilustrační“ zůstává dole vlevo */
+
+@media (prefers-reduced-motion: reduce) {
+  .za-titul canvas.fi-gl, .fi-k, .fi-k-vpravo .fi-c3, #s-zaver.fi-mesto .za-text .za-ptejte { transition: none !important; }
+}
+@media print { .za-titul canvas.fi-gl, .fi-k { display: none !important; } }
