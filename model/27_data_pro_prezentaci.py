@@ -80,7 +80,7 @@ FAKTA = dict(
     akce=dict(hokej_vjezd=[113, 22], hokej_vyjezd=[127, 28], nasobek=5, zapasu=16, chyba_ve_spicce=[75, 25], zdroj="senzor U Letadla, 11 hokejových a 5 fotbalových zápasů, podzim 2026"),
     vykyvy=dict(odlehlych_hodin_pct=5.2, po_kalendari_pct=2.8, ubytek_pct=46, priciny=dict(svatky=41, prazdniny=17, prodlouzene_vikendy=12, uzavirky=7, porucha_detektoru=6, akce=1, dest=0, nevysvetleno=16),
                 prubezna_oprava=[4.8, 3.4], zdroj="22 křižovatek se semafory, květen–listopad 2026"),
-    fakulta=dict(senzor="03551.17.listopadu2", profil_id=550, ulice="17. listopadu", vzdalenost_m=200, aut_den=13214, ve_3=30, v_15=1032, v_19=550, ve_22=152),
+    fakulta=dict(senzor="03551.17.listopadu2", profil_id=550, ulice="17. listopadu", misto="roh 17. listopadu a U Reálky", vzdalenost_m=260, vzdalenost_slovy="čtvrt kilometru", v_provozu_od="2024-08-31", lat=49.594445, lon=17.264594, aut_den=13214, ve_3=30, v_15=1032, v_19=550, ve_22=152),
 )
 js = dict(popis="Vygenerováno skriptem model/27_data_pro_prezentaci.py, neupravovat ručně. ulice = typický pracovní den (Po–Čt, podzim 2026) na 80 ulicích se senzorem; "
                 "aut_za_hodinu[h] = auta v hodině h:00 až h+1:00 v obou směrech; vykon_plan a vykon_podle_provozu = výkon lampy v % po hodinách. "

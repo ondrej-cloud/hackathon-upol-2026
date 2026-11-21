@@ -12,7 +12,7 @@ Promítá se ve zhasnuté aule. Celá prezentace je noční ulice a světlo v n�
 
 1. **Tma je výchozí stav.** Co není osvětlené, není vidět. Pozadí `--stranka`, žádné bílé plochy.
 2. **Jas jsou data.** Víc aut znamená víc světla. Výkon lampy 75 % se na plátně opravdu ukáže jako tlumenější světlo, ne jako číslo v tabulce.
-3. **Teplé světlo (`--svetlo`, `--svetlo-jadro`) je skutečný provoz a naše řešení. Chladná šedomodrá (`--plan`) je plán města a pevný rozpis podle hodin.** Jiné barvy se nepoužívají.
+3. **Teplé světlo (`--svetlo`, `--svetlo-jadro`) je skutečný provoz a naše řešení. Studená bílá (`--plan`) je plán města, pevný rozpis podle hodin a hodiny samotné.** Žádný třetí barevný tón. Barvy se berou jen z proměnných v `css/00-tema.css` a ze `Svetlo.TEPLA`, `Svetlo.JADRO`, `Svetlo.PLAN`, nikdy natvrdo.
 4. **Krok je změna světla.** Mezerník něco rozsvítí, ztlumí nebo posune čas. Nepřidává další rámeček s textem.
 5. **Žádné karty, rámečky, stíny a pilulky.** Text stojí ve tmě nebo ve světle. Žádný přechod barev v písmu, žádné trvale pulzující tečky.
 6. **Jedna myšlenka na snímek:** nadpis do osmi slov, jeden obraz, nejvýš jedno až dvě čísla, řádek se zdrojem.

@@ -26,7 +26,7 @@
   };
 
   /* ---------- kreslení světla do plátna (canvas 2D) ---------- */
-  const TEPLA = [255, 194, 122], JADRO = [255, 241, 214], PLAN = [142, 162, 198];
+  const TEPLA = [255, 194, 122], JADRO = [255, 241, 214], PLAN = [198, 205, 217];
   const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   /* měkká záře kolem bodu; před voláním nastavit g.globalCompositeOperation = 'lighter', aby se světla sčítala */
   function zar(g, x, y, r, sila, barva) {

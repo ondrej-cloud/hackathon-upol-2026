@@ -8,8 +8,8 @@
   --svetlo: #ffc27a;            /* teplé světlo lampy, asi 3000 K: skutečný provoz a naše řešení */
   --svetlo-jadro: #fff1d6;      /* střed světla, nejjasnější místa */
   --svetlo-tlumene: #a07a4c;    /* totéž světlo ztlumené: popisky a osy v teplé barvě */
-  --plan: #8ea2c6;              /* chladná šedomodrá: plán města, pevný rozpis podle hodin */
-  --plan-tlumena: #4d5a76;
+  --plan: #c6cdd9;              /* studená bílá: plán města, pevný rozpis podle hodin, hodiny (žádný třetí barevný tón) */
+  --plan-tlumena: #646c7b;
   --noc: #030509; --noc2: #0a101c;   /* obloha: nahoře a u obzoru */
   --akcent: #ffb454;
   --okraj-x: 150px;             /* levý okraj textu, stejný jako na titulu */
