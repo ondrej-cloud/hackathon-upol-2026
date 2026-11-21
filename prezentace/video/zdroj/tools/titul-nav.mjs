@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { ROOT, launch } from './shot.mjs';
-const DECK = path.join(ROOT, process.env.DECK || '_repo-push/repo/prezentace/deck');
+const DECK = path.join(ROOT, process.env.DECK || (process.env.DECK || '_repo-push/repo/prezentace/deck'));
 const OUT = path.join(ROOT, 'out', 'test', 'titul'); fs.mkdirSync(OUT, { recursive: true });
 spawnSync('python', ['build.py', '00', '01', '02'], { cwd: DECK, stdio: 'inherit' });
 const URL0 = pathToFileURL(path.join(DECK, 'nahled-00-01-02.html')).href;

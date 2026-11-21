@@ -5,7 +5,7 @@ Celá scéna se staví skripty bez okna, Blender 5.3.0, engine `BLENDER_EEVEE` (
 ## Spuštění
 
 ```bash
-cd /c/hackathon-research/olomouc-3d-intro
+cd prezentace/video/zdroj
 B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 
 # 1) postavit scénu z dat -> out/blender/uvod.blend   (asi 40 s)
