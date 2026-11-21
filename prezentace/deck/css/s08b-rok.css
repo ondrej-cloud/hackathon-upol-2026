@@ -1,0 +1,31 @@
+/* 08b · 365 nocí na jedné ulici: pole nocí kreslí js/s08b-rok.js do plátna, tady je jen text kolem.
+   Krok 0 plán města (studená bílá), krok 1 rozpis podle provozu (teplé světlo). Stav drží třída .ro-teple na sekci. */
+#s-rok h1, #s-rok .ro-pod { position: relative; z-index: 1; }
+#s-rok .ro-pod { color: var(--text3); }
+
+/* číslo vpravo nahoře: úspora energie proti svícení naplno */
+.ro-blok { position: absolute; right: var(--okraj-x); top: 62px; z-index: 1; text-align: right; }
+.ro-cislo {
+  margin: 0; font-weight: 800; font-size: 200px; line-height: 0.9; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+  color: var(--plan); transition: color 1800ms var(--plynule);
+}
+.ro-cislo small { font-size: 0.4em; font-weight: 600; letter-spacing: -0.01em; }
+#s-rok.ro-teple .ro-cislo { color: var(--svetlo-jadro); }
+.ro-popis { margin-top: 14px; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap; }
+.ro-rezimy { display: inline-grid; justify-items: end; font-weight: 600; }
+.ro-rezim { grid-area: 1 / 1; transition: opacity 900ms var(--plynule); }
+.ro-plan { color: var(--plan); }
+.ro-provoz { color: var(--svetlo); opacity: 0; }
+#s-rok.ro-teple .ro-plan { opacity: 0; }
+#s-rok.ro-teple .ro-provoz { opacity: 1; }
+#s-rok.hned .ro-cislo, #s-rok.hned .ro-rezim { transition: none; }
+
+/* oblast pole pro myš (stejné souřadnice jako v js/s08b-rok.js) a řádek se čtením jedné noci */
+.ro-pole { position: absolute; left: 270px; top: 352px; width: 1460px; height: 576px; z-index: 2; cursor: crosshair; }
+.ro-cteni {
+  position: absolute; left: 270px; top: 300px; z-index: 1; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--text);
+  font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 200ms var(--ven);
+}
+.ro-cteni.je { opacity: 1; }
+
+@media print { .ro-cteni { display: none; } }

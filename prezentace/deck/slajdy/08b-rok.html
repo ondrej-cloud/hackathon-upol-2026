@@ -1,0 +1,20 @@
+<!-- 08b · 365 nocí na jedné ulici. Každý sloupec je jedna noc roku 2026 na 17. listopadu, shora dolů čas od 15:00 do 9:00,
+     jas je výkon lampy. Krok 0: plán města studenou bílou, −24 %. Krok 1: rozpis podle provozu teplým světlem, −39 %.
+     Kreslí js/s08b-rok.js. Ladění: ?rok=0.5 vykreslí přechod v polovině, ?noc=325 ukáže čtení jedné noci jako při najetí myší. -->
+<section class="slajd" id="s-rok" data-nazev="365 nocí" data-sal="50" data-kroky="1">
+  <canvas class="platno ro-platno bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <div class="ro-pole bez-vstupu" data-interaktivni title="najetím se čte jedna noc, kliknutím se přepne plán a provoz"></div>
+
+  <h1>365 nocí na jedné ulici.</h1>
+  <p class="pod ro-pod">Jas je výkon lampy.</p>
+
+  <div class="ro-blok">
+    <p class="ro-cislo"><span class="ro-hodnota">−24</span><small>&nbsp;%</small></p>
+    <p class="ro-popis"><span class="ro-rezimy"><span class="ro-rezim ro-plan">plán města</span><span class="ro-rezim ro-provoz">podle provozu</span></span> · energie proti svícení naplno</p>
+  </div>
+
+  <p class="ro-cteni bez-vstupu" aria-live="polite"></p>
+  <p class="zdroj">městský senzor 17. listopadu, podzim 2026 · Plán rozvoje VO Olomouc 2021 · východy a západy slunce pro Olomouc · vlastní výpočet</p>
+
+  <script type="application/json" class="poznamky-data">["4:15 · 365 nocí na jedné ulici (kandidát za snímek 08)", "[sál] 50 %", "Tohle je 17. listopadu u fakulty, noc po noci za celý rok. Nahoře večer, dole ráno. Zimní noci jsou dlouhé, letní krátké. Studená bílá je plán města: naplno do deseti večer, pak ubírá podle hodin.", "[mezerník] Pole zteplá a potemní, číslo doběhne z 24 na 39 %. „Tohle je tatáž ulice podle provozu. Co ztmavlo, je ušetřená energie.“", "Víkendy jsou vidět jako tmavší pruhy: jezdí méně aut, takže se tlumí dřív.", "Rozpis podle provozu je to, co dovolí pravidlo normy. Poslední slovo má projektant osvětlení. Platí jen, když město dovolí tlumit už od 19–20 h.", "Zdroje: městský senzor 17. listopadu (profil 550), typický pracovní den a víkend, podzim 2026 · Plán rozvoje VO Olomouc 2021, část A.2.2, Regulace 1 · východy a západy slunce pro Olomouc · vlastní výpočet (DATA.rok: 4 164 h svícení ročně, plán −24,0 %, provoz −39,4 %)."]</script>
+</section>
