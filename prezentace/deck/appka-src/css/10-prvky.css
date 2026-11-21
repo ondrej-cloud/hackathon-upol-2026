@@ -1,0 +1,569 @@
+/* Světlo na míru · aplikace · společné prvky rozhraní (třídy ap-…). Vlastník: část „vzhled“. Jak je skládat do obrazovek: VZHLED.md.
+   Vzor je Apple (Human Interface Guidelines): na počítači velikosti macOS (text ovládání 13 px), na dotyku a úzké obrazovce velikosti iOS
+   (cíle 44 × 44 px, text 15–17 px, pole 17 px, aby Safari při psaní nepřibližoval). Barvy jen z proměnných v 00-zaklad.css; průhledné
+   odstíny se z nich míchají přes color-mix (níže --ap-…). Stav se značí atributy (aria-pressed, aria-selected, aria-expanded, aria-sort,
+   open, data-zarazka) nebo třídou je-… . Chybí-li prvek, řekněte si části vzhled, nedělejte vlastní variantu.
+
+   SEZNAM TŘÍD
+   Panely
+     .ap-panel              plovoucí panel nad mapou: tmavé sklo s rozmazanou mapou pod sebou, vlasová linka, zaoblení 14 px
+     .ap-panel.ap-plny      totéž s plnou plochou --plocha (velká tabulka, dlouhé čtení, slabá grafika)
+     .ap-panel-hlava        horní řádek panelu: nadpis (první dítě, roztáhne se) a vpravo akce, typicky kulaté zavírací .ap-ikona.ap-kulata
+     .ap-panel-telo         obsah panelu; roluje, odsazení 20 px po stranách
+     .ap-panel-pata         spodní řádek panelu s tlačítky, oddělený vlasovou linkou
+     .ap-vyjizdi-vpravo     panel schovaný kousek vpravo od svého místa; s .je-otevreny vyjede (320 ms), zavře se rychleji (200 ms)
+     .ap-vyjizdi-vlevo      totéž zleva (pohledy Rozpis, Model, Město)
+     .ap-vyjizdi-dole       totéž zdola (lišta času)
+     .ap-list               list zdola na telefonu (přes celou šířku, bezpečný okraj dole); zarážka data-zarazka="mala" | "stredni" | "velka",
+                            zavřený bez .je-otevreny; při tažení prstem dá skript .je-tazeny a posun --tah (px)
+     .ap-uchop              úchyt listu (36 × 5 px nahoře uprostřed); je to <button>, klepnutí přepne zarážku
+     .ap-plovouci           vlastní sklo pro prvek, který leží přímo na mapě bez panelu (hledání, přepínač, tlačítko s ikonou)
+     .ap-sloupek            svislá skupina plovoucích tlačítek s ikonou na mapě (přiblížit, oddálit, celé město)
+     .ap-sekce              oddíl uvnitř panelu; další oddíl odděluje vlasová linka a 20 px vzduchu
+     .ap-sekce-nadpis       malý nadpis oddílu: verzálky 11 px, prostrkané, tlumeně (jako karty v Počasí)
+     .ap-skupina            seskupené řádky v jemně podložené ploše se zaoblením 10 px (časy přepnutí, nejbližší měření)
+     .ap-oddelovac          samostatná vlasová linka (hr)
+   Ovládání
+     .ap-prepinac           přepínač z tlačítek (segmenty stejné šířky, jezdec přejede pod vybraný); děti jsou jen <button aria-pressed>
+     .ap-prepinac.ap-maly   menší přepínač (24 px), třeba rychlost 1× 2× 4×
+     [data-svetlo]          na tlačítku přepínače: "teple" nebo "studene" obarví vybraný segment světlem (režimy mapy)
+     .ap-tlacitko           tlačítko s textem (případně s ikonou před textem), jemná výplň
+     .ap-tlacitko.ap-hlavni hlavní akce obrazovky: teplé jádro světla, tmavý text; nejvýš jedno na obrazovce
+     .ap-tlacitko.ap-tiche  textové tlačítko bez výplně (vedlejší akce, „vrátit“, „kopírovat odkaz“)
+     .ap-male               menší varianta tlačítka, ikony a pole (26 px)
+     .ap-ikona              tlačítko jen s ikonou, 32 × 32, vždy s aria-label
+     .ap-ikona.ap-kulata    kulaté zavírací tlačítko 30 px s výplní (jako karty v Mapách); na dotyku má cíl 44 px
+     .ap-ikona.ap-velka     kulaté 40 × 40 se světlou výplní (přehrát a zastavit)
+     .ap-pole               textové pole
+     .ap-hledani            obal pole hledání: lupa vlevo, pole, vpravo nápověda klávesy (.ap-klavesa) nebo mazací .ap-ikona
+     .ap-seznam             seznam výsledků hledání (role=listbox); položky li (role=option), vybraná aria-selected="true"
+     .ap-seznam-vedlejsi    tlumený údaj vpravo v položce (druh, auta)
+     .ap-seznam-prazdny     řádek „nic nenalezeno“
+     .ap-zaskrtni           zaškrtávací řádek: <label class="ap-zaskrtni"><input type="checkbox"><span>Senzory</span><small>121</small></label>
+     .ap-spinac             vypínač (input type=checkbox role=switch), zapnutý se rozsvítí; patří do řádku nastavení
+     .ap-posuvnik           posuvník hodnoty (input type=range); vyplněnou část řídí --hodnota (0–100 %), nastavuje skript
+     .ap-klavesa            nápověda klávesy (kbd): „/“, „Esc“, „mezerník“; na dotykových zařízeních se schová sama
+   Text a čísla
+     .ap-nadpis             nadpis panelu (22 px tučně); .ap-nadpis.ap-velky jméno ulice v detailu (28 px)
+     .ap-podnadpis          řádek pod nadpisem: údaje oddělené „ · “ (13 px, tlumeně)
+     .ap-popisek            malý popisek u čísla, grafu nebo pole (12 px, tlumeně)
+     .ap-cislo              velké číslo (56 px, tabulkové číslice); .ap-stredni 32 px, .ap-maly 22 px
+     .ap-jednotka           jednotka nebo slovo za číslem uvnitř .ap-cislo („aut za den“)
+     .ap-odhad              číslo z modelu: obyčejný řez místo tučného a tlumenější, aby odhad nevypadal jako měření (vždy s „asi“ nebo pásmem)
+     .ap-radek              řádek „popisek … hodnota“ (hodnota vpravo, tabulkové číslice)
+   Data
+     .ap-tabulka            hustá tabulka: řádek 36 px, hlavička přilepená nahoře, řazení tlačítkem v <th aria-sort>
+     .ap-c                  buňka s číslem: zarovnání doprava (v .ap-tabulka i v .ap-radek)
+     .ap-rozpis-pruh        pruh noci z 24 políček <i style="--v:0.75">, jas = výkon lamp; .ap-studene pro plán města
+     .ap-cara               značka do legendy: krátká čára v barvě textu; .ap-prerusovana přerušovaná
+     .ap-tecka              značka do legendy: světelný bod (senzor)
+   Zprávy
+     .ap-bublina            bublina nad mapou; pozici dává skript přes --x a --y (px), s .je-videt se ukáže; .ap-pod pod bodem
+     .ap-bublina-nadpis     první řádek bubliny (jméno ulice)
+     .ap-prouzek            proužek s upozorněním a akcí („vlastní nastavení, čísla se liší od prezentace“ + vrátit)
+     .ap-rozklik            rozkliknutí (<details class="ap-rozklik"><summary>…</summary>…</details>), obsah plynule vyjede
+     .ap-prazdne            prázdný stav (nic nevybráno, nic nenalezeno): ikona, jedna věta tučně, jedna tlumeně, případně tlačítko
+     .ap-kostra             zástupný blok, dokud se počítá (načítání); rozměry jako výsledný obsah
+   Pomocné
+     .ap-teple / .ap-jadro / .ap-studene / .ap-tlumene   barva textu: teplé světlo, jádro světla, studená bílá, tlumený text
+     .ap-cisla              tabulkové číslice
+     .ap-ctecka             text jen pro čtečky obrazovky
+     .ap-bez-zalomeni       nezalamovat
+   Zaměření klávesnicí, posuvníky oken, color-scheme, dotyk (bez šedého záblesku, bez dvojklepového přiblížení na ovládání)
+   a prefers-reduced-motion platí pro celou aplikaci. Najetí myší platí jen tam, kde myš je (@media (hover: hover)). */
+
+:root {
+  color-scheme: dark;
+  /* odvozené odstíny: jen průhlednosti barev ze základu */
+  --ap-vypln: color-mix(in srgb, var(--text) 8%, transparent);      /* klidová výplň tlačítek a polí */
+  --ap-vypln2: color-mix(in srgb, var(--text) 13%, transparent);    /* najetí, vybraný segment */
+  --ap-vypln3: color-mix(in srgb, var(--text) 4.5%, transparent);   /* stisk, najetí na řádek, skupina */
+  --ap-hrana: color-mix(in srgb, var(--text) 10%, transparent);     /* linka panelu nad mapou */
+  --ap-hrana2: color-mix(in srgb, var(--text) 18%, transparent);    /* linka zaměřeného pole, klávesy */
+  --ap-teple-vypln: color-mix(in srgb, var(--svetlo) 18%, transparent);
+  --ap-studene-vypln: color-mix(in srgb, var(--plan) 15%, transparent);
+  --ap-sklo: blur(40px) saturate(1.5);                             /* rozmazání mapy pod panelem (Mapy: 50 px) */
+  /* rozměry: počítač podle macOS, dotyk podle iOS (níže) */
+  --ap-vyska: 32px; --ap-vyska-mala: 26px; --ap-vyska-pole: 36px; --ap-cil: 32px;
+  --ap-r3: 8px;                                                    /* zaoblení drobností uvnitř panelu (= 10 px přepínače − 2 px okraje) */
+  --ap-radek-vyska: 36px;                                          /* výška řádku tabulky (pro vykreslování jen viditelných řádků) */
+  /* časy: najetí se rozsvítí hned a zhasne za 150 ms; přepnutí 240 ms; panel 320 ms ven, 200 ms zpět; list 420 ms */
+  --ap-rychle: 150ms; --ap-stredne: 240ms; --ap-vyjeti: 320ms; --ap-zavreni: 200ms; --ap-list: 420ms;
+  --ap-pruzne: cubic-bezier(0.32, 0.72, 0, 1);                     /* list zdola a jezdec: dojezd jako list v iOS */
+  interpolate-size: allow-keywords;                                /* plynulé rozkliknutí na výšku obsahu */
+}
+
+/* ---------- celá aplikace: zaměření klávesnicí, posuvníky, dotyk ---------- */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--plan); outline-offset: 2px; }
+:where(button, a, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) { outline: none; }
+* { scrollbar-width: thin; scrollbar-color: var(--linka2) transparent; }
+:where(button, a, input, select, summary, label, [role="button"], [role="option"]) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* ---------- panel ---------- */
+.ap-panel {
+  position: relative; display: flex; flex-direction: column; min-height: 0; color: var(--text);
+  background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo);
+  border: 1px solid var(--ap-hrana); border-radius: var(--r);
+}
+.ap-panel.ap-plny { background: var(--plocha); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ap-panel-hlava { display: flex; align-items: flex-start; gap: 12px; padding: 18px 16px 10px 20px; }
+.ap-panel-hlava > :first-child { flex: 1; min-width: 0; }
+.ap-panel-telo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px 24px; }
+.ap-panel-pata { display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 20px; border-top: 1px solid var(--ap-hrana); }
+.ap-panel-pata > .ap-tlacitko.ap-tiche:first-child { margin-left: -8px; }
+
+.ap-plovouci {
+  background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo);
+  border: 1px solid var(--ap-hrana);
+}
+
+/* vyjíždění: otevření 320 ms s dojezdem, zavření 200 ms; zavřený panel není vidět ani zaměřitelný (visibility) */
+.ap-vyjizdi-vpravo, .ap-vyjizdi-vlevo, .ap-vyjizdi-dole {
+  transition: transform var(--ap-vyjeti) var(--ven), opacity var(--ap-vyjeti) var(--ven), visibility 0s linear 0s;
+}
+.ap-vyjizdi-vpravo:not(.je-otevreny), .ap-vyjizdi-vlevo:not(.je-otevreny), .ap-vyjizdi-dole:not(.je-otevreny) {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform var(--ap-zavreni) var(--plynule), opacity var(--ap-zavreni) var(--plynule), visibility 0s linear var(--ap-zavreni);
+}
+.ap-vyjizdi-vpravo:not(.je-otevreny) { transform: translateX(24px); }
+.ap-vyjizdi-vlevo:not(.je-otevreny) { transform: translateX(-24px); }
+.ap-vyjizdi-dole:not(.je-otevreny) { transform: translateY(24px); }
+
+/* list zdola (telefon). Výška = celé okno bez horního výřezu; vidět je jen horní část podle zarážky. */
+.ap-list {
+  --ap-zarazka: 50dvh; --tah: 0px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column;
+  height: calc(100dvh - var(--okraj-nahore) - 10px); padding-bottom: var(--okraj-dole);
+  background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo);
+  border: 1px solid var(--ap-hrana); border-bottom: 0; border-radius: var(--r) var(--r) 0 0; color: var(--text);
+  transform: translateY(calc(100% - var(--ap-zarazka) + var(--tah)));
+  transition: transform var(--ap-list) var(--ap-pruzne), visibility 0s linear 0s;
+}
+.ap-list[data-zarazka="mala"] { --ap-zarazka: calc(var(--ap-list-mala, 148px) + var(--okraj-dole)); }
+.ap-list[data-zarazka="stredni"] { --ap-zarazka: 52dvh; }
+.ap-list[data-zarazka="velka"] { --ap-zarazka: 100%; }
+.ap-list:not(.je-otevreny) { transform: translateY(100%); visibility: hidden; transition: transform var(--ap-zavreni) var(--plynule), visibility 0s linear var(--ap-zavreni); }
+.ap-list.je-tazeny { transition: none; }
+.ap-list > .ap-panel-telo { overflow-y: hidden; }
+.ap-list[data-zarazka="velka"] > .ap-panel-telo { overflow-y: auto; }
+.ap-uchop {
+  position: relative; flex: none; display: block; width: 100%; height: 22px; margin: 0; padding: 0; border: 0;
+  background: transparent; cursor: grab; touch-action: none;
+}
+.ap-uchop::before {
+  content: ""; position: absolute; left: 50%; top: 6px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px;
+  background: var(--ap-hrana2); transition: background-color var(--ap-rychle) ease;
+}
+.ap-uchop:focus-visible { outline-offset: -4px; border-radius: var(--r) var(--r) 0 0; }
+
+.ap-sloupek {
+  display: inline-flex; flex-direction: column; border-radius: 12px; overflow: hidden;
+  background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo); border: 1px solid var(--ap-hrana);
+}
+.ap-sloupek > .ap-ikona { width: 36px; height: 36px; border-radius: 0; background: transparent; }
+.ap-sloupek > .ap-ikona + .ap-ikona { border-top: 1px solid var(--ap-hrana); }
+
+.ap-sekce { padding: 20px 0; }
+.ap-sekce:first-child { padding-top: 4px; }
+.ap-sekce + .ap-sekce { border-top: 1px solid var(--ap-hrana); }
+.ap-sekce-nadpis {
+  margin: 0 0 12px; font-size: 11px; line-height: 1.3; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3);
+}
+.ap-skupina { margin: 0; padding: 4px 14px; border-radius: var(--r2); background: var(--ap-vypln3); list-style: none; }
+.ap-skupina > .ap-radek + .ap-radek, .ap-skupina > li + li { border-top: 1px solid var(--ap-hrana); }
+.ap-skupina > .ap-radek, .ap-skupina > li { padding: 9px 0; }
+.ap-oddelovac { height: 0; margin: 16px 0; border: 0; border-top: 1px solid var(--ap-hrana); }
+
+/* ---------- přepínač z tlačítek: jezdec pod vybraným segmentem, segmenty stejně široké ---------- */
+.ap-prepinac {
+  --n: 1; --i: 0; --jezdec: var(--ap-vypln2);
+  position: relative; isolation: isolate; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 2px; border-radius: var(--r2); background: var(--ap-vypln3);
+}
+.ap-prepinac.ap-plovouci { background: var(--plocha-pruhledna); }
+.ap-prepinac::before {
+  content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n));
+  border-radius: var(--ap-r3); background: var(--jezdec); transform: translateX(calc(var(--i) * 100%));
+  transition: transform 300ms var(--ap-pruzne), background-color var(--ap-stredne) var(--plynule), opacity var(--ap-rychle);
+}
+.ap-prepinac:not(:has(> [aria-pressed="true"]))::before { opacity: 0; }
+.ap-prepinac:has(> :nth-child(2):last-child) { --n: 2; }
+.ap-prepinac:has(> :nth-child(3):last-child) { --n: 3; }
+.ap-prepinac:has(> :nth-child(4):last-child) { --n: 4; }
+.ap-prepinac:has(> :nth-child(5):last-child) { --n: 5; }
+.ap-prepinac:has(> :nth-child(6):last-child) { --n: 6; }
+.ap-prepinac:has(> :nth-child(2)[aria-pressed="true"]) { --i: 1; }
+.ap-prepinac:has(> :nth-child(3)[aria-pressed="true"]) { --i: 2; }
+.ap-prepinac:has(> :nth-child(4)[aria-pressed="true"]) { --i: 3; }
+.ap-prepinac:has(> :nth-child(5)[aria-pressed="true"]) { --i: 4; }
+.ap-prepinac:has(> :nth-child(6)[aria-pressed="true"]) { --i: 5; }
+.ap-prepinac:has(> [aria-pressed="true"][data-svetlo="teple"]) { --jezdec: var(--ap-teple-vypln); }
+.ap-prepinac:has(> [aria-pressed="true"][data-svetlo="studene"]) { --jezdec: var(--ap-studene-vypln); }
+.ap-prepinac > button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 28px; padding: 0 12px; border: 0; border-radius: var(--ap-r3); background: transparent;
+  font-size: 13px; line-height: 1; font-weight: 500; color: var(--text2); white-space: nowrap; cursor: pointer;
+  transition: color var(--ap-rychle) ease, background-color var(--ap-rychle) ease;
+}
+.ap-prepinac > button[aria-pressed="true"] { color: var(--text); background: transparent; cursor: default; }
+.ap-prepinac > button[aria-pressed="true"][data-svetlo="teple"] { color: var(--svetlo-jadro); }
+.ap-prepinac > button[aria-pressed="true"][data-svetlo="studene"] { color: var(--plan); }
+.ap-prepinac > button:active:not([aria-pressed="true"]) { background: var(--ap-vypln); }
+.ap-prepinac > button:focus-visible { outline-offset: 0; }
+.ap-prepinac > button svg { width: 15px; height: 15px; }
+.ap-prepinac.ap-maly > button { height: 22px; padding: 0 9px; font-size: 12px; }
+.ap-prepinac.ap-maly::before { border-radius: 6px; }
+
+/* ---------- tlačítka ---------- */
+.ap-tlacitko, .ap-ikona {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+  height: var(--ap-vyska); margin: 0; border: 0; border-radius: var(--ap-r3); background: var(--ap-vypln); color: var(--text);
+  font-size: 13px; line-height: 1; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none;
+  transition: background-color var(--ap-rychle) ease, color var(--ap-rychle) ease, transform 120ms ease, opacity var(--ap-rychle) ease;
+}
+.ap-tlacitko { padding: 0 14px; }
+.ap-tlacitko:has(> svg:first-child) { padding-left: 11px; }
+.ap-tlacitko:active, .ap-ikona:active { background: var(--ap-vypln3); transform: scale(0.97); }
+.ap-tlacitko.ap-hlavni { background: var(--svetlo-jadro); color: var(--noc); font-weight: 600; }
+.ap-tlacitko.ap-hlavni:active { background: color-mix(in srgb, var(--svetlo-jadro) 80%, var(--svetlo)); }
+.ap-tlacitko.ap-tiche { background: transparent; color: var(--text2); padding: 0 8px; }
+.ap-tlacitko.ap-male { height: var(--ap-vyska-mala); padding: 0 10px; font-size: 12px; border-radius: 7px; }
+.ap-tlacitko svg, .ap-ikona svg { width: 16px; height: 16px; flex: none; }
+.ap-tlacitko:disabled, .ap-ikona:disabled, .ap-tlacitko[aria-disabled="true"] { opacity: 0.38; cursor: default; pointer-events: none; }
+.ap-tlacitko[aria-pressed="true"] { background: var(--ap-vypln2); color: var(--text); }
+
+.ap-ikona { width: var(--ap-vyska); padding: 0; background: transparent; color: var(--text2); }
+.ap-ikona.ap-plovouci { background: var(--plocha-pruhledna); }
+.ap-ikona.ap-male { width: var(--ap-vyska-mala); height: var(--ap-vyska-mala); border-radius: 7px; }
+.ap-ikona.ap-kulata { width: 30px; height: 30px; border-radius: 50%; background: var(--ap-vypln); color: var(--text2); }
+.ap-ikona.ap-kulata svg { width: 14px; height: 14px; stroke-width: 2.25; }
+.ap-ikona.ap-velka { width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: var(--noc); }
+.ap-ikona.ap-velka svg { width: 16px; height: 16px; }
+.ap-ikona.ap-velka:active { background: var(--text2); }
+.ap-ikona[aria-pressed="true"] { color: var(--text); background: var(--ap-vypln2); }
+/* na dotyku dosáhne prst i na malé tlačítko: neviditelný cíl aspoň 44 × 44 px */
+.ap-ikona::after, .ap-tlacitko.ap-male::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--ap-cil)); height: max(100%, var(--ap-cil)); transform: translate(-50%, -50%);
+}
+.ap-sloupek > .ap-ikona::after { display: none; }
+
+/* ikony: drobná vložená SVG s viewBox 0 0 24 24, jedna tloušťka čáry; .ap-plna = plný tvar (trojúhelník přehrát) */
+:where(.ap-tlacitko, .ap-ikona, .ap-prepinac, .ap-hledani, .ap-prouzek, .ap-prazdne) svg {
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+:where(.ap-tlacitko, .ap-ikona, .ap-prepinac) svg .ap-plna { fill: currentColor; stroke: none; }
+
+.ap-klavesa {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
+  border: 1px solid var(--ap-hrana2); border-radius: 5px; font: 500 11px/1 var(--pismo); color: var(--text3); white-space: nowrap;
+}
+
+/* ---------- textové pole a hledání ---------- */
+.ap-pole {
+  display: block; width: 100%; height: var(--ap-vyska-pole); padding: 0 12px; margin: 0;
+  border: 1px solid transparent; border-radius: var(--r2); background: var(--ap-vypln); color: var(--text);
+  font-size: 14px; line-height: 1; outline: none; -webkit-appearance: none; appearance: none;
+  transition: background-color var(--ap-rychle) ease, border-color var(--ap-rychle) ease;
+}
+.ap-pole::placeholder { color: var(--text3); opacity: 1; }
+.ap-pole:focus, .ap-pole:focus-visible { outline: none; border-color: var(--ap-hrana2); background: var(--ap-vypln2); }
+.ap-pole.ap-male { height: var(--ap-vyska-mala); font-size: 13px; padding: 0 10px; border-radius: 7px; }
+.ap-pole::-webkit-search-cancel-button, .ap-pole::-webkit-search-decoration { -webkit-appearance: none; }
+.ap-pole.ap-plovouci, .ap-hledani.ap-plovouci .ap-pole { background: var(--plocha-pruhledna); border-color: var(--ap-hrana); }
+.ap-hledani.ap-plovouci { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ap-hledani.ap-plovouci .ap-pole { -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo); }
+.ap-hledani.ap-plovouci .ap-pole:focus { border-color: var(--ap-hrana2); background: var(--plocha); }
+
+.ap-hledani { position: relative; display: block; }
+.ap-hledani > svg { position: absolute; z-index: 1; left: 11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--text3); pointer-events: none; }
+.ap-hledani .ap-pole { padding-left: 34px; padding-right: 40px; }
+.ap-hledani > .ap-klavesa, .ap-hledani > .ap-ikona { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.ap-hledani > .ap-ikona { right: 5px; width: 26px; height: 26px; border-radius: 50%; }
+.ap-hledani > .ap-ikona:active { transform: translateY(-50%) scale(0.95); }
+.ap-hledani:focus-within > .ap-klavesa { opacity: 0; }
+
+/* ---------- seznam výsledků ---------- */
+.ap-seznam { list-style: none; margin: 0; padding: 4px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; }
+.ap-seznam > li {
+  display: flex; align-items: baseline; gap: 12px; min-height: 34px; padding: 8px 10px; border-radius: var(--ap-r3);
+  font-size: 14px; line-height: 1.25; color: var(--text2); cursor: pointer; scroll-margin: 4px;
+  transition: background-color var(--ap-rychle) ease;
+}
+.ap-seznam > li[aria-selected="true"] { background: var(--ap-vypln2); color: var(--text); transition-duration: 0ms; }
+.ap-seznam mark { background: none; color: var(--text); font-weight: 600; }
+.ap-seznam-vedlejsi { margin-left: auto; flex: none; font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
+.ap-seznam-prazdny { padding: 10px 10px; font-size: 13px; color: var(--text3); }
+
+/* ---------- zaškrtávací řádek ---------- */
+.ap-zaskrtni {
+  display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 8px; margin: 0 -8px; border-radius: var(--ap-r3);
+  font-size: 13px; line-height: 1.25; color: var(--text2); cursor: pointer; user-select: none;
+  transition: background-color var(--ap-rychle) ease, color var(--ap-rychle) ease;
+}
+.ap-zaskrtni:has(input:checked) { color: var(--text); }
+.ap-zaskrtni > span { flex: 1; min-width: 0; }
+.ap-zaskrtni > small { flex: none; font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
+.ap-zaskrtni input[type="checkbox"]:not(.ap-spinac) {
+  -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center;
+  width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--text3); border-radius: 4px; background: transparent; cursor: pointer;
+  transition: background-color var(--ap-rychle) ease, border-color var(--ap-rychle) ease;
+}
+.ap-zaskrtni input[type="checkbox"]:not(.ap-spinac)::before {
+  content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--noc); border-width: 0 1.75px 1.75px 0;
+  transform: rotate(45deg) scale(0); transition: transform var(--ap-rychle) var(--ven);
+}
+.ap-zaskrtni input[type="checkbox"]:not(.ap-spinac):checked { background: var(--text); border-color: var(--text); }
+.ap-zaskrtni input[type="checkbox"]:not(.ap-spinac):checked::before { transform: rotate(45deg) scale(1); }
+.ap-zaskrtni input[type="checkbox"]:not(.ap-spinac):focus-visible { outline-offset: 2px; }
+
+/* ---------- vypínač: zapnutý = rozsvícený ---------- */
+.ap-spinac {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 34px; height: 20px; margin: 0;
+  border-radius: 10px; background: var(--ap-vypln2); cursor: pointer; transition: background-color var(--ap-stredne) var(--plynule);
+}
+.ap-spinac::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--text3);
+  transition: transform var(--ap-stredne) var(--ap-pruzne), background-color var(--ap-stredne) var(--plynule);
+}
+.ap-spinac:checked { background: var(--ap-teple-vypln); }
+.ap-spinac:checked::before { transform: translateX(14px); background: var(--svetlo-jadro); }
+
+/* ---------- posuvník hodnoty (input range); --hodnota nastavuje skript v procentech ---------- */
+.ap-posuvnik {
+  --hodnota: 50%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+.ap-posuvnik::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--text2) var(--hodnota), var(--linka2) var(--hodnota));
+}
+.ap-posuvnik::-moz-range-track { height: 4px; border-radius: 2px; background: var(--linka2); }
+.ap-posuvnik::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--text2); }
+.ap-posuvnik::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border: 0; border-radius: 50%; background: var(--text);
+  transition: transform var(--ap-rychle) var(--ven);
+}
+.ap-posuvnik::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--text); }
+.ap-posuvnik:active::-webkit-slider-thumb { transform: scale(1.15); }
+.ap-posuvnik:focus-visible { outline-offset: 4px; border-radius: 4px; }
+
+/* ---------- text a čísla (SF: velké písmo stažené, malé beze změny) ---------- */
+.ap-nadpis { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.012em; color: var(--text); text-wrap: balance; }
+.ap-nadpis.ap-velky { font-size: 28px; line-height: 1.12; letter-spacing: -0.018em; }
+.ap-podnadpis { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--text3); }
+.ap-popisek { margin: 0; font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); }
+
+.ap-cislo {
+  display: block; margin: 0; font-size: 56px; line-height: 1; font-weight: 650; letter-spacing: -0.022em;
+  font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap;
+}
+.ap-cislo.ap-stredni { font-size: 32px; letter-spacing: -0.018em; }
+.ap-cislo.ap-maly { font-size: 22px; letter-spacing: -0.01em; }
+.ap-jednotka { margin-left: 0.3em; font-size: 15px; line-height: 1.2; font-weight: 500; letter-spacing: 0; color: var(--text2); white-space: nowrap; }
+.ap-cislo.ap-maly .ap-jednotka, .ap-cislo.ap-stredni .ap-jednotka { font-size: 13px; }
+.ap-odhad, .ap-cislo.ap-odhad { font-weight: 400; color: var(--text2); }
+
+.ap-radek { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 5px 0; font-size: 13px; line-height: 1.35; color: var(--text3); }
+.ap-radek > :last-child { color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+.ap-radek > :only-child { color: inherit; text-align: left; }
+
+/* ---------- tabulka ---------- */
+.ap-tabulka {
+  --ap-tabulka-pozadi: var(--plocha);
+  width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--text2);
+}
+.ap-tabulka th {
+  position: sticky; top: 0; z-index: 1; height: var(--ap-radek-vyska); padding: 0 12px; text-align: left; vertical-align: middle;
+  background: var(--ap-tabulka-pozadi); border-bottom: 1px solid var(--linka2);
+  font-size: 12px; font-weight: 500; color: var(--text3); white-space: nowrap;
+}
+.ap-tabulka td { height: var(--ap-radek-vyska); padding: 0 12px; vertical-align: middle; border-bottom: 1px solid var(--linka); white-space: nowrap; }
+.ap-tabulka th:first-child, .ap-tabulka td:first-child { padding-left: 20px; }
+.ap-tabulka th:last-child, .ap-tabulka td:last-child { padding-right: 20px; }
+.ap-tabulka td:first-child { color: var(--text); font-weight: 500; }
+.ap-tabulka tbody tr { cursor: pointer; }
+.ap-tabulka tbody td { transition: background-color var(--ap-rychle) ease, color var(--ap-rychle) ease; }
+.ap-tabulka tbody tr[aria-selected="true"] td { background: var(--ap-vypln2); color: var(--text); }
+.ap-tabulka .ap-c, .ap-radek .ap-c { text-align: right; }
+.ap-tabulka th > button {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: 0 -6px; padding: 0 6px; border: 0; border-radius: 6px;
+  background: transparent; font: inherit; color: inherit; cursor: pointer; white-space: nowrap;
+}
+.ap-tabulka th.ap-c > button { flex-direction: row-reverse; }
+.ap-tabulka th > button::after {
+  content: ""; width: 5px; height: 5px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); opacity: 0; transition: opacity var(--ap-rychle), transform var(--ap-stredne) var(--ven), margin var(--ap-stredne) var(--ven);
+}
+.ap-tabulka th[aria-sort="ascending"] > button, .ap-tabulka th[aria-sort="descending"] > button { color: var(--text); }
+.ap-tabulka th[aria-sort="ascending"] > button::after, .ap-tabulka th[aria-sort="descending"] > button::after { opacity: 1; }
+.ap-tabulka th[aria-sort="ascending"] > button::after { transform: rotate(225deg); margin-top: 3px; }
+
+/* pruh noci: 24 políček, jas = výkon lamp (--v od 0 do 1; 0 = nesvítí se). Jas roste s druhou mocninou, aby 100, 75 a 50 % byly od sebe na první pohled */
+.ap-rozpis-pruh {
+  --barva: var(--svetlo);
+  display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; width: 100%; height: 10px; border-radius: 3px; overflow: hidden;
+}
+.ap-rozpis-pruh.ap-studene { --barva: var(--plan); }
+.ap-rozpis-pruh > i { position: relative; display: block; background: var(--ap-vypln3); }
+.ap-rozpis-pruh > i::after { content: ""; position: absolute; inset: 0; background: var(--barva); opacity: calc(var(--v, 0) * var(--v, 0)); }
+
+.ap-cara { display: inline-block; flex: none; width: 16px; height: 2px; border-radius: 1px; background: currentColor; vertical-align: middle; }
+.ap-cara.ap-prerusovana { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); border-radius: 0; }
+.ap-tecka { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; vertical-align: middle; }
+
+/* ---------- bublina nad mapou ---------- */
+.ap-bublina {
+  --x: 0px; --y: 0px;
+  position: absolute; left: 0; top: 0; z-index: 40; max-width: 280px; padding: 9px 12px 10px; pointer-events: none;
+  border: 1px solid var(--ap-hrana); border-radius: var(--r2);
+  background: color-mix(in srgb, var(--plocha) 90%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  font-size: 12px; line-height: 1.4; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transform: translate(calc(var(--x) - 50%), calc(var(--y) - 100% - 14px)); opacity: 0; transition: opacity 120ms ease;
+}
+.ap-bublina.ap-pod { transform: translate(calc(var(--x) - 50%), calc(var(--y) + 18px)); }
+.ap-bublina.je-videt { opacity: 1; }
+.ap-bublina-nadpis { margin: 0 0 3px; font-size: 13px; font-weight: 600; color: var(--text); }
+.ap-bublina .ap-radek { padding: 1px 0; font-size: 12px; }
+
+/* ---------- proužek s upozorněním ---------- */
+.ap-prouzek {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 6px 6px 14px; border-radius: var(--r2);
+  background: color-mix(in srgb, var(--svetlo) 12%, var(--plocha)); border: 1px solid color-mix(in srgb, var(--svetlo) 24%, transparent);
+  font-size: 13px; line-height: 1.3; color: var(--svetlo-jadro);
+}
+.ap-prouzek > span, .ap-prouzek > p { flex: 1; min-width: 0; margin: 0; }
+.ap-prouzek > svg { width: 16px; height: 16px; flex: none; color: var(--svetlo); }
+.ap-prouzek .ap-tlacitko { color: var(--svetlo-jadro); }
+
+/* ---------- rozkliknutí ---------- */
+.ap-rozklik > summary {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; margin: 0 -8px; border-radius: var(--ap-r3);
+  list-style: none; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; user-select: none;
+  transition: color var(--ap-rychle) ease, background-color var(--ap-rychle) ease;
+}
+.ap-rozklik > summary::-webkit-details-marker { display: none; }
+.ap-rozklik > summary::after {
+  content: ""; flex: none; width: 6px; height: 6px; margin: -3px 4px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); transition: transform var(--ap-stredne) var(--ven), margin var(--ap-stredne) var(--ven);
+}
+.ap-rozklik[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
+.ap-rozklik[open] > summary { color: var(--text); }
+.ap-rozklik::details-content {
+  block-size: 0; overflow: hidden; opacity: 0;
+  transition: block-size var(--ap-vyjeti) var(--ven), opacity var(--ap-vyjeti) var(--ven), content-visibility var(--ap-vyjeti) allow-discrete;
+}
+.ap-rozklik[open]::details-content { block-size: auto; opacity: 1; }
+.ap-rozklik > :not(summary) { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.ap-rozklik > :last-child:not(summary) { margin-bottom: 8px; }
+
+/* ---------- prázdný stav, načítání ---------- */
+.ap-prazdne { display: grid; justify-items: center; gap: 6px; padding: 40px 24px; text-align: center; font-size: 13px; line-height: 1.45; color: var(--text3); }
+.ap-prazdne > svg { width: 28px; height: 28px; margin-bottom: 6px; color: var(--text3); stroke-width: 1.5; }
+.ap-prazdne > strong { font-size: 15px; font-weight: 600; color: var(--text2); }
+.ap-prazdne > .ap-tlacitko { margin-top: 10px; }
+.ap-kostra {
+  display: block; min-height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--ap-vypln3) 0%, var(--ap-vypln) 40%, var(--ap-vypln3) 80%) 0 0 / 300% 100%;
+  animation: ap-kostra 1.6s var(--plynule) infinite;
+}
+@keyframes ap-kostra { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* ---------- najetí myší: rozsvítí se hned, zhasne za 150 ms; na dotyku se nepoužije (nezůstane „viset“) ---------- */
+@media (hover: hover) {
+  .ap-tlacitko:hover, .ap-ikona:hover { background: var(--ap-vypln2); color: var(--text); transition-duration: 0ms, 0ms, 120ms, 0ms; }
+  .ap-tlacitko.ap-hlavni:hover { background: color-mix(in srgb, var(--svetlo-jadro) 88%, var(--svetlo)); color: var(--noc); }
+  .ap-tlacitko.ap-tiche:hover { background: var(--ap-vypln); }
+  .ap-ikona.ap-plovouci:hover { background: color-mix(in srgb, var(--plocha) 72%, var(--text) 10%); }
+  .ap-ikona.ap-kulata:hover { background: var(--ap-vypln2); }
+  .ap-ikona.ap-velka:hover { background: var(--svetlo-jadro); color: var(--noc); }
+  .ap-sloupek > .ap-ikona:hover { background: var(--ap-vypln); }
+  .ap-prepinac > button:not([aria-pressed="true"]):hover { color: var(--text); background: var(--ap-vypln3); transition-duration: 0ms; }
+  .ap-pole:hover:not(:focus) { background: var(--ap-vypln2); }
+  .ap-hledani.ap-plovouci .ap-pole:hover:not(:focus) { background: color-mix(in srgb, var(--plocha) 80%, var(--text) 8%); }
+  .ap-seznam > li:hover { background: var(--ap-vypln2); color: var(--text); transition-duration: 0ms; }
+  .ap-zaskrtni:hover { background: var(--ap-vypln3); color: var(--text); transition-duration: 0ms; }
+  .ap-zaskrtni:hover input[type="checkbox"]:not(.ap-spinac):not(:checked) { border-color: var(--text2); }
+  .ap-zaskrtni:hover .ap-spinac:not(:checked) { background: var(--ap-hrana2); }
+  .ap-tabulka tbody tr:hover td { background: var(--ap-vypln3); color: var(--text); transition-duration: 0ms; }
+  .ap-tabulka tbody tr[aria-selected="true"]:hover td { background: var(--ap-vypln2); }
+  .ap-tabulka th > button:hover { color: var(--text); background: var(--ap-vypln3); }
+  .ap-tabulka th:not([aria-sort="ascending"]):not([aria-sort="descending"]) > button:hover::after { opacity: 0.45; }
+  .ap-rozklik > summary:hover { color: var(--text); background: var(--ap-vypln3); transition-duration: 0ms; }
+  .ap-posuvnik:hover::-webkit-slider-thumb { transform: scale(1.08); }
+  .ap-uchop:hover::before { background: var(--text3); }
+}
+
+/* ---------- dotyk: cíle 44 px, text podle iOS (pole 17 px, jinak Safari při psaní přiblíží stránku) ---------- */
+@media (pointer: coarse) {
+  :root { --ap-vyska: 44px; --ap-vyska-mala: 36px; --ap-vyska-pole: 44px; --ap-cil: 44px; }
+  .ap-tlacitko { font-size: 15px; padding: 0 16px; border-radius: 10px; }
+  .ap-tlacitko.ap-male { font-size: 14px; }
+  .ap-ikona { width: 44px; border-radius: 10px; }
+  .ap-ikona svg { width: 20px; height: 20px; }
+  .ap-ikona.ap-velka { width: 52px; height: 52px; }
+  .ap-ikona.ap-velka svg { width: 20px; height: 20px; }
+  .ap-sloupek > .ap-ikona { width: 44px; height: 44px; }
+  .ap-prepinac > button { height: 32px; font-size: 13px; padding: 0 10px; }
+  .ap-prepinac.ap-maly > button { height: 28px; font-size: 13px; }
+  .ap-pole { font-size: 17px; border-radius: 12px; }
+  .ap-pole.ap-male { font-size: 16px; }
+  .ap-hledani > svg { left: 13px; width: 18px; height: 18px; margin-top: -9px; }
+  .ap-hledani .ap-pole { padding-left: 38px; }
+  .ap-hledani > .ap-ikona { width: 36px; height: 36px; right: 4px; }
+  .ap-klavesa { display: none; }
+  .ap-seznam > li { min-height: 44px; padding: 11px 12px; font-size: 17px; align-items: center; }
+  .ap-seznam-vedlejsi { font-size: 13px; }
+  .ap-zaskrtni { min-height: 44px; font-size: 16px; gap: 12px; }
+  .ap-zaskrtni input[type="checkbox"]:not(.ap-spinac) { width: 20px; height: 20px; border-radius: 5px; }
+  .ap-zaskrtni input[type="checkbox"]:not(.ap-spinac)::before { width: 5px; height: 10px; border-width: 0 2px 2px 0; }
+  .ap-spinac { width: 51px; height: 31px; border-radius: 16px; }
+  .ap-spinac::before { width: 27px; height: 27px; left: 2px; top: 2px; }
+  .ap-spinac:checked::before { transform: translateX(20px); }
+  .ap-posuvnik { height: 44px; }
+  .ap-posuvnik::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  .ap-posuvnik::-moz-range-thumb { width: 24px; height: 24px; }
+  .ap-rozklik > summary { min-height: 44px; font-size: 15px; }
+  .ap-tabulka { --ap-radek-vyska: 44px; }
+}
+
+/* ---------- úzká obrazovka (telefon): text podle iOS ---------- */
+@media (max-width: 640px) {
+  :root { --ap-sklo: blur(24px) saturate(1.4); }          /* telefon: slabší rozmazání kvůli výkonu */
+  .ap-panel-hlava { padding: 6px 16px 10px; }
+  .ap-panel-telo { padding: 4px 16px 24px; }
+  .ap-nadpis { font-size: 22px; }
+  .ap-nadpis.ap-velky { font-size: 26px; }
+  .ap-podnadpis { font-size: 15px; }
+  .ap-popisek { font-size: 13px; }
+  .ap-sekce-nadpis { font-size: 12px; }
+  .ap-cislo { font-size: 48px; }
+  .ap-cislo.ap-stredni { font-size: 30px; }
+  .ap-jednotka { font-size: 15px; }
+  .ap-radek { font-size: 15px; padding: 7px 0; }
+  .ap-skupina > .ap-radek, .ap-skupina > li { padding: 11px 0; }
+  .ap-prouzek, .ap-rozklik > :not(summary) { font-size: 15px; }
+  .ap-prazdne { font-size: 15px; }
+  .ap-prazdne > strong { font-size: 17px; }
+}
+
+/* ---------- pomocné ---------- */
+.ap-teple { color: var(--svetlo); }
+.ap-jadro { color: var(--svetlo-jadro); }
+.ap-studene { color: var(--plan); }
+.ap-tlumene { color: var(--text3); }
+.ap-cisla { font-variant-numeric: tabular-nums; }
+.ap-bez-zalomeni { white-space: nowrap; }
+.ap-ctecka {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- omezený pohyb: bez vyjíždění a přejíždění, jen okamžitá změna ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ap-vyjizdi-vpravo, .ap-vyjizdi-vlevo, .ap-vyjizdi-dole, .ap-list, .ap-prepinac::before, .ap-spinac, .ap-spinac::before,
+  .ap-rozklik::details-content, .ap-rozklik > summary::after, .ap-tlacitko, .ap-ikona, .ap-bublina, .ap-tabulka th > button::after {
+    transition-duration: 0.01ms !important;
+  }
+  .ap-vyjizdi-vpravo:not(.je-otevreny), .ap-vyjizdi-vlevo:not(.je-otevreny), .ap-vyjizdi-dole:not(.je-otevreny) { transform: none; }
+  .ap-tlacitko:active, .ap-ikona:active { transform: none; }
+  .ap-kostra { animation: none; }
+}

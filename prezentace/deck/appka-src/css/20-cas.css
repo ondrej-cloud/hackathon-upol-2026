@@ -1,0 +1,66 @@
+/* Lišta času: přehrát, velký čas, osa noci 15:00–9:00 s vyznačenou částí, kdy lampy svítí, druh dne, rychlost, Dnes večer.
+   Skleněný panel dole, 72 px vysoký; když je otevřený detail, končí 12 px před ním. Třídy ca-. Vlastník: část „mapa“. */
+.ca-lista {
+  position: absolute; left: var(--okraj); right: var(--okraj); bottom: var(--okraj); height: var(--ok-cas); z-index: 3;
+  flex-direction: row; align-items: center; gap: 18px; padding: 0 20px 0 16px;
+  container: lista / inline-size; transition: right var(--ap-vyjeti) var(--ven); -webkit-user-select: none; user-select: none;
+}
+.ma-s-detailem .ca-lista { right: calc(var(--okraj) + var(--ok-detail) + 12px); }
+
+.ca-rada { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; }
+.ca-hodiny { display: flex; flex-direction: column; gap: 3px; flex: none; min-width: 128px; }
+.ca-cas { color: var(--text); min-width: 2.6em; }
+.ca-sviti { white-space: nowrap; }
+.ca-den-je .ca-cas { color: var(--text2); }
+
+/* osa: celá výška lišty je cíl myši; dráha má po stranách místo na půlku jezdce */
+.ca-osa { position: relative; flex: 1; min-width: 150px; height: 56px; cursor: pointer; touch-action: none; border-radius: var(--ap-r3); -webkit-user-select: none; user-select: none; container: osa / inline-size; }
+@container osa (max-width: 340px) { .ca-znacka:nth-child(odd) > span { display: none; } }
+.ca-draha { position: absolute; left: 20px; right: 20px; top: 0; bottom: 0; }
+.ca-kolej { position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: var(--linka2); overflow: hidden; }
+.ca-svit { position: absolute; left: var(--od); width: calc(var(--do) - var(--od)); top: 0; bottom: 0; background: var(--svetlo-tlumene); }
+.ca-osa[data-rezim="plan"] .ca-svit { background: var(--plan-tlumena); }
+.ca-znacky { position: absolute; left: 0; right: 0; top: 27px; height: 26px; pointer-events: none; }
+.ca-znacka { position: absolute; top: 0; width: 1px; height: 6px; margin-left: -0.5px; background: var(--text3); opacity: 0.7; font-style: normal; }
+.ca-znacka.ca-pulnoc { height: 10px; opacity: 1; }
+.ca-znacka > span { position: absolute; top: 12px; left: 0; transform: translateX(-50%); font-size: 11px; line-height: 1; font-weight: 500; color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ca-jezdec {
+  position: absolute; left: var(--p, 0%); top: 22px; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--text);
+  transition: transform var(--ap-rychle) var(--ven);
+}
+.ca-osa.je-tazena { cursor: grabbing; }
+.ca-osa.je-tazena .ca-jezdec { transform: scale(1.15); }
+.ca-nahled { position: absolute; top: 11px; width: 1px; height: 22px; margin-left: -0.5px; background: var(--text2); opacity: 0; pointer-events: none; font-style: normal; }
+.ca-nahled > b { position: absolute; left: 0; bottom: 100%; transform: translateX(-50%); padding-bottom: 2px; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ca-osa.je-nahled:not(.je-tazena) .ca-nahled { opacity: 1; }
+
+/* volby vpravo: druh dne, rychlost, Dnes večer */
+.ca-volby { display: flex; align-items: center; gap: 12px; flex: none; }
+.ca-den-obal { position: relative; display: flex; }
+.ca-kratky { display: none; }
+@container lista (max-width: 1180px) { .ca-dlouhy { display: none; } .ca-kratky { display: inline; } }
+.ca-rychlost-jedna { display: none; min-width: 36px; padding: 0 8px; font-variant-numeric: tabular-nums; }
+@container lista (max-width: 1060px) { .ca-rychlost { display: none; } .ca-rychlost-jedna { display: inline-flex; } .ca-hodiny { min-width: 122px; } }
+@container lista (max-width: 700px) { .ca-dnes { display: none; } }
+/* večer zápasu: sport a začátek vyjedou nad přepínačem dne */
+.ca-zapas { position: absolute; left: 0; bottom: calc(100% + 32px); display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 5px; border-radius: var(--r2); white-space: nowrap; z-index: 2; }
+.ca-zacatek { display: flex; align-items: center; gap: 4px; }
+.ca-zacatek > .ap-popisek { margin-right: 4px; }
+.ca-zacatek-cas { min-width: 3.1em; text-align: center; font-size: 13px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* užší okno (tablet, malý notebook): lišta má dva řádky, osa noci dostane celou šířku; vyšší lištu oznámí proměnná --ok-cas,
+   podle které css/15-okno.css končí pohledy a kartu nad lištou */
+@media (min-width: 641px) and (max-width: 1296px) {
+  .ma-rozhrani { --ok-cas: 116px; }
+  .ca-lista { flex-wrap: wrap; align-content: center; row-gap: 0; padding: 8px 20px 2px 16px; }
+  .ca-rada { display: contents; }
+  .ca-volby { order: 3; margin-left: auto; }
+  .ca-osa { order: 5; flex: 0 0 100%; height: 50px; }
+  .ca-kolej { top: 16px; }
+  .ca-jezdec { top: 18px; }
+  .ca-znacky { top: 23px; }
+  .ca-nahled { top: 7px; }
+  .ca-zapas { bottom: calc(100% + 26px); }
+}
+
+@media (prefers-reduced-motion: reduce) { .ca-lista, .ca-jezdec { transition: none; } }

@@ -1,0 +1,73 @@
+/* Předvolby a ukázka (část „predvolby“): řádek kapslí v kontejneru #ap-predvolby. Na počítači leží pod přepínačem pohledů
+   přímo na mapě, na telefonu nahoře v úvodním obsahu listu (řádek jde posouvat do stran; polohu a posouvání dává css/15-okno.css).
+   Kapsle jsou hotové .ap-tlacitko.ap-male; na mapě stojí na skle .ap-plovouci, které tu dostane plnou průhlednou tmu, aby text
+   nad jasnou ulicí zůstal čitelný (VZHLED 11). Vybraná kapsle vypadá jako vybraný segment přepínače nad ní.
+   Během ukázky se kapsle na místě prolnou s jedním řádkem průběhu (text a tenká linka), šířku dávají kapsle, nic neposkočí. */
+
+.pv-radek {
+  display: flex; align-items: center; gap: 8px;
+  transition: opacity var(--ap-vyjeti) var(--ven), visibility 0s linear 0s;
+}
+/* jiný pohled než mapa: řádek leží na místě levého panelu, schová se (zavření 200 ms) */
+.pv-radek.pv-skryto {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--ap-zavreni) var(--plynule), visibility 0s linear var(--ap-zavreni);
+}
+
+/* kapsle a průběh leží v jedné buňce na sobě; průběh do šířky nepřispívá (contain), roztáhne se na šířku kapslí */
+.pv-misto { display: grid; min-width: 0; }
+.pv-misto > * { grid-area: 1 / 1; }
+.pv-volby { display: flex; align-items: center; gap: 8px; }
+.pv-volby, .pv-prubeh { transition: opacity var(--ap-stredne) var(--plynule), visibility 0s linear 0s; }
+.pv-radek.pv-bezi .pv-volby, .pv-radek:not(.pv-bezi) .pv-prubeh {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--ap-rychle) var(--plynule), visibility 0s linear var(--ap-rychle);
+}
+
+.pv-zkuste { margin: 0 2px 0 0; white-space: nowrap; }
+
+/* kapsle na mapě: vlastní sklo s plnou průhlednou tmou; najetí a výběr se přidají jako světlo navrch */
+.pv-kapsle.ap-plovouci { background: var(--plocha-pruhledna); }
+.pv-kapsle.ap-plovouci[aria-pressed="true"] { background: linear-gradient(var(--ap-vypln2), var(--ap-vypln2)), var(--plocha-pruhledna); }
+.pv-kapsle.ap-plovouci:active { background: linear-gradient(var(--ap-vypln3), var(--ap-vypln3)), var(--plocha-pruhledna); }
+@media (hover: hover) {
+  .pv-kapsle.ap-plovouci:hover { background: linear-gradient(var(--ap-vypln), var(--ap-vypln)), var(--plocha-pruhledna); }
+  .pv-kapsle.ap-plovouci[aria-pressed="true"]:hover { background: linear-gradient(var(--ap-vypln2), var(--ap-vypln2)), var(--plocha-pruhledna); }
+}
+
+/* Ukázka jen na počítači s myší; když běží (spuštěná odjinud), je vidět všude, aby šla zastavit */
+.pv-ukazka { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 641px) { .pv-ukazka { display: inline-flex; } }
+.pv-radek.pv-bezi .pv-ukazka { display: inline-flex; }
+/* oba popisky leží na sobě, takže „Ukázka“ i „Zastavit“ mají stejnou šířku */
+.pv-stitky { display: grid; }
+.pv-stitky > span { grid-area: 1 / 1; }
+.pv-radek.pv-bezi .pv-spustit, .pv-radek:not(.pv-bezi) .pv-zastavit { visibility: hidden; }
+.pv-radek.pv-bezi .pv-ikona-hraj, .pv-radek:not(.pv-bezi) .pv-ikona-stuj { display: none; }
+
+/* průběh ukázky: co je právě vidět a po spodní hraně tenká linka (jako průběh načítání v adresním řádku Safari) */
+.pv-prubeh {
+  position: relative; display: flex; align-items: center; min-width: 0; contain: inline-size;
+  height: var(--ap-vyska-mala); padding: 0 12px 2px; border-radius: 7px; overflow: hidden;
+}
+.pv-text {
+  flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 1; font-weight: 500; color: var(--text2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pv-linka { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ap-hrana); }
+.pv-linka > i { display: block; width: 100%; height: 100%; background: var(--text2); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* počítač: tlumené „Zkuste“ stojí přímo nad mapou, stín z noci ho oddělí od světla ulic (jako zdroj mapy) */
+@media (min-width: 641px) {
+  .pv-zkuste { text-shadow: 0 0 6px color-mix(in srgb, var(--noc) 95%, transparent), 0 0 2px color-mix(in srgb, var(--noc) 90%, transparent); }
+}
+
+/* telefon: řádek v listu posouvá okno do stran a ořízne, co přečnívá; 4 px nahoře a dole, ať se vejde celý cíl 44 px */
+@media (max-width: 640px) {
+  .pv-radek { padding: 4px 0; }
+  .pv-text { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-radek, .pv-radek.pv-skryto, .pv-volby, .pv-prubeh, .pv-linka > i { transition: none !important; }
+}
