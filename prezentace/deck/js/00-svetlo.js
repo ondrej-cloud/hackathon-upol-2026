@@ -104,12 +104,49 @@
 
   window.Svetlo = { REDUKCE, TEPLA, JADRO, PLAN, rgba, zar, kuzel, lampa, smycka, plynule, mezi, hladce, ladeni, cas, nactiMapu };
 
+  /* ---------- přechod „průjezd“: přes plátno přejedou zleva doprava světlomety auta ----------
+     Stejný motiv jako v úvodu. Trvá 1,2 s; nový snímek se rozsvítí, až když ho světla minou (zpoždění je v css/00-tema.css). */
+  const PRUJEZD_MS = 1200;
+  function kresliPrujezd(g, u) {
+    g.clearRect(0, 0, 1920, 1080);
+    if (u <= 0 || u >= 1) return;
+    const e = u * u * (3 - 2 * u), x = -520 + 2960 * e, y = 640, sila = Math.pow(Math.sin(Math.PI * u), 0.7);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const zavoj = g.createRadialGradient(x, y, 0, x, y, 1500);                                 /* světlo, které auto vrhá do scény */
+    zavoj.addColorStop(0, rgba(JADRO, 0.42 * sila)); zavoj.addColorStop(0.3, rgba(TEPLA, 0.16 * sila)); zavoj.addColorStop(1, rgba(TEPLA, 0));
+    g.fillStyle = zavoj; g.fillRect(0, 0, 1920, 1080);
+    [-105, 105].forEach(dx => {
+      g.save(); g.translate(x + dx, y); g.scale(1, 0.035);                                      /* vodorovný odlesk v objektivu */
+      const pruh = g.createRadialGradient(0, 0, 0, 0, 0, 1700);
+      pruh.addColorStop(0, rgba(JADRO, 0.55 * sila)); pruh.addColorStop(0.3, rgba(TEPLA, 0.16 * sila)); pruh.addColorStop(1, rgba(TEPLA, 0));
+      g.fillStyle = pruh; g.beginPath(); g.arc(0, 0, 1700, 0, 6.2832); g.fill(); g.restore();
+      zar(g, x + dx, y, 330, 0.95 * sila);
+      g.fillStyle = rgba([255, 255, 250], sila); g.beginPath(); g.arc(x + dx, y, 34, 0, 6.2832); g.fill();
+      g.save(); g.translate(x + dx, y + 150); g.scale(1.6, 0.16); zar(g, 0, 0, 520, 0.4 * sila); g.restore();   /* odlesk na silnici */
+    });
+    g.restore();
+  }
+  function platnoPrechodu(plocha) {
+    let c = plocha.querySelector('canvas.prechod');
+    if (!c) { c = document.createElement('canvas'); c.className = 'prechod'; c.width = 1920; c.height = 1080; plocha.appendChild(c); }
+    return c;
+  }
+  function prujezd(plocha) {
+    const c = platnoPrechodu(plocha), g = c.getContext('2d'), t0 = performance.now();
+    const tik = now => { const u = (now - t0) / PRUJEZD_MS; kresliPrujezd(g, u); if (u < 1) requestAnimationFrame(tik); };
+    requestAnimationFrame(tik);
+    return c;
+  }
+
   /* ---------- světlo v sále a ukazatel průběhu ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     const plocha = document.querySelector('.plocha'), prubeh = document.getElementById('prubeh');
     const slajdy = Array.from(document.querySelectorAll('.slajd')), hlavni = slajdy.filter(s => !s.hasAttribute('data-zaloha'));
     if (prubeh) hlavni.forEach(() => prubeh.appendChild(document.createElement('i')));
-    slajdy.forEach(s => s.addEventListener('vstup', () => {
+    const zk = ladeni('prujezd_u');                                  /* ladění: ?prujezd_u=0.5 zastaví přechod v polovině */
+    if (zk !== null) kresliPrujezd(platnoPrechodu(plocha).getContext('2d'), zk);
+    slajdy.forEach(s => s.addEventListener('vstup', e => {
+      if (s.dataset.prechod === 'prujezd' && e.detail && e.detail.dopredu && !REDUKCE && zk === null) prujezd(plocha);
       const sal = s.dataset.sal === undefined ? 50 : +s.dataset.sal;
       plocha.style.setProperty('--sal', sal / 100);
       plocha.dataset.sal = sal;
