@@ -20,3 +20,6 @@ prezentace/deck/index.html
 .vercel/
 .env*
 .impeccable/hook.cache.json
+prezentace/deck/nahled-*.html
+prezentace/deck/kontrola/
+node_modules/

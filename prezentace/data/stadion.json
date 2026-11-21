@@ -1,0 +1,109 @@
+{
+ "popis": "Senzor „U Letadla“: vjezd na parkoviště 330 m od zimního a Androva stadionu. Aut za hodinu (medián přes zápasy) podle hodiny vůči začátku zápasu, v den zápasu a běžně.",
+ "hokej": {
+  "zapasu": 11,
+  "hodina_vuci_zacatku": [
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "vjezd_v_den_zapasu": [
+   34,
+   54,
+   113,
+   42,
+   26,
+   14,
+   13,
+   6
+  ],
+  "vjezd_bezne": [
+   30,
+   32,
+   22,
+   35,
+   36,
+   10,
+   12,
+   3
+  ],
+  "vyjezd_v_den_zapasu": [
+   30,
+   41,
+   46,
+   43,
+   46,
+   127,
+   40,
+   15
+  ],
+  "vyjezd_bezne": [
+   38,
+   36,
+   26,
+   30,
+   50,
+   28,
+   38,
+   12
+  ]
+ },
+ "fotbal": {
+  "zapasu": 5,
+  "hodina_vuci_zacatku": [
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "vjezd_v_den_zapasu": [
+   42,
+   72,
+   130,
+   33,
+   21,
+   12,
+   17,
+   12
+  ],
+  "vjezd_bezne": [
+   24,
+   19,
+   24,
+   25,
+   18,
+   16,
+   13,
+   14
+  ],
+  "vyjezd_v_den_zapasu": [
+   42,
+   52,
+   62,
+   43,
+   48,
+   123,
+   38,
+   24
+  ],
+  "vyjezd_bezne": [
+   29,
+   34,
+   28,
+   29,
+   30,
+   27,
+   21,
+   29
+  ]
+ }
+}

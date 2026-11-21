@@ -1,9 +1,37 @@
-/* Světlo na míru · tmavé téma: noc a jedno teplé světlo. Přepisuje barvy ze spolecne/base.css. */
+/* Světlo na míru · tmavé téma: noc a jedno teplé světlo. Přepisuje barvy ze spolecne/base.css.
+   Pravidla pro snímky jsou v ZADANI.md. Barvy brát jen odsud. */
+@property --jas { syntax: '<number>'; inherits: true; initial-value: 0; }   /* jas scény snímku: 0 tma, 1 plný výkon */
+@property --sal { syntax: '<number>'; inherits: true; initial-value: 1; }   /* světlo v sále podle data-sal aktivního snímku: 0 až 1 */
 :root {
   --stranka: #030509; --karta: #0d121c; --text: #f5f5f7; --text2: #f5f5f7; --text3: #8e929c;
   --linka: #1b2230; --linka2: #2a3345;
-  --svetlo: #ffc27a;            /* teplé světlo lampy, asi 3000 K */
-  --svetlo-jadro: #fff1d6;      /* střed světla */
+  --svetlo: #ffc27a;            /* teplé světlo lampy, asi 3000 K: skutečný provoz a naše řešení */
+  --svetlo-jadro: #fff1d6;      /* střed světla, nejjasnější místa */
+  --svetlo-tlumene: #a07a4c;    /* totéž světlo ztlumené: popisky a osy v teplé barvě */
+  --plan: #8ea2c6;              /* chladná šedomodrá: plán města, pevný rozpis podle hodin */
+  --plan-tlumena: #4d5a76;
+  --noc: #030509; --noc2: #0a101c;   /* obloha: nahoře a u obzoru */
   --akcent: #ffb454;
+  --okraj-x: 150px;             /* levý okraj textu, stejný jako na titulu */
 }
 ::selection { background: rgba(255, 180, 84, 0.3); }
+
+/* obsahové snímky */
+.slajd { color: var(--text); padding: 84px var(--okraj-x) 64px; }
+.slajd h1 { font-size: 76px; line-height: 1.06; letter-spacing: -0.025em; min-height: 0; max-width: 1500px; }
+.slajd .nad { margin: 0 0 22px; font-size: 25px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo); }
+.slajd .pod { margin-top: 22px; font-size: 40px; line-height: 1.25; font-weight: 500; letter-spacing: -0.012em; max-width: 1300px; }
+.slajd .teple { color: var(--svetlo); }
+.slajd .jadro { color: var(--svetlo-jadro); }
+.slajd .chladne { color: var(--plan); }
+.slajd .slabe { color: var(--text3); }
+.zdroj { left: var(--okraj-x); right: var(--okraj-x); bottom: 34px; font-size: 20px; color: var(--text3); }
+.platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }     /* plátno nebo SVG přes celý snímek */
+.cislo { color: var(--svetlo-jadro); }
+.cislo small { color: var(--text3); }
+
+/* průběh: řada malých lamp vpravo nahoře, jedna za každý hlavní snímek; rozsvícená = kde jsme (plní js/00-svetlo.js) */
+.prubeh { right: var(--okraj-x); top: 60px; width: auto; height: auto; display: flex; gap: 11px; align-items: center; }
+.prubeh i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--linka2); transition: background 500ms var(--ven), box-shadow 500ms var(--ven); }
+.prubeh i.bylo { background: var(--svetlo-tlumene); }
+.prubeh i.ted { background: var(--svetlo-jadro); box-shadow: 0 0 10px 2px rgba(255, 194, 122, 0.55); }

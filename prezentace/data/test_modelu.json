@@ -1,0 +1,973 @@
+{
+ "popis": "Test modelu: každé místo odhadnuto modelem, který ho neviděl (ani nic do 300 m). zmereno a odhad = aut za pracovní den. odhad_bez_novych_senzoru = včerejší model, který nové senzory vůbec neznal.",
+ "body": [
+  {
+   "nazev": "119 Kosmonautů x výjezd BEA, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 10996,
+   "odhad_bez_novych_senzoru": 9472,
+   "odhad": 9984
+  },
+  {
+   "nazev": "121 Jižní spojka x výjezd Šantovka, Olom",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 12615,
+   "odhad_bez_novych_senzoru": 5108,
+   "odhad": 4895
+  },
+  {
+   "nazev": "103 Aksamitova x tř. Svobody, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 20642,
+   "odhad_bez_novych_senzoru": 20592,
+   "odhad": 20062
+  },
+  {
+   "nazev": "104 Polská x 17. listopadu (tržnice), Ol",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 20276,
+   "odhad_bez_novych_senzoru": 25713,
+   "odhad": 23101
+  },
+  {
+   "nazev": "105 Kosmonautů x Wittgensteinova (Envelo",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 26863,
+   "odhad_bez_novych_senzoru": 24029,
+   "odhad": 22549
+  },
+  {
+   "nazev": "101 Palackého x Legionářská (nám. Nár.),",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 18229,
+   "odhad_bez_novych_senzoru": 21341,
+   "odhad": 19943
+  },
+  {
+   "nazev": "111 Velkomoravská x Rooseveltova (Mountf",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 40971,
+   "odhad_bez_novych_senzoru": 35181,
+   "odhad": 33288
+  },
+  {
+   "nazev": "120 Velkomoravská x Jižní spojka, Olomou",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 54320,
+   "odhad_bez_novych_senzoru": 46126,
+   "odhad": 44176
+  },
+  {
+   "nazev": "122 Velkomoravská x Schweitzerova (Zenit",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 73015,
+   "odhad_bez_novych_senzoru": 55983,
+   "odhad": 49641
+  },
+  {
+   "nazev": "102 Havlíčkova x třída Svobody (Drápal)",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 18183,
+   "odhad_bez_novych_senzoru": 24931,
+   "odhad": 23487
+  },
+  {
+   "nazev": "125 Lipenská x Pavelkova (Olma), Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 36733,
+   "odhad_bez_novych_senzoru": 22538,
+   "odhad": 15669
+  },
+  {
+   "nazev": "126 Brunclíkova x Přerovská x Hamerská, ",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 55587,
+   "odhad_bez_novych_senzoru": 33185,
+   "odhad": 32860
+  },
+  {
+   "nazev": "127 Myší díra, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 12816,
+   "odhad_bez_novych_senzoru": 7892,
+   "odhad": 6353
+  },
+  {
+   "nazev": "114 Tovární x Rolsberská (Hodolany), Olo",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 63089,
+   "odhad_bez_novych_senzoru": 47684,
+   "odhad": 45351
+  },
+  {
+   "nazev": "124 Rolsberská x výjezd Hornbach, Olomou",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 14452,
+   "odhad_bez_novych_senzoru": 26116,
+   "odhad": 39216
+  },
+  {
+   "nazev": "128 Pavlovická x Roháče z Dubé (Pila), O",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 28443,
+   "odhad_bez_novych_senzoru": 30245,
+   "odhad": 34800
+  },
+  {
+   "nazev": "129 Železniční x Chválkovická , Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 24246,
+   "odhad_bez_novych_senzoru": 23054,
+   "odhad": 20683
+  },
+  {
+   "nazev": "137 Foerstrova x Na Vozovce, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 35917,
+   "odhad_bez_novych_senzoru": 18897,
+   "odhad": 23874
+  },
+  {
+   "nazev": "C109_ELTODO_Erenburgova_Na_Trati",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 7391,
+   "odhad_bez_novych_senzoru": 27298,
+   "odhad": 29820
+  },
+  {
+   "nazev": "106 Vejdovského x tř. Kosmonautů (PČR)",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 8578,
+   "odhad_bez_novych_senzoru": 8577,
+   "odhad": 8984
+  },
+  {
+   "nazev": "C107_ELTODO_Kosmonautu_Halkova",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 5487,
+   "odhad_bez_novych_senzoru": 10793,
+   "odhad": 10286
+  },
+  {
+   "nazev": "108 Masarykova x Husova (Žižkáč), Olomou",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 17261,
+   "odhad_bez_novych_senzoru": 20236,
+   "odhad": 25617
+  },
+  {
+   "nazev": "130 Komenského x Husova (Bristol), Olomo",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 23507,
+   "odhad_bez_novych_senzoru": 29743,
+   "odhad": 29847
+  },
+  {
+   "nazev": "110 Pasteurova x Nábřeží (Gorazd), Olomo",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 27223,
+   "odhad_bez_novych_senzoru": 32761,
+   "odhad": 32284
+  },
+  {
+   "nazev": "135 Pražská x tř. Míru, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 41883,
+   "odhad_bez_novych_senzoru": 42634,
+   "odhad": 41969
+  },
+  {
+   "nazev": "136 Foerstrova x tř. Svornosti (balkon),",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 35256,
+   "odhad_bez_novych_senzoru": 20463,
+   "odhad": 25482
+  },
+  {
+   "nazev": "138 Albertova x Štítného, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 44881,
+   "odhad_bez_novych_senzoru": 38030,
+   "odhad": 36666
+  },
+  {
+   "nazev": "116 Neředínská x tř. Míru, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 14286,
+   "odhad_bez_novych_senzoru": 16196,
+   "odhad": 15000
+  },
+  {
+   "nazev": "131 Rooseveltova x Trnkova + přechod, Ol",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 36450,
+   "odhad_bez_novych_senzoru": 24789,
+   "odhad": 27356
+  },
+  {
+   "nazev": "132 Rooseveltova x Zikova + přechod, Olo",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 35037,
+   "odhad_bez_novych_senzoru": 21976,
+   "odhad": 23025
+  },
+  {
+   "nazev": "133 Schweitzerova x Zikova (HZS), Olomou",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 26402,
+   "odhad_bez_novych_senzoru": 14254,
+   "odhad": 14029
+  },
+  {
+   "nazev": "202 Zikova - přechod Werichova, Olomouc",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 3859,
+   "odhad_bez_novych_senzoru": 12055,
+   "odhad": 10793
+  },
+  {
+   "nazev": "211 Slavonínská - přechod Topolová, Olom",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 10075,
+   "odhad_bez_novych_senzoru": 11500,
+   "odhad": 10116
+  },
+  {
+   "nazev": "C112_Brnenská_Hranicni",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 37378,
+   "odhad_bez_novych_senzoru": 27455,
+   "odhad": 29821
+  },
+  {
+   "nazev": "C113_Hranicni_Cajkovskeho",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 11140,
+   "odhad_bez_novych_senzoru": 10376,
+   "odhad": 8312
+  },
+  {
+   "nazev": "K212_Masarykova_Dukelska_prechod",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 6776,
+   "odhad_bez_novych_senzoru": 6205,
+   "odhad": 7272
+  },
+  {
+   "nazev": "C115 Hraniční - I. P. Pavlova",
+   "druh": "křižovatka",
+   "senzor": "křižovatka",
+   "zmereno": 24308,
+   "odhad_bez_novych_senzoru": 13561,
+   "odhad": 10793
+  },
+  {
+   "nazev": "635sport",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 13097,
+   "odhad_bez_novych_senzoru": 7700,
+   "odhad": 11251
+  },
+  {
+   "nazev": "Třída Kosmonautů.Envelopa2",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 374,
+   "odhad_bez_novych_senzoru": 8496,
+   "odhad": 9759
+  },
+  {
+   "nazev": "tř. Kosmonautů.Envelopa",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 7484,
+   "odhad_bez_novych_senzoru": 6290,
+   "odhad": 8664
+  },
+  {
+   "nazev": "Na Střelnici.2",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 11424,
+   "odhad_bez_novych_senzoru": 8418,
+   "odhad": 10954
+  },
+  {
+   "nazev": "446.Lazecká.2",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 10451,
+   "odhad_bez_novych_senzoru": 6782,
+   "odhad": 10504
+  },
+  {
+   "nazev": "448.Palackého",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 13200,
+   "odhad_bez_novych_senzoru": 8926,
+   "odhad": 12682
+  },
+  {
+   "nazev": "Havlíčkova",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 11227,
+   "odhad_bez_novych_senzoru": 7735,
+   "odhad": 6842
+  },
+  {
+   "nazev": "03551.Wittgensteinova.Šantovka2",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 11681,
+   "odhad_bez_novych_senzoru": 7985,
+   "odhad": 9384
+  },
+  {
+   "nazev": "4464.Sokolovská",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 9437,
+   "odhad_bez_novych_senzoru": 7482,
+   "odhad": 7808
+  },
+  {
+   "nazev": "Masarykova třída2",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 7067,
+   "odhad_bez_novych_senzoru": 4216,
+   "odhad": 4582
+  },
+  {
+   "nazev": "448.U Podjezdu",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 17461,
+   "odhad_bez_novych_senzoru": 14661,
+   "odhad": 16570
+  },
+  {
+   "nazev": "Jeremenkova2",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 8135,
+   "odhad_bez_novych_senzoru": 6738,
+   "odhad": 7127
+  },
+  {
+   "nazev": "03551.Wittgensteinova.Šantovka",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 9600,
+   "odhad_bez_novych_senzoru": 10988,
+   "odhad": 9290
+  },
+  {
+   "nazev": "Holická2.Baumax3",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 6041,
+   "odhad_bez_novych_senzoru": 15188,
+   "odhad": 10212
+  },
+  {
+   "nazev": "Tovární",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 11457,
+   "odhad_bez_novych_senzoru": 6613,
+   "odhad": 6020
+  },
+  {
+   "nazev": "E.Beneše1",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 255,
+   "odhad_bez_novych_senzoru": 1892,
+   "odhad": 1837
+  },
+  {
+   "nazev": "Za Zlatou koulí",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 396,
+   "odhad_bez_novych_senzoru": 1212,
+   "odhad": 1605
+  },
+  {
+   "nazev": "U Kovárny",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 1722,
+   "odhad_bez_novych_senzoru": 2036,
+   "odhad": 1972
+  },
+  {
+   "nazev": "tř. Svornosti",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 5806,
+   "odhad_bez_novych_senzoru": 6716,
+   "odhad": 7818
+  },
+  {
+   "nazev": "tř.Svornosti2",
+   "druh": "sběrná ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 5416,
+   "odhad_bez_novych_senzoru": 5671,
+   "odhad": 7196
+  },
+  {
+   "nazev": "Škrétova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 338,
+   "odhad_bez_novych_senzoru": 850,
+   "odhad": 876
+  },
+  {
+   "nazev": "Dvořákova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 1065,
+   "odhad_bez_novych_senzoru": 1216,
+   "odhad": 997
+  },
+  {
+   "nazev": "Polívkova",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 9045,
+   "odhad_bez_novych_senzoru": 4807,
+   "odhad": 6495
+  },
+  {
+   "nazev": "Krapkova2",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 5561,
+   "odhad_bez_novych_senzoru": 2462,
+   "odhad": 2585
+  },
+  {
+   "nazev": "Wolkerova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 11724,
+   "odhad_bez_novych_senzoru": 2781,
+   "odhad": 2588
+  },
+  {
+   "nazev": "Na Vozovce",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1868,
+   "odhad_bez_novych_senzoru": 3595,
+   "odhad": 3502
+  },
+  {
+   "nazev": "Trnkova.Rooseveltova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2831,
+   "odhad_bez_novych_senzoru": 3991,
+   "odhad": 4763
+  },
+  {
+   "nazev": "Zikova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 721,
+   "odhad_bez_novych_senzoru": 1405,
+   "odhad": 1961
+  },
+  {
+   "nazev": "Fischerova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2417,
+   "odhad_bez_novych_senzoru": 2324,
+   "odhad": 1900
+  },
+  {
+   "nazev": "Peškova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1474,
+   "odhad_bez_novych_senzoru": 1624,
+   "odhad": 1277
+  },
+  {
+   "nazev": "Trnkova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1471,
+   "odhad_bez_novych_senzoru": 1900,
+   "odhad": 1884
+  },
+  {
+   "nazev": "Na Vozovce2",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1137,
+   "odhad_bez_novych_senzoru": 2706,
+   "odhad": 2415
+  },
+  {
+   "nazev": "Polská2",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 1969,
+   "odhad_bez_novych_senzoru": 3639,
+   "odhad": 5204
+  },
+  {
+   "nazev": "Eduarda Husserla",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1197,
+   "odhad_bez_novych_senzoru": 775,
+   "odhad": 556
+  },
+  {
+   "nazev": "Dobnerova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 1524,
+   "odhad_bez_novych_senzoru": 1966,
+   "odhad": 1166
+  },
+  {
+   "nazev": "Štítného",
+   "druh": "sběrná ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 6107,
+   "odhad_bez_novych_senzoru": 7577,
+   "odhad": 9596
+  },
+  {
+   "nazev": "Eduarda Hamburgera",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 1239,
+   "odhad_bez_novych_senzoru": 847,
+   "odhad": 535
+  },
+  {
+   "nazev": "Zamenhofova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2076,
+   "odhad_bez_novych_senzoru": 1164,
+   "odhad": 1540
+  },
+  {
+   "nazev": "Krapkova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 6686,
+   "odhad_bez_novych_senzoru": 1834,
+   "odhad": 1681
+  },
+  {
+   "nazev": "Čechova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 1624,
+   "odhad_bez_novych_senzoru": 1829,
+   "odhad": 2189
+  },
+  {
+   "nazev": "Norská",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 2594,
+   "odhad_bez_novych_senzoru": 1996,
+   "odhad": 2046
+  },
+  {
+   "nazev": "E.Beneše2",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 2313,
+   "odhad_bez_novych_senzoru": 1547,
+   "odhad": 1958
+  },
+  {
+   "nazev": "Erenburgova",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 14791,
+   "odhad_bez_novych_senzoru": 14308,
+   "odhad": 15328
+  },
+  {
+   "nazev": "635.Tomkova",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 16863,
+   "odhad_bez_novych_senzoru": 9227,
+   "odhad": 11524
+  },
+  {
+   "nazev": "03551.Holická",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 4596,
+   "odhad_bez_novych_senzoru": 15737,
+   "odhad": 9186
+  },
+  {
+   "nazev": "Holická3",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 9896,
+   "odhad_bez_novych_senzoru": 14009,
+   "odhad": 10252
+  },
+  {
+   "nazev": "Jeremenkova.Tovární",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 12802,
+   "odhad_bez_novych_senzoru": 6620,
+   "odhad": 7600
+  },
+  {
+   "nazev": "Dr. M. Horákové",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 6455,
+   "odhad_bez_novych_senzoru": 7525,
+   "odhad": 7514
+  },
+  {
+   "nazev": "Domovina2",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 258,
+   "odhad_bez_novych_senzoru": 606,
+   "odhad": 905
+  },
+  {
+   "nazev": "Polská",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 13585,
+   "odhad_bez_novych_senzoru": 9972,
+   "odhad": 10603
+  },
+  {
+   "nazev": "Domovina",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 923,
+   "odhad_bez_novych_senzoru": 2511,
+   "odhad": 1713
+  },
+  {
+   "nazev": "Wellnerova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 3022,
+   "odhad_bez_novych_senzoru": 1810,
+   "odhad": 2014
+  },
+  {
+   "nazev": "U Husova sboru",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 845,
+   "odhad_bez_novych_senzoru": 1668,
+   "odhad": 1258
+  },
+  {
+   "nazev": "Na Střelnici",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 15901,
+   "odhad_bez_novych_senzoru": 5577,
+   "odhad": 11422
+  },
+  {
+   "nazev": "Na Trati",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 5353,
+   "odhad_bez_novych_senzoru": 4890,
+   "odhad": 4771
+  },
+  {
+   "nazev": "Vídeňská",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 627,
+   "odhad_bez_novych_senzoru": 2325,
+   "odhad": 1977
+  },
+  {
+   "nazev": "448.Tř.Míru",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 12995,
+   "odhad_bez_novych_senzoru": 7332,
+   "odhad": 6670
+  },
+  {
+   "nazev": "Bořivojova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 450,
+   "odhad_bez_novych_senzoru": 990,
+   "odhad": 777
+  },
+  {
+   "nazev": "Boleslavova2",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2335,
+   "odhad_bez_novych_senzoru": 2461,
+   "odhad": 3269
+  },
+  {
+   "nazev": "Václava III",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2082,
+   "odhad_bez_novych_senzoru": 1569,
+   "odhad": 1037
+  },
+  {
+   "nazev": "Dlouhá1",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 5900,
+   "odhad_bez_novych_senzoru": 3444,
+   "odhad": 3241
+  },
+  {
+   "nazev": "Na Struze",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 728,
+   "odhad_bez_novych_senzoru": 1303,
+   "odhad": 831
+  },
+  {
+   "nazev": "Lazecká",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 669,
+   "odhad_bez_novych_senzoru": 1466,
+   "odhad": 1180
+  },
+  {
+   "nazev": "Urxova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1483,
+   "odhad_bez_novych_senzoru": 1567,
+   "odhad": 1896
+  },
+  {
+   "nazev": "Na Letné",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2221,
+   "odhad_bez_novych_senzoru": 1082,
+   "odhad": 1389
+  },
+  {
+   "nazev": "Husova",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 11754,
+   "odhad_bez_novych_senzoru": 10178,
+   "odhad": 9601
+  },
+  {
+   "nazev": "Komenského",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 13130,
+   "odhad_bez_novych_senzoru": 11890,
+   "odhad": 14045
+  },
+  {
+   "nazev": "Štursova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 1776,
+   "odhad_bez_novych_senzoru": 2527,
+   "odhad": 1877
+  },
+  {
+   "nazev": "Jungmannova",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 975,
+   "odhad_bez_novych_senzoru": 956,
+   "odhad": 652
+  },
+  {
+   "nazev": "Nezvalova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1040,
+   "odhad_bez_novych_senzoru": 947,
+   "odhad": 643
+  },
+  {
+   "nazev": "Fugnerova",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 1335,
+   "odhad_bez_novych_senzoru": 1382,
+   "odhad": 913
+  },
+  {
+   "nazev": "Šmeralova3",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 437,
+   "odhad_bez_novych_senzoru": 1242,
+   "odhad": 1031
+  },
+  {
+   "nazev": "03551.17.listopadu2",
+   "druh": "hlavní silnice",
+   "senzor": "kalibrovaný",
+   "zmereno": 13220,
+   "odhad_bez_novych_senzoru": 9952,
+   "odhad": 12731
+  },
+  {
+   "nazev": "Šmeralova1",
+   "druh": "místní ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 2161,
+   "odhad_bez_novych_senzoru": 1817,
+   "odhad": 1460
+  },
+  {
+   "nazev": "Sladkovského2",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 4386,
+   "odhad_bez_novych_senzoru": 12176,
+   "odhad": 8872
+  },
+  {
+   "nazev": "tř. Kosmonautů",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 8703,
+   "odhad_bez_novych_senzoru": 5777,
+   "odhad": 6453
+  },
+  {
+   "nazev": "Vejdovského",
+   "druh": "sběrná ulice",
+   "senzor": "nový",
+   "zmereno": 9799,
+   "odhad_bez_novych_senzoru": 5650,
+   "odhad": 5690
+  },
+  {
+   "nazev": "Legionářská",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 2494,
+   "odhad_bez_novych_senzoru": 750,
+   "odhad": 419
+  },
+  {
+   "nazev": "03551.Brunclíkova",
+   "druh": "hlavní silnice",
+   "senzor": "nový",
+   "zmereno": 3635,
+   "odhad_bez_novych_senzoru": 8767,
+   "odhad": 7171
+  },
+  {
+   "nazev": "Pražská",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 106,
+   "odhad_bez_novych_senzoru": 1024,
+   "odhad": 1477
+  },
+  {
+   "nazev": "Čapka Choda",
+   "druh": "místní ulice",
+   "senzor": "nový",
+   "zmereno": 224,
+   "odhad_bez_novych_senzoru": 1606,
+   "odhad": 1458
+  },
+  {
+   "nazev": "03551.17.listopadu.Jih.IN, 03551.17.list",
+   "druh": "sběrná ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 14659,
+   "odhad_bez_novych_senzoru": 15831,
+   "odhad": 13503
+  },
+  {
+   "nazev": "Kafkova.levá.IN, Kafkova.levá.OUT",
+   "druh": "sběrná ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 10493,
+   "odhad_bez_novych_senzoru": 1728,
+   "odhad": 2357
+  },
+  {
+   "nazev": "Kafkova.pravá.IN, Kafkova.pravá.OUT",
+   "druh": "sběrná ulice",
+   "senzor": "kalibrovaný",
+   "zmereno": 10999,
+   "odhad_bez_novych_senzoru": 3783,
+   "odhad": 3842
+  }
+ ]
+}
