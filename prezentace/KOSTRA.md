@@ -12,7 +12,7 @@ Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro n
 
 ## Scénář: krátká verze na 5 minut (pátá verze, 21. 11. v 17:55)
 
-Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 11 snímků a 35 stisků mezerníku, při jedné větě na stisk vychází asi na 4 minuty. Zbytek je rezerva. Časy jsou odhad z počtu slov, nahlas je nikdo neměřil. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
+Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 11 snímků a 34 stisků mezerníku, při jedné větě na stisk vychází asi na 4 minuty. Zbytek je rezerva. Časy jsou odhad z počtu slov, nahlas je nikdo neměřil. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
 | Čas | Č. | Snímek | Stisků | Světlo v sále | Co říct (jedna věta na stisk) |
 |---|---|---|---|---|---|
@@ -24,9 +24,17 @@ Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 11 snímků a 35 s
 | 2:20 | 6 | 06 hokej | 1 | na půl | „Běžný večer je tu klid. Před hokejem přijede pětkrát víc aut. Ten večer netlumíme, dokud lidé neodjedou.“ |
 | 2:40 | 7 | 07 zkouška naslepo | 0 | na půl | „Model jsme zkoušeli naslepo. U 74 z 84 ulic poznal, jestli je rušná, nebo klidná. To pro rozpis stačí.“ Víc o modelu neříkat. |
 | 2:55 | 8 | 08b 365 nocí (Honza) | 1 | na půl | „Tohle je celý rok na 17. listopadu. Plán města ubere 24 % energie. Podle provozu 39 %.“ |
-| 3:10 | 9 | 08c přínos | 3 | na půl | „Rozpis pro každou ulici, bez nového železa. Odhadem 2,5 milionu korun ročně. Zkusme to na jedné ulici.“ |
+| 3:10 | 9 | 08c přínos | 2 | na půl | „Město dostane rozpis pro každou ulici, bez nového železa. Odhadem dva a půl milionu korun ročně. Zkusme to na jedné ulici: na 17. listopadu, před touhle budovou.“ |
 | 3:35 | 10 | 09 data a AI | 2 | na půl | „Sedm zdrojů dat, jeden model. Natrénovali jsme ho sami, kód psal Claude podle našeho zadání.“ |
 | 3:50 | 11 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď si to představte na 13 362 lampách. Ptejte se.“ |
+
+**Co se změnilo 21. 11. večer (stav ve 23:20):**
+- Snímky 5, 6, 7 a 9 se odehrávají v jednom 3D městě (společná kulisa): kamera mezi nimi přelétá, město nezhasíná. Snímek 6 jsou sloupy světla u stadionů, snímek 7 je 84 ulic rozsvícených v mapě, snímek 9 končí u fakulty s lampami na 17. listopadu. Krok s −24 % a −39 % na snímku 9 odpadl (ukazuje ho snímek 365 nocí).
+- Úvod (Dan): auto ulici rozsvítí samo, v kroku 4 se vozovka otevře v řezu a je vidět senzor, odlet nad město je klidný. Titul (Dan): název píšou světla města.
+- Závěr (Honza): 13 362 světel města a QR kód na aplikaci `svetlo-na-miru.vercel.app/appka`.
+- Na mapě svítí vedlejší ulice slabě (mají slabší lampy a netlumí se), hlavní silně a i ztlumené zůstávají jasnější.
+- Písmo: kde není SF Pro (Windows), použije se přibalený Inter.
+- **Promítat z webu nebo z místního serveru, ne otevřením souboru z disku:** 3D model fakulty se z disku nenačte (nahradí ho krabice).
 
 **Co se změnilo 21. 11. v 17:55 (po připomínkách týmu):**
 - Hokej je zpět v hlavní části jako krátký snímek se špičkami (1 stisk). „Tři vrstvy“ a „tři stupně řízení“ jsou jen v poznámkách.
