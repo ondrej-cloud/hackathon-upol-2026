@@ -19,3 +19,4 @@ __pycache__/
 prezentace/deck/index.html
 .vercel/
 .env*
+.impeccable/hook.cache.json

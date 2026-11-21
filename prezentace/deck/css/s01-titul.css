@@ -40,17 +40,18 @@
 .ti-lampa .pata, .ti-lampa .hlava { fill: #161d2b; }
 .ti-lampa .cocka { fill: var(--svetlo-jadro); opacity: calc(0.05 + 0.95 * var(--jas)); filter: drop-shadow(0 0 14px rgba(255, 214, 160, 0.9)); }
 
-/* text osvětlený lampou: písmena blíž ke světlu jsou jasnější */
+/* text osvětlený lampou: co je blíž ke světlu, je jasnější */
 .ti-text { position: absolute; left: 150px; top: 236px; width: 1040px; }
 .ti-nad {
   font-size: 27px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo);
   opacity: calc(min(1, 1.6 * var(--jas)) * 0.85); margin: 0 0 30px;
 }
 .slajd h1.ti-nazev {
-  font-size: 204px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; min-height: 0; max-width: none; margin: 0 0 0 -8px; padding-bottom: 0.08em;
-  background: radial-gradient(1500px 1100px at 116% 2%, #fff6e6 0%, #f3d9b1 30%, #a89983 58%, #55545a 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
-  opacity: min(1, calc(1.5 * var(--jas)));        /* ve tmě není vidět vůbec, objeví se až se světlem */
+  position: relative; width: fit-content; font-size: 204px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; min-height: 0; max-width: none; margin: 0 0 0 -8px; padding-bottom: 0.08em;
+  color: #fff3dc; opacity: min(1, calc(1.5 * var(--jas)));        /* ve tmě není vidět vůbec, objeví se až se světlem */
+  /* úbytek světla se vzdáleností od lampy: písmo má jednu barvu a maska ho směrem od lampy zeslabuje (střed masky = svítidlo) */
+  -webkit-mask-image: radial-gradient(1500px 1100px at 1169px -32px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 26%, rgba(0, 0, 0, 0.66) 52%, rgba(0, 0, 0, 0.40) 80%);
+  mask-image: radial-gradient(1500px 1100px at 1169px -32px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 26%, rgba(0, 0, 0, 0.66) 52%, rgba(0, 0, 0, 0.40) 80%);
 }
 .ti-veta { margin-top: 30px; font-size: 48px; line-height: 1.2; font-weight: 500; letter-spacing: -0.012em; color: var(--text); }
 .ti-pod { position: absolute; left: 150px; top: 966px; font-size: 25px; color: var(--text3); opacity: min(1, calc(1.6 * var(--jas))); }
