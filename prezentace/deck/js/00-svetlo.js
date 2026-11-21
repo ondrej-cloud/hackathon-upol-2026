@@ -18,8 +18,9 @@
     nazevTridy: n => ['nízká', 'střední', 'vysoká'][n],
     hranice: pruhu => ({ vysoka: VYSOKA * KAP * Math.max(2, pruhu || 2), nizka: NIZKA * KAP * Math.max(2, pruhu || 2) }),   /* aut za hodinu */
     /* výkon lampy v % pro každou hodinu dne (pole 24 čísel): podle plánu města a podle skutečného provozu */
-    rozpisPlan: (hod, pruhu) => { const n = trida(hod, pruhu); return hod.map((_, h) => n === 2 ? PLAN1(h) : n === 1 ? PLAN2(h) : 100); },
-    rozpisProvoz: (hod, pruhu) => { const n = trida(hod, pruhu); return hod.map(q => UROVEN[Math.max(0, Math.min(2, n - stupen(q * REZERVA, pruhu)))]); },
+    /* třetí parametr (nepovinný) je třída ulice 0–2, když ji neurčuje předaný den (např. víkendový průběh ulice, jejíž třídu dává pracovní den) */
+    rozpisPlan: (hod, pruhu, n) => { n = n === undefined ? trida(hod, pruhu) : n; return hod.map((_, h) => n === 2 ? PLAN1(h) : n === 1 ? PLAN2(h) : 100); },
+    rozpisProvoz: (hod, pruhu, n) => { n = n === undefined ? trida(hod, pruhu) : n; return hod.map(q => UROVEN[Math.max(0, Math.min(2, n - stupen(q * REZERVA, pruhu)))]); },
     /* svítí se od západu do východu slunce; pro konec listopadu v Olomouci zhruba 16:15–7:15 (h je desetinná hodina 0–24) */
     sviti: h => h >= 16.25 || h < 7.25,
     ZAPAD: 16.25, VYCHOD: 7.25,

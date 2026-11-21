@@ -51,7 +51,7 @@ Vzor: `slajdy/01-titul.html` + `css/s01-titul.css` + `js/s01-titul.js` (lampa ř
 
 `js/00-svetlo.js` (načte se před skripty snímků):
 
-- `Pravidla.rozpisPlan(hod, pruhu)` a `Pravidla.rozpisProvoz(hod, pruhu)`: z 24 hodinových počtů aut vrátí 24 hodnot výkonu lampy v % (100, 75, 50) podle plánu města a podle skutečného provozu. `Pravidla.trida(hod, pruhu)` dá 0 nízká, 1 střední, 2 vysoká intenzita; `Pravidla.hranice(pruhu)` hranice v autech za hodinu; `Pravidla.sviti(h)` říká, jestli se v tu hodinu svítí (konec listopadu: 16:15–7:15). **Pravidla stmívání nikde nepočítej znovu po svém.**
+- `Pravidla.rozpisPlan(hod, pruhu)` a `Pravidla.rozpisProvoz(hod, pruhu)`: z 24 hodinových počtů aut vrátí 24 hodnot výkonu lampy v % (100, 75, 50) podle plánu města a podle skutečného provozu. Nepovinný třetí parametr je třída ulice (0–2), když ji neurčuje předaný den (víkendový průběh ulice, jejíž třídu dává pracovní den). `Pravidla.trida(hod, pruhu)` dá 0 nízká, 1 střední, 2 vysoká intenzita; `Pravidla.hranice(pruhu)` hranice v autech za hodinu; `Pravidla.sviti(h)` říká, jestli se v tu hodinu svítí (konec listopadu: 16:15–7:15). **Pravidla stmívání nikde nepočítej znovu po svém.**
 - `Svetlo.zar(g, x, y, r, sila)` a `Svetlo.kuzel(g, x, y, sirka, vyska, sila)`: záře a kužel světla do plátna (před tím `g.globalCompositeOperation = 'lighter'`). `Svetlo.TEPLA`, `Svetlo.JADRO`, `Svetlo.PLAN` jsou barvy jako `[r, g, b]`, `Svetlo.rgba(barva, alfa)`.
 - `Svetlo.smycka(sekce, (t, dt) => …)`: animace, která běží jen na aktivním snímku. `Svetlo.plynule(ted, cil, dt, rychlost)` plynulé dojetí hodnoty, `Svetlo.hladce(u)`, `Svetlo.mezi(a, b, u)`, `Svetlo.cas(19.5)` dá „19:30“.
 - `Svetlo.ladeni('hodina')`: číslo z adresy (`?hodina=19.5`), jinak `null`. Použij, ať jde každý důležitý stav vyfotit bez klávesnice.
@@ -61,6 +61,7 @@ Vzor: `slajdy/01-titul.html` + `css/s01-titul.css` + `js/s01-titul.js` (lampa ř
 - `DATA.ulice`: 80 ulic se senzorem. `nazev`, `ulice`, `aut_za_den`, `aut_za_hodinu[24]` (typický pracovní den), `aut_za_hodinu_vikend[24]`, `pruhu`, `intenzita`, `vykon_plan[24]`, `vykon_podle_provozu[24]`, `lat`, `lon`, `senzor` (kalibrovaný / nový). Ulice u fakulty: `DATA.ulice.find(u => u.profil_id === 550)` (17. listopadu).
 - `DATA.stadion.hokej` a `.fotbal`: `hodina_vuci_zacatku`, `vjezd_v_den_zapasu`, `vjezd_bezne`, `vyjezd_v_den_zapasu`, `vyjezd_bezne`.
 - `DATA.test`: 121 míst, `druh` (křižovatka, hlavní silnice, sběrná ulice, místní ulice), `zmereno`, `odhad`, `odhad_bez_novych_senzoru`, `senzor`.
+- `DATA.rok`, `DATA.nehody`, `DATA.kalendar`: podklady pro snímky 08b, 94 a 95 (zadání `../ZADANI-HONZA.md`). Každá část má pole `popis`.
 - `DATA.fakta`: všechna čísla do textu i se zdrojem. **Čísla ber odsud, nevymýšlej je a nepřepisuj z hlavy.**
 
 `data/mapa.js` (`window.MAPA`, 0,9 MB, generuje `model/29_mapa_data.py`): celá síť Olomouce s odhadem provozu pro každý úsek, budovy, senzory. Načítá si ji jen snímek s mapou.

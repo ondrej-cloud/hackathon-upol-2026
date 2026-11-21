@@ -82,10 +82,68 @@ FAKTA = dict(
                 prubezna_oprava=[4.8, 3.4], zdroj="22 křižovatek se semafory, květen–listopad 2026"),
     fakulta=dict(senzor="03551.17.listopadu2", profil_id=550, ulice="17. listopadu", misto="roh 17. listopadu a U Reálky", vzdalenost_m=260, vzdalenost_slovy="čtvrt kilometru", v_provozu_od="2024-08-31", lat=49.594445, lon=17.264594, aut_den=13214, ve_3=30, v_15=1032, v_19=550, ve_22=152),
 )
+# ---------------------------------------------------------------- podklady pro další vizualizace (zadání prezentace/ZADANI-HONZA.md)
+import math, re, datetime as dt, csv
+from zoneinfo import ZoneInfo
+from pyproj import Transformer
+PRG = ZoneInfo("Europe/Prague"); _tk = Transformer.from_crs(4326, 5514, always_xy=True).transform; CX, CY = _tk(17.2509, 49.5938)
+def _slunce(d):                                        # východ a západ slunce v Olomouci, minuty UTC
+    g = 2 * math.pi / 365 * (d.timetuple().tm_yday - 1)
+    eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    de = 0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g)
+    la = math.radians(49.59); ha = math.degrees(math.acos(math.cos(math.radians(90.833)) / (math.cos(la) * math.cos(de)) - math.tan(la) * math.tan(de)))
+    return 720 - 4 * (17.25 + ha) - eq, 720 - 4 * (17.25 - ha) - eq
+def _mistni(d, minuty_utc):                            # desetinná hodina místního času
+    t = (dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=minuty_utc)).astimezone(PRG)
+    return t.hour + t.minute / 60 + t.second / 3600
+SVATKY_ROK = {dt.date(2026, m, d) for m, d in ((1, 1), (4, 3), (4, 6), (5, 1), (5, 8), (7, 5), (7, 6), (9, 28), (10, 28), (11, 17), (12, 24), (12, 25), (12, 26))}
+dny_roku = [dt.date(2026, 1, 1) + dt.timedelta(days=i) for i in range(365)]
+typ = [1 if (d.weekday() >= 5 or d in SVATKY_ROK) else 0 for d in dny_roku]
+POSUN = 10                                             # lampy se zapínají 10 minut po západu a vypínají 10 minut před východem (seřízeno na 4 166 h z plánu města)
+zap = [round(_mistni(d, _slunce(d)[1] + POSUN), 3) for d in dny_roku]
+vyp = [round(_mistni(d + dt.timedelta(days=1), _slunce(d + dt.timedelta(days=1))[0] - POSUN), 3) for d in dny_roku]      # ráno po té noci
+u550 = next(u for u in ulice if u["profil_id"] == 550); prof = [u550["aut_za_hodinu"], u550["aut_za_hodinu_vikend"]]; kap550 = KAP * u550["pruhu"]
+tr550 = int(stupen(max(prof[0]), kap550))
+def _uroven_plan(h):
+    return PLAN1[h] if tr550 == 2 else PLAN2[h] if tr550 == 1 else 100
+soucty = {"plan": {100: 0.0, 75: 0.0, 50: 0.0}, "provoz": {100: 0.0, 75: 0.0, 50: 0.0}}; sviti_h = 0.0
+for i, d in enumerate(dny_roku):
+    t = zap[i]; konec = vyp[i] + 24
+    while t < konec - 1e-9:
+        krok = min(1 / 12, konec - t); h = int(t % 24); ty = typ[i] if t < 24 else typ[(i + 1) % 365]
+        soucty["plan"][_uroven_plan(h)] += krok
+        soucty["provoz"][UROVEN[int(max(0, min(2, tr550 - int(stupen(prof[ty][h] * REZERVA, kap550)))))]] += krok
+        sviti_h += krok; t += krok
+souhrn = dict(hodin_sviceni=round(sviti_h), **{k: dict(hodin_100=round(v[100]), hodin_75=round(v[75]), hodin_50=round(v[50]), uspora_pct=round(100 * (0.25 * v[75] + 0.5 * v[50]) / sviti_h, 1)) for k, v in soucty.items()})
+rok = dict(popis="Rok 2026 na 17. listopadu (profil 550). Noc i začíná večer dne i (zap[i], desetinná hodina místního času) a končí ráno dne i+1 (vyp[i]). "
+                 "typ[i]: 0 pracovní den, 1 víkend nebo svátek; po půlnoci platí typ dne i+1. Hodinové počty aut: DATA.ulice (profil 550), aut_za_hodinu pro typ 0 a aut_za_hodinu_vikend pro typ 1. "
+                 "Třída ulice je vysoká (určuje ji špička pracovního dne), proto volat Pravidla.rozpisProvoz(hod, pruhu, 2) a Pravidla.rozpisPlan(hod, pruhu, 2). souhrn = kontrolní součty z Pythonu.",
+           prvni_den="2026-01-01", typ=typ, zap=zap, vyp=vyp, trida=tr550, souhrn=souhrn)
+print("rok:", souhrn)
+# nehody na jedno auto na křižovatkách se semafory (model/08_nehody_na_auto.py)
+nehody = [dict(nazev=re.sub(r"^\d+\s+", "", r["nazev"]).replace(", Olomouc", "").replace(", Olom", ""), x=round(float(r["x"]) - CX), y=round(float(r["y"]) - CY), mil_aut_rocne=round(float(r["mil_aut_rok"]), 2),
+               nehod_2023_25=int(float(r["n3"])), zranenych=int(float(r["zraneni3"])), na_milion_aut=round(float(r["na_mil"]), 2), interval_90=r["int90"], nehod_2026=int(float(r["n2026"])))
+          for r in csv.DictReader(open(os.path.join(R, "analyzy", "nehody_na_auto.csv"), encoding="utf8"))]
+nehody.sort(key=lambda r: -r["na_milion_aut"])
+nehody_souhrn = dict(popis="Jízdní nehody (Policie ČR 2023–2025) do 100 m od 37 křižovatek se semafory, vztažené k počtu aut, která do křižovatky vjedou (detektory u semaforů). "
+                           "x, y v metrech od Horního náměstí (jako v data/mapa.js). interval_90 = 90% interval spolehlivosti rizika. nehod_2026 = nehody z dopravních informací NDIC 25. 5.–20. 11. 2026 (nezávislé ověření pořadí).",
+                     krizovatky=nehody, nehod_celkem=395, zranenych_celkem=159, prumer_na_milion=0.37, rozsah=[0.0, 2.10], shoda_poradi_2026=0.38,
+                     podle_hodiny=[dict(hodiny="0–5", nehod=17, na_milion_aut=0.52), dict(hodiny="5–9", nehod=57, na_milion_aut=0.26), dict(hodiny="9–14", nehod=106, na_milion_aut=0.31),
+                                   dict(hodiny="14–18", nehod=104, na_milion_aut=0.34), dict(hodiny="18–22", nehod=74, na_milion_aut=0.49), dict(hodiny="22–24", nehod=9, na_milion_aut=0.37)])
+# kalendář: kolik hodin dne se „typický den“ splete o víc než 25 % (22 křižovatek), bez kalendáře a s ním
+AH = pd.read_csv(os.path.join(R, "data", "zpracovano", "akce_hodiny.csv"), usecols=["den", "svatek", "letni", "ape_V0", "ape_V6"], parse_dates=["den"])
+AK = pd.read_csv(os.path.join(R, "data", "raw", "akce", "akce_2026.csv")); AK["den"] = pd.to_datetime(AK.datum)
+kd = AH.groupby("den").agg(n=("ape_V0", "size"), bez=("ape_V0", lambda v: float((v > 25).mean())), s=("ape_V6", lambda v: float((v > 25).mean())), svatek=("svatek", "max"), prazdniny=("letni", "max")).reset_index()
+kd = kd[kd.n >= 100]
+kalendar = dict(popis="Den po dni (2. 5.–20. 11. 2026, 22 křižovatek, hodiny 6–22): podíl hodin, kdy se předpověď splete o víc než 25 %. bez = „typický den z posledních 4 týdnů“, "
+                      "s = totéž se svátkem jako nedělí, naučeným kalendářem, akcemi, počasím a uzavírkami. akce = co se ten den ve městě konalo.",
+                dny=[dict(den=str(r.den.date()), bez=round(r.bez, 3), s=round(r.s, 3), svatek=int(r.svatek), prazdniny=int(r.prazdniny), akce=sorted(set(AK.nazev[AK.den == r.den].str.replace(r"\s*\(.*\)$", "", regex=True)))) for r in kd.itertuples()],
+                souhrn=dict(odlehlych_bez_pct=5.2, odlehlych_s_pct=2.8))
+print("kalendář: dnů", len(kalendar["dny"]), "| nejhorší:", [(d["den"], d["bez"]) for d in sorted(kalendar["dny"], key=lambda d: -d["bez"])[:4]], "| nehody: křižovatek", len(nehody), nehody[0]["nazev"], nehody[0]["na_milion_aut"])
 js = dict(popis="Vygenerováno skriptem model/27_data_pro_prezentaci.py, neupravovat ručně. ulice = typický pracovní den (Po–Čt, podzim 2026) na 80 ulicích se senzorem; "
                 "aut_za_hodinu[h] = auta v hodině h:00 až h+1:00 v obou směrech; vykon_plan a vykon_podle_provozu = výkon lampy v % po hodinách. "
                 "stadion = aut za hodinu u parkoviště stadionů podle hodiny vůči začátku zápasu. test = změřeno a odhad (aut za pracovní den) pro 121 míst. fakta = čísla do textu se zdrojem.",
-          ulice=ulice, stadion=st, test=body, fakta=FAKTA)
+          ulice=ulice, stadion=st, test=body, fakta=FAKTA, rok=rok, nehody=nehody_souhrn, kalendar=kalendar)
 cil = os.path.join(R, "prezentace", "deck", "js", "00-data.js")
 open(cil, "w", encoding="utf8").write("/* vygenerováno skriptem model/27_data_pro_prezentaci.py, neupravovat ručně */\nwindow.DATA = " + json.dumps(js, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("00-data.js:", round(os.path.getsize(cil) / 1e3), "kB")
