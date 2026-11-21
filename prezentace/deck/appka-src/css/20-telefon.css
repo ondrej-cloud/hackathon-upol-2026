@@ -1,0 +1,74 @@
+/* Telefon a tablet. Telefon (do 640 px, QR kód z prezentace): mapa přes celé okno, nahoře jen přepínač režimu, vpravo pod ním
+   tlačítka mapy a dole list (.ap-list), který nese čas, hledání a pod nimi detail, pohled nebo úvodní obsah.
+   Tablet (641–1040 px): rozložení počítače s kratšími popisky. Bezpečné okraje z --okraj-nahore a --okraj-dole.
+   Vlastník: část „mapa“. */
+
+/* ---------- tablet ---------- */
+@media (min-width: 641px) and (max-width: 1040px) {
+  .ma-hledani { width: 220px; }
+  .ma-dlouhy { display: none; }
+  .ma-kratky { display: inline; }
+  .ma-leg-nadpis { display: none; }
+  .ma-zdroj { display: none; }
+}
+@media (min-width: 641px) and (max-width: 860px) {
+  .ma-znacka { display: none; }
+  .ma-legenda .ma-leg-mezera, .ma-legenda .ma-leg-mezera ~ * { display: none; }
+}
+
+/* ---------- telefon ---------- */
+.ma-jen-telefon { display: none; }
+@media (max-width: 640px) {
+  .ma-jen-telefon { display: inline-flex; }
+  .ma-zastin { height: calc(var(--okraj-nahore) + 110px); }
+
+  /* nahoře jen režim přes celou šířku, krátké popisky */
+  .ma-vpravo-nahore { left: 12px; right: 12px; top: calc(var(--okraj-nahore) + 10px); align-items: stretch; }
+  .ma-rezimy { display: grid; }
+  .ma-dlouhy { display: none; }
+  .ma-kratky { display: inline; }
+
+  /* tlačítka mapy vpravo pod režimem: Celé město a Vrstvy (přibližuje se prsty) */
+  .ma-sloupek { position: absolute; right: 12px; top: calc(var(--okraj-nahore) + 64px); z-index: 3; }
+  /* proužek „vlastní nastavení“ leží pod režimem; tlačítka mapy a panel vrstev mu uhnou */
+  #appka:has(#ap-prouzek > *) .ma-sloupek, #appka:has(#ap-prouzek > *) .ma-vrstvy-panel { top: calc(var(--okraj-nahore) + 116px); }
+  .ma-sloupek > :nth-child(-n+2) { display: none; }
+  .ma-sloupek > :nth-child(3) { border-top: 0; }
+  .ma-vrstvy-panel { position: absolute; right: 68px; top: calc(var(--okraj-nahore) + 64px); width: 240px; padding: 4px 16px; z-index: 3; }
+
+  /* list: úchyt, řádek času (přehrát 52 px, čas 30 px, osa přes zbytek), hledání 44 px; pod nimi obsah */
+  .ma-list > .ca-rada { flex: none; height: 52px; margin: 0 16px 12px; gap: 12px; }
+  .ma-list .ca-hodiny { min-width: 0; gap: 0; }
+  .ma-list .ca-cas { font-size: 30px; min-width: 2.55em; }
+  .ma-list .ca-sviti { display: none; }
+  .ma-list .ca-osa { min-width: 0; height: 52px; }
+  .ma-list .ca-draha { left: 13px; right: 13px; }
+  .ma-list .ca-kolej { top: 18px; }
+  .ma-list .ca-jezdec { top: 20px; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  .ma-list .ca-znacky { top: 26px; }
+  .ma-list .ca-znacka:nth-child(odd) > span { display: none; }
+  .ma-list .ca-nahled { display: none; }
+  .ma-list > .ma-hledani { flex: none; width: auto; margin: 0 16px 12px; }
+  .ma-list .ma-vysledky { position: static; width: auto; margin-top: 8px; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ma-list .ma-vysledky .ap-seznam { padding: 0; max-height: none; }
+  /* zdroj mapy se veze nad horním okrajem listu */
+  .ma-list > .ma-zdroj { position: absolute; right: 12px; bottom: 100%; margin-bottom: 7px; pointer-events: none; }
+
+  /* úvodní obsah listu: číslo rozdílu, živé číslo, odkazy na pohledy, noc, legenda */
+  .ma-domov .ma-rozdil { margin: 0 0 12px; padding: 0; font-size: 15px; line-height: 1.35; text-shadow: none; }
+  .ma-domov .ca-ted { display: block; width: 100%; height: auto; min-height: 44px; margin: 0 0 8px; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 15px; text-align: left; white-space: normal; }
+  .ma-odkazy { padding: 0; margin: 0 -8px 8px; max-height: none; overflow: visible; }
+  .ma-odkazy > li { padding: 0; }
+  .ma-odkazy > li > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; margin: 0; border: 0; border-radius: var(--ap-r3); background: none; font-size: 17px; text-align: left; color: var(--text); cursor: pointer; }
+  .ma-odkazy > li > button:active { background: var(--ap-vypln2); }
+  .ma-odkazy svg { width: 18px; height: 18px; flex: none; transform: rotate(-90deg); fill: none; stroke: var(--text3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .ma-noc .ca-volby { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ma-noc .ca-den-obal { flex-direction: column; gap: 10px; }
+  .ma-noc .ca-den, .ma-noc .ca-rychlost { display: grid; }
+  .ma-noc .ca-rychlost-jedna { display: none; }
+  .ma-noc .ca-zapas { position: static; justify-content: space-between; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ma-noc .ca-dnes { align-self: flex-start; }
+  .ma-domov .ma-legenda { flex-wrap: wrap; gap: 10px 16px; height: auto; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 13px; white-space: normal; }
+  .ma-domov .ma-leg-mezera { display: none; }
+  .ma-zastupka { margin-top: 24px; font-size: 15px; }
+}

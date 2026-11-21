@@ -1,0 +1,45 @@
+/* Mapa: plátno přes celé okno, štítky míst, bubliny, náhrada bez WebGL. Vlastník: část „mapa“. */
+html, body { overscroll-behavior: none; }                 /* tažení listu dolů nesmí obnovit stránku */
+#appka { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: var(--noc); touch-action: pan-x pan-y; }   /* rozhraní se prsty nezvětšuje, zvětšuje se mapa */
+.ma-mapa { position: absolute; inset: 0; overflow: hidden; background: #04070d; -webkit-user-select: none; user-select: none; }
+.ma-platno {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none;
+  opacity: 0; transition: opacity 1400ms var(--ven);
+}
+.ma-hotovo .ma-platno { opacity: 1; }
+.ma-nad-ulici .ma-platno { cursor: pointer; }
+.ma-tahne .ma-platno { cursor: grabbing; }
+
+/* bez WebGL: místo mapy jedna tichá věta, zbytek aplikace funguje dál */
+.ma-bez-webgl-veta { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; font-size: 17px; color: var(--text3); }
+
+/* štítky míst promítnuté z 3D: text stojí přímo nad mapou */
+.ma-stitky { position: absolute; inset: 0; pointer-events: none; }
+.ma-stitek {
+  position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-size: 12px; line-height: 1.25; color: var(--text);
+  text-shadow: 0 1px 8px rgba(3, 5, 9, 0.95), 0 0 3px rgba(3, 5, 9, 0.9); opacity: 0; transition: opacity 300ms var(--ven);
+}
+.ma-stitek > b { font-weight: 600; }
+.ma-stitek > small { font-size: 11px; font-weight: 500; color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; }
+.ma-stitek > small:empty { display: none; }
+.ma-stitek.je-videt { opacity: 1; }
+
+.ma-bublina-senzor { z-index: 39; }
+.ma-bublina .ap-radek { gap: 20px; }
+.ma-bublina .ap-radek > .ap-teple { color: var(--svetlo); }
+.ma-bublina .ap-radek > .ap-jadro { color: var(--svetlo-jadro); }
+.ma-bublina .ap-radek > .ap-studene { color: var(--plan); }
+.ma-bublina .ap-radek > .ap-tlumene { color: var(--text3); }
+.ma-bublina .ap-radek > .ap-odhad { color: var(--text2); }
+
+/* dokud se mapa hýbe (třídu dává mapa.js), sklo nad ní se nerozmazává: je jen o něco hustší, aby text zůstal čitelný.
+   Rozmazání mapy pod panely v každém snímku je na integrované grafice dražší než mapa sama; v klidu se sklo vrátí. */
+#appka.ma-v-pohybu :is(.ap-panel:not(.ap-plny), .ap-plovouci, .ap-sloupek, .ap-list, .ap-bublina, .ma-legenda, .ap-hledani.ap-plovouci .ap-pole) {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(8, 11, 18, 0.92);
+}
+#appka.ma-v-pohybu .ap-hledani.ap-plovouci { background: none; }
+
+/* velká obrazovka (projektor): štítky a bubliny o osminu větší, stejně jako vrstva rozhraní v css/15-okno.css */
+@media (min-width: 1800px) and (min-height: 900px) { .ma-stitky, .ma-bublina { zoom: 1.125; } }
+
+@media (prefers-reduced-motion: reduce) { .ma-platno, .ma-stitky, .ma-stitek { transition: none; } }

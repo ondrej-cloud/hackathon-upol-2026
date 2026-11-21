@@ -1,0 +1,85 @@
+/* Tisk detailu ulice na jednu stranu A4 (část „detail“). Úředník si list založí do složky: světlý podklad, černobíle čitelné.
+   Na papír jde jen obsah #ap-detail: jméno, číslo a zdroj, oba pruhy rozpisu (výkon i číslem v každé hodině), věta, proč je
+   v tu hodinu takový výkon a z čeho je kapacita, časy přepnutí, energie za rok, u odhadu jistota, datum a věta, že jde o návrh
+   pro město a lampy to neřídí (bloky .de-jen-tisk). Mapa, lišty, tlačítka, graf a ostatní panely se schovají. */
+@media print {
+  @page { size: A4; margin: 14mm 15mm 14mm; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+
+  /* všechno mimo detail pryč; předci detailu bez polohy, rozměrů, posunů a skla */
+  body :not(#ap-detail):not(#ap-detail *):not(:has(#ap-detail)) { display: none !important; }
+  body :has(#ap-detail) {
+    position: static !important; inset: auto !important; transform: none !important; zoom: 1 !important; translate: none !important;
+    width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; opacity: 1 !important; visibility: visible !important;
+    display: block !important;
+  }
+
+  #ap-detail {
+    --text: #111; --text2: #333; --text3: #555; --plan: #333; --plan-tlumena: #888;
+    --svetlo: #111; --svetlo-jadro: #111; --svetlo-tlumene: #777;
+    --ap-hrana: #c8c8c8; --ap-vypln3: transparent; --ap-vypln: transparent;
+    position: static !important; display: block !important; width: auto !important; height: auto !important;
+    transform: none !important; opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    background: #fff !important; color: #111; border: 0 !important; border-radius: 0 !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-size: 10pt; line-height: 1.4;
+  }
+  #ap-detail[hidden] { display: none !important; }
+  #ap-detail .ap-panel-hlava { display: block; padding: 0 0 8pt; }
+  #ap-detail .ap-panel-telo { display: block; overflow: visible; padding: 0; }
+  #ap-detail .ap-panel-pata, #ap-detail .ap-ikona, #ap-detail .de-ryska-pas, #ap-detail .de-graf-sekce, #ap-detail .de-rozkliky,
+  #ap-detail .de-senzory, #ap-detail .de-senzory-nadpis, #ap-detail .de-jistota-sekce:not(:has(.de-jistota)) { display: none !important; }
+
+  /* hlavička a pata listu (jen na papíře) */
+  #ap-detail .de-jen-tisk { display: block; }
+  #ap-detail .de-proc-nadpis { display: none; }
+  #ap-detail .de-tisk-hlava {
+    display: flex; justify-content: space-between; gap: 12pt; margin: 0 0 14pt; padding-bottom: 6pt; border-bottom: 1px solid #999;
+    font-size: 9pt; font-weight: 600; color: #333;
+  }
+  #ap-detail .de-tisk-pata { margin-top: 16pt; padding-top: 8pt; border-top: 1px solid #999; font-size: 9pt; color: #333; break-inside: avoid; }
+  #ap-detail .de-tisk-pata p { margin: 0 0 3pt; }
+  #ap-detail .de-tisk-pata p:first-child { font-weight: 600; color: #111; }
+  #ap-detail .de-tisk-adresa { font-size: 8pt; color: #555; overflow-wrap: anywhere; }
+
+  /* jméno a čísla */
+  #ap-detail .ap-nadpis.ap-velky { font-size: 22pt; line-height: 1.15; -webkit-line-clamp: unset; display: block; }
+  #ap-detail .ap-podnadpis { font-size: 10pt; color: #444; }
+  #ap-detail .ap-sekce { padding: 12pt 0; border-top: 1px solid #c8c8c8; break-inside: avoid; }
+  #ap-detail .de-hlavni { padding-top: 4pt; border-top: 0; }
+  #ap-detail .ap-sekce-nadpis { font-size: 8pt; color: #444; margin-bottom: 6pt; }
+  #ap-detail .de-cislo-radek { display: flex; align-items: last baseline; gap: 10pt; }
+  #ap-detail .ap-cislo { font-size: 30pt; color: #111; }
+  #ap-detail .ap-cislo.ap-maly { font-size: 16pt; }
+  #ap-detail .de-jednotka { margin: 0; font-size: 11pt; color: #333; }
+  #ap-detail .ap-popisek { font-size: 9pt; color: #444; }
+  #ap-detail .ap-cara { color: #111; }
+  #ap-detail .de-poznamka, #ap-detail .de-veta, #ap-detail .de-proc-text, #ap-detail .de-noc, #ap-detail .de-jistota { font-size: 10pt; color: #222; }
+  #ap-detail .de-veta { font-weight: 600; color: #111; }
+
+  /* pruhy rozpisu černobíle: šedá podle výkonu a výkon číslem v každé hodině svícení */
+  #ap-detail .de-pas { margin-top: 14pt; }
+  #ap-detail .de-rozpis { row-gap: 4pt; cursor: auto; }
+  #ap-detail .de-pruh-radek { grid-template-columns: 26mm minmax(0, 1fr); }
+  #ap-detail .de-osa { margin-left: 26mm; }
+  #ap-detail .de-pruh-nazev { font-size: 9pt; color: #111; }
+  #ap-detail .de-pruh { height: 20pt; gap: 0; border: 1px solid #888; border-radius: 0; }
+  #ap-detail .de-pruh > i { background: #fff; border-left: 1px solid #ccc; }
+  #ap-detail .de-pruh > i:first-child { border-left: 0; }
+  #ap-detail .de-pruh > i::after { background: #000; opacity: calc(var(--v, 0) * var(--v, 0) * 0.42); }
+  #ap-detail .de-pruh > i::before {
+    content: attr(data-v); position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
+    font-size: 7pt; line-height: 1; font-weight: 600; font-style: normal; color: #000; font-variant-numeric: tabular-nums;
+  }
+  #ap-detail .de-osa > span { font-size: 8pt; color: #444; }
+
+  /* časy přepnutí ve dvou sloupcích, ať se list vejde na jednu stranu */
+  #ap-detail .ap-skupina.de-prepnuti { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--radku, 3), auto); grid-auto-flow: column; column-gap: 24pt; padding: 0; }
+  #ap-detail .ap-skupina.de-prepnuti > li { padding: 3pt 0; border-top: 1px solid #ddd; font-size: 10pt; }
+  #ap-detail .de-prepnuti > li > :first-child, #ap-detail .de-prepnuti > li[aria-current] > :first-child { color: #333; }
+  #ap-detail .de-prepnuti > li > :last-child, #ap-detail .de-prepnuti > li[aria-current] > :last-child { color: #111; }
+  #ap-detail .de-dve { gap: 18pt; }
+}

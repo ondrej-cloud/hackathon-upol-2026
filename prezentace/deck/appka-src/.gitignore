@@ -1,0 +1,4 @@
+# pomocné soubory zkoušek a závislosti do repa nepatří
+node_modules/
+zkousky/_*
+zkousky/foto/

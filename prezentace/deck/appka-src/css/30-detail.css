@@ -1,0 +1,161 @@
+/* Detail ulice (část „detail“, src/detail.js). Kreslí do kontejneru #ap-detail jen hlavu, tělo a patu; polohu, šířku a vyjíždění
+   dává okno (css/15-okno.css). Prvky ap-… z css/10-prvky.css, tady jen jejich skládání a dvě vlastní kresby: pruhy rozpisu
+   s ryskou času a graf dne ze světla. Barvy a písmo jen z proměnných. Tisk je v css/90-tisk.css. */
+
+.de-detail { --de-popisky: 96px; }
+.de-detail [hidden] { display: none !important; }
+.de-jen-tisk { display: none; }
+
+/* ---------- hlava: jméno nejvýš na dva řádky, řádek pod ním ---------- */
+.de-nadpis {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.de-nadpis.de-velke::first-letter { text-transform: uppercase; }
+.de-popis { font-variant-numeric: tabular-nums; text-wrap: pretty; }
+/* obsah odrolovaný pod hlavu: vlasová linka (jako okraj rolování v iOS) */
+.de-hlava { border-bottom: 1px solid transparent; transition: border-color var(--ap-rychle) ease; }
+.de-hlava.je-odrolovano { border-bottom-color: var(--ap-hrana); }
+
+/* ---------- 1–4: číslo, odkud je, pruhy, věta, proč ---------- */
+.de-hlavni { padding-top: 4px; padding-bottom: 22px; }
+.de-cislo { margin-top: 2px; }
+.de-asi { font-size: 0.5em; letter-spacing: 0; }
+.de-jednotka { margin: 6px 0 0; font-size: 15px; line-height: 1.3; color: var(--text2); font-variant-numeric: tabular-nums; }
+.de-upresneni { display: block; color: var(--text); }
+.de-zdroj { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
+.de-zdroj > .ap-cara { width: 16px; margin-top: calc(0.675em - 1px); }
+.de-poznamka { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
+
+/* pruhy rozpisu: popisky ve sloupci 96 px, pruh od poledne do poledne; celé je to posuvník času */
+.de-pas { margin-top: 18px; }
+.de-rozpis {
+  position: relative; display: grid; row-gap: 6px; padding: 4px 0 0; border-radius: var(--ap-r3);
+  cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.de-rozpis:focus-visible { outline-offset: 4px; }
+.de-pruh-radek { display: grid; grid-template-columns: var(--de-popisky) minmax(0, 1fr); align-items: center; }
+.de-pruh-nazev { font-size: 12px; line-height: 1; font-weight: 500; white-space: nowrap; }
+.de-pruh { height: 12px; }
+/* krajní hodiny svícení svítí jen z části (rozsvícení 16:15, zhasnutí 7:15) */
+.de-pruh > i::after { left: calc(var(--od, 0) * 100%); right: calc((1 - var(--do, 1)) * 100%); }
+.de-osa, .de-graf-osa { position: relative; height: 13px; }
+.de-osa { margin-left: var(--de-popisky); }
+.de-osa > span, .de-graf-osa > span {
+  position: absolute; top: 0; left: calc(var(--x) * 100%); transform: translateX(-50%);
+  font-size: 11px; line-height: 13px; font-weight: 500; color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.de-osa > span:first-child, .de-graf-osa > span:first-child { transform: none; }
+.de-osa > span:last-child { transform: translateX(-100%); }
+/* ryska nastaveného času přes oba pruhy; posouvá se jen transformací (žádné přepočítání rozložení) */
+.de-ryska-pas { position: absolute; left: var(--de-popisky); right: 0; top: 0; height: 38px; overflow: hidden; pointer-events: none; }
+.de-ryska { position: absolute; inset: 0; will-change: transform; }
+.de-ryska::before {
+  content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 1px;
+  background: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--noc) 70%, transparent);
+}
+.de-rozpis.je-tazeny .de-ryska::before { left: -1.5px; width: 3px; }
+
+.de-veta { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+.de-dalnice { margin-top: 4px; font-size: 15px; color: var(--text); }
+.de-den { margin-top: 6px; }
+.de-zapas { margin-top: 10px; display: grid; gap: 4px; }
+.de-zapas > p { margin: 0; font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--text3); }
+.de-proc { margin-top: 18px; }
+.de-proc-nadpis { margin-bottom: 6px; }
+.de-proc-text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text2); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.de-proc-kapacita { margin-top: 6px; text-wrap: pretty; }
+
+/* ---------- 5: graf dne ze světla ---------- */
+.de-graf-hlava { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.de-graf-hlava > .ap-sekce-nadpis { margin: 0; flex: none; }
+.de-cteni { margin: 0; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.de-graf { position: relative; height: 120px; touch-action: pan-y; cursor: crosshair; border-radius: 4px; }
+.de-graf:focus-visible { outline-offset: 4px; }
+.de-platno { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.de-graf-ted, .de-graf-najeti { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; pointer-events: none; will-change: transform; }
+.de-graf-ted { background: var(--text); }
+.de-graf-bod { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--text); pointer-events: none; will-change: transform; }
+.de-graf-najeti { background: var(--text2); opacity: 0; transition: opacity var(--ap-rychle) ease; }
+.de-graf-najeti.je-videt { opacity: 0.75; transition-duration: 0ms; }
+.de-graf-popisky > span {
+  position: absolute; left: 0; font-size: 11px; line-height: 12px; font-weight: 500; color: var(--text3); pointer-events: none; white-space: nowrap;
+}
+.de-graf-popisky > .de-nad { transform: translateY(calc(-100% - 3px)); }
+.de-graf-popisky > .de-pod { transform: translateY(3px); }
+.de-graf-osa { margin-top: 6px; }
+.de-legenda { margin-top: 8px; }
+
+/* ---------- 6: časy přepnutí; řádek, který platí teď, svítí ---------- */
+.de-prepnuti > li > :first-child { color: var(--text2); }
+.de-prepnuti > li[aria-current] > :first-child { color: var(--text); }
+.de-prepnuti > li[aria-current] > :last-child { color: var(--svetlo-jadro); }
+.de-pod-skupinou { margin-top: 8px; }
+
+/* ---------- 7: energie ---------- */
+.de-dve { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.de-dve .ap-popisek { margin-top: 4px; }
+.de-pod-energii { margin-top: 10px; }
+.de-energie-veta { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text2); }
+.de-noc { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
+.de-noc-nazev { color: var(--text); }
+
+/* ---------- 8: jistota a nejbližší měření (řádky jsou tlačítka: přelet k měření) ---------- */
+.de-jistota { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
+.de-druhy-nadpis { margin-top: 20px; }
+.ap-skupina.de-senzory > li { padding: 0; }
+.de-senzor {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px;
+  width: 100%; min-height: 44px; margin: 0; padding: 9px 0; border: 0; border-radius: 6px; background: none;
+  color: var(--text3); text-align: left; cursor: pointer; transition: color var(--ap-rychle) ease;
+}
+.de-senzor > svg {
+  grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+.de-senzor-nazev { grid-column: 1; grid-row: 1; font-size: 13px; line-height: 1.3; font-weight: 500; color: var(--text); }
+.de-senzor-udaj { grid-column: 1; grid-row: 2; font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; }
+.de-senzor:focus-visible { outline-offset: 0; }
+.de-senzor:active { opacity: 0.7; }
+
+/* ---------- 9: rozkliknutí ---------- */
+.de-rozkliky { padding-top: 12px; }
+.de-nebere { margin: 0; padding-left: 18px; }
+.de-nebere > li + li { margin-top: 6px; }
+
+/* ---------- pata ---------- */
+.de-mezera { flex: 1; }
+
+/* ---------- najetí myší (jen kde myš je) ---------- */
+@media (hover: hover) {
+  .de-senzor:hover { color: var(--text); transition-duration: 0ms; }
+  .de-senzor:hover .de-senzor-nazev { color: var(--svetlo-jadro); }
+}
+
+/* ---------- telefon: text podle iOS, tisk není ----------
+   Na střední zarážce listu je vidět jen horních asi 300 px obsahu: jméno, číslo se zdrojem, dva pruhy a věta se tam musí vejít.
+   Proto jednotka stojí vedle čísla a poznámka o senzorech až pod větou. */
+@media (max-width: 640px) {
+  .de-tisk { display: none !important; }
+  .de-hlavni { display: flex; flex-direction: column; padding-top: 0; }
+  .de-cislo { margin-top: 0; }
+  .de-cislo-radek { display: flex; align-items: last baseline; column-gap: 10px; }
+  .de-cislo-radek > .de-cislo { flex: none; }
+  .de-cislo-radek > .de-jednotka { margin: 0; min-width: 0; line-height: 1.25; }
+  .de-zdroj { order: 2; margin-top: 6px; }
+  .de-pas { order: 3; margin-top: 12px; }
+  .de-veta { order: 4; margin-top: 10px; }
+  .de-den { order: 5; }
+  .de-poznamka { order: 6; margin-top: 12px; }
+  .de-proc { order: 7; }
+  .de-pruh-nazev { font-size: 13px; }
+  .de-veta, .de-proc-text, .de-poznamka, .de-noc, .de-jistota { font-size: 15px; }
+  .de-senzor-nazev { font-size: 15px; }
+  .de-senzor-udaj { font-size: 13px; }
+  .de-cteni { font-size: 15px; }
+  .de-zapas > p { font-size: 13px; }
+}
+
+/* ---------- omezený pohyb ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .de-graf-najeti, .de-senzor { transition-duration: 0.01ms !important; }
+}

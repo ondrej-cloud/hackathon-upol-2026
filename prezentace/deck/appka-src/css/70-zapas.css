@@ -1,0 +1,100 @@
+/* Karta Večer zápasu (část zapas, src/zapas.js). Na počítači karta 360 px vlevo dole nad lištou času, výška podle obsahu;
+   na telefonu oddíl v úvodním obsahu listu. Polohu a rozměr kontejneru dává okno (css/15-okno.css), tady jen obsah.
+   Graf je ze světla: den zápasu teplá plocha s přechodem do tmy a jasnou hranou, běžný den slabá studená čára, pásmo návrhu
+   jemný teplý závoj s přerušovanými hranami (stejná čára jako u věty „Návrh“), začátek tenká studená čára, nastavený čas bílá ryska.
+   Měřeno plná čára, návrh přerušovaná: slovem i tvarem. Žádné rámečky navíc. */
+
+/* hlavička: nadpis a vpravo tiché „Ke stadionu“, řádek pod nimi přes celou šířku */
+.za-hlava { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+.za-hlava > .ap-nadpis { flex: 1 1 0; min-width: 0; }
+.za-hlava > .za-ke { margin: -3px -4px 0 0; }
+.za-hlava > .za-podnadpis { flex: 1 0 100%; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.za-hlava > .ap-nadpis:focus { outline: none; }
+
+.za-obsah { display: flex; flex-direction: column; }
+.za-obsah > [hidden] { display: none; }
+
+/* velké číslo a jednou větou, co znamená */
+.za-cislo-radek { display: flex; align-items: center; gap: 14px; margin: 2px 0 0; }
+.za-cislo-radek > .ap-cislo { flex: none; min-width: 1.45em; }
+.za-veta { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text2); text-wrap: pretty; }
+
+/* ---------- graf ---------- */
+.za-graf { margin: 14px 0 0; }
+/* řádek nad grafem: bez najetí jednotka a legenda, při najetí hodina a obě čísla (pevné sloupce, nic neposkočí) */
+.za-odecet {
+  display: grid; grid-template-columns: 1fr 84px 76px; column-gap: 8px; align-items: center; height: 16px;
+  font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.za-kdy { overflow: hidden; text-overflow: ellipsis; }
+.za-rada { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.za-rada > .ap-cara { width: 12px; }
+.za-znacka-zapas { color: var(--svetlo); }
+.za-znacka-bezne { color: var(--plan-tlumena); height: 1.5px; }
+.za-odecet.je-odecet .za-kdy { color: var(--text2); }
+.za-odecet.je-odecet .za-hodnota { color: var(--text); font-weight: 600; }
+.za-odecet.je-odecet .za-rada:first-of-type .za-hodnota { color: var(--svetlo-jadro); }
+
+/* plocha grafu: celá je cíl myši i prstu; svisle se dál roluje list */
+.za-plocha { position: relative; height: 84px; margin-top: 8px; touch-action: pan-y; border-radius: 4px; -webkit-user-select: none; user-select: none; }
+.za-plocha:focus-visible { outline-offset: 4px; }
+.za-svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.za-stop { stop-color: var(--svetlo); }
+.za-pasmo { fill: var(--svetlo); fill-opacity: 0.06; }
+.za-pasmo-hrana { stroke: var(--svetlo-tlumene); stroke-width: 1; stroke-dasharray: 3 3; }
+.za-mrizka line { stroke: var(--ap-hrana); stroke-width: 1; }
+.za-zakladna { stroke: var(--linka2); stroke-width: 1; }
+.za-zacatek { stroke: var(--plan-tlumena); stroke-width: 1; }
+.za-bezne { fill: none; stroke: var(--plan); stroke-opacity: 0.5; stroke-width: 1.25; stroke-linejoin: round; }
+.za-svetlo { stroke: none; }
+.za-zare { fill: none; stroke: var(--svetlo); stroke-opacity: 0.55; stroke-width: 4; stroke-linejoin: round; }
+.za-cara { fill: none; stroke: var(--svetlo-jadro); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.za-najeti { display: none; }
+.za-plocha.je-vybrano .za-najeti { display: inline; }
+.za-sloupec { fill: var(--text); fill-opacity: 0.07; }
+.za-bod { fill: var(--svetlo-jadro); stroke: var(--noc); stroke-width: 1.5; }
+.za-bod-bezne { fill: var(--plan); stroke: var(--noc); stroke-width: 1.5; }
+.za-ryska path { fill: none; stroke: var(--text); stroke-width: 1; }
+.za-ryska circle { fill: var(--text); stroke: var(--noc); stroke-width: 1.5; }
+
+/* popisky v ploše: mřížka vpravo, pásmo návrhu nahoře u jeho pravé hrany */
+.za-popisky { position: absolute; inset: 0; pointer-events: none; }
+.za-mrizka-popisek {
+  position: absolute; right: 0; transform: translateY(calc(-100% - 1px)); font-size: 11px; line-height: 1; font-weight: 500;
+  color: var(--text3); font-variant-numeric: tabular-nums;
+}
+.za-pasmo-popisek {
+  position: absolute; top: 3px; transform: translateX(calc(-100% - 6px)); pointer-events: none; white-space: nowrap;
+  font-size: 11px; line-height: 1.2; font-weight: 500; color: var(--text3);
+}
+/* ryska času se popiskům v ploše vyhne mezerou (src/zapas.js), nic je nepřeškrtne */
+/* osa: jen hrany pásma a začátek, v hodinách vůči začátku */
+.za-osa { position: relative; height: 14px; margin-top: 4px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; }
+.za-osa > span { position: absolute; top: 0; white-space: nowrap; }
+
+/* ---------- změřeno a návrh: slovem i tvarem čáry ---------- */
+.za-dvoji { display: grid; gap: 6px; margin: 14px 0 0; }
+.za-druh {
+  display: grid; grid-template-columns: 16px 1fr; column-gap: 10px; align-items: start; margin: 0;
+  font-size: 13px; line-height: 1.4; color: var(--text2); text-wrap: pretty;
+}
+.za-druh > .ap-cara { margin-top: calc(0.7em - 1px); color: var(--svetlo); }
+.za-druh strong { font-weight: 600; color: var(--text); }
+
+/* ---------- telefon: oddíl v listu; obě věty před grafem, aby byla odpověď vidět i na střední výšce listu ---------- */
+@media (max-width: 640px) {
+  .za-hlava { padding-top: 4px; padding-bottom: 8px; }
+  .za-hlava > .za-ke { margin: -6px -10px 0 0; }
+  .za-cislo-radek { margin-top: 2px; }
+  .za-veta { font-size: 15px; line-height: 1.35; }
+  .za-dvoji { order: 1; margin-top: 14px; gap: 10px; }
+  .za-graf { order: 2; margin-top: 20px; }
+  .za-druh { font-size: 15px; line-height: 1.4; column-gap: 12px; }
+  .za-druh > .ap-cara { margin-top: calc(0.7em - 1px); }
+  .za-odecet { font-size: 13px; grid-template-columns: 1fr 92px 84px; height: 18px; line-height: 18px; }
+  .za-plocha { height: 108px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .za-obsah, .za-hlava { animation: none !important; }
+}

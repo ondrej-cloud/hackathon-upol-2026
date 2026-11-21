@@ -5,7 +5,7 @@
 export const CAS_OD = 15, CAS_DO = 33;                       /* osa noci: 15:00 až 9:00 dalšího dne (33 = 9:00) */
 export const REZIMY = ['naplno', 'plan', 'provoz', 'rozdil'];
 export const DNY = ['pracovni', 'vikend', 'zapas'];
-export const POHLEDY = ['mapa', 'rozpis', 'model', 'mesto'];
+export const POHLEDY = ['mapa', 'rozpis', 'model', 'mesto', 'pravidlo', 'oprojektu'];   /* poslední dva nejsou v přepínači pohledů: otevírají se odkazem */
 export const SPORTY = ['hokej', 'fotbal'];
 export const VRSTVY = ['senzory', 'planovane', 'jistota', 'budovy', 'mista'];
 
@@ -17,7 +17,7 @@ export const VYCHOZI = Object.freeze({
   sport: 'hokej',       /* večer zápasu: 'hokej' | 'fotbal' */
   zacatek: 18,          /* večer zápasu: začátek v hodinách, po půlhodinách */
   rezim: 'provoz',      /* 'naplno' | 'plan' | 'provoz' | 'rozdil' */
-  pohled: 'mapa',       /* 'mapa' | 'rozpis' | 'model' | 'mesto' */
+  pohled: 'mapa',       /* 'mapa' | 'rozpis' | 'model' | 'mesto' | 'pravidlo' | 'oprojektu' */
   ulice: null,          /* klíč vybrané ulice (jméno bez diakritiky, malými, jen a–z0–9), nebo null */
   usek: -1,             /* index úseku, na který se kliklo (hlavně pro ulice bez jména), nebo -1 */
   senzor: null,         /* id vybraného senzoru, nebo null */
