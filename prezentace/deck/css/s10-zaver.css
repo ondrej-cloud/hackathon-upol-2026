@@ -70,7 +70,21 @@
   opacity: 0; transform: translateY(12px); transition: opacity 900ms var(--ven), transform 900ms var(--ven);
 }
 #s-zaver.naplno .za-ptejte { opacity: 1; transform: none; }
-.za-adresa { position: absolute; left: 150px; top: 962px; margin: 0; font-size: 30px; font-weight: 500; color: var(--svetlo); opacity: min(1, calc(1.6 * var(--jas))); }
+/* QR na aplikaci: objeví se s „Ptejte se.“ Světlý čtverec je vědomá výjimka z pravidla o rámečcích, tmavý kód na tmě by telefon nepřečetl. */
+.za-qr {
+  position: absolute; left: 150px; top: 700px; width: 228px; height: 228px; border-radius: 8px;
+  opacity: 0; transform: translateY(12px); transition: opacity 900ms var(--ven) 200ms, transform 900ms var(--ven) 200ms;
+}
+#s-zaver.naplno .za-qr { opacity: 1; transform: none; }
+#s-zaver .za-ptejte, #s-zaver .za-zkuste { margin-left: 264px; }      /* id kvůli síle selektoru: .slajd p nuluje okraje */
+#s-zaver .za-zkuste {
+  margin-top: 14px; margin-bottom: 0; font-size: 34px; line-height: 1.2; font-weight: 500; letter-spacing: -0.012em; color: var(--svetlo);
+  opacity: 0; transform: translateY(12px); transition: opacity 900ms var(--ven) 120ms, transform 900ms var(--ven) 120ms;
+}
+#s-zaver.naplno .za-zkuste { opacity: 1; transform: none; }
+#s-zaver.bez-prechodu .za-qr, #s-zaver.bez-prechodu .za-zkuste { transition: none; }
+@media print { .za-qr, .za-zkuste { opacity: 1; transform: none; } }
+.za-adresa { position: absolute; left: 150px; top: 966px; margin: 0; font-size: 30px; font-weight: 500; color: var(--svetlo); opacity: min(1, calc(1.6 * var(--jas))); }
 .za-vykon {
   position: absolute; left: 1311px; top: 966px; margin: 0; transform: translateX(-50%); white-space: nowrap;
   font-size: 25px; color: #c9b08e; font-variant-numeric: tabular-nums; opacity: min(1, calc(3 * var(--jas)));
