@@ -74,12 +74,21 @@
     const p = pismena.map(sp => ({ x: left + sp.offsetLeft, w: sp.offsetWidth, ch: sp.textContent }));
     const cs = getComputedStyle(h1);
     geom = { fs, base, left, width: h1.offsetWidth, p, font: `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}` };
-    let dole = false;                                                /* úzká písmena vedle sebe: číslo o řádek níž, aby se nedotýkala */
-    cisla.forEach((e, i) => {
-      const x = p[i].x + p[i].w / 2;
-      dole = i > 0 && !dole && x - (p[i - 1].x + p[i - 1].w / 2) < 86;
-      e.style.left = x + 'px'; e.style.top = (base + 0.13 * fs + 26 + (dole ? 36 : 0)) + 'px';
+    /* Čísla úrovní stojí v JEDNÉ lince pod písmeny, každé pod středem svého písmene. Kde by se sousední čísla dotýkala (úzká
+       písmena vedle sebe), rozestoupí se do stran jen o tolik, kolik je nutné: hledá se rozmístění s nejmenším součtem čtverců
+       posunů při zachování mezery mezi čísly (izotonická regrese, sloučení sousedních porušení). */
+    const stredy = p.map(q => q.x + q.w / 2), sirky = cisla.map(e => e.offsetWidth || 64), MEZERA = 12;
+    const odstup = [0]; for (let i = 1; i < stredy.length; i++) odstup[i] = odstup[i - 1] + (sirky[i - 1] + sirky[i]) / 2 + MEZERA;
+    const bloky = [];                                                /* [součet cílů, počet] */
+    stredy.forEach((c, i) => {
+      bloky.push([c - odstup[i], 1]);
+      while (bloky.length > 1 && bloky[bloky.length - 2][0] / bloky[bloky.length - 2][1] > bloky[bloky.length - 1][0] / bloky[bloky.length - 1][1]) {
+        const b = bloky.pop(); bloky[bloky.length - 1][0] += b[0]; bloky[bloky.length - 1][1] += b[1];
+      }
     });
+    const xs = []; bloky.forEach(b => { for (let q = 0; q < b[1]; q++) xs.push(b[0] / b[1]); });
+    cisla.forEach((e, i) => { e.style.left = (xs[i] + odstup[i]).toFixed(1) + 'px'; e.style.top = (base + 0.13 * fs + 26) + 'px'; });
+    geom.cisla = xs.map((v, i) => Math.round((v + odstup[i] - stredy[i]) * 10) / 10);   /* o kolik px stojí číslo vedle středu písmene (ladění: titulInfo.geom().cisla) */
   }
 
   /* body nápisu: písmena se nakreslí na skryté plátno stejným písmem na stejná místa, rovnoměrná síť bodů uvnitř tvarů */
