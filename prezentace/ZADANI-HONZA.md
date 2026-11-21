@@ -1,6 +1,6 @@
 # Tři vizualizace přímo do prezentace · zadání pro Honzu
 
-Stav 21. 11. 2026, 17:30. Jde o tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
+Stav 21. 11. 2026, 17:00. Jde o tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
 
 ## 1. Co už je hotové a na co se nesahá
 

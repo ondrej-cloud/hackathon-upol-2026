@@ -1,0 +1,12 @@
+{
+  "name": "mapa3d-src",
+  "private": true,
+  "description": "Světlo na míru · noční 3D mapa Olomouce (snímek 05). Sestavení: npm run build -> ../js/s05-mapa.js",
+  "scripts": {
+    "build": "esbuild src/mapa.js --bundle --format=iife --minify --target=es2020 --legal-comments=none --outfile=../js/s05-mapa.js"
+  },
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}
