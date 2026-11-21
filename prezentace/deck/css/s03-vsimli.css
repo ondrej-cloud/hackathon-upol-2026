@@ -1,14 +1,14 @@
-/* 03 · všimli jste si: ulice ze snímku 02, uprostřed jedna věta. Nástup bez posunu, aby ulice zůstala přesně na místě.
+/* 03 · všimli jste si: ulice ze snímku 02 (lampy od y = 600 dolů), nad ní uprostřed jedna věta. Nástup bez posunu, aby ulice zůstala přesně na místě.
    .v3-tma je černá vrstva (ztmavení navazuje na 02), ořez zleva řídí dělicí čára (js/s03-vsimli.js). */
 #s-vsimli { padding: 0; transform: none; }
 
 .v3-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
-/* text stojí nad úběžníkem ulice (x = 880), mimo kužel nejbližší lampy */
-.v3-stred { position: absolute; left: 0; width: 1760px; top: 250px; display: grid; justify-items: center; align-items: center; text-align: center; }
+/* text stojí ve tmě nad řadou lamp, na středu plátna (tam vyjede dělicí čára) */
+.v3-stred { position: absolute; left: 0; width: 1920px; top: 236px; height: 232px; display: grid; justify-items: center; align-items: center; text-align: center; }
 .v3-stred > * { grid-area: 1 / 1; }
-#s-vsimli .v3-otazka { font-size: 132px; line-height: 1; letter-spacing: -0.045em; font-weight: 700; max-width: none; }
-.v3-veta { font-size: 100px; line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; color: var(--text); }
+#s-vsimli .v3-otazka { font-size: 150px; line-height: 1; letter-spacing: -0.045em; font-weight: 700; max-width: none; }
+.v3-veta { font-size: 108px; line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; color: var(--text); }
 
 /* popisky u dělicí čáry: vodorovnou polohu nastavuje skript */
 .v3-stitek {
@@ -30,7 +30,7 @@
   transition: transform 250ms var(--ven), background 250ms var(--ven);
 }
 .v3-deleni::before, .v3-deleni::after {                       /* dvě šipky naznačují tah do stran */
-  content: ''; position: absolute; top: 762px; width: 14px; height: 14px; border: solid var(--text3); border-width: 0 0 2px 2px;
+  content: ''; position: absolute; top: 528px; width: 14px; height: 14px; border: solid var(--text3); border-width: 0 0 2px 2px;
   transition: transform 250ms var(--ven), border-color 250ms var(--ven);
 }
 .v3-deleni::before { left: 52px; transform: rotate(45deg); }

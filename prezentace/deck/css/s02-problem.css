@@ -1,30 +1,45 @@
-/* 02 · problém: noční ulice na celé ploše (plátno), text vlevo ve tmě nad ulicí, hodiny plánu v chladné barvě.
+/* 02 · problém: noční ulice z boku na celé ploše (plátno, lampy od y = 600 dolů), věta nahoře vlevo ve tmě nad ulicí.
+   Krok 2: obří hodiny plánu ve studené bílé, vedle nich aut za hodinu a výkon lamp.
    .p2-tma je černá vrstva nad celým snímkem; průhlednost řídí js/s02-problem.js (0 → 0,25 za 35 s, lineárně). */
 #s-problem { padding: 0; }
-/* při odchodu zůstane snímek pod nastupujícím celý vidět, aby se ulice neprolnula přes tmu (snímek 03 má stejnou ulici) */
-#s-problem.odchazi { transition: opacity 0s linear 420ms, visibility 0s linear 420ms; }
+/* při odchodu zůstane snímek pod nastupujícím celý vidět, dokud se snímek 03 (stejná ulice) úplně nerozsvítí */
+#s-problem.odchazi { transition: opacity 0s linear 720ms, visibility 0s linear 720ms; }
+#s-problem.odchazi .p2-text, #s-problem.odchazi .p2-hodiny, #s-problem.odchazi .zdroj { opacity: 0; transition: opacity 160ms var(--ven); }   /* ulice zůstane, text zhasne */
 
 .p2-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
-.p2-text { position: absolute; left: var(--okraj-x); top: 96px; width: 900px; }
-#s-problem .nad { margin-bottom: 20px; }
-#s-problem h1 { font-size: 84px; line-height: 1.02; letter-spacing: -0.03em; }
-.p2-veta { font-size: 42px; line-height: 1.22; font-weight: 500; letter-spacing: -0.012em; }
-#s-problem h1 + .p2-veta { margin-top: 34px; }
+/* kroky 0 a 1: věta je hrdina snímku */
+.p2-text { position: absolute; left: var(--okraj-x); top: 108px; transition: opacity 380ms var(--ven), transform 380ms var(--ven); }
+#s-problem[data-k="2"] .p2-text { opacity: 0; transform: translateY(-20px); }
+#s-problem .nad { margin-bottom: 24px; }
+#s-problem h1, .p2-umi { font-size: 124px; line-height: 0.98; letter-spacing: -0.042em; font-weight: 700; max-width: none; }
+#s-problem .p2-umi { margin-top: 18px; color: var(--svetlo); }   /* #s-problem: přebije .slajd p { margin: 0 } */
+.p2-umi span { display: inline-block; }                     /* průhlednost s výkonem lamp řídí skript */
 
-/* hodiny plánu a rok sčítání: stejné místo, stejná chladná barva */
-.p2-hodiny, .p2-rok { position: absolute; left: var(--okraj-x); top: 500px; }
-.p2-velke {
-  font-size: 176px; line-height: 0.9; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
-  color: var(--plan); margin-left: -6px;
+/* krok 2: hodiny plánu, provoz a lampy v jedné řadě */
+.p2-hodiny { position: absolute; left: var(--okraj-x); top: 78px; width: 1620px; }
+#s-problem .p2-hodiny.je { transition-delay: 200ms; }
+.p2-kdy { font-size: 92px; line-height: 1; font-weight: 700; letter-spacing: -0.038em; }
+.p2-radek { display: flex; align-items: last baseline; gap: 92px; margin-top: 34px; }
+.p2-cas {
+  font-size: 300px; line-height: 0.78; font-weight: 600; letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
+  color: var(--plan); min-width: 820px;
 }
-.p2-popis { margin-top: 18px; font-size: 30px; color: var(--text3); }
-.p2-popis b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.p2-hodiny.je { transition-delay: 0ms; }
-.p2-rok { transition-delay: 0ms; }
-#s-problem[data-k="3"] .p2-rok { transition-delay: 260ms; }
-
+#s-problem .p2-cas { margin-left: -14px; }
+.p2-udaj { display: flex; flex-direction: column; }
+.p2-popis { font-size: 32px; line-height: 1.2; font-weight: 600; color: var(--text3); margin-bottom: 10px; }
+.p2-cislo { font-size: 136px; line-height: 0.86; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--text); }
+.p2-aut { min-width: 3.1ch; }
+.p2-lampy .p2-cislo { color: var(--svetlo); }
+#s-problem .p2-konec { margin-top: 44px; }
+.p2-konec {
+  font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: var(--plan);
+  opacity: 0; transform: translateY(12px); transition: opacity 260ms var(--ven), transform 260ms var(--ven);
+}
+.p2-konec.ukaz { opacity: 1; transform: none; transition-duration: 700ms; }
+#s-problem.hned .p2-konec { transition: none; }
 
 .p2-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
 
-@media print { .p2-tma { opacity: 0 !important; } }
+@media print { .p2-tma { opacity: 0 !important; } .p2-konec { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .p2-text, .p2-konec, #s-problem.odchazi .p2-text, #s-problem.odchazi .p2-hodiny { transition: none !important; } }
