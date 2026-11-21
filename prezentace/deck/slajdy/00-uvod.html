@@ -1,0 +1,17 @@
+<!-- 00 · úvod: jeden snímek, sedm kroků mezerníkem (stupeň C: obraz z plátna, texty z HTML). Krok 0 je čistá černá před začátkem.
+     Dvě vrstvy: obraz (plátno, později video podle VIDEO v js/s00-uvod.js) a nad ním texty, hodiny a počítadlo.
+     Ladění bez klávesnice: ?uvod=5&uvodt=3.2 (krok 5, čas 3,2 s od stisku; bez uvodt konečný stav), ?zvuk=0 vypne zvuk. -->
+<section class="slajd" id="s-uvod" data-nazev="Úvod" data-kroky="7" data-sal="0" data-bez-prubehu>
+  <canvas class="platno uv-platno bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <video class="uv-video bez-vstupu" muted playsinline preload="auto" aria-hidden="true" hidden></video>
+
+  <div class="uv-vrstva bez-vstupu">
+    <p class="uv-misto">Olomouc, 3:00</p>
+    <p class="uv-hodiny">3:00</p>
+    <div class="uv-pocitadlo"><p class="uv-cislo">30</p><p class="uv-jednotka">aut za hodinu</p></div>
+    <p class="uv-vykon">100&nbsp;%</p>
+    <p class="uv-zdroj"></p>
+  </div>
+
+  <script type="application/json" class="poznamky-data">["0:00 · úvod · Honza", "[sál] 0 % po celý úvod. Předem: „Zhasněte, prosím.“ Na plátně čistá černá.", "[mezerník 1] „Olomouc, 3:00“ na černé. „Jsou tři ráno. Stojíte na třídě 17. listopadu, sto metrů odsud.“ [sál] 0 %, ticho.", "[mezerník 2] Z černé vystoupí ulice před fakultou, lampy svítí, nikde nikdo. „Tahle budova. Tahle ulice.“ Pak 3 sekundy mlčet. [sál] 0 %", "[mezerník 3] Jedno auto projede zleva doprava, světlomety zalijí plátno. „Jedno auto.“ Zvuk průjezdu (vypíná ?zvuk=0). [sál] 0 %", "[mezerník 4] Pohled klesne k vozovce, rozběhne se bílý kruh, objeví se 30 aut za hodinu. „V silnici leží senzor a právě ho napočítal. Ve tři ráno jich projede třicet za hodinu.“ [sál] 0 % (větu o silnici říkat jen, když senzor opravdu leží ve vozovce)", "[mezerník 5] Zrychlený den, hodiny 3:00 → 15:00, počítadlo 30 → 1 032. „Ve tři odpoledne přes tisíc.“ [sál] 0 %, sál se rozjasní jen od plátna.", "[mezerník 6] Hodiny běží do noci, proud aut řídne, lampa svítí pořád stejně, pohled vystoupá k lampě. „Lampa neví, kolik aut pod ní jede. Svítí podle hodin.“ [sál] 0 %", "[mezerník 7] Hodiny se vrátí na 16:00, pohled nad město, ulice se tlumí jedna po druhé. „My jsme ty dva seznámili.“ [sál] 0 %. Další mezerník: titul.", "Zdroje: senzor 03551.17.listopadu2 (profil 550) u přírodovědecké fakulty, typický pracovní den, podzim 2026: 3:00 = 30 aut za hodinu, 15:00 = 1 032. Tlumení ulic v kroku 7 = vykon_podle_provozu z js/00-data.js."]</script>
+</section>
