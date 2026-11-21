@@ -1,0 +1,57 @@
+/* 07 · důkaz: vlevo nadpis a jedno velké číslo, vpravo pole bodů světla (graf 980–1770 × 140–930 px, kreslí js/s07-dukaz.js).
+   Nadpisy a čísla jednotlivých kroků leží přes sebe a prolínají se. */
+
+#s-dukaz .dk-nadpis { position: relative; height: 164px; font-size: 72px; line-height: 1.08; max-width: 760px; }
+#s-dukaz .dk-nadpis > span { position: absolute; left: 0; top: 0; width: 780px; }
+
+/* prolínání kroků: starý text rychle zhasne, nový se rozsvítí o chvilku později */
+#s-dukaz .dk-nadpis > [data-jen-krok], #s-dukaz .dk-cislo > [data-jen-krok] {
+  transform: translateY(10px); transition: opacity 280ms var(--ven), transform 280ms var(--ven);
+}
+#s-dukaz .dk-nadpis > .je, #s-dukaz .dk-cislo > .je {
+  transform: none; transition: opacity 700ms var(--ven) 220ms, transform 700ms var(--ven) 220ms;
+}
+
+/* velké číslo dole vlevo */
+#s-dukaz .dk-cislo { position: absolute; left: var(--okraj-x); top: 560px; width: 780px; height: 380px; pointer-events: none; }
+#s-dukaz .dk-cislo > div { position: absolute; left: 0; bottom: 0; }
+#s-dukaz .dk-velke {
+  margin: 0 0 0 -10px; font-size: 230px; font-weight: 700; line-height: 0.86; letter-spacing: -0.045em;
+  color: var(--svetlo-jadro); font-variant-numeric: tabular-nums;
+}
+#s-dukaz .dk-velke small { font-size: 0.34em; font-weight: 600; letter-spacing: 0; color: var(--svetlo-tlumene); margin: 0 0.42em 0 0.36em; }
+#s-dukaz .dk-velke.dk-slabe { color: var(--svetlo-tlumene); }      /* chyba na místních ulicích: slabé jako jejich body */
+#s-dukaz .dk-co { margin-top: 22px; font-size: 34px; font-weight: 500; line-height: 1.2; color: var(--text); }
+#s-dukaz .dk-druhe { margin-top: 10px; font-size: 28px; line-height: 1.25; color: var(--text3); }
+
+/* popisky os: generuje skript, souřadnice jsou v pixelech plochy */
+#s-dukaz .dk-osy { position: absolute; inset: 0; pointer-events: none; }
+#s-dukaz .dk-osy span {
+  position: absolute; font-size: 24px; line-height: 1; color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums;
+  transition: color 600ms var(--ven), opacity 600ms var(--ven);
+}
+#s-dukaz .dk-osy .x { transform: translate(-50%, 0); }
+#s-dukaz .dk-osy .y { transform: translate(-100%, -50%); }
+#s-dukaz .dk-osy .nazev-osy { color: var(--svetlo-tlumene); }
+#s-dukaz[data-k="3"] .dk-osy .hranice { color: var(--svetlo); }
+#s-dukaz .dk-osy .leg { transform: translateY(-50%); color: var(--text3); }
+#s-dukaz[data-k="3"] .dk-osy .leg { opacity: 0; }
+#s-dukaz.hned .dk-osy span { transition: none; }
+
+/* popisek místa pod myší: text stojí přímo ve tmě, bez rámečku */
+#s-dukaz .dk-popis {
+  position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; pointer-events: none; opacity: 0;
+  text-shadow: 0 0 10px var(--stranka), 0 0 22px var(--stranka), 0 0 34px var(--stranka);   /* tmavý lem kvůli čitelnosti nad body, ne záře */ transition: opacity 180ms var(--ven);
+}
+#s-dukaz .dk-popis.je-videt { opacity: 1; }
+#s-dukaz .dk-popis b { display: block; font-size: 30px; line-height: 1.2; font-weight: 600; color: var(--svetlo-jadro); }
+#s-dukaz .dk-popis span { display: block; margin-top: 6px; font-size: 24px; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+#s-dukaz .dk-popis.vlevo { text-align: right; }
+
+@media print {
+  #s-dukaz [data-jen-krok]:not([data-jen-krok="3"]) { display: none; }
+  #s-dukaz .dk-popis { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #s-dukaz .dk-nadpis > *, #s-dukaz .dk-cislo > *, #s-dukaz .dk-osy span { transition: none !important; }
+}

@@ -1,0 +1,54 @@
+/* 04 · jedna ulice za 24 hodin. Scénu i časovou osu kreslí js/s04-ulice.js do plátna, text a popisky jsou v HTML.
+   Rozměry osy musí sedět s konstantou O v JS: osa 380–1600 px, pásy ve výšce 906 a 944 px, řádek hodin 968 px,
+   vrstva pro myš .ul-osa 360–1620 × 650–1000 px. Polohu značek a popisků hodin dopočítá JS. */
+#s-ulice { padding: 0; }
+.ul-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* nadpis vlevo nahoře: varianty pro jednotlivé kroky leží přes sebe a prolínají se */
+.ul-hlava { position: absolute; left: var(--okraj-x); top: 84px; width: 1180px; height: 260px; pointer-events: none; }
+#s-ulice .ul-nad { position: absolute; left: 0; top: 0; margin: 0; }
+.ul-nad > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#s-ulice h1.ul-h { position: absolute; left: 0; top: 50px; width: 1180px; margin: 0; }
+.ul-h > span { position: absolute; left: 0; top: 0; width: 100%; }
+/* prolnutí za sebou: starý nadpis zmizí, nový přijde až po něm */
+#s-ulice .ul-h > span { transition: opacity 240ms var(--ven), transform 240ms var(--ven); }
+#s-ulice .ul-h > span:last-child { width: 1620px; white-space: nowrap; }                /* právě teď: věta na jeden řádek, číslo vpravo nahoře zmizí */
+#s-ulice .ul-h > span.je { transition: opacity 520ms var(--ven) 200ms, transform 520ms var(--ven) 200ms; }
+.ul-n-ted { color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; }
+#s-ulice:not(.ul-zive) .ul-jen-zive, #s-ulice.ul-zive .ul-jen-obvykle { display: none; }
+
+/* jedno velké číslo vpravo nahoře: auta za hodinu v čase osy */
+.ul-cislo { position: absolute; right: var(--okraj-x); top: 82px; text-align: right; pointer-events: none; }
+#s-ulice .ul-cislo .cislo { margin: 0; font-size: 168px; font-weight: 700; line-height: 0.92; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ul-jednotka { margin: 12px 0 0; font-size: 30px; font-weight: 500; color: var(--text3); }
+
+/* popisky osy: vlevo legenda, vpravo výkon lamp v čase osy, nad křivkou dvě tiché značky z úvodu */
+.ul-popisky { position: absolute; inset: 0; pointer-events: none; }
+.ul-popisky p { position: absolute; margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; white-space: nowrap; }
+.ul-l-auta { left: var(--okraj-x); top: 784px; color: var(--svetlo-tlumene); }
+.ul-l-plan, .ul-l-provoz { left: var(--okraj-x); }
+.ul-l-plan, .ul-v-plan { top: 890px; color: var(--plan); }
+.ul-l-provoz, .ul-v-provoz { top: 928px; color: var(--svetlo); }
+.ul-v-plan, .ul-v-provoz { left: 1632px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#s-ulice .ul-znacka { translate: -50% 0; font-size: 24px; font-weight: 500; color: var(--svetlo); }
+.ul-hodiny { color: var(--plan); }
+
+/* časová osa: táhne se za ni myší, kurzor to dává najevo */
+.ul-osa { position: absolute; left: 360px; top: 650px; width: 1260px; height: 350px; cursor: grab; touch-action: none; }
+.ul-osa.tahne { cursor: grabbing; }
+.ul-osa > span { position: absolute; left: 0; top: 318px; translate: -50% 0; font-size: 24px; line-height: 30px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+.ul-osa > .ul-hod { color: var(--text3); transition: opacity 250ms var(--ven); }
+.ul-osa > .ul-hod.mez { color: var(--plan); font-weight: 600; }
+.ul-osa > .skryt { opacity: 0 !important; }
+.ul-osa > .ul-kurzor { color: var(--plan); font-weight: 700; font-size: 26px; }
+.ul-osa > .ul-najeti { top: 2px; color: var(--text3); opacity: 0; transition: opacity 200ms var(--ven); }
+.ul-osa > .ul-najeti.je-videt { opacity: 1; }
+.ul-najeti b { font-weight: 600; color: var(--plan); }
+.ul-najeti i { font-style: normal; font-weight: 600; color: var(--svetlo); }
+
+#s-ulice .zdroj { right: 100px; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .ul-osa > .ul-hod, .ul-osa > .ul-najeti { transition: none; } }
+@media print {
+  #s-ulice .ul-h > span:not(:nth-child(3)), #s-ulice .ul-nad > span:not(:first-child), #s-ulice .ul-znacka { opacity: 0 !important; }
+}

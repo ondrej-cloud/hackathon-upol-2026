@@ -1,0 +1,19 @@
+<!-- 03 · všimli jste si. Stejná ulice jako na snímku 02 (window.S02.kresli); plátno je pořád ztmavené, navazuje na 02 bez skoku.
+     Krok 1: dělicí čára přejede zleva doprostřed, vlevo se vrátí plný jas (před minutou), vpravo zůstane 75 % (teď); čáru jde táhnout myší.
+     Krok 2: celé plátno se plynule vrátí na 100 %. Ladění: ?ubrat=25 (pevné ztmavení v %), ?deleni=700 (poloha čáry v px). -->
+<section class="slajd" id="s-vsimli" data-nazev="Všimli jste si?" data-kroky="2" data-sal="75">
+  <canvas class="v3-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="Stejná noční ulice s řadou lamp"></canvas>
+
+  <div class="v3-stred">
+    <h1 class="v3-otazka" data-jen-krok="0">Všimli jste si?</h1>
+    <p class="v3-veta" data-jen-krok="1">Ubrali jsme<br>čtvrtinu světla.</p>
+    <p class="v3-veta" data-jen-krok="2">Lampa to umí taky.<br><span class="teple">Jen neví kdy.</span></p>
+  </div>
+
+  <p class="v3-stitek v3-pred bez-vstupu" aria-hidden="true">před minutou · 100&nbsp;%</p>
+  <p class="v3-stitek v3-ted bez-vstupu" aria-hidden="true">teď · 75&nbsp;%</p>
+  <div class="v3-tma bez-vstupu" aria-hidden="true"></div>
+  <div class="v3-deleni bez-vstupu" data-interaktivni aria-hidden="true"><i></i></div>
+
+  <script type="application/json" class="poznamky-data">["1:30 · všimli jste si", "[sál] 75 % (o čtvrtinu méně; pomocník ubíral během snímku 02).", "Plátno je pořád ztmavené na 75 %, navazuje na snímek 02 bez skoku. „Všimli jste si?“ Chvíli nechat ticho.", "[mezerník] Plátno se rozdělí: vlevo jas před minutou, vpravo teď. „Za poslední minutu jsme ubrali čtvrtinu světla. Tady v sále i na plátně. Kdo si všiml?“ → pomocník vrací sál na 50 %.", "Dělicí čáru jde táhnout myší (na otázky poroty).", "[mezerník] Plátno se plynule vrátí na 100 %. „Lampa to umí taky. Jen neví kdy.“", "Neříkat, že 75 % nikdo nepozná. Je to otázka do sálu, ne tvrzení.", "Zdroje: vlastní ukázka, žádné číslo z dat. Plátno ztmavuje černá vrstva s průhledností 25 % (snímky 02 a 03)."]</script>
+</section>

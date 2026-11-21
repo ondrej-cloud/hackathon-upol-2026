@@ -1,0 +1,29 @@
+<!-- 02 · problém. Noční ulice s řadou lamp (plátno kreslí js/s02-problem.js). Krok 1: lampy předvedou tlumení 100 → 50 → 100 %.
+     Krok 2: hodiny plánu běží 19:00 → 5:00, lampy skočí naráz přesně na celou hodinu, kolem třetí projede jedno auto. Krok 3: 2016.
+     Od vstupu celý snímek lineárně tmavne na 75 % (35 s); snímek 03 na stejnou hodnotu navazuje.
+     Ladění: ?ubrat=25 (pevné ztmavení v %), ?hodina=23.5 (krok 2), ?vykon=50 (krok 1). -->
+<section class="slajd" id="s-problem" data-nazev="375 milionů do nového světla" data-kroky="3" data-sal="50">
+  <canvas class="p2-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="Noční ulice s řadou lamp, které svítí podle hodin"></canvas>
+
+  <div class="p2-text">
+    <p class="nad">Olomouc · 2022–2031</p>
+    <h1><span class="jadro">375&nbsp;milionů</span><br>do nového světla.</h1>
+    <p class="p2-veta" data-krok="1">Nové lampy umí tlumit.</p>
+    <p class="p2-veta chladne" data-krok="2">Kdy, to řídí hodiny.</p>
+  </div>
+
+  <div class="p2-hodiny" data-jen-krok="2">
+    <p class="p2-velke p2-cas">19:00</p>
+    <p class="p2-popis">výkon lamp <b><span class="p2-vykon">100</span>&nbsp;%</b></p>
+  </div>
+  <div class="p2-rok" data-krok="3">
+    <p class="p2-velke">2016</p>
+    <p class="p2-popis">z&nbsp;toho roku zná plán provoz</p>
+  </div>
+
+  <p class="zdroj">Plán rozvoje veřejného osvětlení města Olomouce, 11/2021 (tab. 65, části A.1.2.1 a A.2.2) · 374,6&nbsp;mil.&nbsp;Kč bez DPH</p>
+
+  <div class="p2-tma bez-vstupu" aria-hidden="true"></div>
+
+  <script type="application/json" class="poznamky-data">["0:50 · problém: 375 milionů, hodiny, 2016", "[sál] 50 % → pomocník začne pomalu ubírat čtvrtinu světla v sále (aspoň 20 s).", "Plátno se od vstupu na snímek samo velmi pomalu ztmaví na 75 % (35 s, rovnoměrně). Nikomu nic neříkat, nedívat se na světla.", "„Olomouc dá do roku 2031 skoro 375 milionů korun do nového veřejného osvětlení.“", "[mezerník] Lampy se plynule ztlumí na polovinu a zase rozsvítí. „Nové lampy musí umět tlumit, to plán města přímo požaduje.“", "[mezerník] Běží hodiny 19:00 → 5:00 (asi 11 s). Ve 22:00 všechny lampy naráz na 75 %, o půlnoci na 50 %, ve 4:00 na 75 %, v 5:00 naplno. Kolem třetí projede jedno auto a světlo nic. „Kdy ztlumit, ale řídí hodiny. Světlo poslouchá hodiny, ne ulici.“", "Na ulicích se střední intenzitou plán tlumí až od 23:00 a jen na 75 %. Netvrdit, že je rozpis pro všechny ulice stejný.", "[mezerník] 2016. „A provoz zná plán ze sčítání z roku 2016.“", "Zdroje: Plán rozvoje veřejného osvětlení města Olomouce, 11/2021: tab. 65 (modernizace 374,6 mil. Kč bez DPH, 453 mil. s DPH, 2022–2031), část A.2.2 (Regulace 1: 100 % do 22:00, 75 % 22–0, 50 % 0–4, 75 % 4–5; Regulace 2: 75 % 23–5), část A.1.2.1 a tab. 15 (sčítání 2016, 40 úseků). Rozpis na plátně je Regulace 1 pro 17. listopadu (vysoká intenzita) z Pravidla.rozpisPlan."]</script>
+</section>

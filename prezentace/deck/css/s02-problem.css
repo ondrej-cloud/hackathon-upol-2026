@@ -1,0 +1,30 @@
+/* 02 · problém: noční ulice na celé ploše (plátno), text vlevo ve tmě nad ulicí, hodiny plánu v chladné barvě.
+   .p2-tma je černá vrstva nad celým snímkem; průhlednost řídí js/s02-problem.js (0 → 0,25 za 35 s, lineárně). */
+#s-problem { padding: 0; }
+/* při odchodu zůstane snímek pod nastupujícím celý vidět, aby se ulice neprolnula přes tmu (snímek 03 má stejnou ulici) */
+#s-problem.odchazi { transition: opacity 0s linear 420ms, visibility 0s linear 420ms; }
+
+.p2-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+.p2-text { position: absolute; left: var(--okraj-x); top: 96px; width: 900px; }
+#s-problem .nad { margin-bottom: 20px; }
+#s-problem h1 { font-size: 84px; line-height: 1.02; letter-spacing: -0.03em; }
+.p2-veta { font-size: 42px; line-height: 1.22; font-weight: 500; letter-spacing: -0.012em; }
+#s-problem h1 + .p2-veta { margin-top: 34px; }
+
+/* hodiny plánu a rok sčítání: stejné místo, stejná chladná barva */
+.p2-hodiny, .p2-rok { position: absolute; left: var(--okraj-x); top: 500px; }
+.p2-velke {
+  font-size: 176px; line-height: 0.9; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+  color: var(--plan); margin-left: -6px;
+}
+.p2-popis { margin-top: 18px; font-size: 30px; color: var(--text3); }
+.p2-popis b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.p2-hodiny.je { transition-delay: 0ms; }
+.p2-rok { transition-delay: 0ms; }
+#s-problem[data-k="3"] .p2-rok { transition-delay: 260ms; }
+
+
+.p2-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
+
+@media print { .p2-tma { opacity: 0 !important; } }

@@ -1,0 +1,45 @@
+<!-- 04 · jedna ulice za 24 hodin (17. listopadu, senzor na rohu s U Reálky). Nahoře ulice v daném čase dne, dole celý den:
+     křivka aut za hodinu a dva pásy světla (plán města studeně bíle, podle provozu teple). Kreslí js/s04-ulice.js.
+     Krok 0: křivka se nakreslí, scéna v 17:00 · 1: čas do 19:00, číslo 550 · 2: bližší lampy přejdou na rozpis podle provozu,
+     čas běží do 22:00, kdy plán teprve ztlumí · 3: právě teď (živé číslo z api/ted, jinak obvyklá hodnota).
+     Ladění: ?hodina=19.5 (čas pro všechny kroky), ?ted=195 (náhrada živého čísla). -->
+<section class="slajd" id="s-ulice" data-nazev="Jedna ulice za 24 hodin" data-kroky="3" data-sal="50">
+  <canvas class="ul-platno bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <div class="ul-hlava">
+    <p class="nad ul-nad">
+      <span class="bez-posunu" data-jen-krok="0,1,2">17. listopadu, <span class="ul-vzdalenost">čtvrt kilometru</span> odsud</span>
+      <span class="bez-posunu ul-nad-ted" data-jen-krok="3">Obvykle v tuto dobu</span>
+    </p>
+    <h1 class="ul-h">
+      <span data-jen-krok="0">Jedna ulice. Jeden den.</span>
+      <span data-jen-krok="1">V 19:00 už jen polovina.</span>
+      <span data-jen-krok="2">Plán čeká do 22:00.</span>
+      <span data-jen-krok="3"><span class="ul-jen-zive">Za poslední čtvrthodinu tudy projelo</span><span class="ul-jen-obvykle">Za čtvrthodinu tudy obvykle projede</span> <b class="ul-n-ted">0</b>&nbsp;aut.</span>
+    </h1>
+  </div>
+
+  <div class="ul-cislo" data-jen-krok="1,2">
+    <p class="cislo"><span class="ul-n">550</span></p>
+    <p class="ul-jednotka">aut za hodinu</p>
+  </div>
+
+  <div class="ul-popisky" aria-hidden="true">
+    <p class="ul-znacka ul-z3" data-jen-krok="0,1"><span class="ul-hodiny">3:00</span> · 30</p>
+    <p class="ul-znacka ul-z15" data-jen-krok="0,1"><span class="ul-hodiny">15:00</span> · 1&nbsp;032</p>
+    <p class="ul-l-auta">auta</p>
+    <p class="ul-l-plan" data-krok="2">plán města</p>
+    <p class="ul-l-provoz" data-krok="2">podle provozu</p>
+    <p class="ul-v-plan" data-krok="2">100&nbsp;%</p>
+    <p class="ul-v-provoz" data-krok="2">75&nbsp;%</p>
+  </div>
+
+  <div class="ul-osa" data-interaktivni role="slider" aria-label="Čas dne, tažením se posouvá" aria-valuemin="0" aria-valuemax="24" aria-valuenow="17">
+    <span class="ul-kurzor">17:00</span>
+    <span class="ul-najeti"></span>
+  </div>
+
+  <p class="zdroj">městský senzor 17. listopadu (profil 550), typický pracovní den, podzim 2026 · Plán rozvoje VO Olomouc 2021, část A.2.2 · pravidlo podle ČSN CEN/TR 13201-1, vlastní výpočet</p>
+
+  <script type="application/json" class="poznamky-data">["asi 70 s · jedna ulice za 24 hodin", "[sál] 50 %", "Tohle je 17. listopadu, ulice z úvodu. Senzor leží na rohu s U Reálky, čtvrt kilometru odsud. Dole je celý její den: ve tři ráno 30 aut za hodinu, ve tři odpoledne 1 032. Nahoře je ulice v pět večer: lampy se právě rozsvítily a jede jedno auto za druhým.", "[mezerník] Čas doběhne do 19:00. „V sedm večer tudy jede 550 aut za hodinu, polovina špičky. Lampy pořád svítí naplno.“", "[mezerník] Bližší lampy přejdou na rozpis podle provozu: zteplají a ztlumí se na 75 %. Vzdálenější svítí dál podle plánu města, studeně bíle, na 100 %. Čas doběhne do 22:00, ulice se vyprázdní a teprve pak plán ztlumí. „Plán čeká do 22:00. Podle provozu by stačilo ztlumit už v sedm.“", "Ráno je to podobně: plán jde naplno už v 5:00, podle provozu by lampy zůstaly níž až do 7:00. Rozpis „podle provozu“ je to, co dovoluje dopravní pravidlo normy. Konečné slovo má projektant osvětlení.", "[mezerník] Právě teď: čas skočí na dnešní hodinu a nahoře je číslo ze senzoru za poslední celou čtvrthodinu. „Za poslední čtvrthodinu tudy projelo … aut.“ Když se živé číslo nenačte (soubor z disku, bez internetu), stojí nad nadpisem „Obvykle v tuto dobu“ a věta zní „Za čtvrthodinu tudy obvykle projede … aut.“ Pak to tak i říct.", "Myš: tažením po časové ose se posouvá čas a scéna jde s ním, najetí ukáže hodnoty té hodiny. Ladění v adrese: ?hodina=19.5, ?ted=195.", "Zdroje: senzor 03551.17.listopadu2 (profil 550, roh 17. listopadu a U Reálky), typický pracovní den, podzim 2026: 3:00 = 30, 15:00 = 1 032, 19:00 = 550, 22:00 = 152 aut za hodinu. Plán rozvoje veřejného osvětlení města Olomouce, 11/2021, část A.2.2, Regulace 1. Rozpis podle provozu: pravidlo podle ČSN CEN/TR 13201-1, vlastní výpočet (js/00-svetlo.js). Živé číslo: api/ted, portál senzorů města, poslední celá čtvrthodina, oba směry."]</script>
+</section>

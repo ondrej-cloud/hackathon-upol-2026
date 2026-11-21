@@ -1,0 +1,55 @@
+/* 08 · přínos: nahoře nadpis, pod ním dva pásy světla (150–1390 px, středy ve výšce 565 a 785 px, kreslí js/s08-prinos.js),
+   vpravo od pásů dvě čísla. Souřadnice štítků a čísel musí sedět s konstantami ve skriptu. */
+
+#s-prinos .pn-nadpis { position: relative; height: 164px; max-width: none; }
+#s-prinos .pn-nadpis > span { position: absolute; left: 0; top: 0; width: 1500px; }
+
+/* prolínání kroků: starý text rychle zhasne, nový se rozsvítí o chvilku později */
+#s-prinos .pn-nadpis > [data-jen-krok], #s-prinos .pn-pod > [data-jen-krok] {
+  transform: translateY(10px); transition: opacity 280ms var(--ven), transform 280ms var(--ven);
+}
+#s-prinos .pn-nadpis > .je, #s-prinos .pn-pod > .je {
+  transform: none; transition: opacity 700ms var(--ven) 220ms, transform 700ms var(--ven) 220ms;
+}
+
+#s-prinos .pn-pod { position: absolute; left: var(--okraj-x); top: 322px; width: 1400px; height: 50px; }
+#s-prinos .pn-pod > p { position: absolute; left: 0; top: 0; font-size: 36px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }
+#s-prinos .pn-pod .teple { color: var(--svetlo); }
+
+/* štítky pásů: barvou patří ke svému světlu */
+#s-prinos .pn-stitek { position: absolute; left: var(--okraj-x); margin: 0; font-size: 30px; line-height: 1; font-weight: 600; transition: opacity 700ms var(--ven); }
+#s-prinos .pn-stitek-plan { top: 452px; color: var(--plan); }
+#s-prinos .pn-stitek-provoz { top: 672px; color: var(--svetlo); }
+#s-prinos[data-k="2"] .pn-stitek-plan { opacity: 0.45; }
+#s-prinos[data-k="3"] .pn-stitek-plan { opacity: 0; }
+#s-prinos.hned .pn-stitek, #s-prinos.hned .pn-cislo, #s-prinos.hned .pn-za-rok { transition: none !important; }
+/* myš nad pásy: ke štítku se připíše výkon v tu chvíli, místo popisků osy je čas pod kurzorem (kreslí skript) */
+#s-prinos .pn-stitek::after { content: ' · ' attr(data-hodnota); opacity: 0; transition: opacity 200ms var(--ven); }
+#s-prinos.mys .pn-stitek::after { opacity: 1; }
+#s-prinos.mys .pn-cas span { opacity: 0; }
+
+/* úspora energie za rok: číslo vpravo od svého pásu */
+#s-prinos .pn-za-rok { position: absolute; right: var(--okraj-x); top: 452px; margin: 0; font-size: 26px; line-height: 1; color: var(--text3); }
+#s-prinos .pn-cislo {
+  position: absolute; right: var(--okraj-x); margin: 0; font-size: 124px; line-height: 1; font-weight: 700; letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+#s-prinos .pn-cislo-plan { top: 501px; color: var(--plan); }
+#s-prinos .pn-cislo-provoz { top: 721px; color: var(--svetlo); }
+/* čísla naskočí, až vlna ztlumení doběhne */
+#s-prinos .pn-cislo.je, #s-prinos .pn-za-rok.je { transition: opacity 900ms var(--ven) 1500ms, transform 900ms var(--ven) 1500ms; }
+#s-prinos .pn-cislo-provoz.je { transition-delay: 1900ms; }
+#s-prinos[data-k="2"] .pn-cislo.je, #s-prinos[data-k="2"] .pn-za-rok.je { opacity: 0.3; transition: opacity 600ms var(--ven); }
+#s-prinos[data-k="3"] .pn-cislo.je, #s-prinos[data-k="3"] .pn-za-rok.je { opacity: 0; transition: opacity 600ms var(--ven); }
+
+/* osa času pod pásy (generuje skript) */
+#s-prinos .pn-cas { position: absolute; inset: 0; pointer-events: none; }
+#s-prinos .pn-cas span { position: absolute; transform: translateX(-50%); font-size: 24px; line-height: 1; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#s-prinos .pn-cas span.kraj { color: var(--svetlo-tlumene); }
+
+@media print {
+  #s-prinos [data-jen-krok]:not([data-jen-krok="3"]) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #s-prinos .pn-nadpis > *, #s-prinos .pn-pod > *, #s-prinos .pn-cislo, #s-prinos .pn-za-rok, #s-prinos .pn-stitek { transition: none !important; }
+}
