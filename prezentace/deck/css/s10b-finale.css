@@ -1,0 +1,16 @@
+/* 10b · finále posledního snímku: město 13 362 světel za titulní lampou. Plátna a texty vkládá js/s10b-finale.js do sekce #s-zaver,
+   soubory snímku 10 se nemění. Všechno je vidět jen, když sekce má třídu .fi-bezi (lampa došla na 100 %). */
+/* plátna zabírají jen pás města (stejné hodnoty jako OKNO_Y a OKNO_V ve skriptu); selektor je silnější než .za-titul canvas ze snímku 10 */
+.za-titul canvas.fi-svetla, .za-titul canvas.fi-auta { position: absolute; left: 0; top: 320px; width: 1920px; height: 624px; pointer-events: none; }
+.fi-svetla, .fi-auta { opacity: 0; transition: opacity 450ms var(--ven); }                 /* mimo finále neviditelná; --fi-sila tlumí město před svítáním */
+#s-zaver.fi-bezi .fi-svetla { opacity: var(--fi-sila, 1); }
+#s-zaver.fi-bezi .fi-auta { opacity: 1; }
+
+/* řádek v rohu a drobné hodiny města (studená bílá jako všechny hodiny v prezentaci) */
+.fi-radek, .fi-hodiny { position: absolute; margin: 0; opacity: 0; transition: opacity 900ms var(--ven); }
+.fi-radek { left: var(--okraj-x); bottom: 34px; font-size: 20px; line-height: 1.3; color: var(--text3); }
+.fi-hodiny { right: var(--okraj-x); bottom: 30px; font-size: 24px; line-height: 1.3; font-weight: 600; color: var(--plan); font-variant-numeric: tabular-nums; }
+#s-zaver.fi-bezi .fi-radek, #s-zaver.fi-bezi .fi-hodiny.je { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .fi-svetla, .fi-auta, .fi-radek, .fi-hodiny { transition: none; } }
+@media print { .fi-radek, .fi-hodiny { display: none; } }
