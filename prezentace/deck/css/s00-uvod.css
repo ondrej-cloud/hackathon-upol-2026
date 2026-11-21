@@ -10,7 +10,7 @@
 
 /* hodiny vpravo nahoře v bezpečné ploše, číslice stejně široké */
 #s-uvod .uv-hodiny { right: 200px; top: 150px; font-size: 112px; font-weight: 600; letter-spacing: -0.02em; line-height: 1;
-  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: right; min-width: 320px; }
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: right; min-width: 320px; color: var(--plan); }   /* hodiny = studená bílá (deck/ZADANI.md) */
 
 /* počítadlo vlevo uprostřed, mimo místo kruhu */
 #s-uvod .uv-pocitadlo { left: 240px; top: 330px; }
