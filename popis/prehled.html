@@ -207,12 +207,12 @@ Norma má navíc pro vícepruhové silnice jiné hranice (65 a 35 %), to zatím 
 <tr><td>Hlavní silnice a silnice II. a III. třídy</td><td class="c">3 %</td><td class="c">5–7 %</td><td class="c"><b>16 %</b> (proti ŘSD 29 %)</td></tr>
 <tr><td>Křižovatky se semafory</td><td class="c">3 %</td><td class="c">5 %</td><td class="c">25 %</td></tr>
 <tr><td>Sběrné ulice</td><td class="c">5 %</td><td class="c">9 %</td><td class="c">34 %</td></tr>
-<tr><td>Vedlejší (místní) ulice</td><td class="c">6 %</td><td class="c">14 %</td><td class="c">49 %</td></tr>
+<tr><td>Vedlejší (místní) ulice</td><td class="c">6 %</td><td class="c">14 %</td><td class="c"><b>38 %</b> (se všemi senzory 49 %)</td></tr>
 </table>
 <ul>
 <li><b>Se senzorem</b> je provoz velmi pravidelný. Stačí čtyři dny měření a ulice je známá na měsíce dopředu.</li>
 <li><b>Hlavní silnice bez senzoru: 16 % nebo 29 %?</b> Obojí je pravda. 16 % vyšlo v testu na 22 místech se senzorem, kde je poblíž na stejném tahu jiný senzor. 29 % vyšlo proti nezávislému sčítání ŘSD 2025 na 40 úsecích, kde senzor poblíž není. Říkáme obě čísla.</li>
-<li><b>Vedlejší ulice bez senzoru: 49 %.</b> Tady model nefunguje a říkáme to. Nevadí to tolik, protože se tam podle aut stejně netlumí. Stačí vědět, jestli má ulice pod, nebo nad 3 000 aut denně, a to model trefí u 74 z 84 ulic.</li>
+<li><b>Vedlejší ulice bez senzoru: 38 %, nebo 49 %?</b> 38 % vyšlo na 37 ulicích, kde senzory měří oba směry. Osm nových míst má jen jeden senzor a nejspíš měří jen jeden směr; s nimi je to 49 %. Na původních 20 ulicích ze včerejška vycházelo kolem 30 %. Ať je to kterékoli z těch čísel, přesné číslo tady model nedá a říkáme to. Nevadí to tolik, protože se tam podle aut stejně netlumí. Stačí vědět, jestli má ulice pod, nebo nad 3 000 aut denně, a to model trefí u 74 z 84 ulic.</li>
 <li><b>Na ulicích, které model nikdy neviděl</b> (56 nových senzorů), měl včerejší model chybu 41 %. To je nejpoctivější zkouška, jakou máme.</li>
 <li><b>Jinde to lépe nejde:</b> v Torontu, kde jsou změřené tisíce ulic, vychází na malých ulicích 45 %.</li>
 </ul>
@@ -327,7 +327,7 @@ Norma má navíc pro vícepruhové silnice jiné hranice (65 a 35 %), to zatím 
 <dt>Je to bezpečné?</dt><dd>Netlumíme pod úroveň, kterou norma pro daný provoz dovoluje. V místech s častými nehodami se netlumí vůbec; na 37 křižovatkách máme spočítané nehody na jedno auto, takže umíme říct kde. Přechody mají vlastní přisvětlení.</dd>
 <dt>A chodci?</dt><dd>Na vedlejších ulicích se svítí hlavně kvůli nim a tam se podle aut netlumí. Tlumení se týká hlavních a sběrných ulic.</dd>
 <dt>Proč model, když máte senzory?</dt><dd>Senzory jsou na 89 místech, lampy ve všech ulicích. Síť má 5 477 úseků.</dd>
-<dt>Jak přesný je model?</dt><dd>Kde je senzor, 3–6 % na den dopředu. Na hlavních silnicích bez senzoru 16 %, proti nezávislému sčítání 29 %. Na vedlejších ulicích 49 %, tam to nejde a tam se podle aut netlumí.</dd>
+<dt>Jak přesný je model?</dt><dd>Kde je senzor, 3–6 % na den dopředu. Na hlavních silnicích bez senzoru 16 %, proti nezávislému sčítání 29 %. Na vedlejších ulicích 38 % (se všemi senzory 49 %), tam to nejde a tam se podle aut netlumí.</dd>
 <dt>Co když senzor vypadne nebo měří špatně?</dt><dd>Rozpis je nahraný předem z typického dne, výpadek jednoho senzoru nic nezmění. Nové senzory nejsou zkalibrované, proto je kontrolujeme proti sčítání ŘSD.</dd>
 <dt>Je to v reálném čase?</dt><dd>Data ano, každých 15 minut. Lampy podle toho, co umí: základ je rozpis nahraný předem, na dálku řízené lampy se dají opravit do hodiny.</dd>
 <dt>Město už dopravní model má.</dt><dd>Ano, dává denní počty a výhled do roku 2030. My přidáváme hodiny, noc a každodenní data ze senzorů. Jsme doplněk.</dd>
@@ -368,7 +368,7 @@ Norma má navíc pro vícepruhové silnice jiné hranice (65 a 35 %), to zatím 
 <tr><td>křižovatek se semafory</td><td class="c">37</td></tr>
 <tr><td>plánovaných dalších míst</td><td class="c">103</td></tr>
 <tr><td>míst v testu modelu</td><td class="c">121</td></tr>
-<tr><td>chyba: hlavní / sběrné / vedlejší</td><td class="c">16 / 34 / 49 %</td></tr>
+<tr><td>chyba: hlavní / sběrné / vedlejší</td><td class="c">16 / 34 / 38 %</td></tr>
 <tr><td>kontrola proti ŘSD 2025</td><td class="c">29 %</td></tr>
 <tr><td>pod, nebo nad 3 000 aut</td><td class="c">74 z 84</td></tr>
 <tr><td>u stadionu před hokejem</td><td class="c">5× víc aut</td></tr>

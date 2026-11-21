@@ -1,6 +1,6 @@
 <!-- 07 · důkaz. 121 míst jako body světla: vodorovně změřeno, svisle odhad modelu, který místo neviděl (obě osy logaritmicky).
      Úhlopříčka = přesný odhad. Čím blíž úhlopříčce, tím ostřejší a jasnější bod; daleko od ní je bod rozmazaný a slabý.
-     Krok 0: všechna místa slabě · 1: hlavní silnice, 16 % · 2: místní ulice, 49 % · 3: hranice 3 000 aut, 74 z 84 ulic.
+     Krok 0: všechna místa slabě · 1: hlavní silnice, 16 % · 2: místní ulice, 38 % (se všemi senzory 49 %) · 3: hranice 3 000 aut, 74 z 84 ulic.
      Kreslí js/s07-dukaz.js. Najetí myší na bod ukáže místo, klepnutí ho přišpendlí. Ladění: ?dukaz_misto=Wolkerova. -->
 <section class="slajd" id="s-dukaz" data-nazev="Důkaz" data-kroky="3" data-sal="50">
   <canvas class="platno dk-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="121 míst jako body světla: vodorovně změřený provoz, svisle odhad modelu. Body blízko úhlopříčky jsou odhadnuté přesně."></canvas>
@@ -21,8 +21,9 @@
       <p class="dk-druhe">proti sčítání ŘSD 2025: 29&nbsp;%</p>
     </div>
     <div data-jen-krok="2">
-      <p class="dk-velke dk-slabe">49&nbsp;%</p>
+      <p class="dk-velke dk-slabe">38&nbsp;%</p>
       <p class="dk-co">typická chyba</p>
+      <p class="dk-druhe">s osmi nejistými senzory: 49&nbsp;%</p>
     </div>
     <div data-jen-krok="3">
       <p class="dk-velke">74<small>z</small>84</p>
@@ -34,5 +35,5 @@
 
   <p class="zdroj">vlastní test: každé místo odhadnuto modelem, který ho neviděl, ani nic do 300&nbsp;m · sčítání ŘSD 2025 jako nezávislá kontrola</p>
 
-  <script type="application/json" class="poznamky-data">["4:05 · důkaz", "[sál] 50 %", "Model jsme zkoušeli naslepo. Každé ze 121 míst odhadl model, který to místo neviděl, ani nic do 300 metrů. Vodorovně je změřený provoz, svisle odhad. Na úhlopříčce by byl odhad přesný. Čím je bod ostřejší a jasnější, tím blíž je pravdě.", "[mezerník] Rozsvítí se hlavní silnice (22 míst), drží se úhlopříčky. Typická chyba 16 %. Proti nezávislému celostátnímu sčítání ŘSD 2025 na 40 úsecích hlavní sítě 29 %.", "[mezerník] Rozsvítí se místní ulice (44 míst): rozmazané, daleko od úhlopříčky. Typická chyba 49 %. Říkáme to rovnou: tady model nestačí.", "[mezerník] Objeví se hranice 3 000 aut za den. Na vedlejších ulicích se svítí hlavně kvůli chodcům a podle aut se tam stejně netlumí. Stačí vědět, jestli má ulice pod, nebo nad 3 000 aut denně, a to model trefí u 74 z 84 ulic. Body ve dvou správných čtvercích se zaostří. Víme, kde to funguje a kde ne.", "Myš: najetí na bod ukáže název místa, změřený a odhadnutý provoz; klepnutí popisek přišpendlí, další klepnutí ho pustí.", "Na dotaz: sběrné ulice 34 %, křižovatky se semafory 25 %. Kde senzor je, je chyba denního provozu 3–6 %. Neříkat „přesný AI model“, říkat „ověřený model, u kterého víme, kde funguje a kde ne“.", "Zdroje: vlastní test na 121 místech (analyzy/v7.txt, DATA.fakta.model): 22 hlavních silnic, 18 sběrných a 44 místních ulic, 37 křižovatek; typická chyba = medián; nezávislá kontrola proti sčítání ŘSD 2025 na 40 úsecích bez senzoru poblíž."]</script>
+  <script type="application/json" class="poznamky-data">["4:05 · důkaz", "[sál] 50 %", "Model jsme zkoušeli naslepo. Každé ze 121 míst odhadl model, který to místo neviděl, ani nic do 300 metrů. Vodorovně je změřený provoz, svisle odhad. Na úhlopříčce by byl odhad přesný. Čím je bod ostřejší a jasnější, tím blíž je pravdě.", "[mezerník] Rozsvítí se hlavní silnice (22 míst), drží se úhlopříčky. Typická chyba 16 %. Proti nezávislému celostátnímu sčítání ŘSD 2025 na 40 úsecích hlavní sítě 29 %.", "[mezerník] Rozsvítí se místní ulice (44 míst): rozmazané, daleko od úhlopříčky. Typická chyba 38 % na 37 ulicích, kde měří oba směry. Když započítáme i osm nových míst s jediným senzorem (nejspíš měří jen jeden směr), je to 49 %. Říkáme to rovnou: tady model nestačí.", "[mezerník] Objeví se hranice 3 000 aut za den. Na vedlejších ulicích se svítí hlavně kvůli chodcům a podle aut se tam stejně netlumí. Stačí vědět, jestli má ulice pod, nebo nad 3 000 aut denně, a to model trefí u 74 z 84 ulic. Body ve dvou správných čtvercích se zaostří. Víme, kde to funguje a kde ne.", "Myš: najetí na bod ukáže název místa, změřený a odhadnutý provoz; klepnutí popisek přišpendlí, další klepnutí ho pustí.", "Na dotaz: sběrné ulice 34 %, křižovatky se semafory 25 %. Kde senzor je, je chyba denního provozu 3–6 %. Neříkat „přesný AI model“, říkat „ověřený model, u kterého víme, kde funguje a kde ne“.", "Zdroje: vlastní test na 121 místech (analyzy/v7.txt, DATA.fakta.model): 22 hlavních silnic, 18 sběrných a 44 místních ulic, 37 křižovatek; typická chyba = medián; nezávislá kontrola proti sčítání ŘSD 2025 na 40 úsecích bez senzoru poblíž."]</script>
 </section>

@@ -75,7 +75,7 @@ Vzor: `slajdy/01-titul.html` + `css/s01-titul.css` + `js/s01-titul.js` (lampa ř
 | „Rozpis je stejný pro všechny ulice.“ | **neříkat**, plán má dva rozpisy podle intenzity |
 | Na 17. listopadu jede ve 3:00 třicet aut za hodinu, v 15:00 jich je 1 032, v 19:00 už jen 550. | změřeno |
 | Podle provozu jde tlumit zhruba od 19–20 h, plán tlumí od 22 h. | náš výpočet podle pravidla normy; konečné slovo má projektant osvětlení |
-| Model bez senzoru: hlavní silnice 16 %, sběrné 34 %, místní 49 %. Proti nezávislému sčítání ŘSD 2025 na hlavní síti 29 %. | náš test, uvádět poctivě obojí |
+| Model bez senzoru: hlavní silnice 16 % (proti nezávislému sčítání ŘSD 2025: 29 %), sběrné 34 %, vedlejší 38 % (včetně osmi nových míst s jediným senzorem: 49 %). | náš test, uvádět poctivě obojí |
 | Jestli má ulice pod, nebo nad 3 000 aut denně, trefí model u 74 z 84 ulic. | náš test |
 | Úspora díky datům: stovky tisíc Kč ročně (0,3–0,6 mil.), ne miliony. | náš výpočet; **nenafukovat** |
 | U stadionu jede hodinu před hokejem 113 aut místo 22 (5×). | změřeno, 11 zápasů |
