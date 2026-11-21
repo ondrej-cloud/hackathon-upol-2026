@@ -7,6 +7,33 @@
         "rule": "overused-font",
         "value": "inter",
         "createdAt": "2026-11-21T22:19:46.680Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "prezentace/deck/index.html"
+        ],
+        "createdAt": "2026-11-21T22:30:44.445Z",
+        "reason": "Claude triage: plátno prezentace a snímky jdou schválně přes celou plochu 1920×1080, text odsazuje vlastní okraj snímku (84 a 150 px), ne rámeček"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "prezentace/deck/index.html"
+        ],
+        "createdAt": "2026-11-21T22:30:44.470Z",
+        "reason": "Claude triage: snímek má několik krátkých nadpisů pro jednotlivé kroky, vidět je vždy jeden; kontrola je sečetla do jedné věty. Jde o promítaný snímek, ne o webovou stránku"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "prezentace/deck/index.html"
+        ],
+        "createdAt": "2026-11-21T22:30:44.495Z",
+        "reason": "Claude triage: bod teplého světla označuje lampu na ulici v závěrečné noční Olomouci (css/s10e-finale-ulice.css); světlo lamp je obsah prezentace, ne ozdoba"
       }
     ]
   }
