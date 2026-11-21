@@ -10,7 +10,7 @@ Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro n
 
 **Sál je ulice.** Světlo v aule dělá celou prezentaci to, co navrhujeme pro lampy: svítí podle toho, co se zrovna děje. Na konci to porotě řekneme nahlas.
 
-## Scénář: krátká verze na 5 minut (čtvrtá verze, 21. 11. v 17:50)
+## Scénář: krátká verze na 5 minut (čtvrtá verze, 21. 11. v 17:35)
 
 Limit je **5 minut**, potom 1–2 otázky. Celá hlavní část má 40 stisků mezerníku a při jedné větě na stisk vychází na 4:00 až 4:20. Zbytek je rezerva. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
@@ -27,7 +27,7 @@ Limit je **5 minut**, potom 1–2 otázky. Celá hlavní část má 40 stisků m
 | 3:35 | 09 data a AI | 2 | na půl | „Sedm zdrojů dat, jeden model. Natrénovali jsme ho sami, kód psal Claude podle našeho zadání.“ |
 | 3:50 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď si to představte na 13 362 lampách. Ptejte se.“ |
 
-**Co vypadlo z hlavní části (21. 11. v 17:50), protože se to do 5 minut nevešlo:**
+**Co vypadlo z hlavní části (21. 11. v 17:35), protože se to do 5 minut nevešlo:**
 - Snímek „Když se něco děje“ (večer hokeje, tři vrstvy, tři stupně řízení) je teď záložní, číslo 96. Zápas zůstal jako jeden krok v mapě.
 - Mapa má 5 kroků místo 8. Vynechaná je noc podle plánu města, ulice bez senzoru a návrat na přehled (v kódu zůstaly, `KROKY` v `deck/mapa3d-src/src/mapa.js`).
 
