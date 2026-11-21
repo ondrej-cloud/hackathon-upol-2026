@@ -5,7 +5,7 @@
      Myš: tah otáčí, pravé tlačítko nebo Shift posouvá, kolečko přibližuje, najetí ukáže ulici, klik ji vybere, čas jde táhnout.
      Ladění bez klávesnice: #1.4?hodina=22.5 (pevný čas), ?pohled=fakulta|bez|stadion|celek, ?vyber=150 (úsek), ?dalsi=1 (stiskne mezerník),
      ?fps=1 (doba snímku a GPU do konzole), ?vypni=lm,budovy (výkon), ?aa=0 (bez vyhlazení), ?prf=cesta.glb (zkouška modelu fakulty přes http). -->
-<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="8" data-sal="0">
+<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="5" data-sal="0">
   <div class="mp-scena bez-vstupu" data-interaktivni aria-hidden="true"></div>
   <div class="mp-zastin bez-vstupu" aria-hidden="true"></div>
   <div class="mp-stitky bez-vstupu" aria-hidden="true"></div>
@@ -14,12 +14,9 @@
     <h1 data-jen-krok="0,1">Senzory měří.</h1>
     <p class="pod mp-pod" data-jen-krok="0,1"><span class="mp-pocet">121</span> měřených míst</p>
     <h1 data-jen-krok="2">Kde senzor není, dopočítá to model.</h1>
-    <h1 data-jen-krok="3">Plán tlumí podle hodin.</h1>
-    <h1 data-jen-krok="4">Každá ulice svůj rozpis.</h1>
-    <h1 data-jen-krok="5">Tady sedíte.</h1>
-    <h1 data-jen-krok="6">Tady senzor není.</h1>
-    <h1 data-jen-krok="7">Večer zápasu se tu netlumí.</h1>
-    <h1 data-jen-krok="8">Každá ulice svítí podle svého provozu.</h1>
+    <h1 data-jen-krok="3">Každá ulice svůj rozpis.</h1>
+    <h1 data-jen-krok="4">Tady sedíte.</h1>
+    <h1 data-jen-krok="5">A když je hokej?</h1>
   </div>
 
   <div class="mp-odecet bez-vstupu" data-interaktivni aria-live="polite"></div>
@@ -33,5 +30,5 @@
   <p class="mp-legenda bez-vstupu"><span class="mp-leg mp-leg-ostra"><i></i>měřeno</span><span class="mp-leg mp-leg-mekka"><i></i>odhad</span></p>
   <p class="zdroj">senzorická síť města Olomouce · sčítání ŘSD 2025 · vlastní model · mapa © přispěvatelé OpenStreetMap</p>
 
-  <script type="application/json" class="poznamky-data">["2:40 · živá ukázka: noční mapa", "[sál] 0 %", "Olomouc v noci ze skutečných dat. Jas každé ulice je výkon jejích lamp v danou hodinu. Myší jde mapou otáčet, kliknout na ulici a táhnout čas.", "[start] Tma, svítí jen místa, kde město měří provoz. „Tady všude město počítá auta.“", "[mezerník] Rozsvítí se ulice, které měří senzor nebo sčítání ŘSD.", "[mezerník] Model doplní zbytek, měkčeji: odhad je méně jistý. „Kde senzor není, dopočítá to model.“", "[mezerník] Objeví se hodiny, noc běží podle plánu města: ulice s vysokým provozem ztlumí najednou ve 22:00 a o půlnoci, se středním ve 23:00.", "[mezerník] Stejná noc podle provozu: ulice tlumí jedna po druhé, dřív a každá jinak. Místní ulice mají slabý provoz, ty se podle aut netlumí a svítí pořád stejně.", "[mezerník] Přelet k fakultě, vidět je senzor na 17. listopadu. „V 19:00 tu jede 550 aut proti špičce 1 032. Plán tlumí až ve 22:00.“", "[mezerník] Ulice bez senzoru (vybírá se sama z dat, teď Rooseveltova): odhad modelu s pásmem nejistoty. Na sběrných ulicích je typická chyba 34 %, na místních 49 %, proto rozmezí, ne číslo.", "[mezerník] Stadiony: hodinu před hokejem jede 113 aut místo 22, pětkrát víc. V den zápasu se tu večer netlumí, okolí svítí naplno.", "[mezerník] Zpět nad celé město, noc běží dál podle provozu.", "Zdroje: senzorická síť města Olomouce (CITIQ) a detektory u semaforů, typický pracovní den, podzim 2026; sčítání dopravy ŘSD 2025; vlastní model provozu (test na 121 místech, chyba bez senzoru: hlavní 16 %, sběrné 34 %, místní 49 %); pravidla stmívání podle Plánu rozvoje VO 2021 a normy (js/00-svetlo.js); stadion: senzor U Letadla, 11 hokejových zápasů; mapa © přispěvatelé OpenStreetMap."]</script>
+  <script type="application/json" class="poznamky-data">["2:10 · mapa (krátká verze, 5 stisků)", "[sál] 0 % (tma)", "Při příchodu se ze tmy rozsvítí 121 měřených míst. „Tohle je Olomouc v noci. Senzory měří na 121 místech.“", "[mezerník] Rozsvítí se ulice, kde máme měření: městské senzory a sčítání ŘSD.", "[mezerník] Model dopočítá zbytek, měkčím světlem. „Kde senzor není, dopočítá to model.“", "[mezerník] Městem běží noc od 17:00 do 7:00 a každá ulice tlumí podle svého provozu. „Každá ulice svůj rozpis.“", "[mezerník] Přelet k fakultě a k senzoru na 17. listopadu. „Tady sedíte.“", "[mezerník] Přelet ke stadionům. „A co když je hokej?“ Nic dalšího neříkat, odpověď je na dalším snímku.", "Myš (na otázky): tažením se mapa otáčí, kolečkem přibližuje, klik na ulici ukáže její den a oba rozpisy. Noc podle plánu města a ulice bez senzoru zůstaly v kódu, z krátké verze jsou vynechané.", "Zdroje: senzorická síť města Olomouce, sčítání ŘSD 2025, vlastní model; mapa © přispěvatelé OpenStreetMap. Polohy fakulty a stadionů z RÚIAN a OpenStreetMap."]</script>
 </section>

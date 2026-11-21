@@ -1,11 +1,10 @@
-/* 06 · výkyvy: večer u parkoviště zimního stadionu vyprávěný světlem.
-   Ulice z boku: tři lampy (Svetlo.lampa) a auta jen jako světlomety; příjezd jede vzadu doprava, odjezd vpředu doleva.
-   Kolik aut za hodinu, tolik světlometů za vteřinu (krát NA_VTERINU); poměr mezi hodinami i mezi večery zůstává jako v datech
-   (DATA.stadion.hokej, senzor U Letadla, hodiny zarovnané na začátek zápasu v 18:00).
-   Pod ulicí časová osa 16:00–23:00: dva pruhy světla, jas pruhu = výkon lampy v tu chvíli.
-   Výkon: běžný večer = Pravidla.rozpisProvoz pro Polskou (nejbližší hlavní ulice se senzorem); večer zápasu = náš návrh:
-   od dvou hodin před začátkem do tří hodin po začátku naplno, pak zase podle rozpisu.
-   Kroky 2 a 3: tytéž tři lampy zhasnou a rozsvítí se jedna po druhé, každá se svým popiskem. */
+/* 06 · hokej u stadionu: večer 16:00–23:00 na vjezdu parkoviště u stadionů jako graf ze světla.
+   Sloupce (studená bílá) = auta za hodinu na senzoru U Letadla, v každé hodině dvojice příjezd | odjezd
+   (DATA.stadion.hokej, průměr 11 zápasů, hodiny zarovnané na začátek zápasu v 18:00).
+   Krok 0 běžný večer, krok 1 večer zápasu: sloupce dorostou z běžné výšky do výšky ve večer zápasu; běžný večer zůstane
+   vidět jako jasnější spodek sloupce a ryska. Teplý pás pod grafem = výkon lamp (jas a tloušťka):
+   běžný večer = Pravidla.rozpisProvoz pro Polskou (nejbližší hlavní ulice se senzorem); večer zápasu = náš návrh:
+   od dvou hodin před začátkem do tří hodin po začátku naplno, pak zase podle rozpisu. */
 (function () {
   'use strict';
   const s = document.getElementById('s-vykyvy');
@@ -14,246 +13,194 @@
   const c = s.querySelector('.vy-platno'), g = c.getContext('2d');
   const W = 1920, H = 1080;
 
-  /* ---------- geometrie (sedí s css/s06-vykyvy.css) ---------- */
-  const ZEM = 770, VYSKA = 410, SVITIDLA = [420, 960, 1500];            /* obzor = pata stožárů; x svítidel */
-  const PATA = 269 * VYSKA / 668;                                        /* stožár stojí o tolik vpravo od svítidla */
-  const PRUHY = [{ y: ZEM + 13, smer: 1, m: 0.8, a: 0.85 }, { y: ZEM + 40, smer: -1, m: 1, a: 1 }];  /* příjezd vzadu, odjezd vpředu */
-  const OD = 16, DO = 23, X0 = 400, X1 = 1770, YB = 910, YZ = 948;       /* časová osa a výška obou pruhů */
+  /* ---------- geometrie (svislé polohy sedí s css/s06-vykyvy.css) ---------- */
+  const OD = 16, DO = 23, X0 = 400, X1 = 1770;                          /* osa hodin */
+  const YB = 730, YVRCH = 330, YL = 808, YZNACKA = 404;                  /* základna sloupců, vrchol nejvyšší špičky, pás lamp, horní konec značky zápasu */
+  const SLOT = (X1 - X0) / (DO - OD), CW = 58, MEZ = 12;                /* šířka hodiny, sloupce a mezery ve dvojici */
   const xh = h => X0 + (h - OD) / (DO - OD) * (X1 - X0);
-  const hx = x => Math.max(OD, Math.min(DO, OD + (x - X0) / (X1 - X0) * (DO - OD)));
+  const xs = (i, sm) => xh(OD + i) + SLOT / 2 + (sm === 0 ? -MEZ / 2 - CW : MEZ / 2);   /* levý okraj sloupce: sm 0 příjezd, 1 odjezd */
 
-  /* ---------- data a pravidla ---------- */
+  /* ---------- data ---------- */
   const ZACATEK = 18;                                                    /* začátek zápasu */
+  const HOD = []; for (let h = OD; h < DO; h++) HOD.push(h);
+  const RADY = [[D.vjezd_bezne, D.vyjezd_bezne], [D.vjezd_v_den_zapasu, D.vyjezd_v_den_zapasu]];
+  const aut = (h, zapas, sm) => RADY[zapas ? 1 : 0][sm][D.hodina_vuci_zacatku.indexOf(h - ZACATEK)] || 0;
+  const MAX = Math.max.apply(null, HOD.map(h => Math.max(aut(h, 0, 0), aut(h, 0, 1), aut(h, 1, 0), aut(h, 1, 1))));
+  const PX = (YB - YVRCH) / MAX;                                         /* px na jedno auto za hodinu */
+  const spicka = sm => HOD.reduce((m, h, i) => aut(h, 1, sm) > aut(HOD[m], 1, sm) ? i : m, 0);
+  const PRIJEZD = spicka(0), ODJEZD = spicka(1);                         /* index hodiny se špičkou příjezdu a odjezdu */
+
+  /* ---------- výkon lamp (stejná logika jako dřív, jen jinak nakreslená) ---------- */
   const ulice = DATA.ulice.find(u => u.profil_id === 443) || DATA.ulice.find(u => u.intenzita === 'vysoká');
   const ROZPIS = P.rozpisProvoz(ulice.aut_za_hodinu, ulice.pruhu);
   const AKCE_OD = ZACATEK - 2, AKCE_DO = ZACATEK + 3;                    /* náš návrh: kolem stadionu se v tu dobu netlumí */
   const vykon = (h, zapas) => !P.sviti(h % 24) ? 0 : (zapas && h >= AKCE_OD && h < AKCE_DO) ? 100 : ROZPIS[Math.min(23, Math.floor(h))];
-  const H0 = D.hodina_vuci_zacatku[0], NH = D.hodina_vuci_zacatku.length;
-  const index = h => Math.max(0, Math.min(NH - 1, Math.floor(h) - ZACATEK - H0));
-  const aut = (h, zapas, pruh) => (pruh === 0 ? (zapas ? D.vjezd_v_den_zapasu : D.vjezd_bezne) : (zapas ? D.vyjezd_v_den_zapasu : D.vyjezd_bezne))[index(h)];
-  const NA_VTERINU = 0.065;                                              /* světlometů za vteřinu na jedno auto za hodinu */
-  /* vteřin na hodinu večera (16, 17, … 22 h) při přehrávání; u zápasu se čas zpomalí na příjezd a odjezd */
-  const TEMPO = { bezny: [0.9, 1, 1, 1, 1, 1, 1], zapas: [1.1, 2.6, 0.9, 0.9, 2.6, 1.2, 1] };
-  const tempo = (h, zapas) => { const t = TEMPO[zapas ? 'zapas' : 'bezny']; return t[Math.max(0, Math.min(t.length - 1, Math.floor(h) - OD))]; };
-
-  /* ---------- stav ---------- */
-  const LAD_VECER = S.ladeni('vecer'), LAD_STAV = S.ladeni('stav'), LAD_PREHRAJ = S.ladeni('prehraj') !== null;   /* ?prehraj=1: přehrát večer i bez klávesnice */
-  let krok = 0, zapas = false, h = DO, prehrava = false, rucne = false, tKrok = 99, cekat = 0;
-  let osvit = [DO, DO];                                                  /* kam až je pruh rozsvícený (běžný, zápas) */
-  let jas = [0, 0, 0], autaJas = 1, osaJas = 1, zapasJas = 0, vykopJas = 0, sady = { vrstvy: 0, rizeni: 0 };
-  let auta = [], zasoba = [0, 0], prah = [1, 1], mys = null, tahne = false;
-
-  let semeno = 11;                                                       /* pevná náhoda: stejný obraz při každém načtení */
-  const nahoda = () => { semeno = (semeno + 0x6D2B79F5) | 0; let t = semeno; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-
-  /* ---------- předkreslené pozadí a světlomet ---------- */
-  const pozadi = document.createElement('canvas'); pozadi.width = W; pozadi.height = H;
-  (q => {
-    const z = ZEM / H, gr = q.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#030509'); gr.addColorStop(z * 0.62, '#060a13'); gr.addColorStop(z - 0.001, '#0a101c'); gr.addColorStop(z, '#05070c'); gr.addColorStop(1, '#030509');
-    q.fillStyle = gr; q.fillRect(0, 0, W, H);
-  })(pozadi.getContext('2d'));
-
-  function svetlomet(smer) {                                             /* světlomet z boku, svítí ve směru jízdy */
-    const w = 640, v = 150, ox = smer > 0 ? 170 : w - 170, oy = 64, T = S.TEPLA, J = S.JADRO, rg = S.rgba;
-    const k = document.createElement('canvas'); k.width = w; k.height = v;
-    const q = k.getContext('2d'); q.globalCompositeOperation = 'lighter';
-    const kruh = (x, y, r, sy, zast) => {
-      q.save(); q.translate(x, y); q.scale(1, sy);
-      const gr = q.createRadialGradient(0, 0, 0, 0, 0, r); zast.forEach(([p, b]) => gr.addColorStop(p, b));
-      q.fillStyle = gr; q.beginPath(); q.arc(0, 0, r, 0, 6.2832); q.fill(); q.restore();
-    };
-    kruh(ox + smer * 150, oy + 12, 190, 0.07, [[0, rg(J, 0.22)], [0.4, rg(T, 0.08)], [1, rg(T, 0)]]);       /* světlo na silnici */
-    kruh(ox + smer * 110, oy + 3, 170, 0.1, [[0, rg(J, 0.16)], [0.5, rg(T, 0.05)], [1, rg(T, 0)]]);         /* paprsek dopředu */
-    kruh(ox, oy, 80, 0.05, [[0, rg(J, 0.45)], [1, rg(J, 0)]]);                                               /* vodorovný odlesk */
-    kruh(ox, oy, 46, 1, [[0, rg(J, 0.9)], [0.14, rg(T, 0.4)], [0.5, rg(T, 0.07)], [1, rg(T, 0)]]);          /* záře */
-    kruh(ox, oy, 8, 1, [[0, 'rgba(255,255,250,1)'], [0.6, rg(J, 0.95)], [1, rg(J, 0)]]);                    /* jádro */
-    return { k, ox, oy, w, v };
-  }
-  const SV = [svetlomet(1), svetlomet(-1)];
-
-  /* ---------- provoz: náhodné příjezdy podle počtu aut v dané hodině ---------- */
-  function provoz(dt, pridavat) {
-    if (pridavat) for (let i = 0; i < 2; i++) {
-      zasoba[i] += aut(h, zapas, i) * NA_VTERINU * dt;
-      while (zasoba[i] >= prah[i]) {
-        zasoba[i] -= prah[i]; prah[i] = -Math.log(1 - nahoda());
-        const p = PRUHY[i], v = p.smer * (580 + 100 * nahoda());
-        auta.push({ pruh: i, x: (p.smer > 0 ? -240 : W + 240) + v * zasoba[i] / Math.max(1e-6, aut(h, zapas, i) * NA_VTERINU), v });
-      }
+  /* úseky pásu [od, do, výkon] po pěti minutách; b = 0 běžný večer, 1 večer zápasu, mezi tím plynulý přechod */
+  function useky(b) {
+    const ven = []; let od = OD, v = null;
+    for (let n = 0; n < (DO - OD) * 12; n++) {
+      const t = OD + n / 12, vt = S.mezi(vykon(t + 1e-6, false), vykon(t + 1e-6, true), b);
+      if (vt !== v) { if (v > 0) ven.push([od, t, v]); od = t; v = vt; }
     }
-    for (const a of auta) a.x += a.v * dt;
-    auta = auta.filter(a => a.x > -260 && a.x < W + 260);
+    if (v > 0) ven.push([od, DO, v]);
+    return ven;
   }
-  function predehrej() { auta = []; zasoba = [0, 0]; for (let i = 0; i < 150; i++) provoz(1 / 30, true); }
+  const UROVNE = [100, 75, 50];
+  const stredy = b => { const u = useky(b), m = {}; UROVNE.forEach(l => { const q = u.filter(x => x[2] === l); if (q.length) m[l] = (xh(q[0][0]) + xh(q[q.length - 1][1])) / 2; }); return m; };
+  const ST = [stredy(0), stredy(1)];
 
-  /* ---------- přehrávání večera ---------- */
-  function spust() { h = OD; prehrava = !S.REDUKCE; cekat = 0.6; rucne = false; osvit = zapas ? [DO, OD] : [OD, DO]; if (S.REDUKCE) konec(); }
-  function konec() { h = DO; prehrava = false; rucne = false; osvit = [DO, DO]; predehrej(); }
-  function rucneNa(hod) { h = hod; prehrava = false; rucne = true; osvit = [DO, DO]; }
+  /* ---------- čas: faze 0 = běžný večer, 1 = večer zápasu; z ní se odvodí, kde je která část přechodu ---------- */
+  const T_VPRED = 2.2, T_ZPET = 0.9, ZROD_OD = 0.65;                      /* s; zrod = rozsvícení grafu při příchodu na snímek */
+  let cil = 0, faze = 0, zrodT = 99, mys = -1, spinavy = true;
+  const tau = () => faze * T_VPRED;
+  const rust = i => S.hladce((tau() - 0.1 - 0.11 * i) / 0.9);           /* sloupce rostou zleva doprava, jak jde večer */
+  const znacka = () => S.hladce(tau() / 0.35);
+  const pasB = () => S.hladce((tau() - 1.15) / 0.75);                    /* pás lamp se přepne, až vyroste odjezd */
+  const zrodSl = i => S.hladce((zrodT - ZROD_OD - 0.07 * i) / 0.7);
+  const zrodPas = () => S.hladce((zrodT - ZROD_OD - 0.25) / 1.1);
 
-  function cileLamp() {
-    if (krok <= 1) { const v = vykon(h, zapas) / 100; return [v, v, v]; }
-    if (tKrok < 0.6) return [0, 0, 0];
-    return SVITIDLA.map((_, i) => tKrok >= 0.6 + 0.55 * i ? 1 : 0);
-  }
-  const sada = () => krok >= 2 && tKrok >= 0.6 ? (krok === 2 ? 'vrstvy' : 'rizeni') : null;
-  function okamzite() {
-    jas = cileLamp(); autaJas = osaJas = krok <= 1 ? 1 : 0;
-    zapasJas = krok >= 1 || zapas ? 1 : 0; vykopJas = zapas ? 1 : 0;
-    const sd = sada(); sady = { vrstvy: sd === 'vrstvy' ? 1 : 0, rizeni: sd === 'rizeni' ? 1 : 0 };
-  }
+  /* ---------- předkreslené světlo ---------- */
+  const sprite = (w, h, f) => { const k = document.createElement('canvas'); k.width = w; k.height = h; f(k.getContext('2d')); return k; };
+  const HALO_W = CW + 64, ZAR_W = 220, ZAR_H = 70;
+  const HALO = sprite(HALO_W, 1, q => {                                  /* měkký svit kolem sloupce (natáhne se na výšku) */
+    const gr = q.createLinearGradient(0, 0, HALO_W, 0);
+    gr.addColorStop(0, S.rgba(S.PLAN, 0)); gr.addColorStop(0.5, S.rgba(S.PLAN, 0.11)); gr.addColorStop(1, S.rgba(S.PLAN, 0));
+    q.fillStyle = gr; q.fillRect(0, 0, HALO_W, 1);
+  });
+  const ZAR = sprite(ZAR_W, ZAR_H, q => {                                /* záře nad hranou sloupce */
+    q.translate(ZAR_W / 2, ZAR_H / 2); q.scale(1, ZAR_H / ZAR_W);
+    const gr = q.createRadialGradient(0, 0, 0, 0, 0, ZAR_W / 2);
+    gr.addColorStop(0, S.rgba(S.PLAN, 0.5)); gr.addColorStop(0.22, S.rgba(S.PLAN, 0.16)); gr.addColorStop(1, S.rgba(S.PLAN, 0));
+    q.fillStyle = gr; q.beginPath(); q.arc(0, 0, ZAR_W / 2, 0, 6.2832); q.fill();
+  });
 
   /* ---------- kreslení ---------- */
+  /* sloupec světla: jasná hrana nahoře, světlo dolů slábne. Ve večer zápasu zůstane běžný večer uvnitř sloupce
+     jako jasnější spodek s vlastní hranou (rozsvítí se, jak sloupec roste; kde se skoro nic nezměnilo, hrana zmizí). */
+  function svetloDolu(x, y, a0, a1) {
+    const gr = g.createLinearGradient(0, y, 0, YB);
+    gr.addColorStop(0, S.rgba(S.PLAN, a0)); gr.addColorStop(1, S.rgba(S.PLAN, a1));
+    g.fillStyle = gr; g.fillRect(x, y, CW, YB - y);
+  }
+  function sloupec(x, hn, hv, r) {                                       /* hn výška běžného večera, hv výška teď (px), r průběh přechodu */
+    if (hn > 0 && r > 0.003) {
+      svetloDolu(x, YB - hn, 0.34 * r, 0.08 * r);
+      const a = 0.75 * r * Math.max(0, Math.min(1, (Math.abs(hv - hn) - 10) / 14));
+      if (a > 0.003) { g.fillStyle = S.rgba(S.PLAN, a); g.fillRect(x, YB - hn - 1, CW, 2); }
+    }
+    if (hv <= 0) return;
+    const y = YB - hv;
+    g.drawImage(HALO, x - (HALO_W - CW) / 2, y, HALO_W, hv);
+    svetloDolu(x, y, 0.5, 0.08);
+    g.fillStyle = S.rgba(S.PLAN, 1); g.fillRect(x, y - 1.5, CW, 3);     /* hrana */
+    g.drawImage(ZAR, x + CW / 2 - ZAR_W / 2, y - ZAR_H / 2);
+  }
+  function pas() {
+    const b = pasB(), odhal = S.mezi(X0, X1, zrodPas());
+    if (odhal <= X0 + 1) return;
+    g.save(); g.beginPath(); g.rect(0, 0, odhal, H); g.clip();
+    g.fillStyle = S.rgba(S.TEPLA, 0.09); g.fillRect(X0, YL - 2, X1 - X0, 4);   /* stopa: tady se nesvítí */
+    for (const [a, z, v] of useky(b)) {
+      const xa = xh(a), xb = xh(z), t = 0.3 * v;                         /* tloušťka i jas podle výkonu */
+      g.globalAlpha = v / 100;
+      const halo = g.createLinearGradient(0, YL - t / 2 - 24, 0, YL + t / 2 + 24);
+      halo.addColorStop(0, S.rgba(S.TEPLA, 0)); halo.addColorStop(0.5, S.rgba(S.TEPLA, 0.22)); halo.addColorStop(1, S.rgba(S.TEPLA, 0));
+      g.fillStyle = halo; g.fillRect(xa, YL - t / 2 - 24, xb - xa, t + 48);
+      const jadro = g.createLinearGradient(0, YL - t / 2, 0, YL + t / 2);
+      jadro.addColorStop(0, S.rgba(S.TEPLA, 0.5)); jadro.addColorStop(0.5, S.rgba(S.JADRO, 1)); jadro.addColorStop(1, S.rgba(S.TEPLA, 0.5));
+      g.fillStyle = jadro; g.fillRect(xa, YL - t / 2, xb - xa, t);
+    }
+    g.restore();
+  }
   function kresli() {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    g.drawImage(pozadi, 0, 0);
-    SVITIDLA.forEach((x, i) => S.lampa(g, x + PATA, ZEM, VYSKA, jas[i]));
-    if (autaJas > 0.004) {
-      g.globalCompositeOperation = 'lighter';
-      for (const a of auta) {
-        const p = PRUHY[a.pruh], sp = SV[a.pruh], m = p.m;
-        g.globalAlpha = p.a * autaJas;
-        g.drawImage(sp.k, a.x - sp.ox * m, p.y - sp.oy * m, sp.w * m, sp.v * m);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = S.rgba(S.PLAN, 0.14); g.fillRect(X0, YB, X1 - X0, 2);  /* základna */
+    g.globalCompositeOperation = 'lighter';
+    const zn = znacka();
+    if (zn > 0.003) { g.fillStyle = S.rgba(S.PLAN, 0.42 * zn); g.fillRect(Math.round(xh(ZACATEK)) - 1, YZNACKA, 2, YB - YZNACKA); }
+    HOD.forEach((h, i) => {
+      const zr = zrodSl(i), r = rust(i);
+      if (zr <= 0) return;
+      for (let sm = 0; sm < 2; sm++) {
+        const n = aut(h, 0, sm), z = aut(h, 1, sm);
+        sloupec(xs(i, sm), n * PX * zr, S.mezi(n, z, r) * PX * zr, r);
       }
-      g.globalAlpha = 1;
-    }
-    if (osaJas > 0.004) kresliOsu();
-  }
-
-  function pruh(y, zap, doH, alfa) {
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = alfa;
-    g.fillStyle = 'rgba(255,255,255,0.06)';                              /* podklad: kde se nesvítí nebo čas teprve přijde */
-    g.beginPath(); g.roundRect(X0, y - 5, X1 - X0, 10, 5); g.fill();
-    g.globalCompositeOperation = 'lighter';
-    let od = OD, v = vykon(OD, zap);
-    const kus = (a, b, v) => {                                           /* úsek se stejným výkonem: světlo s měkkou září */
-      if (v <= 0 || b <= a) return;
-      g.globalAlpha = alfa * v / 100;
-      g.shadowColor = S.rgba(S.TEPLA, 0.75); g.shadowBlur = 16;
-      g.fillStyle = S.rgba(S.JADRO, 0.95); g.fillRect(xh(a), y - 5, xh(b) - xh(a), 10);
-      g.shadowBlur = 0; g.shadowColor = 'transparent';
-    };
-    for (let n = 1; n <= (DO - OD) * 12; n++) {                          /* po pěti minutách */
-      const t = OD + n / 12, vt = vykon(t, zap);
-      if (vt !== v || t >= doH) { kus(od, Math.min(t, doH), v); od = t; v = vt; }
-      if (t >= doH) break;
-    }
-    if (doH >= DO) kus(od, DO, v);
-    g.globalAlpha = 1;
-  }
-  function kresliOsu() {
-    pruh(YB, false, osvit[0], osaJas);
-    if (zapasJas > 0.004) pruh(YZ, true, osvit[1], osaJas * zapasJas);
-    g.globalCompositeOperation = 'lighter';
-    if (vykopJas > 0.004) {                                              /* začátek zápasu */
-      g.fillStyle = S.rgba(S.JADRO, 0.55 * vykopJas * osaJas * zapasJas); g.fillRect(xh(ZACATEK) - 1, YZ - 13, 2, 24);
-    }
-    if (mys !== null && !tahne && krok <= 1) {                           /* kam myš ukazuje */
-      g.fillStyle = S.rgba(S.JADRO, 0.22 * osaJas); g.fillRect(xh(hx(mys)) - 1, YB - 22, 2, (YZ - YB) * zapasJas + 44);
-    }
-    const x = xh(h), ya = zapas ? YZ : YB;                               /* teď */
-    g.fillStyle = S.rgba(S.JADRO, 0.7 * osaJas); g.fillRect(x - 1, YB - 22, 2, (YZ - YB) * zapasJas + 44);
-    S.zar(g, x, ya, 34, 0.9 * osaJas);
-  }
-
-  /* ---------- písmo a třídy ---------- */
-  const tituly = Array.from(s.querySelectorAll('.vy-t')), pet = s.querySelector('.vy-pet'), hint = s.querySelector('.vy-hint');
-  const popisky = { vrstvy: Array.from(s.querySelectorAll('[data-sada="vrstvy"] .vy-pop')), rizeni: Array.from(s.querySelectorAll('[data-sada="rizeni"] .vy-pop')) };
-  const pruhlednost = new Map();
-  const tridy = (e, t, ano) => { if (e.classList.contains(t) !== ano) e.classList.toggle(t, ano); };
-  function nadpis() {
-    const t = krok >= 3 ? 'rizeni' : krok === 2 ? 'vrstvy' : zapas ? 'zapas' : 'bezny';
-    tituly.forEach(e => tridy(e, 'je', e.dataset.t === t));
-    hint.textContent = zapas ? 'klik: běžný večer' : 'klik: večer zápasu';
-  }
-  function pismo() {
-    tridy(s, 'zapas', zapas && krok <= 1);
-    tridy(s, 'ukaz-zapas', krok <= 1 && (krok >= 1 || zapas));
-    tridy(pet, 'je', krok <= 1 && zapas && osvit[1] >= ZACATEK - 0.7);
-    for (const k in popisky) popisky[k].forEach((e, i) => {
-      const o = Math.round(sady[k] * jas[i] * 200) / 200;
-      if (pruhlednost.get(e) !== o) { pruhlednost.set(e, o); e.style.opacity = o; }
     });
+    pas();
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
 
-  /* ---------- smyčka ---------- */
-  S.smycka(s, (t, dt) => {
-    tKrok += S.REDUKCE ? 99 : dt;
-    if (prehrava && (cekat -= dt) < 0) {                                /* chvíli se počká v 16:00, ať je vidět rozsvícení */
-      h += dt / tempo(h, zapas);
-      if (h >= DO) { h = DO; prehrava = false; }
-      osvit[zapas ? 1 : 0] = h;
+  /* ---------- písmo u grafu ---------- */
+  const tituly = Array.from(s.querySelectorAll('.vy-t'));
+  const osa = s.querySelector('.vy-osa'), proc = {};
+  for (let h = OD; h <= DO; h++) {
+    const e = document.createElement('span'); e.className = 'vy-hod'; e.style.left = xh(h) + 'px'; e.textContent = h + ':00'; osa.appendChild(e);
+  }
+  UROVNE.forEach(l => { const e = document.createElement('span'); e.className = 'vy-proc'; e.textContent = l + ' %'; osa.appendChild(e); proc[l] = e; });
+  const zacatek = s.querySelector('.vy-zacatek'), pet = s.querySelector('.vy-pet'), odjezd = s.querySelector('.vy-odjezd');
+  zacatek.style.left = (xh(ZACATEK) + 12) + 'px'; zacatek.style.top = (YZNACKA - 6) + 'px';
+  pet.style.right = (W - xs(PRIJEZD, 0) + 22) + 'px'; pet.style.top = (YB - aut(HOD[PRIJEZD], 1, 0) * PX - 8) + 'px';
+  odjezd.style.left = (xs(ODJEZD, 1) + CW + 20) + 'px'; odjezd.style.top = (YB - aut(HOD[ODJEZD], 1, 1) * PX - 4) + 'px';
+  const nasobek = DATA.fakta && DATA.fakta.akce && DATA.fakta.akce.nasobek;
+  if (nasobek) s.querySelectorAll('.vy-nasobek').forEach(e => { e.textContent = nasobek + '×'; });
+  const stitky = Array.from(s.querySelectorAll('.vy-mys span'));
+  const cache = new Map();
+  const nastavStyl = (e, k, v) => { const m = cache.get(e) || {}; if (m[k] !== v) { m[k] = v; cache.set(e, m); e.style[k] = v; } };
+
+  function popisky() {
+    const b = pasB(), odhal = S.mezi(X0, X1, zrodPas());
+    UROVNE.forEach(l => {
+      const x = S.mezi(ST[0][l], ST[1][l], b);
+      nastavStyl(proc[l], 'left', x.toFixed(1) + 'px');
+      nastavStyl(proc[l], 'opacity', String(Math.round(Math.max(0, Math.min(1, (odhal - x + 30) / 60)) * 100) / 100));
+    });
+    /* najetí myší: počty aut nad sloupci jedné hodiny, ve večer zápasu vedle rysky i běžný večer */
+    const i = mys, ukaz = i >= 0 && zrodSl(i) >= 1;
+    for (let sm = 0; sm < 2; sm++) {
+      const hod = stitky[sm], bez = stitky[2 + sm];
+      if (!ukaz) { hod.classList.remove('je'); bez.classList.remove('je'); continue; }
+      const h = HOD[i], n = aut(h, 0, sm), z = aut(h, 1, sm), r = rust(i), v = Math.round(S.mezi(n, z, r)), x = xs(i, sm);
+      const vrch = r > 0 ? Math.max(v, n) : v;                           /* nad nižší špičkou může trčet běžný večer */
+      hod.textContent = v; hod.style.left = (x + CW / 2) + 'px'; hod.style.top = (YB - vrch * PX - 42) + 'px';
+      hod.classList.add('je');
+      bez.textContent = n; bez.style.left = (x + CW / 2) + 'px'; bez.style.top = (YB - n * PX - 32) + 'px';   /* uvnitř sloupce nad hranou běžného večera */
+      bez.classList.toggle('je', r > 0.5 && (v - n) * PX >= 40);         /* jen kde je nad hranou místo */
     }
-    if (!S.REDUKCE) provoz(dt, krok <= 1);
-    const cil = cileLamp(), sd = sada();
-    for (let i = 0; i < 3; i++) jas[i] = S.plynule(jas[i], cil[i], dt, krok <= 1 ? 3.2 : cil[i] > jas[i] ? 5 : 9);
-    autaJas = S.plynule(autaJas, krok <= 1 ? 1 : 0, dt, 4);
-    osaJas = S.plynule(osaJas, krok <= 1 ? 1 : 0, dt, 7);
-    zapasJas = S.plynule(zapasJas, krok >= 1 || zapas ? 1 : 0, dt, 6);
-    vykopJas = S.plynule(vykopJas, zapas ? 1 : 0, dt, 6);
-    sady.vrstvy = S.plynule(sady.vrstvy, sd === 'vrstvy' ? 1 : 0, dt, 9);
-    sady.rizeni = S.plynule(sady.rizeni, sd === 'rizeni' ? 1 : 0, dt, 9);
-    if (autaJas < 0.004 && krok > 1) auta = [];
-    kresli(); pismo();
+  }
+  function prekresli() { spinavy = false; kresli(); popisky(); }
+
+  /* ---------- smyčka: kreslí se jen při změně ---------- */
+  S.smycka(s, (t, dt) => {
+    let zmena = spinavy;
+    if (faze !== cil) {
+      faze = cil > faze ? Math.min(cil, faze + dt / T_VPRED) : Math.max(cil, faze - dt / T_ZPET);
+      zmena = true;
+    }
+    if (zrodT < 4) { zrodT += dt; zmena = true; }
+    if (zmena) prekresli();
   });
 
   /* ---------- kroky ---------- */
   function nastav(k, hned) {
-    const pred = krok;
-    const ihned = hned && !(LAD_PREHRAJ && k >= 2);                     /* ?prehraj=1 přehraje i rozsvícení lamp v krocích 2 a 3 */
-    krok = k; tKrok = ihned || S.REDUKCE ? 99 : 0;
-    if (k <= 1) {
-      zapas = LAD_STAV === null ? k === 1 : LAD_STAV === 'zapas';
-      if (LAD_VECER !== null) { rucneNa(Math.max(OD, Math.min(DO, LAD_VECER))); predehrej(); }
-      else if (LAD_PREHRAJ) { spust(); predehrej(); }
-      else if (hned || k < pred) konec();
-      else spust();
-    }
-    if (ihned) okamzite();
-    nadpis(); pismo(); kresli();
+    cil = k >= 1 ? 1 : 0;
+    if (hned || S.REDUKCE) faze = cil;
+    tituly.forEach(e => e.classList.toggle('je', +e.dataset.t === cil));
+    prekresli();
   }
   s.addEventListener('krok', e => nastav(e.detail.k, e.detail.hned));
-  s.addEventListener('vstup', e => {                                     /* příchod dopředu: večer se přehraje od 16:00 */
-    if (e.detail.dopredu && krok === 0 && LAD_VECER === null) { spust(); predehrej(); okamzite(); kresli(); pismo(); }
-  });
-  s.addEventListener('tisk', () => { krok = 1; zapas = true; tKrok = 99; rucneNa(20.5); predehrej(); okamzite(); nadpis(); kresli(); pismo(); });
+  s.addEventListener('vstup', e => { zrodT = e.detail.dopredu && !S.REDUKCE ? 0 : 99; prekresli(); });
+  s.addEventListener('tisk', () => { zrodT = 99; nastav(1, true); });
 
-  /* ---------- myš: klik na ulici přepne večer, tažení po ose posouvá čas, klik na řádek osy vybere večer ---------- */
-  const zonaU = s.querySelector('.vy-zona-ulice'), zonaO = s.querySelector('.vy-zona-osa');
-  const bod = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
-  function prepni(z) {
-    if (z === zapas || krok > 1) return;
-    zapas = z;
-    if (rucne) osvit = [DO, DO]; else spust();
-    nadpis(); pismo();
-  }
-  zonaU.addEventListener('click', () => prepni(!zapas));
-  zonaO.addEventListener('pointerdown', e => {
-    if (krok > 1) return;
-    const p = bod(e);
-    if (Math.abs(p.y - YB) < 19) prepni(false);
-    else if (Math.abs(p.y - YZ) < 19) prepni(true);
-    if (p.x < X0 - 12) return;                                           /* klik na popisek řádku čas nemění */
-    tahne = true; zonaO.setPointerCapture(e.pointerId); zonaO.classList.add('tahne');
-    rucneNa(hx(p.x)); pismo();
+  /* ---------- myš: najetí na hodinu ---------- */
+  s.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    const i = x >= X0 && x < X1 && y > YVRCH - 90 && y < YB + 50 ? Math.min(HOD.length - 1, Math.floor((x - X0) / SLOT)) : -1;
+    if (i !== mys) { mys = i; spinavy = true; }
   });
-  zonaO.addEventListener('pointermove', e => {
-    const p = bod(e); mys = p.x;
-    if (tahne) rucneNa(hx(p.x));
-  });
-  const pust = () => { tahne = false; zonaO.classList.remove('tahne'); };
-  zonaO.addEventListener('pointerup', pust);
-  zonaO.addEventListener('pointercancel', pust);
-  zonaO.addEventListener('pointerleave', () => { if (!tahne) mys = null; });
+  s.addEventListener('pointerleave', () => { if (mys !== -1) { mys = -1; spinavy = true; } });
+  const LAD_HOD = S.ladeni('hodina');                                     /* ladění: ?hodina=17 ukáže počty jako při najetí na 17:00 */
+  if (typeof LAD_HOD === 'number') mys = Math.max(0, Math.min(HOD.length - 1, Math.floor(LAD_HOD) - OD));
 
-  /* ---------- příprava ---------- */
-  const osa = s.querySelector('.vy-osa');
-  for (let hh = OD; hh <= DO; hh++) {
-    const e = document.createElement('span'); e.className = 'vy-hod'; e.style.left = xh(hh) + 'px'; e.textContent = hh + ':00'; osa.appendChild(e);
-  }
-  s.querySelector('.vy-vykop').style.left = xh(ZACATEK) + 'px';
-  for (const k in popisky) popisky[k].forEach((e, i) => { e.style.left = SVITIDLA[i] + 'px'; });
-  if (DATA.fakta && DATA.fakta.akce && DATA.fakta.akce.nasobek) s.querySelector('.vy-pet-cislo').textContent = DATA.fakta.akce.nasobek + '×';
-  konec(); okamzite(); nadpis(); kresli(); pismo();
+  prekresli();
 })();

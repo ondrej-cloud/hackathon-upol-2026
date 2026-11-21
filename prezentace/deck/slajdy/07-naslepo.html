@@ -1,0 +1,27 @@
+<!-- 07 · zkouška naslepo (lehká verze důkazu pro porotu bez IT). 84 ulic jako pole světel seřazené od nejrušnější po nejklidnější:
+     svítí ta, kterou model zařadil správně (pod, nebo nad 3 000 aut za den), tmavý kroužek = spletl se. Velikost světla = provoz.
+     Bez kroků: po vstupu se světla rozsvítí vlnou a číslo doběhne na 74. Kreslí js/s07-naslepo.js z DATA.test.
+     Najetí myší na světlo ukáže ulici, změřeno a odhad. Podrobný graf (16 / 38 %, odhad proti měření) je záložní snímek 98-dukaz.
+     Ladění: ?naslepo=0.5 (průběh rozsvícení 0–1). -->
+<section class="slajd" id="s-naslepo" data-nazev="Zkouška naslepo" data-kratce="Naslepo" data-sal="50">
+  <canvas class="platno ns-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="84 ulic jako pole světel. 74 svítí: model je zařadil správně. 10 je tmavých."></canvas>
+  <div class="ns-pole bez-vstupu" data-interaktivni title="najetím se čte jedna ulice"></div>
+
+  <p class="nad">Zkouška naslepo</p>
+  <h1>Model ty ulice<br>nikdy neviděl.</h1>
+
+  <div class="ns-blok">
+    <p class="ns-cislo"><span class="ns-hodnota">74</span><small>z&nbsp;84</small></p>
+    <p class="ns-popis">ulic zařadil správně:<br>rušná, nebo klidná</p>
+    <p class="ns-dovetek">na hlavních silnicích typická chyba 16&nbsp;%<br>proti sčítání ŘSD 2025: 29&nbsp;%</p>
+  </div>
+
+  <p class="ns-kraj ns-kraj-od">nejrušnější</p>
+  <p class="ns-kraj ns-kraj-do">nejklidnější</p>
+  <p class="ns-legenda"><i class="ns-sviti"></i>trefil <i class="ns-tma"></i>spletl se</p>
+  <p class="ns-cteni bez-vstupu" aria-live="polite"></p>
+
+  <p class="zdroj">vlastní test: každou ulici odhadl model, který neviděl ji ani nic do 300&nbsp;m · rušná ulice = přes 3&nbsp;000 aut za den · městské senzory, podzim 2026</p>
+
+  <script type="application/json" class="poznamky-data">["3:05 · zkouška naslepo (lehce, jedna až dvě věty)", "[sál] 50 %", "Bez stisku: světla se rozsvítí sama. „Model jsme zkoušeli naslepo: 84 ulic se senzorem jsme mu schovali a nechali ho hádat. U 74 poznal, jestli je rušná, nebo klidná. A to pro rozpis stačí.“", "Víc neříkat, porota není z IT. Podrobnosti až na dotaz.", "Na dotaz „jak přesné to je“: na hlavních silnicích typická chyba 16 % (22 míst), proti nezávislému sčítání ŘSD 2025 na 40 úsecích 29 %. Na vedlejších ulicích 38 % (s osmi nejistými senzory 49 %), tam ale stačí zařazení: pod 3 000 aut za den se netlumí vůbec. Kde senzor je, chyba dne 3–6 %.", "Na dotaz „proč 3 000“: pod touhle hranicí je ulice podle normy v nízké intenzitě a netlumí se. Deset omylů leží těsně kolem hranice (na snímku jsou tmavé kroužky uprostřed pole).", "Podrobný graf odhad proti měření: záložní snímek „Důkaz“ na konci.", "Zdroj: vlastní test, každé místo odhadnuto modelem, který ho neviděl, ani nic do 300 m."]</script>
+</section>

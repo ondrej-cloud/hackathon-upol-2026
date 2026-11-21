@@ -1,6 +1,10 @@
 # Finále a tři vizualizace přímo do prezentace · zadání pro Honzu
 
-Stav 21. 11. 2026, 17:30. Jde o finále posledního snímku a tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
+**Nové 21. 11. 2026, 18:10: hlavní úkol je teď aplikace, zadání je v `prezentace/ZADANI-APPKA.md`. Záložní snímky B a C z tohohle souboru nedělej. Jestli máš dělat i finále (D), řekne Ondra.**
+
+**Stav 21. 11. 2026, 17:40: úkol A (365 nocí) je hotový, sloučený do `main` a živě na webu jako snímek před Přínosem. Zbývá D (finále posledního snímku), pak B a C.** Než budeš pokračovat, stáhni si změny z `main` do své větve: `git checkout honza && git pull origin main`. V `main` se mezitím přejmenovaly dva cizí snímky (06 → `96-vykyvy`, 08 → `08c-prinos`), tvých souborů se to netýká.
+
+Jde o finále posledního snímku a tři živé snímky do webové prezentace (`prezentace/deck/`), ne o videa. Kreslí se v prohlížeči z dat, která už jsou připravená v repu. Na konci je zpráva, kterou stačí vložit do Claude Code.
 
 ## 1. Co už je hotové a na co se nesahá
 
@@ -37,7 +41,7 @@ Pořadí podle důležitosti. **Začni finále (D).** Když nebude čas na víc,
 **Kontrola:** `python3 prezentace/deck/build.py 10` (vezme i tvoje soubory `s10b-…`), pak otevřít `nahled-10.html#1.1`. Na Macu jde fotit ve skutečném čase: `node tools/prohlizec.mjs "file://$PWD/prezentace/deck/nahled-10.html#1.1" cekej:9000 foto:kontrola/finale.png`.
 
 
-### A. „365 nocí na jedné ulici“ · `08b-rok` · kandidát do hlavní části
+### A. „365 nocí na jedné ulici“ · `08b-rok` · HOTOVO, v hlavní části
 
 **Pointa:** jedna ulice (17. listopadu u fakulty) za celý rok. Kolik světla ubere plán města podle hodin a kolik rozpis podle provozu. Ušetřená energie je tma, která na obrázku přibude.
 
