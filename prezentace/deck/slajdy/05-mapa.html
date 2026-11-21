@@ -1,11 +1,12 @@
 <!-- 05 · mapa. Sál je zhasnutý. Noční 3D Olomouc ze skutečných dat (data/mapa.js): jas ulice = výkon lamp v danou hodinu.
-     Kreslí js/s05-mapa.js (Three.js přibalený esbuildem ze zdroje mapa3d-src/, IIFE, jede i z file://).
+     Kreslí js/s05-mapa.js (Three.js přibalený esbuildem ze zdroje mapa3d-src/, IIFE, jede i z file://). data-mesto: snímek města,
+     plátno je ve společné kulise pod snímky (.kulisa), řízení snímku je v mapa3d-src/src/sceny/05-mapa.js.
      Kroky: 0 senzory · 1 měřené ulice · 2 model doplní zbytek · 3 noc podle plánu města · 4 noc podle provozu
             5 fakulta a senzor na 17. listopadu · 6 ulice bez senzoru · 7 stadiony ve večer zápasu · 8 zpět celé město.
      Myš: tah otáčí, pravé tlačítko nebo Shift posouvá, kolečko přibližuje, najetí ukáže ulici, klik ji vybere, čas jde táhnout.
      Ladění bez klávesnice: #1.4?hodina=22.5 (pevný čas), ?pohled=fakulta|bez|stadion|celek, ?vyber=150 (úsek), ?dalsi=1 (stiskne mezerník),
      ?fps=1 (doba snímku a GPU do konzole), ?vypni=lm,budovy (výkon), ?aa=0 (bez vyhlazení), ?prf=cesta.glb (zkouška modelu fakulty přes http). -->
-<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="5" data-sal="0">
+<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="5" data-sal="0" data-mesto>
   <div class="mp-scena bez-vstupu" data-interaktivni aria-hidden="true"></div>
   <div class="mp-zastin bez-vstupu" aria-hidden="true"></div>
   <div class="mp-stitky bez-vstupu" aria-hidden="true"></div>

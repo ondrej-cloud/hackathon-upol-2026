@@ -1,6 +1,18 @@
 /* 05 · mapa: noční 3D Olomouc přes celý snímek (plátno 1920 × 1080 kreslí js/s05-mapa.js), text stojí ve tmě nad ní.
    Teplé světlo = lampy a provoz, chladná bílá (--plan) = plán města. Žádné rámečky: pod textem je jen zesílená noc. */
 #s-mapa { padding: 0; background: #04070d; -webkit-user-select: none; user-select: none; }
+
+/* kulisa města: trvalá vrstva pod snímky (první dítě .plocha, vkládá js/s05-mapa.js), plátno WebGL je v ní.
+   Snímky města (data-mesto) jsou průhledné, ať je město pod textem vidět. Časování rozsvícení a zhasnutí = .slajd v 00-tema.css. */
+.slajd[data-mesto]:not(.mp-bez-3d) { background: transparent !important; }
+.kulisa {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #04070d; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity 380ms cubic-bezier(0.5, 0, 0.9, 0.5), visibility 0s linear 380ms;
+}
+.kulisa.je { opacity: 1; visibility: visible; transition: opacity 900ms var(--ven) 260ms; }
+.kulisa .mp-platno { opacity: 0; transition: opacity 1200ms var(--ven); }
+.kulisa.hotovo .mp-platno { opacity: 1; }
+@media print { .kulisa { display: none !important; } }
 #s-mapa .mp-scena { position: absolute; inset: 0; cursor: grab; opacity: 0; transition: opacity 1200ms var(--ven); touch-action: none; }
 #s-mapa.mp-hotovo .mp-scena { opacity: 1; }
 #s-mapa .mp-scena.nad-ulici { cursor: pointer; }
@@ -123,5 +135,5 @@
 #s-mapa .zdroj { right: 760px; }
 
 @media (prefers-reduced-motion: reduce) {
-  #s-mapa .mp-scena, .mp-odecet, .mp-cas, .mp-stitek, .mp-leg, .mp-zastin::after, .mp-rezim span { transition: none; }
+  #s-mapa .mp-scena, .mp-odecet, .mp-cas, .mp-stitek, .mp-leg, .mp-zastin::after, .mp-rezim span, .kulisa, .kulisa .mp-platno { transition: none; }
 }

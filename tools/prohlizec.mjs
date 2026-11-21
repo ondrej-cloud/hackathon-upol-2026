@@ -2,13 +2,19 @@
 // běží přechody a animace doopravdy, takže jdou vyfotit i uprostřed.
 // Použití: node tools/prohlizec.mjs <adresa> <akce…>   akce: cekej:800 · mezernik · zpet · stav · foto:cesta.png · [--gpu]
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const [url, ...akce] = process.argv.slice(2);
 const port = 9300 + Math.floor(Math.random() * 400), profil = mkdtempSync(join(tmpdir(), 'prohlizec-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profil}`,
   '--window-size=1920,1080', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', ...(akce.includes('--gpu') ? ['--use-angle=metal'] : ['--disable-gpu']), 'about:blank'], { stdio: 'ignore' });
+/* úklid: profil prohlížeče má přes 50 MB a dřív po každém spuštění zůstával v dočasné složce (za večer zaplnil disk) */
+const uklid = () => { try { chrome.kill('SIGKILL'); } catch (e) {} try { rmSync(profil, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch (e) {} };
+process.on('exit', uklid);
+process.on('SIGINT', () => process.exit(130)); process.on('SIGTERM', () => process.exit(143));
+process.on('uncaughtException', e => { console.error(String(e && e.stack || e)); process.exit(1); });
+process.on('unhandledRejection', e => { console.error(String(e && e.stack || e)); process.exit(1); });
 const cekej = ms => new Promise(r => setTimeout(r, ms));
 let cil;
 for (let i = 0; i < 50 && !cil; i++) { await cekej(150); try { cil = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch (e) {} }

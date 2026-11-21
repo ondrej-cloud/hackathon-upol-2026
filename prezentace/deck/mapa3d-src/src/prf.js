@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const PRF_SOUBOR = 'modely/prf.glb';
-export const PRF_POSUN_M = [0, 0];        /* posun počátku modelu od bodu M.mista['Přírodovědecká fakulta UP'] v metrech: [na východ, na sever] */
-export const PRF_OTOCENI_ST = 0;          /* otočení kolem svislé osy ve stupních, kladně po směru hodinových ručiček při pohledu shora;
+export const PRF_POSUN_M = [3.1, 23.3];        /* posun počátku modelu od bodu M.mista['Přírodovědecká fakulta UP'] v metrech: [na východ, na sever] */
+export const PRF_OTOCENI_ST = 5.67;          /* otočení kolem svislé osy ve stupních, kladně po směru hodinových ručiček při pohledu shora;
                                              0 = sever modelu (osa −Z v Blenderu po exportu) míří na sever */
 export const PRF_MERITKO = 1;             /* 1 = model je v metrech */
 export const PRF_SKRYT_KRABICE_M = 6;     /* krabice z mapy, jejichž střed leží v půdorysu modelu (+ tolik metrů), se schovají */
