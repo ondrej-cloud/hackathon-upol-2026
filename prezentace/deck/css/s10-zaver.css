@@ -1,0 +1,82 @@
+/* 10 · závěr. Krok 0: graf světla v sále (plátno .za-platno, pás světla od 150 do 1770 px, základna 760 px, 100 % = 400 px).
+   Krok 1: titulní lampa jako na snímku 01 (stožár 1580 px, zem 930 px, svítidlo 1311 × 268). Jas lampy --jas nastavuje
+   js/s10-zaver.js každý snímek animace; rozmazaná vrstva světla + ostrý stožár + ostrá čočka. */
+#s-zaver { --jas: 0; }
+
+/* ---------- krok 0: graf ---------- */
+.za-graf { position: absolute; inset: 0; padding: 84px var(--okraj-x) 0; transition: opacity 450ms var(--ven); }
+#s-zaver[data-k="1"] .za-graf { opacity: 0; }
+.za-graf h1 { position: relative; z-index: 2; }
+.za-osa { position: absolute; left: 150px; width: 1620px; top: 760px; height: 1px; background: var(--linka2); }
+.za-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.za-popisky { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
+.za-popisek {
+  position: absolute; top: 782px; padding: 0 6px; text-align: center; font-size: 24px; line-height: 1.18; color: var(--text3);
+  text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  opacity: 0; transition: opacity 500ms var(--ven);
+}
+.za-popisek.je { opacity: 1; }
+.za-popisek.ted { color: var(--svetlo-jadro); font-weight: 700; font-size: 28px; }
+.za-popisky.husto .za-popisek:not(.ted) { display: none; }       /* moc snímků na šířku: názvy by se nevešly */
+.za-veta {
+  position: absolute; left: var(--okraj-x); right: var(--okraj-x); top: 922px; margin: 0;
+  font-size: 44px; line-height: 1.2; font-weight: 600; letter-spacing: -0.014em; color: var(--text);
+  opacity: 0; transform: translateY(12px); transition: opacity 900ms var(--ven), transform 900ms var(--ven);
+}
+#s-zaver.hotovo .za-veta { opacity: 1; transform: none; }
+/* druhá věta: vize. Přijde až chvíli po první, teplou barvou. */
+.za-veta { top: 896px; }
+.za-vize {
+  position: absolute; left: var(--okraj-x); right: var(--okraj-x); top: 956px; margin: 0;
+  font-size: 44px; line-height: 1.2; font-weight: 600; letter-spacing: -0.014em; color: var(--svetlo);
+  opacity: 0; transform: translateY(12px); transition: opacity 900ms var(--ven) 2200ms, transform 900ms var(--ven) 2200ms;
+}
+#s-zaver.hotovo .za-vize { opacity: 1; transform: none; }
+#s-zaver.bez-prechodu .za-vize { transition: none; }
+@media (prefers-reduced-motion: reduce) { .za-vize { transition: none !important; } }
+@media print { #s-zaver .za-vize { opacity: 1; transform: none; } }
+#s-zaver.bez-prechodu .za-popisek, #s-zaver.bez-prechodu .za-veta { transition: none; }
+
+/* ---------- krok 1: lampa naplno, kompozice jako titul ---------- */
+.za-noc {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 900ms var(--ven);
+  background:
+    radial-gradient(1300px 620px at 68.3% 86%, rgba(255, 194, 122, calc(0.11 * var(--jas))), rgba(255, 194, 122, 0) 70%),
+    linear-gradient(to bottom, #030509 0, #060a13 58%, #0a101c 86.1%, #05070c 86.2%, #030509 100%);
+}
+#s-zaver[data-k="1"] .za-noc { opacity: 1; transition-delay: 250ms; }
+.za-titul { position: absolute; inset: 0; }
+.za-titul canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.za-svetlo { filter: blur(18px); opacity: var(--jas); }
+.za-stozar { opacity: 0; transition: opacity 700ms var(--ven); }
+#s-zaver[data-k="1"] .za-stozar { opacity: 1; transition-delay: 250ms; }
+.za-cocka { opacity: var(--jas); }
+
+.za-text { position: absolute; left: 150px; top: 236px; width: 1040px; }
+.za-tym {
+  margin: 0 0 30px; font-size: 27px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo);
+  opacity: calc(min(1, 1.6 * var(--jas)) * 0.85);
+}
+.za-nazev {
+  position: relative; width: fit-content; margin: 0 0 0 -8px; padding-bottom: 0.08em;
+  font-size: 204px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; color: #fff3dc;
+  opacity: min(1, calc(1.5 * var(--jas)));
+  /* úbytek světla se vzdáleností od lampy, stejně jako na titulu (střed masky = svítidlo) */
+  -webkit-mask-image: radial-gradient(1500px 1100px at 1169px -32px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 26%, rgba(0, 0, 0, 0.66) 52%, rgba(0, 0, 0, 0.40) 80%);
+  mask-image: radial-gradient(1500px 1100px at 1169px -32px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 26%, rgba(0, 0, 0, 0.66) 52%, rgba(0, 0, 0, 0.40) 80%);
+}
+.za-ptejte {
+  margin-top: 40px; font-size: 64px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--text);
+  opacity: 0; transform: translateY(12px); transition: opacity 900ms var(--ven), transform 900ms var(--ven);
+}
+#s-zaver.naplno .za-ptejte { opacity: 1; transform: none; }
+.za-adresa { position: absolute; left: 150px; top: 962px; margin: 0; font-size: 30px; font-weight: 500; color: var(--svetlo); opacity: min(1, calc(1.6 * var(--jas))); }
+.za-vykon {
+  position: absolute; left: 1311px; top: 966px; margin: 0; transform: translateX(-50%); white-space: nowrap;
+  font-size: 25px; color: #c9b08e; font-variant-numeric: tabular-nums; opacity: min(1, calc(3 * var(--jas)));
+}
+.za-vykon b { color: var(--svetlo-jadro); font-weight: 700; }
+#s-zaver.bez-prechodu .za-ptejte, #s-zaver.hned .za-graf, #s-zaver.hned .za-noc, #s-zaver.hned .za-stozar { transition: none; }
+
+@media (prefers-reduced-motion: reduce) { .za-graf, .za-noc, .za-stozar, .za-popisek, .za-veta, .za-ptejte { transition: none !important; } }
+@media print { #s-zaver .za-graf { opacity: 1; } #s-zaver .za-veta, #s-zaver .za-popisek { opacity: 1; transform: none; } }

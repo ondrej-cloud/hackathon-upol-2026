@@ -1,0 +1,39 @@
+/* 09 · data a AI: sedm bodů světla (zdroje dat) a jejich světlo stékající do jednoho bodu (model provozu), kreslí js/s09-data-ai.js.
+   V kroku 2 souhvězdí ustoupí nahoru doprava (zmenší se kolem bodu modelu 1480 × 560), popisky zhasnou a dole je využití AI. */
+#s-data-ai h1 { position: relative; z-index: 2; }
+
+.da-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 1480px 560px; transition: transform 1000ms var(--ven) 250ms; }
+#s-data-ai[data-k="2"] .da-scena { transform: translate(160px, -176px) scale(0.72); transition-delay: 0ms; }
+/* tam: souhvězdí rychle uhne a text přijde až za ním; zpět: text nejdřív zhasne, pak se souhvězdí vrátí (zpoždění 250 ms) */
+.da-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* popisky zdrojů: vlevo od svého bodu, jas řídí skript spolu se světlem bodu */
+.da-zdroje { margin: 0; padding: 0; list-style: none; transition: opacity 500ms var(--ven) 350ms; }
+#s-data-ai[data-k="2"] .da-zdroje { opacity: 0; transition-delay: 0ms; transition-duration: 300ms; }
+.da-zdroj {
+  position: absolute; right: calc(1920px - var(--x, 0px) + 34px); top: calc(var(--y, 0px) - 21px);
+  text-align: right; white-space: nowrap; font-size: 30px; line-height: 42px; font-weight: 500; color: #f3ead9; opacity: 0;
+}
+.da-zdroj small { display: block; font-size: 24px; line-height: 30px; font-weight: 400; color: var(--text3); }
+
+/* název bodu modelu: jede s bodem, když souhvězdí ustoupí */
+.da-model {
+  position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; opacity: 0;
+  font-size: 34px; font-weight: 600; letter-spacing: -0.01em; color: var(--svetlo-jadro);
+  transform: translate(1480px, 612px) translateX(-50%); transition: transform 1000ms var(--ven) 250ms;
+}
+#s-data-ai[data-k="2"] .da-model { transform: translate(1640px, 422px) translateX(-50%) scale(0.86); transition-delay: 0ms; }
+
+/* využití AI: dvě poctivé dvojice vět, teplou barvou to, co je naše */
+.da-ai { position: absolute; left: var(--okraj-x); right: var(--okraj-x); top: 560px; }
+#s-data-ai .da-ai { transition-duration: 250ms; }
+#s-data-ai .da-ai.je { transition-delay: 380ms; transition-duration: 650ms; }
+.da-ai .nad { margin-bottom: 22px; }
+.da-veta { font-size: 42px; line-height: 1.22; font-weight: 600; letter-spacing: -0.014em; color: var(--text); }
+.da-nase { font-size: 42px; line-height: 1.22; font-weight: 500; letter-spacing: -0.014em; color: var(--svetlo); }
+#s-data-ai .da-dalsi { margin-top: 36px; }
+#s-data-ai .da-hranice { margin-top: 36px; font-size: 30px; line-height: 1.3; color: var(--text3); }
+
+#s-data-ai.hned .da-scena, #s-data-ai.hned .da-model, #s-data-ai.hned .da-zdroje { transition: none; }
+@media (prefers-reduced-motion: reduce) { .da-scena, .da-model, .da-zdroje { transition: none !important; } }
+@media print { .da-zdroj, .da-model { opacity: 1 !important; } }

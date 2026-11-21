@@ -1,0 +1,33 @@
+<!-- 09 · data a AI (povinná část). Krok 0: sedm zdrojů dat se jeden po druhém rozsvítí jako body světla. Krok 1: jejich světlo steče
+     do jednoho bodu, modelu provozu. Krok 2: souhvězdí ustoupí nahoru a pod ním je poctivě, jak a kolik se použilo AI.
+     Polohy bodů jsou tady (data-x, data-y, data-sila = jas), kreslí js/s09-data-ai.js. Ladění: ?vstup=0.9, ?tok=0.8 zastaví čas. -->
+<section class="slajd" id="s-data-ai" data-nazev="Data a AI" data-kroky="2" data-sal="50">
+  <h1 class="da-nadpis">Sedm zdrojů dat. Jeden&nbsp;model.</h1>
+
+  <div class="da-scena bez-vstupu">
+    <canvas class="da-platno" width="1920" height="1080" data-mx="1480" data-my="560" aria-hidden="true"></canvas>
+    <ul class="da-zdroje" aria-label="Použitá data">
+      <li class="da-zdroj" data-x="960" data-y="292" data-sila="0.55">Sčítání ŘSD 2025</li>
+      <li class="da-zdroj" data-x="700" data-y="368" data-sila="0.6">OpenStreetMap</li>
+      <li class="da-zdroj" data-x="904" data-y="458" data-sila="0.8">Semafory<small>37 křižovatek</small></li>
+      <li class="da-zdroj" data-x="640" data-y="560" data-sila="1">Senzory města<small>167 senzorů na 89 místech</small></li>
+      <li class="da-zdroj" data-x="868" data-y="662" data-sila="0.55">Plán osvětlení</li>
+      <li class="da-zdroj" data-x="684" data-y="758" data-sila="0.55">Mikrozóny UP</li>
+      <li class="da-zdroj" data-x="984" data-y="832" data-sila="0.55">Data operátora</li>
+    </ul>
+  </div>
+  <p class="da-model bez-vstupu">model provozu</p>
+
+  <div class="da-ai" data-krok="2">
+    <p class="nad">Využití AI</p>
+    <p class="da-veta">Model provozu jsme natrénovali a&nbsp;ověřili sami.</p>
+    <p class="da-nase">Průměr pěti modelů strojového učení, žádný chatbot.</p>
+    <p class="da-veta da-dalsi">Kód a&nbsp;analýzy psal AI asistent Claude podle našeho zadání.</p>
+    <p class="da-nase">Směr, rozhodnutí a&nbsp;tahle prezentace jsou naše.</p>
+    <p class="da-hranice">Kde model nefunguje, říkáme to.</p>
+  </div>
+
+  <p class="zdroj">Senzorická síť města Olomouce (CITIQ), otevřená data města, ŘSD, Univerzita Palackého, Vodafone, Plán rozvoje VO 2021, data © přispěvatelé OpenStreetMap.</p>
+
+  <script type="application/json" class="poznamky-data">["4:45 · data a AI (povinná část)", "[sál] 50 %", "Z čeho to celé svítí. Základ jsou senzory města, 167 senzorů na 89 místech, k tomu detektory u semaforů na 37 křižovatkách. Kde senzor není, pomáhá sčítání ŘSD 2025, mikrozóny univerzity, data operátora, OpenStreetMap a plán osvětlení.", "[mezerník] Světlo všech sedmi zdrojů steče do jednoho bodu: model provozu. „Ze všeho dohromady jeden model, který pro každou ulici odhadne provoz po hodinách.“", "[mezerník] Souhvězdí ustoupí, objeví se využití AI. „Model provozu jsme natrénovali a ověřili sami: průměr pěti modelů strojového učení, žádný jazykový model přes API. Kód a analýzy psal AI asistent Claude Code podle našeho zadání a otázek. Směr, rozhodnutí a tahle prezentace jsou naše a každý krok umíme vysvětlit. A kde model nefunguje, třeba na malých ulicích bez senzoru, to říkáme nahlas.“", "Na dotaz: pět modelů = lasso, Huberova regrese, náhodný les, extra trees, gradient boosting, asi 50 vstupů. Neuronová síť ne, na zhruba 120 změřených míst by se přeučila. Seznam zdrojů je na záložním snímku Zdroje.", "Zdroje: balíček organizátorů a portál CITIQ (167 senzorů, 89 profilů); otevřená data města, detektory u semaforů (37 křižovatek); KONTEXT.md části 5, 6 a 12."]</script>
+</section>

@@ -83,8 +83,7 @@ b, strong { font-weight: 700; }
 /* pilulka (štítek nebo výzva) */
 .pilulka { display: inline-flex; align-items: center; gap: 14px; padding: 14px 30px 16px; border-radius: var(--pilulka); font-weight: 700; font-size: 30px; line-height: 1.2; background: var(--text); color: #fff; }
 .pilulka.svetla { background: var(--karta); color: var(--text); box-shadow: var(--stin); }
-.pilulka .tecka { width: 16px; height: 16px; border-radius: 50%; background: var(--zelena-zivá); animation: pulz 1.6s ease-in-out infinite; }
-@keyframes pulz { 50% { opacity: 0.35; } }
+.pilulka .tecka { width: 16px; height: 16px; border-radius: 50%; background: var(--zelena-zivá); }
 /* věta ve skleněné pilulce (jako „Tohle je Děčín v červnu 2013“) */
 .veta-sklo {
   display: inline-block; padding: 18px 40px 20px; border-radius: var(--pilulka); background: var(--sklo);

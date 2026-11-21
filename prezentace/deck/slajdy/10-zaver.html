@@ -1,0 +1,31 @@
+<!-- 10 · závěr. Krok 0: světlo v sále za celou prezentaci. Graf se skládá až v prohlížeči z data-sal a data-nazev všech hlavních
+     snímků (bez záložních), pás teplého světla se kreslí zleva doprava, poslední blok „teď“ se rozsvítí naplno.
+     Krok 1: graf zhasne a vrátí se titulní lampa, nejdřív na 50 % jako na titulu, pak naplno. Kreslí js/s10-zaver.js.
+     Ladění: ?graf=1.2 zastaví kreslení grafu v čase 1,2 s, ?lampa=1.0 zastaví rozsvěcení lampy v čase 1,0 s. -->
+<section class="slajd" id="s-zaver" data-nazev="Závěr" data-kroky="1" data-sal="100" data-bez-prubehu>
+  <div class="za-noc bez-vstupu" aria-hidden="true"></div>
+
+  <div class="za-graf bez-vstupu">
+    <h1>Světlo téhle prezentace.</h1>
+    <div class="za-osa" aria-hidden="true"></div>
+    <canvas class="za-platno" width="1920" height="1080" aria-hidden="true"></canvas>
+    <div class="za-popisky" aria-hidden="true"></div>
+    <p class="za-veta">Celou dobu jsme svítili podle toho, co se dělo.</p>
+    <p class="za-vize">Teď si to představte na 13 362 lampách.</p>
+  </div>
+
+  <div class="za-titul bez-vstupu" aria-hidden="true">
+    <canvas class="za-svetlo" width="1920" height="1080"></canvas>
+    <canvas class="za-stozar" width="1920" height="1080"></canvas>
+    <canvas class="za-cocka" width="1920" height="1080"></canvas>
+  </div>
+  <div class="za-text bez-vstupu">
+    <p class="za-tym">(tým a jména)</p>
+    <p class="za-nazev">Světlo<br>na míru</p>
+    <p class="za-ptejte">Ptejte se.</p>
+  </div>
+  <p class="za-adresa bez-vstupu">svetlo-na-miru.vercel.app</p>
+  <p class="za-vykon bez-vstupu">výkon lampy <b><span class="za-cislo">0</span>&nbsp;%</b></p>
+
+  <script type="application/json" class="poznamky-data">["5:00 · závěr", "[sál] 100 % (naplno ve chvíli, kdy zazní „svítíme naplno“)", "Graf se kreslí sám: světlo v tomhle sále za celou prezentaci, snímek po snímku. Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme vám to předváděli na světlech v tomhle sále. Svítili jsme podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední blok se rozsvítí, pokyn pro světla: naplno. Po dvou vteřinách přijde druhá věta: „Teď si to představte na 13 362 lampách.“ Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.", "[mezerník] Graf zhasne, vrátí se lampa z titulu, nejdřív na půl, pak naplno. „Tohle je Světlo na míru. Ptejte se.“", "Prosba o pilot na jedné ulici zazní těsně před tímhle snímkem. Na otázky jsou záložní snímky: Bezpečnost, Úspora krok za krokem, Co už existuje, Zdroje.", "Zdroje: úrovně světla v sále podle scénáře (KOSTRA.md), graf čte data-sal hlavních snímků prezentace."]</script>
+</section>

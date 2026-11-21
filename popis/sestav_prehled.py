@@ -18,10 +18,10 @@ sviti = lambda h: h >= 16 or h < 7                      # konec listopadu: lampy
 # ---------------------------------------------------------------- graf: auta po hodinách a dva rozpisy (poledne až poledne, noc uprostřed)
 PORADI = list(range(12, 24)) + list(range(0, 12))
 RAMPA = {100: "#7A3A08", 75: "#B8651A", 50: "#DE9A4A"}     # výkon lampy: víc výkonu = tmavší (ověřeno jako uspořádaná škála na světlém pozadí)
-W, X0, SL = 700, 96, 24.2                                  # šířka, levý okraj grafu, šířka sloupce
+W, X0, SL = 700, 108, 24.2                                  # šířka, levý okraj grafu, šířka sloupce
 def graf():
     H0, HV = 26, 150; mx = 1200; y = lambda q: H0 + HV - HV * q / mx
-    s = [f'<svg viewBox="0 0 {W} 330" width="100%" role="img" aria-label="Auta po hodinách na 17. listopadu a výkon lamp podle plánu města a podle provozu">']
+    s = [f'<svg viewBox="0 0 {W} 334" width="100%" role="img" aria-label="Auta po hodinách na 17. listopadu a výkon lamp podle plánu města a podle provozu">']
     for q in (0, 400, 800, 1200):
         s.append(f'<line x1="{X0}" x2="{X0 + 24 * SL}" y1="{y(q):.1f}" y2="{y(q):.1f}" stroke="#e1e0d9" stroke-width="1"/><text x="{X0 - 8}" y="{y(q) + 4:.1f}" text-anchor="end" class="osa">{cz(q)}</text>')
     s.append(f'<text x="{X0 - 8}" y="14" text-anchor="end" class="osa">aut za hodinu</text>')
@@ -41,9 +41,9 @@ def graf():
                 j += 1
             x, w = X0 + i * SL + 1, (j - i) * SL - 2
             if stav:
-                s.append(f'<rect x="{x:.1f}" y="{yy}" width="{w:.1f}" height="26" rx="4" fill="{RAMPA[stav]}"/><text x="{x + w / 2:.1f}" y="{yy + 17}" text-anchor="middle" class="{"vbile" if stav > 50 else "vtmave"}">{str(stav) + (chr(160) + "%" if w > 34 else "")}</text>')
+                s.append(f'<rect x="{x:.1f}" y="{yy}" width="{w:.1f}" height="26" rx="4" fill="{RAMPA[stav]}"/><text x="{x + w / 2:.1f}" y="{yy + 17}" text-anchor="middle" class="{"vbile" if stav > 50 else "vtmave"}">{str(stav) + (chr(160) + "%" if w > 44 else "")}</text>')
             else:
-                s.append(f'<rect x="{x:.1f}" y="{yy}" width="{w:.1f}" height="26" rx="4" fill="none" stroke="#c9c7bf" stroke-width="1" stroke-dasharray="3 3"/><text x="{x + w / 2:.1f}" y="{yy + 17}" text-anchor="middle" class="osa">{"den, nesvítí" if w > 60 else ""}</text>')
+                s.append(f'<rect x="{x:.1f}" y="{yy}" width="{w:.1f}" height="26" rx="4" fill="none" stroke="#c9c7bf" stroke-width="1" stroke-dasharray="3 3"/><text x="{x + w / 2:.1f}" y="{yy + 17}" text-anchor="middle" class="osa">{"den, nesvítí" if w > 80 else ""}</text>')
             i = j
     pruh(214, plan, "plán města"); pruh(250, provoz, "podle provozu")
     a, b = X0 + PORADI.index(19) * SL, X0 + PORADI.index(22) * SL
@@ -85,8 +85,8 @@ td.c, th.c { text-align: right; white-space: nowrap; font-variant-numeric: tabul
 .cisla span { font-size: 8.6pt; color: #52514e; line-height: 1.3; display: block; margin-top: 2pt; }
 figure { margin: 8pt 0 10pt; break-inside: avoid; } figcaption { font-size: 8.8pt; color: #52514e; margin-top: 3pt; }
 svg text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
-.osa { font-size: 9px; fill: #898781; } .hodnota { font-size: 10px; font-weight: 600; fill: #1d1d1f; } .rada { font-size: 10px; font-weight: 600; fill: #1d1d1f; }
-.vbile { font-size: 10px; font-weight: 600; fill: #ffffff; } .vtmave { font-size: 10px; font-weight: 600; fill: #1d1d1f; } .pozn { font-size: 9.5px; fill: #52514e; }
+.osa { font-size: 11.5px; fill: #6f6d68; } .hodnota { font-size: 12.5px; font-weight: 600; fill: #1d1d1f; } .rada { font-size: 12.5px; font-weight: 600; fill: #1d1d1f; }
+.vbile { font-size: 12px; font-weight: 600; fill: #ffffff; } .vtmave { font-size: 12px; font-weight: 600; fill: #1d1d1f; } .pozn { font-size: 12px; fill: #52514e; }
 .legenda { font-size: 8.8pt; color: #52514e; display: flex; gap: 12pt; align-items: center; margin-top: 2pt; }
 .legenda i { display: inline-block; width: 11pt; height: 8pt; border-radius: 2pt; margin-right: 4pt; vertical-align: -1pt; }
 .nova { break-before: page; }
