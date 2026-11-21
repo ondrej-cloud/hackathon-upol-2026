@@ -11,7 +11,8 @@ export const DRUH = ['místní', 'sběrná', 'hlavní'];
 export const INTENZITA = ['nízká', 'střední', 'vysoká'];
 export const ZDROJ = ['odhad modelu', 'měřeno městským senzorem', 'měření a odhad', 'sčítání ŘSD 2025'];
 export const ZDROJ_KRATCE = ['odhad', 'měřeno', 'směs', 'ŘSD'];
-export const JISTOTA = { spolehlivy: 'spolehlivý', nejisty: 'nejistý' };
+/* jistota rozpisu krátce (tabulka, CSV); slovo „spolehlivý“ se nepoužívá */
+export const JISTOTA = { spolehlivy: 'stejný v celém pásmu', nejisty: 'závisí na přesném čísle' };
 
 /* číslo s mezerou v tisících a desetinnou čárkou; záporné s „−“ */
 export function cislo(x, desetin = 0) {

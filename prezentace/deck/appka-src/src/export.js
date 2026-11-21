@@ -12,7 +12,7 @@ export const POPIS_SLOUPCU = {
   ulice: 'jméno ulice', den: 'pracovní / víkend (víkend a svátek)', druh: 'místní / sběrná / hlavní',
   pruhy: 'pruhy nejrušnějšího úseku (v mapě neuvedeno = počítáme 2)', aut_za_den: 'aut za pracovní den na nejrušnějším úseku, zaokrouhleno',
   aut_pasmo_od: 'u odhadu: dolní okraj pásma 25–75 %', aut_pasmo_do: 'u odhadu: horní okraj pásma 25–75 %',
-  zdroj: 'odkud je počet aut', intenzita: 'třída ulice podle špičky pracovního dne', jistota: 'u odhadu: spolehlivý / nejistý rozpis',
+  zdroj: 'odkud je počet aut', intenzita: 'třída ulice podle špičky pracovního dne', jistota: 'u odhadu: rozpis stejný v celém pásmu odhadu / závisí na přesném čísle',
   vykon: 'výkon lamp v % po hodinách 0–23 (h00 = 0:00–1:00)',
 };
 

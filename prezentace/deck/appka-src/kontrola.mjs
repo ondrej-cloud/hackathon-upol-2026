@@ -12,7 +12,7 @@ const emit = process.emitWarning.bind(process);
 process.emitWarning = (w, ...a) => { if (/Module type of|MODULE_TYPELESS/.test(String(w && w.message || w))) return; emit(w, ...a); };
 
 const tady = dirname(fileURLToPath(import.meta.url)), deck = join(tady, '..');
-const { vytvorModel } = await import('./src/model.js');
+const { vytvorModel, DALNICE_VETA } = await import('./src/model.js');
 const F = await import('./src/format.js');
 const { pripravData } = await import('../mapa3d-src/src/data.js');
 
@@ -55,20 +55,26 @@ over('délka sítě', 492, Math.round(km), '492 km', t(F.cislo(km, 1)) + ' km');
 const zdroje = [0, 1, 2, 3].map(z => model.useky.filter(u => u.zdroj === z).length);
 over('úseky podle zdroje 0 / 1 / 2 / 3', [3493, 670, 216, 1098], zdroje, '3 493 / 670 / 216 / 1 098', zdroje.map(n => t(F.cislo(n))).join(' / '));
 const bezJmena = model.useky.filter(u => !u.jmeno).length;
-over('ulice = jména úseků (bez prázdného jména)', MAPA.jmena.filter(j => j).length, model.ulice.length, undefined, model.ulice.length + ' ulic, ' + bezJmena + ' úseků beze jména');
+/* ulice = úseky stejného jména; zkratky „tř.“ a „nám.“ jsou totéž jméno (tř. Svobody = třída Svobody) */
+const klicJmena = j => F.klic(j.replace(/(^|\s)tř\.\s*/gi, '$1třída ').replace(/(^|\s)nám\.\s*/gi, '$1náměstí '));
+const skupinJmen = new Set(MAPA.jmena.filter(j => j).map(klicJmena)).size;
+over('ulice = jména úseků (bez prázdného jména, zkratky sloučené)', skupinJmen, model.ulice.length, undefined,
+  model.ulice.length + ' ulic z ' + MAPA.jmena.filter(j => j).length + ' jmen, ' + bezJmena + ' úseků beze jména');
 over('každý pojmenovaný úsek patří do ulice svého jména', 0,
-  model.useky.filter(u => (u.jmeno ? model.uliceUseku[u.i] < 0 || model.ulice[model.uliceUseku[u.i]].jmeno !== u.jmeno : model.uliceUseku[u.i] !== -1)).length, '0 chyb', undefined);
-over('klíče ulic jsou jedinečné', model.ulice.length, model.ulicePodleKlice.size);
+  model.useky.filter(u => (u.jmeno ? model.uliceUseku[u.i] < 0 || !model.ulice[model.uliceUseku[u.i]].nazvy.includes(u.jmeno) : model.uliceUseku[u.i] !== -1)).length, '0 chyb', undefined);
+over('klíče ulic jsou jedinečné a vedou na svou ulici', model.ulice.length,
+  new Set(model.ulice.map(u => u.klic)).size + model.ulice.filter(u => model.ulicePodleKlice.get(u.klic) !== u).length);
+over('staré klíče (tř. Svobody, nám. Republiky) vedou na sloučenou ulici', ['třída Svobody', 'třída Svobody', 'náměstí Republiky'],
+  ['trsvobody', 'tridasvobody', 'namrepubliky'].map(k => model.najdiUlici(k) && model.najdiUlici(k).jmeno));
 
 nadpis('Pravidlo');
 let lisiP = 0, lisiV = 0, lisiT = 0, lisiVik = 0;
 model.useky.forEach((u, i) => {
-  const r = model.rozpisUseku(i, 'pracovni');
-  if (!sedi(r.plan, PR.rozpisPlan(u.hod, u.pruhy))) lisiP++;
-  if (!sedi(r.provoz, PR.rozpisProvoz(u.hod, u.pruhy))) lisiV++;
-  if (r.trida !== PR.trida(u.hod, u.pruhy)) lisiT++;
-  const v = model.rozpisUseku(i, 'vikend');
-  if (!sedi(v.provoz, PR.rozpisProvoz(model.hodiny(i, 'vikend'), u.pruhy, PR.trida(u.hod, u.pruhy)))) lisiVik++;
+  /* pravidlo se počítá pro všech 5 477 úseků (i dálnice, které pak nesvítí) */
+  if (!sedi(u.plan, PR.rozpisPlan(u.hod, u.pruhy))) lisiP++;
+  if (!sedi(u.prov, PR.rozpisProvoz(u.hod, u.pruhy))) lisiV++;
+  if (u.trida !== PR.trida(u.hod, u.pruhy)) lisiT++;
+  if (!sedi(u.provVikend, PR.rozpisProvoz(model.hodiny(i, 'vikend'), u.pruhy, PR.trida(u.hod, u.pruhy)))) lisiVik++;
 });
 over('pravidlo proti window.Pravidla, pracovní den, plán města', 0, lisiP, '0 rozdílů', `${lisiP} rozdílů na ${model.useky.length} úsecích`);
 over('pravidlo proti window.Pravidla, pracovní den, podle provozu', 0, lisiV, '0 rozdílů', `${lisiV} rozdílů na ${model.useky.length} úsecích`);
@@ -76,9 +82,19 @@ over('pravidlo proti window.Pravidla, třída ulice', 0, lisiT, '0 rozdílů', `
 over('pravidlo proti window.Pravidla, víkend (třída z pracovního dne)', 0, lisiVik, '0 rozdílů', `${lisiVik} rozdílů`);
 const pd = pripravData(MAPA, DATA, PR);
 const tex = model.textura('pracovni');
-let lisiTex = 0;
-for (let k = 0; k < tex.length; k++) if (tex[k] !== pd.rozpis[k]) lisiTex++;
-over('textura rozpisů = textura snímku 05 (pripravData s window.Pravidla)', 0, lisiTex, '0 bajtů jinak', `${lisiTex} bajtů jinak z ${tex.length}`);
+const porovnejTex = (a, b) => {
+  let jinak = 0, dalnice = 0;
+  model.useky.forEach((u, i) => {
+    for (let k = i * 96; k < i * 96 + 96; k++) {
+      if (u.dalnice) { if ((k % 4 < 2 && a[k] !== 0) || (k % 4 === 3 && a[k] !== 255)) dalnice++; } else if (a[k] !== b[k]) jinak++;
+    }
+  });
+  return [jinak, dalnice];
+};
+const [lisiTex, lisiDal] = porovnejTex(tex, pd.rozpis);
+const nDal = model.useky.filter(u => u.dalnice).length;
+over('textura rozpisů = textura snímku 05 (mimo dálnice)', 0, lisiTex, '0 bajtů jinak', `${lisiTex} bajtů jinak, ${model.useky.length - nDal} úseků`);
+over('textura: dálnice nesvítí (výkon 0)', 0, lisiDal, '0', `${nDal} úseků dálnic na 0`);
 over('hranice intenzity pro 1–4 pruhy', [1, 2, 3, 4].map(p => PR.hranice(p)), [1, 2, 3, 4].map(p => model.pravidlo.hranice(p)), 'jako window.Pravidla', 'stejné');
 
 let lisiUl = 0, lisiInt = 0, lisiHr = 0;
@@ -136,13 +152,103 @@ info('časy přepnutí', t(model.prepnutiText(r550.provoz)));
 info('věta', t(model.veta(ul550, 'pracovni')));
 over('rozpis = DATA.ulice (profil 550) vykon_podle_provozu', U550.vykon_podle_provozu, r550.provoz, 'stejný', sedi(U550.vykon_podle_provozu, r550.provoz) ? 'stejný' : r550.provoz.join(','));
 
-/* ulice 17. listopadu tak, jak ji ukáže aplikace (všechny úseky jména, rozpis podle nejrušnějšího) */
+/* ---------- co uvidí porotce: QR z prezentace a předvolby ---------- */
+nadpis('Co uvidí porotce');
 const ulice17 = model.ulicePodleKlice.get('17listopadu');
-if (ulice17) {
-  const hl = model.useky[ulice17.hlavni], r = model.rozpisUlice(ulice17, 'pracovni'), e = model.energieRoku(ulice17);
-  info('ulice „17. listopadu“ v aplikaci', `${ulice17.useky.length} úseků, ${t(ulice17.texty.cislo)} aut (${t(ulice17.texty.zdroj)}${ulice17.texty.podleUseku ? ', ' + ulice17.texty.podleUseku : ''}), nejrušnější úsek ${hl.i}, ${t(F.delka(Math.hypot(hl.cx - S550.x, hl.cy - S550.y)))} od senzoru u fakulty`);
-  info('ulice „17. listopadu“: přepnutí', t(model.prepnutiText(r.provoz)));
-  info('ulice „17. listopadu“: rok', t(e.textPresne));
+{
+  /* QR v prezentaci míří na #usek=3292&cas=19 */
+  over('úsek u senzoru u fakulty je úsek 3292 (odkaz z QR)', 3292, u550.i);
+  const v = model.vyber({ ulice: null, usek: 3292 }), r = v && model.rozpisUlice(v.ulice, 'pracovni'), e = v && model.energieRoku(v.ulice);
+  over('QR #usek=3292: výběr úseku, celá ulice ke zvýraznění', [true, '17. listopadu', ulice17.useky.length], v && [v.jeUsek, v.nadpis, v.useky.length]);
+  over('QR #usek=3292: aut za den, zdroj', ['13 200', 'měřeno městským senzorem'], v && [t(v.ulice.texty.cislo), v.ulice.texty.zdroj]);
+  over('QR #usek=3292: aut v 19:00', 550, r && Math.round(r.hod[19]));
+  over('QR #usek=3292: časy přepnutí', '16:15 rozsvítit 100 % · 19:00 → 75 % · 22:00 → 50 % · 5:00 → 75 % · 7:00 → 100 % · 7:15 zhasnout', r && t(model.prepnutiText(r.provoz)));
+  over('QR #usek=3292: věta', 'Letošní provoz dovoluje ubrat od 19:00, plán města ubírá od 22:00.', v && t(model.veta(v.ulice, 'pracovni')));
+  over('QR #usek=3292: energie za rok', 'plán města −24,0 %, podle provozu −39,4 % proti svícení naplno', e && t(e.textPresne));
+  over('QR #usek=3292: řádek pod jménem není délka úseku', true, !!v && /^úsek u senzoru · .* · celá ulice /.test(t(v.popis)), 'úsek u senzoru · … · celá ulice …', v && t(v.popis));
+  over('QR #usek=3292: poznámka o dvou senzorech', true, !!v && /dva senzory: tady 13 200 a o .* dál 14 700/.test(t(v.poznamka || '')), 'tady 13 200, o … dál 14 700', v && t(v.poznamka));
+  const p19 = model.proc(v.ulice, 19, 'pracovni'), p22 = model.proc(v.ulice, 22, 'pracovni');
+  over('QR #usek=3292: proč v 19:00', '19:00 · 550 aut × 1,2 = 660, to je mezi 270 a 810 (15–45 % kapacity) → střední intenzita. Ulice má ve špičce vysokou → o stupeň níž → 75 %.', t(p19.text));
+  over('QR #usek=3292: proč ve 22:00', '22:00 · 152 aut × 1,2 = 182, to je pod 270 (15 % kapacity) → nízká intenzita. Ulice má ve špičce vysokou → o dva stupně níž → 50 %.', t(p22.text));
+  info('proč: kapacita', t(p22.kapacita));
+
+  /* předvolba „Ulice bez senzoru“: #usek=3680 */
+  const w = model.vyber({ ulice: null, usek: 3680 });
+  over('#usek=3680: odhad s pásmem, ne holé číslo', [true, 'Rooseveltova', true], w && [w.jeUsek, w.nadpis, w.ulice.odhad && /^asi \d.*, nejspíš .*–/.test(t(w.ulice.texty.aut))], undefined, w && t(w.ulice.texty.aut));
+  over('#usek=3680: poznámka o sčítání ŘSD jinde na ulici', true, !!w && /odhad modelu.*sčítání ŘSD 2025: až 37 400/.test(t(w.poznamka || '')), 'odhad … ŘSD … 37 400', w && t(w.poznamka));
+  over('#usek=3680: řádek pod jménem', true, !!w && /^úsek bez měření · .* · celá ulice /.test(t(w.popis)), 'úsek bez měření · … · celá ulice …', w && t(w.popis));
+
+  /* ulice 17. listopadu celá (klik na mapě nebo hledání) */
+  const c = model.vyber({ ulice: '17listopadu', usek: -1 }), ck = model.vyber({ ulice: '17listopadu', usek: 3292 });
+  over('ulice 17. listopadu celá: podle nejrušnějšího úseku, dva senzory', ['14 700', 'podle nejrušnějšího úseku', true], c && [t(c.ulice.texty.cislo), c.ulice.texty.podleUseku, /dva senzory: 13 200 a 14 700/.test(t(c.poznamka || ''))], undefined, c && t(c.poznamka));
+  over('ulice 17. listopadu + klik na úsek u fakulty: věta o vybraném úseku', true, !!ck && /^Vybraný úsek má 13 200 /.test(t(ck.poznamka || '')), undefined, ck && t(ck.poznamka));
+  over('výběr: neznámý klíč, úsek mimo rozsah, nic → null', [null, null, null, null],
+    [model.vyber({ ulice: 'neexistuje', usek: -1 }), model.vyber({ ulice: null, usek: 99999 }), model.vyber({ ulice: null, usek: -1 }), model.vyber(null)]);
+
+  /* hledání tak, jak to lidé napíšou */
+  const prvni = q => { const x = model.hledejVse(q, 5)[0]; return x ? x.typ + ':' + t(x.jmeno) : null; };
+  over('hledání: 17 listopadu, rooseveltova, tr svobody, svobody, nam republiky, horni namesti, flora',
+    ['ulice:17. listopadu', 'ulice:Rooseveltova', 'ulice:třída Svobody', 'ulice:třída Svobody', 'ulice:náměstí Republiky', 'misto:Horní náměstí', 'misto:Výstaviště Flora'],
+    ['17 listopadu', 'rooseveltova', 'tr svobody', 'svobody', 'nam republiky', 'horni namesti', 'flora'].map(prvni));
+  const s635 = model.hledejVse('6', 40);
+  over('hledání: čísla silnic jako „silnice …“ až za ulicemi', true, s635.findIndex(x => /^silnice /.test(x.jmeno)) > s635.findIndex(x => x.typ === 'ulice' && !/^silnice |^D\d/.test(x.jmeno))
+    && s635.filter(x => x.typ === 'ulice' && /^\d+[a-z]?( \d+)*$/i.test(x.jmeno)).length === 0, 'ano', undefined);
+}
+
+/* proč = rozpis: výkon z věty musí být výkon z rozpisu, pro všechny ulice, oba dny, všechny hodiny svícení, i večer zápasu */
+const procProti = (zapas, popis) => {
+  let chyb = 0, vet = 0, prvniChyba = null;
+  model.ulice.forEach(u => {
+    if (u.dalnice) return;
+    for (const den of ['pracovni', 'vikend']) {
+      const r = model.rozpisUlice(u, den, zapas);
+      for (let h = 0; h < 24; h++) {
+        const cas = h === 16 ? 16.5 : h === 7 ? 7.1 : h + 0.5;
+        if (h > 7 && h < 16) continue;
+        const p = model.proc(u, cas, den, zapas), m_ = /→ (\d+) %\.$/.exec(t(p.text));
+        vet++;
+        if (!m_ || +m_[1] !== r.provoz[h] || p.vykon !== r.provoz[h]) { chyb++; if (!prvniChyba) prvniChyba = u.jmeno + ' ' + h + ': ' + t(p.text) + ' / rozpis ' + r.provoz[h]; }
+      }
+    }
+  });
+  over('proč = rozpis ' + popis, 0, chyb, '0 rozdílů', chyb ? prvniChyba : `${vet} vět, všechny sedí`);
+};
+procProti(null, '(všechny ulice, oba dny, hodiny svícení)');
+procProti({ sport: 'hokej', zacatek: 18 }, '(večer hokeje od 18:00)');
+over('proč přes den: lampy nesvítí', true, /lampy nesvítí/.test(model.proc(ulice17, 12, 'pracovni').text));
+
+/* dálnice: nesvítí a nejsou v souhrnech */
+{
+  const P = model.pocty, mm = model.mesto('pracovni'), rr = model.radkyTabulky('pracovni');
+  over('dálnice: úseky a km (třída 6 a jméno D…)', [193, 56], [P.usekuDalnic, Math.round(P.kmDalnic)], '193 úseků, 56 km', `${P.usekuDalnic} úseků, ${t(F.km(P.kmDalnic))}`);
+  over('dálnice: nejsou v tabulce, CSV ani v kde by pomohl senzor', [0, P.ulic, 0], [rr.filter(r => r.ulice.dalnice).length, rr.length,
+    model.kdePomuzeSenzor().filter(x => x.ulice.dalnice).length]);
+  const kmInt = mm.intenzitaKm.reduce((a, b) => a + b, 0), kmZdr = mm.zdrojKm.reduce((a, b) => a + b, 0);
+  over('dálnice: souhrn města jen z ulic s rozpisem', [true, true], [Math.abs(kmInt - P.kmSRozpisem) < 1e-6, Math.abs(kmZdr - P.kmSRozpisem) < 1e-6], undefined, `${t(F.km(kmInt))} = ${t(F.km(P.kmSRozpisem))}`);
+  const rz = model.rozdil(20, 'pracovni');
+  over('dálnice: rozdíl jen z ulic s rozpisem', true, rz.km <= P.kmSRozpisem + 1e-9, undefined, t(rz.textObe));
+  over('dálnice: výběr a věta', [DALNICE_VETA, null], [model.vyber({ ulice: 'd35' }).dalnice, model.energieRoku('d35')]);
+  over('počty: km, km dálnic, ulic s rozpisem', ['v mapě 492 km silnic, z toho 56 km dálnic bez rozpisu', `${P.ulic} ulic s rozpisem`], [t(P.texty.km), t(P.texty.ulic)]);
+}
+
+/* slova: rozpis se nikdy nenazývá spolehlivý; věty nezní jako výčitka */
+{
+  const vse = [model.csv(), ...model.ulice.filter(u => u.odhad).map(u => model.jistotaText(u) || ''), ...Object.values(F.JISTOTA),
+    ...model.ulice.map(u => model.veta(u, 'pracovni')), ...model.ulice.map(u => model.veta(u, 'vikend'))].join('\n');
+  over('nikde „spolehlivý“, „zbytečně“, „až ve“', [false, false, false], [/spolehliv/i.test(vse), /zbytečn/i.test(vse), /až ve?\s/.test(vse)]);
+  const tx = model.texty;
+  over('texty: plán, co pravidlo nebere, pasport', [true, 4, true], [/43 z 247 rozvaděčů/.test(tx.plan), tx.nebere.length, /GIS/.test(tx.pasport)]);
+}
+
+/* AI vidět na mapě: co by model odhadl bez senzoru; zveřejněná předpověď pro plánované senzory */
+{
+  const s = model.senzor('P_550');
+  over('senzor u fakulty: „kdyby tu senzor nebyl“ s pásmem', true, !!s && /^Kdyby tu senzor nebyl, model by odhadl asi .*, nejspíš .*–/.test(t(s.naslepo || '')), undefined, s && t(s.naslepo));
+  const sen84 = MAPA.senzory.filter(x => DATA.test.some(p => p.nazev.split(',')[0] === x.nazev.split(',')[0] && p.druh !== 'křižovatka'));
+  const trefy = sen84.map(x => model.senzor(x.id)).filter(x => x.naslepoTrefa === true).length;
+  over('senzory ze zkoušky naslepo: zařazení sedí u 74', [84, 74], [sen84.length, trefy]);
+  const pl = model.planovane(), cp = model.csvPlanovane().replace(/^﻿/, '').trimEnd().split('\r\n');
+  over('plánované senzory: zveřejněný odhad a CSV', [103, true, 104], [pl.length, pl.every(p => /^Náš odhad zveřejněný 22\. 11\. 2026: asi /.test(t(p.veta))), cp.length]);
 }
 
 /* ---------- zkouška naslepo ---------- */
@@ -181,10 +287,10 @@ info('hokej v 18:00', `${z.useky.length} úseků do 520 m (${t(F.km(z.km))}), ok
 info('rozdíl bez zápasu', `ve 20:00 ${t(model.rozdil(20, 'pracovni').text)}, ve 22:00 ${t(model.rozdil(22, 'pracovni').text)}, ve 3:00 ${t(model.rozdil(27, 'pracovni').text)}, v 15:00 ${t(model.rozdil(15, 'pracovni').text)}`);
 
 const radky = model.radkyTabulky('pracovni');
-over('tabulka: řádků (ulic)', model.ulice.length, radky.length);
+over('tabulka: řádků (ulic s rozpisem)', model.pocty.ulic, radky.length);
 const csv = model.csv(), csvRadky = csv.replace(/^﻿/, '').trimEnd().split('\r\n');
 const pocty = new Set(csvRadky.map(r => r.split(';').length));
-over('CSV: BOM, hlavička, 2 řádky na ulici, 34 sloupců', [true, 'ulice;den;druh;pruhy;aut_za_den;aut_pasmo_od;aut_pasmo_do;zdroj;intenzita;jistota;h00', 1 + 2 * model.ulice.length, [34]],
+over('CSV: BOM, hlavička, 2 řádky na ulici, 34 sloupců', [true, 'ulice;den;druh;pruhy;aut_za_den;aut_pasmo_od;aut_pasmo_do;zdroj;intenzita;jistota;h00', 1 + 2 * model.pocty.ulic, [34]],
   [csv.startsWith('﻿'), csvRadky[0].split(';').slice(0, 11).join(';'), csvRadky.length, [...pocty]], undefined, `${csvRadky.length} řádků, sloupců ${[...pocty].join('/')}`);
 const js = JSON.parse(model.json());
 over('JSON: stejný obsah jako CSV', csvRadky.length - 1, js.radky.length, undefined, js.radky.length + ' řádků');
@@ -201,9 +307,11 @@ for (const n of [{ kapacita: 1200 }, { rezerva: 0 }, { norma: true }, { kapacita
   casy.push(performance.now() - a);
 }
 over('přepočet po změně pravidla (textura, tabulka, město, rozdíl) do 200 ms', true, Math.max(...casy) < 200, 'do 200 ms', casy.map(c => c.toFixed(0) + ' ms').join(', '));
-let lisiZpet = 0;
-const tex2 = model.textura('pracovni');
-for (let k = 0; k < tex2.length; k++) if (tex2[k] !== pd.rozpis[k]) lisiZpet++;
+model.nastav({ kapacita: 1250, rezerva: 5, norma: true });
+procProti(null, '(vlastní nastavení: 1 250 aut na pruh, rezerva 5 %, norma)');
+over('vlastní nastavení: proč říká, že kapacita je vaše', true, /1 250 je vaše nastavení/.test(t(model.proc(ulice17, 22, 'pracovni').kapacita)), undefined, t(model.proc(ulice17, 22, 'pracovni').kapacita));
+model.nastav({ kapacita: 900, rezerva: 20, norma: false });
+const [lisiZpet] = porovnejTex(model.textura('pracovni'), pd.rozpis);
 over('po návratu k výchozímu nastavení textura zase = snímek 05', 0, lisiZpet, '0 bajtů jinak', `${lisiZpet} bajtů jinak`);
 over('model.vychozi po návratu', true, model.vychozi);
 info('start modelu', tStart.toFixed(0) + ' ms');
