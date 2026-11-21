@@ -12,7 +12,7 @@ Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro n
 
 ## Scénář: krátká verze na 5 minut (čtvrtá verze, 21. 11. v 17:35)
 
-Limit je **5 minut**, potom 1–2 otázky. Celá hlavní část má 40 stisků mezerníku a při jedné větě na stisk vychází na 4:00 až 4:20. Zbytek je rezerva. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
+Limit je **5 minut**, potom 1–2 otázky. Celá hlavní část má 42 stisků mezerníku a při jedné větě na stisk vychází na 4:15 až 4:35. Zbytek je rezerva. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
 | Čas | Snímek | Stisků | Světlo v sále | Co říct (jedna věta na stisk) |
 |---|---|---|---|---|
@@ -23,15 +23,17 @@ Limit je **5 minut**, potom 1–2 otázky. Celá hlavní část má 40 stisků m
 | 1:30 | 04 jedna ulice | 3 | na půl | „V sedm večer tu jede polovina aut. Plán čeká do deseti. A právě teď tudy projelo … aut.“ |
 | 1:55 | 05 mapa | 5 | tma | „Senzory měří na 121 místech. Kde nejsou, dopočítá to model. Každá ulice svůj rozpis. Tady sedíte. A tady se večer zápasu netlumí.“ |
 | 2:45 | 07 důkaz | 3 | na půl | „Zkoušeli jsme to na 121 místech, která model neviděl. Na hlavních silnicích 16 %. Na vedlejších to nejde a říkáme to. Stačí vědět, jestli je ulice pod, nebo nad 3 000 aut.“ |
-| 3:10 | 08 přínos | 3 | na půl | „Rozpis pro každou ulici, bez nového železa. Úspora energie 40 % místo 24. Odhadem 2,5 milionu ročně. Zkusme to na jedné ulici.“ |
-| 3:35 | 09 data a AI | 2 | na půl | „Sedm zdrojů dat, jeden model. Natrénovali jsme ho sami, kód psal Claude podle našeho zadání.“ |
-| 3:50 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď si to představte na 13 362 lampách. Ptejte se.“ |
+| 3:10 | 08b 365 nocí (Honza) | 1 | na půl | „Tohle je celý rok na 17. listopadu. Plán města ubere 24 % energie. Podle provozu 39 %.“ |
+| 3:25 | 08c přínos | 3 | na půl | „Rozpis pro každou ulici, bez nového železa. Úspora energie 40 % místo 24. Odhadem 2,5 milionu ročně. Zkusme to na jedné ulici.“ |
+| 3:50 | 09 data a AI | 2 | na půl | „Sedm zdrojů dat, jeden model. Natrénovali jsme ho sami, kód psal Claude podle našeho zadání.“ |
+| 4:05 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď si to představte na 13 362 lampách. Ptejte se.“ |
 
 **Co vypadlo z hlavní části (21. 11. v 17:35), protože se to do 5 minut nevešlo:**
 - Snímek „Když se něco děje“ (večer hokeje, tři vrstvy, tři stupně řízení) je teď záložní, číslo 96. Zápas zůstal jako jeden krok v mapě.
 - Mapa má 5 kroků místo 8. Vynechaná je noc podle plánu města, ulice bez senzoru a návrat na přehled (v kódu zůstaly, `KROKY` v `deck/mapa3d-src/src/mapa.js`).
 
 **Kde ještě ubrat, kdyby to bylo při zkoušce pořád dlouhé** (v tomhle pořadí):
+0. Snímek 08c, krok s čísly −24 % a −40 % jen rychle prokliknout: totéž už ukázal snímek 365 nocí. Nebo 365 nocí přesunout mezi záložní (přejmenovat soubory `08b-rok` na `97-rok` a přidat `data-zaloha`): −15 s.
 1. Snímek 04, poslední krok (živé číslo): −10 s.
 2. Snímek 07, poslední krok (pod, nebo nad 3 000 aut): −8 s.
 3. Mapa, krok „Tady sedíte“: −10 s.
