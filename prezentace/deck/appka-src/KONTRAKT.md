@@ -16,8 +16,8 @@ Každý soubor má jednoho vlastníka. **Cizí soubory neměň.** Když v nich n
 | `../appka/index.html`, `src/main.js`, `src/mapa/**`, `src/cas.js`, `src/hledani.js`, `src/horni.js`, `css/20-*.css` | okno aplikace, 3D mapa, čas, hledání, horní lišta, najetí a klik | **mapa** |
 | `src/pravidla.js`, `src/model.js`, `src/format.js`, `src/export.js`, `kontrola.mjs`, `API.md` | výpočty bez obrazovky a kontrola správnosti | **model** |
 | `css/10-prvky.css`, `VZHLED.md` | společné prvky rozhraní a průvodce vzhledem | **vzhled** |
-| `src/detail.js`, `css/30-detail.css` | detail ulice | **detail** |
-| `src/rozpis.js`, `css/40-rozpis.css`, `css/90-tisk.css` | tabulka ulic, stažení, tisk | **rozpis** |
+| `src/detail.js`, `css/30-detail.css`, `css/90-tisk.css` | detail ulice a jeho tisk na A4 | **detail** |
+| `src/rozpis.js`, `css/40-rozpis.css` | tabulka ulic a stažení | **rozpis** |
 | `src/pohled-model.js`, `css/50-model.css` | pohled Model | **pohled-model** |
 | `src/pohled-mesto.js`, `css/60-mesto.css` | pohled Město | **pohled-mesto** |
 | `zkousky/<část>.html`, `zkousky/<část>.js` | zkušební stránka části | ten, komu část patří |
@@ -127,6 +127,9 @@ export function pripojDetail(kontejner, app) { … }     // podobně pripojRozpi
 - **Vzhled důsledně podle Applu.** Hlavním podkladem jsou Human Interface Guidelines; místní zrcadlo je v `C:/Users/Honza/.claude/skills/apple-design/references/` (rozcestník `topic-index.md`). Když si nejsi jistý, jak má prvek vypadat nebo se chovat, přečti si tam příslušný článek a nehádej.
 - **Písmo je SF Pro.** Sada písem je v `css/00-zaklad.css`: na zařízeních Applu se bere ze systému, jinde nastoupí přibalený Inter (`appka/pisma/`). Jiná písma nepřidávej a nikde nenastavuj vlastní `font-family`.
 - **Telefon je plnohodnotný cíl.** V prezentaci bude QR kód a porota si aplikaci otevře v ruce. Každá část musí fungovat na šířce 390 px a dotykem: dotykové cíle aspoň 44 × 44 px, bezpečné okraje (`--okraj-dole`, `--okraj-nahore`), výška okna `100dvh`, nic nesmí záviset na najetí myší. Zkoušej volbou `--telefon` v `nastroje/prohlizec.mjs` (akce `tuk`, `tahprst`, `stah`).
+
+- **Ulice s více úseky.** Velké číslo i rozpis ulice jsou podle nejrušnějšího úseku (zadání 5.3). Detail k tomu ukáže i úsek, na který se kliklo (`stav.usek`, `model.uliceZUseku`), když se jeho číslo liší. Odkazy z prezentace na 17. listopadu míří na úsek u fakulty (`usek=3292`), aby čísla seděla se snímky (13 200 aut, −39,4 %).
+- **Priority pro výhru** jsou v `PRIORITY.md` (až vznikne). Když soubor existuje, přečti si ho a řiď se jím.
 
 ## 10. Tenhle počítač (Windows)
 
