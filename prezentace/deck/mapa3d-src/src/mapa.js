@@ -8,7 +8,7 @@ import { kameraRig } from './kamera.js';
 import { vytvorOdecet, zaokrouhli, rozsah } from './odecet.js';
 import { nactiFakultu } from './prf.js';
 
-const SEKUND_NA_HODINU = 1.5;           /* noc 17:00–7:00 trvá asi 21 s */
+const SEKUND_NA_HODINU = 0.5;           /* noc 17:00–7:00 trvá 7 s (bylo 21 s, na prezentaci moc pomalé) */
 const NOC_OD = 16;                      /* osa času a posuvník: 16:00 až 8:00 */
 const NOC_DELKA = 16;
 const noc = h => (((h - NOC_OD) % 24) + 24) % 24;
@@ -213,7 +213,7 @@ const cz = x => (window.cisloCz ? window.cisloCz(x) : String(Math.round(x)));
       else if (k === 4) { rezim('provoz'); if (!hned) blikniZnacku(); nastavCas(17, true); nastavCas('beh'); pohled = 'noc'; }
       else if (k === 5) { rezim('provoz'); nastavCas(19.5, hned); pohled = 'fakulta'; odc = ODECET.fakulta; if (usekFakulta) vyber(usekFakulta.i); }
       else if (k === 6) { rezim('provoz'); nastavCas(20.5, hned); pohled = POHLEDY.bez ? 'bez' : 'celek'; odc = ODECET.bez; if (usekBez) vyber(usekBez.i); }
-      else if (k === 7) { rezim('provoz'); nastavCas(21.5, hned); pohled = 'stadion'; odc = ODECET.stadion; st.udZpozdeni = hned ? 0.01 : 2.4; }
+      else if (k === 7) { rezim('provoz'); nastavCas(19, hned); pohled = 'stadion'; st.udZpozdeni = hned ? 0.01 : 2.4; }   /* bez čísla: 5× ukáže až další snímek (hokej) */
       else { rezim('provoz'); nastavCas('beh'); pohled = 'celek'; }
       if (st.pevnaHodina !== null) { nastavCas(st.pevnaHodina, true); }
       if (ladeni('rezim')) rezim(ladeni('rezim'));
@@ -393,7 +393,7 @@ const cz = x => (window.cisloCz ? window.cisloCz(x) : String(Math.round(x)));
     }, { passive: false });
     /* odečet patřící ke kroku (po zrušení výběru kliknutím do prázdna) */
     function krokOdecet() {
-      const o = st.k === 5 ? ODECET.fakulta : st.k === 6 ? ODECET.bez : st.k === 7 ? ODECET.stadion : null;
+      const o = st.k === 5 ? ODECET.fakulta : st.k === 6 ? ODECET.bez : null;
       if (st.k === 5 && usekFakulta) vyber(usekFakulta.i); else if (st.k === 6 && usekBez) vyber(usekBez.i);
       odecet.ukaz(o || null); s.classList.toggle('mp-odecet-je', !!o);
     }
