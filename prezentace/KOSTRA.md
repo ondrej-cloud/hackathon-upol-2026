@@ -10,7 +10,7 @@ Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro n
 
 **Sál je ulice.** Světlo v aule dělá celou prezentaci to, co navrhujeme pro lampy: svítí podle toho, co se zrovna děje. Na konci to porotě řekneme nahlas.
 
-## Scénář: krátká verze na 5 minut (sedmá verze, 22. 11. v 0:25)
+## Scénář: krátká verze na 5 minut (sedmá verze, 22. 11. v 0:22)
 
 Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad podle počtu slov a délky animací je 3:50 až 4:20; nahlas to zatím nikdo nezměřil. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
@@ -26,7 +26,7 @@ Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 st
 | 3:10 | 8 | 09 data a AI | 1 | na půl | „Sedm zdrojů dat, jeden model.“ · „Model jsme natrénovali sami a vyzkoušeli naslepo: u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód psal Claude podle našeho zadání, rozhodnutí jsou naše.“ |
 | 3:30 | 9 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ · „Tohle je Světlo na míru. Ptejte se.“ |
 
-**Co je mimo hlavní část (22. 11. v 0:25), protože se to nevešlo do 5 minut:**
+**Co je mimo hlavní část (22. 11. v 0:22), protože se to nevešlo do 5 minut:**
 - Samostatný snímek o hokeji (sloupy světla u stadionů) je záložní, číslo 96. Špičky zazní jednou větou na posledním kroku mapy: přelet ke stadionům, okolí se rozsvítí, „5× víc aut“.
 - „Zkouška naslepo“ je záložní snímek 94. Výsledek (74 z 84) zazní jednou větou na snímku Data a AI a je tam i napsaný.
 - Data a AI má jeden stisk: světlo ze zdrojů steče do modelu samo. Zdroje se nevyjmenovávají.
