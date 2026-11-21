@@ -185,7 +185,11 @@ const cz = x => (window.cisloCz ? window.cisloCz(x) : String(Math.round(x)));
     }
 
     /* ---------- kroky ---------- */
-    function krok(k, hned) {
+    /* krátká verze pro pětiminutovou prezentaci: z původních devíti stavů (0–8) se mezerníkem prochází jen šest.
+       Vynechané (noc podle plánu města, ulice bez senzoru, návrat na přehled) zůstávají v kódu; vrátí je úprava KROKY a data-kroky ve slajdy/05-mapa.html. */
+    const KROKY = [0, 1, 2, 4, 5, 7];
+    function krok(krokSnimku, hned) {
+      const k = KROKY[krokSnimku] !== undefined ? KROKY[krokSnimku] : krokSnimku;
       const byl = st.k; st.k = k;
       hned = hned || REDUKCE;
       /* odhalení ulic: měřené od kroku 1, odhad od kroku 2; světlo se šíří od senzorů */

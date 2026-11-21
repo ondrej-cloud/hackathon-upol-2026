@@ -1,4 +1,4 @@
-# Světlo na míru · kostra prezentace (třetí verze)
+# Světlo na míru · kostra prezentace (čtvrtá verze)
 
 Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro ně jsou v `deck/ZADANI.md`, úvod v `ZADANI-ANIMACE.md`.
 
@@ -10,27 +10,34 @@ Stav 21. 11. 2026 večer. Snímky se staví podle tabulky níže; pravidla pro n
 
 **Sál je ulice.** Světlo v aule dělá celou prezentaci to, co navrhujeme pro lampy: svítí podle toho, co se zrovna děje. Na konci to porotě řekneme nahlas.
 
-## Scénář: plátno, světlo v sále a slova dohromady (třetí verze, 21. 11. večer)
+## Scénář: krátká verze na 5 minut (čtvrtá verze, 21. 11. v 17:50)
 
-Limit je **5 minut**, potom 1–2 otázky. Úvod smí zabrat nejvýš 45 sekund (zadání úvodu: `ZADANI-ANIMACE.md`). Mluví Honza (úvod), Ondra (střed), Dan (technická část).
+Limit je **5 minut**, potom 1–2 otázky. Celá hlavní část má 40 stisků mezerníku a při jedné větě na stisk vychází na 4:00 až 4:20. Zbytek je rezerva. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
-| Čas | Snímek | Světlo v sále | Na plátně | Pointa |
+| Čas | Snímek | Stisků | Světlo v sále | Co říct (jedna věta na stisk) |
 |---|---|---|---|---|
-| 0:00 | úvod (Dan, 7 kroků) | tma | 3:00 na 17. listopadu, jedno auto, senzor, den zrychleně 30 → 1 032, lampa, stoupání nad město | „Lampa neví, kolik aut pod ní jede.“ |
-| 0:45 | 01 titul | na půl s rozsvícením lampy | lampa, název | představení týmu |
-| 0:55 | 02 problém | pomalu ubrat čtvrtinu | ulice lamp, hodiny | 375 milionů do nového světla; tlumit umí, kdy řídí hodiny; provoz ze sčítání 2016 |
-| 1:25 | 03 všimli jste si | o čtvrtinu méně | tatáž ulice, 100 % proti 75 % | „Ubrali jsme čtvrtinu světla.“ |
-| 1:40 | 04 jedna ulice, jeden den | na půl | 17. listopadu po hodinách, dva rozpisy, živé číslo | v 19:00 polovina aut, plán čeká do 22:00 |
-| 2:25 | 05 mapa | tma | noční 3D město: senzory, model, každá ulice svůj rozpis; fakulta, ulice bez senzoru, stadion | „Každá ulice svůj rozpis.“ |
-| 3:25 | 06 když se něco děje | na půl | večer hokeje u stadionu; tři vrstvy; tři stupně řízení | 5× víc aut před zápasem, ten večer se netlumí |
-| 3:50 | 07 důkaz | na půl | 121 míst jako body světla | hlavní silnice 16 %, vedlejší 49 % a říkáme to |
-| 4:15 | 08 přínos | na půl | noc na jedné ulici jako dva pruhy světla | rozpis bez nového železa; 2,5 milionu ročně; „Zkusme to na jedné ulici.“ |
-| 4:35 | 09 data a AI | na půl | zdroje dat jako světla, dvě věty o AI | povinná část |
-| 4:50 | 10 závěr | naplno | graf světla téhle prezentace, pak lampa na 100 % | „Celou dobu jsme svítili podle toho, co se dělo. Ptejte se.“ |
+| 0:00 | 00 úvod (Dan) | 7 | tma | 3:00 na 17. listopadu, jedno auto, senzor, den zrychleně 30 → 1 032, „Lampa neví, kolik aut pod ní jede.“ |
+| 0:45 | 01 titul | 2 | na půl s rozsvícením lampy | „Jsme … a tohle je Světlo na míru. Každá ulice svítí podle svého provozu.“ |
+| 0:55 | 02 problém | 3 | pomalu ubírat čtvrtinu | „Olomouc dává 375 milionů do nového světla. Nové lampy umí tlumit. Kdy, to řídí hodiny. A provoz zná plán ze sčítání z roku 2016.“ |
+| 1:15 | 03 všimli jste si | 2 | o čtvrtinu méně | „Všimli jste si? Ubrali jsme čtvrtinu světla. Lampa to umí taky. Jen neví kdy.“ |
+| 1:30 | 04 jedna ulice | 3 | na půl | „V sedm večer tu jede polovina aut. Plán čeká do deseti. A právě teď tudy projelo … aut.“ |
+| 1:55 | 05 mapa | 5 | tma | „Senzory měří na 121 místech. Kde nejsou, dopočítá to model. Každá ulice svůj rozpis. Tady sedíte. A tady se večer zápasu netlumí.“ |
+| 2:45 | 07 důkaz | 3 | na půl | „Zkoušeli jsme to na 121 místech, která model neviděl. Na hlavních silnicích 16 %. Na vedlejších to nejde a říkáme to. Stačí vědět, jestli je ulice pod, nebo nad 3 000 aut.“ |
+| 3:10 | 08 přínos | 3 | na půl | „Rozpis pro každou ulici, bez nového železa. Úspora energie 40 % místo 24. Odhadem 2,5 milionu ročně. Zkusme to na jedné ulici.“ |
+| 3:35 | 09 data a AI | 2 | na půl | „Sedm zdrojů dat, jeden model. Natrénovali jsme ho sami, kód psal Claude podle našeho zadání.“ |
+| 3:50 | 10 závěr | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď si to představte na 13 362 lampách. Ptejte se.“ |
 
-Záložní snímky na otázky: 90 bezpečnost, 91 úspora krok za krokem, 92 co už existuje, 93 zdroje.
+**Co vypadlo z hlavní části (21. 11. v 17:50), protože se to do 5 minut nevešlo:**
+- Snímek „Když se něco děje“ (večer hokeje, tři vrstvy, tři stupně řízení) je teď záložní, číslo 96. Zápas zůstal jako jeden krok v mapě.
+- Mapa má 5 kroků místo 8. Vynechaná je noc podle plánu města, ulice bez senzoru a návrat na přehled (v kódu zůstaly, `KROKY` v `deck/mapa3d-src/src/mapa.js`).
 
-Snímek `00-prujezd` (průjezd světel se zvukem) je dočasná náhrada úvodu, než bude hotový Danův. Potom se vyřadí.
+**Kde ještě ubrat, kdyby to bylo při zkoušce pořád dlouhé** (v tomhle pořadí):
+1. Snímek 04, poslední krok (živé číslo): −10 s.
+2. Snímek 07, poslední krok (pod, nebo nad 3 000 aut): −8 s.
+3. Mapa, krok „Tady sedíte“: −10 s.
+4. Úvod zkrátit ze 45 na 35 s.
+
+Záložní snímky na otázky: 90 bezpečnost, 91 úspora krok za krokem, 92 co už existuje, 93 zdroje, 96 když se něco děje.
 
 Každý snímek má v kódu `data-sal` (na kolik procent má svítit sál) a v poznámkách řečníka řádek `[sál] …`. Poslední snímek z těch hodnot sám nakreslí graf.
 
