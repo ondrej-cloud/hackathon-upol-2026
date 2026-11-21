@@ -1,24 +1,25 @@
-/* Telefon a tablet. Telefon (do 640 px, QR kód z prezentace): mapa přes celé okno, nahoře jen přepínač režimu, vpravo pod ním
-   tlačítka mapy a dole list (.ap-list), který nese čas, hledání a pod nimi detail, pohled nebo úvodní obsah.
+/* Telefon a tablet. Telefon na výšku (do 640 px, QR kód z prezentace): mapa přes celé okno, nahoře jen přepínač režimu,
+   vpravo pod ním tlačítka mapy a dole list (.ap-list), který nese čas, hledání a pod nimi detail, pohled nebo úvodní obsah.
+   Telefon na šířku (výška do 500 px): tentýž obsah je v panelu vlevo přes celou výšku, mapa vpravo.
    Tablet (641–1040 px): rozložení počítače s kratšími popisky. Bezpečné okraje z --okraj-nahore a --okraj-dole.
-   Vlastník: část „mapa“. */
+   Stejné podmínky (max-width: 640px, max-height: 500px) má main.js, který podle nich prvky přeskládá. Vlastník: část „mapa“. */
 
 /* ---------- tablet ---------- */
-@media (min-width: 641px) and (max-width: 1040px) {
+@media (min-width: 641px) and (max-width: 1040px) and (min-height: 501px) {
   .ma-hledani { width: 220px; }
   .ma-dlouhy { display: none; }
   .ma-kratky { display: inline; }
   .ma-leg-nadpis { display: none; }
   .ma-zdroj { display: none; }
 }
-@media (min-width: 641px) and (max-width: 860px) {
+@media (min-width: 641px) and (max-width: 860px) and (min-height: 501px) {
   .ma-znacka { display: none; }
   .ma-legenda .ma-leg-mezera, .ma-legenda .ma-leg-mezera ~ * { display: none; }
 }
 
-/* ---------- telefon ---------- */
+/* ---------- telefon: společné pro výšku i šířku ---------- */
 .ma-jen-telefon { display: none; }
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 500px) {
   .ma-jen-telefon { display: inline-flex; }
   .ma-zastin { height: calc(var(--okraj-nahore) + 110px); }
 
@@ -36,12 +37,24 @@
   .ma-sloupek > :nth-child(3) { border-top: 0; }
   .ma-vrstvy-panel { position: absolute; right: 68px; top: calc(var(--okraj-nahore) + 64px); width: 240px; padding: 4px 16px; z-index: 3; }
 
+  /* střední zarážka: aspoň 430 px, aby se u vybrané ulice vešlo jméno, číslo, oba pruhy rozpisu i věta pod nimi i na nízkém
+     telefonu (viditelných 664 px); nejvýš dvě třetiny okna, ať nad listem zůstane třetina mapy. Stejný vzorec má mapa/list.js. */
+  .ma-list[data-zarazka="stredni"] { --ap-zarazka: min(max(52dvh, 430px), 67dvh); }
+  /* dole u okraje okna obsah listu měkce zhasne, ať tam nekončí uříznutý řádek (na velké zarážce obsah roluje, tam ne) */
+  .ma-list::after {
+    content: ""; position: absolute; left: 0; right: 0; top: calc(var(--ap-zarazka) - var(--tah) - 36px); height: 36px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(8, 11, 18, 0), rgba(8, 11, 18, 0.96));
+  }
+  .ma-list[data-zarazka="velka"]::after, .ma-list[data-zarazka="mala"]::after { display: none; }
+  /* u vybrané ulice na střední zarážce ustoupí hledání detailu (na malé zarážce a po zavření detailu je zpátky) */
+  #appka.ma-s-detailem .ma-list[data-zarazka="stredni"] > .ma-hledani { display: none; }
+
   /* list: úchyt, řádek času (přehrát 52 px, čas 30 px, osa přes zbytek), hledání 44 px; pod nimi obsah */
-  .ma-list > .ca-rada { flex: none; height: 52px; margin: 0 16px 12px; gap: 12px; }
+  .ma-list > .ca-rada { display: flex; flex: none; height: 52px; margin: 0 16px 12px; gap: 12px; }
   .ma-list .ca-hodiny { min-width: 0; gap: 0; }
   .ma-list .ca-cas { font-size: 30px; min-width: 2.55em; }
   .ma-list .ca-sviti { display: none; }
-  .ma-list .ca-osa { min-width: 0; height: 52px; }
+  .ma-list .ca-osa { flex: 1 1 0; order: 0; min-width: 0; height: 52px; }
   .ma-list .ca-draha { left: 13px; right: 13px; }
   .ma-list .ca-kolej { top: 18px; }
   .ma-list .ca-jezdec { top: 20px; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
@@ -52,7 +65,8 @@
   .ma-list .ma-vysledky { position: static; width: auto; margin-top: 8px; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .ma-list .ma-vysledky .ap-seznam { padding: 0; max-height: none; }
   /* zdroj mapy se veze nad horním okrajem listu */
-  .ma-list > .ma-zdroj { position: absolute; right: 12px; bottom: 100%; margin-bottom: 7px; pointer-events: none; }
+  .ma-list > .ma-zdroj { display: block; position: absolute; right: 12px; bottom: 100%; margin-bottom: 7px; pointer-events: none; }
+  .ma-list[data-zarazka="velka"] > .ma-zdroj { display: none; }       /* nad celým listem by zdroj mapy stál ve výřezu */
 
   /* úvodní obsah listu: číslo rozdílu, živé číslo, odkazy na pohledy, noc, legenda */
   .ma-domov .ma-rozdil { margin: 0 0 12px; padding: 0; font-size: 15px; line-height: 1.35; text-shadow: none; }
@@ -62,7 +76,7 @@
   .ma-odkazy > li > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; margin: 0; border: 0; border-radius: var(--ap-r3); background: none; font-size: 17px; text-align: left; color: var(--text); cursor: pointer; }
   .ma-odkazy > li > button:active { background: var(--ap-vypln2); }
   .ma-odkazy svg { width: 18px; height: 18px; flex: none; transform: rotate(-90deg); fill: none; stroke: var(--text3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .ma-noc .ca-volby { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ma-noc .ca-volby { flex-direction: column; align-items: stretch; gap: 12px; order: 0; margin-left: 0; }
   .ma-noc .ca-den-obal { flex-direction: column; gap: 10px; }
   .ma-noc .ca-den, .ma-noc .ca-rychlost { display: grid; }
   .ma-noc .ca-rychlost-jedna { display: none; }
@@ -71,4 +85,35 @@
   .ma-domov .ma-legenda { flex-wrap: wrap; gap: 10px 16px; height: auto; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 13px; white-space: normal; }
   .ma-domov .ma-leg-mezera { display: none; }
   .ma-zastupka { margin-top: 24px; font-size: 15px; }
+}
+
+/* ---------- telefon na šířku: místo listu panel vlevo přes celou výšku (nahoře čas, pod ním obsah), mapa vpravo ---------- */
+@media (max-height: 500px) and (min-width: 641px) {
+  #appka { --ma-panel: calc(340px + env(safe-area-inset-left, 0px)); }
+  #appka .ma-list {
+    left: 0; right: auto; top: 0; bottom: 0; width: var(--ma-panel); height: 100dvh; padding: 10px 0 0 env(safe-area-inset-left, 0px);
+    transform: none; transition: none; visibility: visible; border: 0; border-right: 1px solid var(--ap-hrana); border-radius: 0;
+  }
+  #appka .ma-list > .ap-uchop, #appka .ma-list::after { display: none; }
+  #appka .ma-list > .ca-rada { gap: 10px; }
+  #appka .ma-list .ca-cas { font-size: 26px; }
+  /* u vybrané ulice a u otevřeného pohledu patří celá výška panelu jim; hledání je zpátky po zavření */
+  #appka.ma-s-detailem .ma-list > .ma-hledani, #appka:not([data-pohled="mapa"]) .ma-list > .ma-hledani { display: none; }
+  #appka .ma-list > .ma-zdroj { display: block; left: calc(100% + 12px); right: auto; bottom: 8px; margin: 0; white-space: nowrap; }
+  /* režim a tlačítka mapy nad mapou vpravo od panelu */
+  .ma-vpravo-nahore { left: calc(var(--ma-panel) + 12px); right: calc(12px + env(safe-area-inset-right, 0px)); top: 10px; }
+  .ma-sloupek { right: calc(12px + env(safe-area-inset-right, 0px)); top: 58px; }
+  .ma-vrstvy-panel { right: calc(68px + env(safe-area-inset-right, 0px)); top: 58px; max-height: calc(100dvh - 70px); overflow-y: auto; }
+  .ma-zastin { height: 90px; }
+  /* kontejnery částí v panelu: sloupec na celou zbylou výšku, roluje tělo (na počítači jim css/15-okno.css dává polohu v okně) */
+  #appka .ok-obsah { position: relative; inset: auto; width: auto; z-index: auto; display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+  #appka .ok-obsah[hidden] { display: none; }
+  #appka .ok-obsah > .ap-panel-telo { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #appka .ok-karta { position: static; width: auto; max-height: none; }
+  #appka .ok-karta > .ap-panel-hlava, #appka .ok-karta > .ap-panel-telo { padding-left: 0; padding-right: 0; }
+  #appka .ok-karta > .ap-panel-telo { overflow: visible; }
+  #appka #ap-predvolby { position: static; display: flex; flex-wrap: nowrap; gap: 8px; max-width: none; overflow-x: auto; margin: 0 -20px 12px; padding: 0 20px; scrollbar-width: none; }
+  #appka #ap-predvolby > * { flex: none; }
+  #appka #ap-prouzek { left: calc(var(--ma-panel) + 12px); right: calc(12px + env(safe-area-inset-right, 0px)); top: 58px; transform: none; max-width: none; }
+  #appka:has(#ap-prouzek > *) .ma-sloupek, #appka:has(#ap-prouzek > *) .ma-vrstvy-panel { top: 110px; }
 }

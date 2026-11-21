@@ -38,11 +38,11 @@ function sekce(id, nadpis, trida) {
   return s;
 }
 /* česká typografie: jednopísmenná předložka nebo spojka (k, s, v, z, o, u, a, i) nezůstane na konci řádku
-   a číslo před ní se od ní neodtrhne („43 z 247 rozvaděčů“ se nezalomí za „43“) */
+   a číslo se neodtrhne od slova za ním („43 z 247 rozvaděčů“ se nezalomí za „43“, „37 křižovatek“ za „37“) */
 function vlnka(t) {
   let pred;
   do { pred = t; t = t.replace(/(^|[\s(„])([ksvzouaiKSVZOUAI]) /g, '$1$2' + NB); } while (t !== pred);
-  return t.replace(/(\d) ([ksvzouai])(?=\s)/g, '$1' + NB + '$2');
+  return t.replace(/(\d) (?=[a-záčďéěíňóřšťúůýž])/g, '$1' + NB);
 }
 /* věta z modelu ve tvaru „Chodci a cyklisté: pravidlo počítá jen auta…“: to před dvojtečkou je hlavička řádku (tučně), text se nemění.
    Závorka v hlavičce („Přechody pro chodce (podle plánu města 585):“) už tučně není, ať číslo v ní nesvítí jako hlavní údaj. */
@@ -77,6 +77,9 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
   /* tělo je stránka ke čtení: jde zaměřit klávesnicí a rolovat šipkami, i když v něm zrovna není odkaz */
   const telo = el('div', 'ap-panel-telo op-telo');
   telo.tabIndex = 0; telo.setAttribute('role', 'region'); telo.setAttribute('aria-labelledby', 'op-nadpis');
+  /* rámeček zaměření jen pro příchod klávesou Tab: po kliknutí myší (nebo klepnutí) do textu ho klávesa aplikace nerozsvítí */
+  telo.addEventListener('pointerdown', e => { if (!(e.target instanceof Element && e.target.closest('a, button'))) telo.classList.add('op-mysi'); });
+  telo.addEventListener('blur', () => telo.classList.remove('op-mysi'));
   kontejner.replaceChildren(hlava, telo);
   /* po odrolování oddělí hlavičku vlasová linka (jako okraj rolování v iOS); jen přepnutí třídy, nic se nepřekresluje */
   let odrolovano = false;
@@ -104,7 +107,7 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
     /* stejné značky jako u čísla v detailu ulice: plná čára měření, přerušovaná odhad */
     const legenda = el('ul', 'op-legenda');
     [['ap-cara ap-teple', 'změřeno senzorem města nebo sčítáním ŘSD'],
-     ['ap-cara ap-teple ap-prerusovana', 'odhad modelu: vždy „asi“ a' + NB + 'pásmo, nikdy holé číslo']].forEach(([cara, text]) => {
+     ['ap-cara ap-teple ap-prerusovana', 'odhad modelu: u' + NB + 'ulice vždy s' + NB + 'pásmem, nikdy jako přesné číslo']].forEach(([cara, text]) => {
       const li = el('li'); const z = el('i', cara); z.setAttribute('aria-hidden', 'true');
       li.append(z, el('span', '', text)); legenda.appendChild(li);
     });
@@ -140,7 +143,7 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
     [
       ['Senzorická síť města Olomouce a detektory u semaforů', 'otevřená data' + (senzoru ? ' · ' + senzoru : '')],
       ['Sčítání ŘSD' + NB + '2025', 'celostátní sčítání dopravy'],
-      ['© přispěvatelé OpenStreetMap', 'síť ulic, počty pruhů, budovy'],
+      ['© přispěvatelé OpenStreetMap', 'síť ulic, počty pruhů, budovy, obchody, parkoviště, MHD · licence ODbL'],
       ['Plán rozvoje veřejného osvětlení města Olomouce (11/2021)', 'časy regulace, svítidla a rozvaděče'],
       ['Nehody Policie ČR', '2023–2025, křižovatky se semafory'],
       ['Rozpis zápasů hc-olomouc.cz', 'termíny pro večer zápasu'],
@@ -149,8 +152,9 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
       li.append(el('span', 'op-zdroj-jmeno', vlnka(jmeno)), el('span', 'op-zdroj-co', co));
       ul.appendChild(li);
     });
-    s.append(ul, el('p', 'op-pozn', vlnka('Model vychází i z licencovaných dat mobilního operátora o dojížďce. '
-      + 'Ta v aplikaci nejsou, je tu jen výsledek modelu.')));
+    /* zbylé vstupy modelu stejnými slovy jako v pohledu Model (rozklik „Z čeho model vychází“) */
+    s.append(ul, el('p', 'op-pozn', vlnka('Model vychází i z počtu obyvatel po mikrozónách, kalendáře akcí a počasí '
+      + 'a z licencovaných dat mobilního operátora o dojížďce. Data operátora v aplikaci nejsou, je tu jen výsledek modelu.')));
     return s;
   }
 
@@ -158,7 +162,7 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
   function postavOdkazy() {
     const s = sekce('op-odkazy-nadpis', 'Odkazy');
     const ul = el('ul', 'ap-skupina op-odkazy');
-    [['Prezentace', PREZENTACE], ['Zdrojový kód na GitHubu', REPOZITAR]].forEach(([text, kam]) => {
+    [['Prezentace', PREZENTACE], ['Zdrojový kód na GitHubu', REPOZITAR], ['Licence dat OpenStreetMap', LICENCE_OSM]].forEach(([text, kam]) => {
       const a = el('a', 'op-odkaz'); a.href = kam; a.target = '_blank'; a.rel = 'noopener';
       a.append(el('span', 'op-odkaz-text', text), el('span', 'ap-ctecka', ' (otevře se v nové záložce)'));
       a.insertAdjacentHTML('beforeend', IKONA.ven);
@@ -172,17 +176,20 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
   function postavTelefon() {
     const s = sekce('op-telefon-nadpis', 'Otevřít v telefonu', 'op-telefon');
     const radek = el('div', 'op-qr');
-    if (volby.qr) {
+    const qr = volby.qr === undefined ? QR : volby.qr;
+    const BEZ_KODU = 'V telefonu otevřete adresu:';
+    const veta = el('p', 'op-text', vlnka(qr ? 'Namiřte na kód fotoaparát telefonu nebo zadejte adresu:' : BEZ_KODU));
+    if (qr) {
       const img = el('img', 'op-qr-obrazek');
       img.width = 132; img.height = 132; img.decoding = 'async';
       img.alt = 'QR kód aplikace: ' + ADRESA;
-      img.addEventListener('error', () => { img.hidden = true; });
-      img.src = volby.qr;
+      /* obrázek se nenačetl: žádný prázdný čtverec, jen adresa a věta bez kódu */
+      img.addEventListener('error', () => { img.remove(); veta.textContent = BEZ_KODU; });
+      img.src = qr;
       radek.appendChild(img);
     }
     const text = el('div', 'op-qr-text');
-    text.append(el('p', 'op-text', vlnka(volby.qr ? 'Namiřte na kód fotoaparát telefonu nebo zadejte adresu:' : 'V telefonu otevřete adresu:')),
-      el('p', 'op-adresa', ADRESA));
+    text.append(veta, el('p', 'op-adresa', ADRESA));
     radek.appendChild(text);
     s.appendChild(radek);
     return s;
@@ -209,7 +216,8 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
 
   /* ---------- sestavení a obnova ---------- */
   function postav() {
-    telo.replaceChildren(postavCo(), postavVerit(), postavNebere(), postavZdroje(), postavOdkazy(), postavTelefon(), postavKlavesy());
+    /* QR hned pod úvodem: u stolu je to hlavní akce pohledu na počítači (na telefonu je oddíl schovaný) */
+    telo.replaceChildren(postavCo(), postavTelefon(), postavVerit(), postavNebere(), postavZdroje(), postavOdkazy(), postavKlavesy());
     postaveno = true;
   }
   function obnov() {

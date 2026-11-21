@@ -2,7 +2,8 @@
    střední (půl okna) a velká (celé okno). Klepnutí na úchyt zarážku přepne, tažení prstem list vede (třída je-tazeny,
    posun v --tah) a po puštění dojede na nejbližší zarážku; švih rychlejší než 0,5 px/ms skočí na další.
    Táhnout jde za úchyt, za řádek s časem i za obsah (na střední zarážce kamkoli, na velké dolů z vršku obsahu).
-   vytvorList(naZmenu) vrací { el, uchop, zarazka(), nastav(z), vyska(z) }. */
+   Na telefonu na šířku je list panel vlevo (css/20-telefon.css) a tažení se vypíná: pevny(true).
+   vytvorList(naZmenu) vrací { el, uchop, zarazka(), nastav(z), vyska(z), pevny(b) }. */
 import { el } from './ikony.js';
 
 const PORADI = ['mala', 'stredni', 'velka'];
@@ -13,7 +14,9 @@ export function vytvorList(naZmenu) {
 
   const dole = () => parseFloat(getComputedStyle(list).paddingBottom) || 0;
   /* viditelná výška listu na zarážce (px) */
-  const vyska = z => (z === 'mala' ? (parseFloat(getComputedStyle(list).getPropertyValue('--ap-list-mala')) || 148) + dole() : z === 'stredni' ? 0.52 * innerHeight : list.offsetHeight || innerHeight);
+  const vyska = z => (z === 'mala' ? (parseFloat(getComputedStyle(list).getPropertyValue('--ap-list-mala')) || 148) + dole()
+    : z === 'stredni' ? Math.min(Math.max(0.52 * innerHeight, 430), 0.67 * innerHeight)            /* stejně jako css/20-telefon.css */
+    : list.offsetHeight || innerHeight);
   const zarazka = () => list.dataset.zarazka || 'mala';
   function nastav(z) {
     if (!PORADI.includes(z) || z === zarazka()) return;
@@ -23,7 +26,7 @@ export function vytvorList(naZmenu) {
   }
 
   /* ---------- tažení ---------- */
-  let tah = null, tahl = false;
+  let tah = null, tahl = false, pevny = false;                     /* pevny: telefon na šířku, list je panel vlevo a netáhne se */
   function zacni(y) { tah = { y0: y, y, t: performance.now(), v: 0, zaklad: vyska(zarazka()), posun: 0 }; list.classList.add('je-tazeny'); }
   function tahni(y) {
     const ted = performance.now(), dt = Math.max(1, ted - tah.t);
@@ -44,7 +47,7 @@ export function vytvorList(naZmenu) {
   /* myš a pero: jen za úchyt a řádek času */
   const zaUchop = e => e.target === uchop || (e.target.closest && e.target.closest('.ca-hodiny'));
   list.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch' || e.button || !zaUchop(e)) return;
+    if (pevny || e.pointerType === 'touch' || e.button || !zaUchop(e)) return;
     tahl = false; zacni(e.clientY);
     const hyb = ev => tahni(ev.clientY), konec = () => { removeEventListener('pointermove', hyb); removeEventListener('pointerup', konec); removeEventListener('pointercancel', konec); pust(); };
     addEventListener('pointermove', hyb); addEventListener('pointerup', konec); addEventListener('pointercancel', konec);
@@ -52,7 +55,7 @@ export function vytvorList(naZmenu) {
   /* prst: za úchyt a čas vždy; za obsah na střední zarážce kamkoli, na velké jen dolů z vršku (jinak obsah roluje) */
   let dotek = null;
   list.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) { dotek = null; return; }
+    if (pevny || e.touches.length !== 1) { dotek = null; return; }
     const cil = e.target, telo = cil.closest && cil.closest('.ap-panel-telo');
     if (cil.closest && cil.closest('[role="slider"], input, .ap-prepinac, .ap-seznam')) { dotek = null; return; }
     dotek = { y: e.touches[0].clientY, x: e.touches[0].clientX, telo, hned: !!zaUchop(e), rozhodnuto: false };
@@ -76,5 +79,5 @@ export function vytvorList(naZmenu) {
   /* klepnutí na úchyt: další zarážka (po tažení se klepnutí nepočítá) */
   uchop.addEventListener('click', () => { if (tahl) { tahl = false; return; } nastav(PORADI[(PORADI.indexOf(zarazka()) + 1) % 3]); });
 
-  return { el: list, uchop, zarazka, nastav, vyska };
+  return { el: list, uchop, zarazka, nastav, vyska, pevny: b => { pevny = !!b; } };
 }

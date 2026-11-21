@@ -29,6 +29,7 @@
   transition: transform var(--ap-rychle) var(--ven);
 }
 .ca-osa.je-tazena { cursor: grabbing; }
+.ca-osa.ca-ukazatelem:focus-visible { outline: none; }               /* rámeček jen při ovládání klávesnicí (třídu dává cas.js) */
 .ca-osa.je-tazena .ca-jezdec { transform: scale(1.15); }
 .ca-nahled { position: absolute; top: 11px; width: 1px; height: 22px; margin-left: -0.5px; background: var(--text2); opacity: 0; pointer-events: none; font-style: normal; }
 .ca-nahled > b { position: absolute; left: 0; bottom: 100%; transform: translateX(-50%); padding-bottom: 2px; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -50,7 +51,7 @@
 
 /* užší okno (tablet, malý notebook): lišta má dva řádky, osa noci dostane celou šířku; vyšší lištu oznámí proměnná --ok-cas,
    podle které css/15-okno.css končí pohledy a kartu nad lištou */
-@media (min-width: 641px) and (max-width: 1296px) {
+@media (min-width: 641px) and (max-width: 1296px) and (min-height: 501px) {
   .ma-rozhrani { --ok-cas: 116px; }
   .ca-lista { flex-wrap: wrap; align-content: center; row-gap: 0; padding: 8px 20px 2px 16px; }
   .ca-rada { display: contents; }

@@ -53,7 +53,7 @@ export function pripojVrstvy(app, mapa, { MAPA }) {
         el('span', { class: 'ma-leg-mezera' }), cara(`ma-${s}75`, 'měřeno'), cara(`ma-${s}75 ma-mekka`, 'odhad'));
     }
   }
-  const zdroj = el('p', { class: 'ma-zdroj', text: 'mapa © přispěvatelé OpenStreetMap' });
+  const zdroj = el('p', { class: 'ma-zdroj' }, 'mapa © přispěvatelé OpenStreetMap', el('span', { class: 'ma-zdroj-lampy', text: ' · polohy lamp jsou ilustrační' }));
 
   function kresli() { VRSTVY.forEach(v => { pole[v].checked = !!stav.vrstvy[v]; }); kresliLegendu(); }
   pri(kresli);

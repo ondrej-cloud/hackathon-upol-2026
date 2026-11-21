@@ -1,9 +1,11 @@
 /* Mapa: plátno přes celé okno, noční scéna řízená stavem aplikace (čas, režim, den, vrstvy, vybraná ulice).
    Ovládání: tažením posun, pravým tlačítkem nebo se Shiftem otáčení, kolečkem přiblížení, dvojklik přiblíží na místo;
    dotykem jeden prst posun, dva prsty přiblížení a otáčení, dva prsty svisle náklon, dvojité klepnutí přiblíží, klepnutí
-   dvěma prsty oddálí. Najetí myší ukáže bublinu, klik nebo klepnutí vybere celou ulici (nebo senzor).
-   Kreslí se jen tehdy, když se něco hýbe nebo mění.
-   pripojMapu(kontejner, app, { MAPA }) vrací { jeWebGL, prelet, celeMesto, priblizit, vlozky, uvod, sahl, vyber, obnov }. */
+   dvěma prsty oddálí; klávesnicí (když se na mapu dojde tabulátorem) šipky posun, + a − přiblížení.
+   Najetí myší ukáže bublinu, klik nebo klepnutí vybere celou ulici (nebo senzor). Kreslí se jen tehdy, když se něco hýbe nebo mění.
+   Pod plátnem je vidět úvodní obrázek okna (appka/plakat*.webp): živá mapa se do něj prolne, a když grafika o WebGL přijde
+   (webglcontextlost), obrázek se vrátí s tlačítkem „Obnovit mapu“, které scénu postaví znovu na novém plátně.
+   pripojMapu(kontejner, app, { MAPA }) vrací { jeWebGL, prelet, celeMesto, priblizit, vlozky, uvod, sahl, vyber, kVyberu, casPodle, obnov }. */
 import * as THREE from 'three';
 import { mrizka } from '../../../mapa3d-src/src/data.js';
 import { vytvorScenu, pripravGeometrii, kontextWebGL } from './scena.js';
@@ -22,24 +24,14 @@ export function pripojMapu(kontejner, app, { MAPA }) {
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dotaz = new URLSearchParams(location.search), okno = kontejner.closest('#appka') || kontejner;
 
-  const platno = el('canvas', 'ma-platno');
-  platno.setAttribute('role', 'img'); platno.tabIndex = -1;
-  platno.setAttribute('aria-label', 'Noční mapa Olomouce. Každá ulice svítí podle výkonu lamp v nastavený čas; ulici najdete také hledáním nahoře.');
+  /* plocha drží plátno a poslouchá ukazatel; plátno se dá vyměnit (nová scéna po ztrátě WebGL), plocha zůstává */
+  const plocha = el('div', 'ma-plocha');
   const stitkyEl = el('div', 'ma-stitky'), bublina = el('div', 'ap-bublina ma-bublina'), bublinaSenzoru = el('div', 'ap-bublina ma-bublina ma-bublina-senzor');
   bublina.setAttribute('role', 'tooltip'); bublinaSenzoru.setAttribute('role', 'status');
-  kontejner.append(platno, stitkyEl, bublina, bublinaSenzoru);
-
-  /* ---------- WebGL, nebo náhrada ---------- */
-  const DOTYK = matchMedia('(pointer: coarse)').matches;
-  let pomer = Math.min(DOTYK ? 1.5 : 2, window.devicePixelRatio || 1);          /* na telefonu stačí 1,5: šetří grafiku i baterii */
-  const gl = dotaz.has('bezwebgl') ? null : kontextWebGL(platno);
-  const nic = () => {};
-  const bezMapy = () => {
-    platno.remove(); kontejner.classList.add('ma-bez-webgl');
-    kontejner.appendChild(el('p', 'ma-bez-webgl-veta', 'Mapa potřebuje WebGL.'));
-    return { jeWebGL: false, prelet: nic, celeMesto: nic, priblizit: nic, vlozky: nic, uvod: nic, sahl: nic, obnov: nic, kVyberu: nic, casPodle: nic, vyber: () => null };
-  };
-  if (!gl) return bezMapy();
+  const obnovit = el('button', 'ap-tlacitko ap-plovouci ma-obnovit', 'Obnovit mapu'); obnovit.type = 'button'; obnovit.hidden = true;
+  kontejner.append(plocha, stitkyEl, bublina, bublinaSenzoru, obnovit);
+  let nacitam = okno.querySelector('.ma-nacitam');                   /* „Načítám mapu Olomouce…“ z index.html: zmizí s prvním snímkem */
+  const uklidNacitani = () => { if (nacitam) { nacitam.remove(); nacitam = null; } };
 
   /* barvy jen z proměnných základu; tma scény je noční modrá jako v prezentaci */
   const styl = getComputedStyle(document.documentElement);
@@ -54,14 +46,45 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     noc: [4, 7, 13], zem: [7, 11, 20], budova: [11, 15, 25], sit: [20, 24, 32],
   };
 
-  const den0 = stav.den === 'vikend' ? 'vikend' : 'pracovni';
-  const D = { N: model.useky.length, rozpis: model.textura(den0, zapasZeStavu(stav)), budovy: MAPA.budovy, senzory: MAPA.senzory, planovane: MAPA.planovane };
-  let S;
-  try { S = vytvorScenu(platno, gl, D, pripravGeometrii(model.useky, model.uliceUseku, MAPA.budovy), barvy); } catch (e) { console.error(e); return bezMapy(); }
-  const { U, UP, kamera } = S;
-  const rig = kameraRig(kamera, REDUKCE);
+  /* ---------- WebGL: scéna na plátně; dá se postavit znovu ---------- */
+  const DOTYK = matchMedia('(pointer: coarse)').matches;
+  let pomer = Math.min(DOTYK ? 1.5 : 2, window.devicePixelRatio || 1);          /* na telefonu stačí 1,5: šetří grafiku i baterii */
+  const denStavu = () => (stav.den === 'vikend' ? 'vikend' : 'pracovni');
+  let platno = null, S = null, U = null, UP = null, kamera = null, rig = null, G = null, ztraceno = false;
+  function postavScenu() {
+    const nove = el('canvas', 'ma-platno');
+    nove.setAttribute('role', 'img'); nove.tabIndex = 0;
+    nove.setAttribute('aria-label', 'Noční mapa Olomouce. Každá ulice svítí podle výkonu lamp v nastavený čas; ulici najdete také hledáním. Šipky mapu posouvají, plus a minus přibližují.');
+    const gl = dotaz.has('bezwebgl') ? null : kontextWebGL(nove);
+    if (!gl) return false;
+    let s;
+    try {
+      G = G || pripravGeometrii(model.useky, model.uliceUseku, MAPA.budovy);
+      s = vytvorScenu(nove, gl, { N: model.useky.length, rozpis: model.textura(denStavu(), zapasZeStavu(stav)), budovy: MAPA.budovy, senzory: MAPA.senzory, planovane: MAPA.planovane }, G, barvy);
+    } catch (e) { console.error(e); return false; }
+    if (S) { try { S.renderer.dispose(); } catch (e) { /* nevadí */ } }
+    if (platno) platno.remove();
+    const stary = rig;
+    platno = nove; S = s; U = S.U; UP = S.UP; kamera = S.kamera;
+    rig = kameraRig(kamera, REDUKCE);
+    if (stary) { rig.velikost(stary.sirka, stary.vyska); rig.letDo({ ...stary.cil }, 0); }
+    plocha.appendChild(platno);
+    platno.addEventListener('webglcontextlost', e => { e.preventDefault(); ztrata(); });
+    platno.addEventListener('webglcontextrestored', znovu);
+    platno.addEventListener('keydown', klavesy);
+    platno.addEventListener('focus', () => { zKlavesnice = performance.now() - posledniTab < 150; });
+    platno.addEventListener('blur', () => { zKlavesnice = false; });
+    try { delete window.__THREE__; } catch (e) { /* nevadí */ }
+    return true;
+  }
+  const nic = () => {};
+  if (!postavScenu()) {
+    /* bez WebGL: pod větou zůstane úvodní obrázek a zbytek aplikace funguje dál */
+    uklidNacitani(); kontejner.classList.add('ma-bez-webgl');
+    kontejner.appendChild(el('p', 'ma-bez-webgl-veta', '3D mapa se tu nespustí. Ulici najdete hledáním.'));
+    return { jeWebGL: false, prelet: nic, celeMesto: nic, priblizit: nic, vlozky: nic, uvod: nic, sahl: nic, obnov: nic, kVyberu: nic, casPodle: nic, vyber: () => null };
+  }
   const najdi = mrizka(model.useky);
-  try { delete window.__THREE__; } catch (e) { /* nevadí */ }
 
   /* ---------- pohledy kamery ---------- */
   const vlozka = { vlevo: 0, vpravo: 0, nahore: 0, dole: 0 };
@@ -69,7 +92,8 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     const p = rig.sirka / rig.vyska;
     return { x: 100, y: -120, vzd: Math.min(VZD_MAX, 6200 * Math.max(1, Math.pow(1.5 / p, 0.62))), azim: p < 0.8 ? 0.12 : 0.22, sklon: p < 0.8 ? 1.02 : 0.9 };
   }
-  let zvetseni = 1, natocenoRucne = false, skriptovany = false, posledniZasah = -1e9;                    /* skriptovany: běží přelet, o který si uživatel neřekl (úvod) */
+  /* skriptovany: běží přelet, o který si uživatel neřekl (úvod, ukázka) */
+  let zvetseni = 1, natocenoRucne = false, skriptovany = false, posledniZasah = -1e9;
   function celeMesto(T = 2) { natocenoRucne = false; rig.letDo(vychoziPohled(), T); skriptovany = performance.now() - posledniZasah > 1200; zadej(); }
   function priblizit(f) { rig.letDo({ vzd: rig.cil.vzd * f }, 0.45); zadej(); }
   /* volná plocha mezi panely (px) */
@@ -119,7 +143,6 @@ export function pripojMapu(kontejner, app, { MAPA }) {
   const cil = { rezim: REZIM[stav.rezim] || REZIM.provoz, jistota: 0, senzory: 0, planovane: 0, vyber: 0, najeti: 0 };
   let zobrazenyCas = stav.cas, zapnuto = model.pravidlo && model.pravidlo.sviti(stav.cas) ? 1 : 0, najety = -1, klicSvetla = '';
   const sviti = h => (model.pravidlo ? model.pravidlo.sviti(h) : true);
-  U.uRezim.value.fromArray(cil.rezim); U.uZapnuto.value = zapnuto; U.uHodina.value = hodinaDne(zobrazenyCas); U.uNoc.value = zapnuto ? 1 : 1.9;
 
   function nactiVyber() {
     const v = vyber();
@@ -129,15 +152,22 @@ export function pripojMapu(kontejner, app, { MAPA }) {
   function nactiVrstvy(hned) {
     const v = stav.vrstvy;
     S.budovy.visible = !!v.budovy;
-    if (v.senzory && cil.senzory === 0) { S.senzory.visible = true; U.uObjev.value = hned || REDUKCE ? 99 : -0.15; }
-    if (v.planovane && cil.planovane === 0) { S.planovane.visible = true; UP.uObjev.value = hned || REDUKCE ? 99 : -0.15; }
+    if (v.senzory && !S.senzory.visible) { S.senzory.visible = true; U.uObjev.value = hned || REDUKCE ? 99 : -0.15; }
+    if (v.planovane && !S.planovane.visible) { S.planovane.visible = true; UP.uObjev.value = hned || REDUKCE ? 99 : -0.15; }
     cil.senzory = v.senzory ? 1 : 0; cil.planovane = v.planovane ? 1 : 0; cil.jistota = v.jistota ? 1 : 0;
     nactiStitky();
     if (hned) { U.uSila.value = cil.senzory; UP.uSila.value = cil.planovane; U.uJistota.value = cil.jistota; }
   }
   function nactiRozpis(plynule) {
-    S.nastavRozpis(model.textura(stav.den === 'vikend' ? 'vikend' : 'pracovni', zapasZeStavu(stav)), plynule && !REDUKCE);
+    S.nastavRozpis(model.textura(denStavu(), zapasZeStavu(stav)), plynule && !REDUKCE);
     klicSvetla = '';
+  }
+  /* celý stav do (nové) scény naráz: po startu a po obnovení ztraceného WebGL */
+  function stavDoSceny() {
+    U.uRezim.value.fromArray(cil.rezim); U.uZapnuto.value = zapnuto; U.uHodina.value = hodinaDne(zobrazenyCas); U.uNoc.value = zapnuto ? 1 : 1.9;
+    nactiVrstvy(true); ukazSenzor();
+    U.uVyberSila.value = nactiVyber() ? 1 : 0;
+    klicSvetla = ''; zahrivani = 6;
   }
 
   /* ---------- štítky míst a bubliny ---------- */
@@ -157,8 +187,8 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     stitky.forEach(t => {
       const hraje = stav.den === 'zapas' && t.sport === stav.sport;
       t.aktivni = !!stav.vrstvy.mista || hraje;
-      const text = hraje && model.zapasInfo ? 'večer zápasu · naplno ' + kdyNaplno() : '';
-      if (t.pod.textContent !== text) t.pod.textContent = text;
+      const veta = hraje && model.zapasInfo ? 'večer zápasu · naplno ' + kdyNaplno() : '';
+      if (t.pod.textContent !== veta) t.pod.textContent = veta;
       t.w = t.e.offsetWidth; t.h = t.e.offsetHeight;
     });
     stitky.sort((a, b) => (b.pod.textContent ? 1 : 0) - (a.pod.textContent ? 1 : 0));          /* stadion se zápasem má přednost */
@@ -194,9 +224,10 @@ export function pripojMapu(kontejner, app, { MAPA }) {
       if (vid !== t.vid) { t.vid = vid; t.e.classList.toggle('je-videt', vid); }
     });
     const s = vybranySenzor();
-    if (s) { const p = rig.naObrazovku(s.x, s.y, 3); umisti(bublinaSenzoru, p, p.y < vlozka.nahore + 120); }
+    if (s) { const p = rig.naObrazovku(s.x, s.y, 3); umisti(bublinaSenzoru, p, p.y < vlozka.nahore + 200); }
   }
   const radek = (popis, hodnota, trida) => { const r = el('div', 'ap-radek'); r.append(el('span', '', popis), el('span', trida || '', hodnota)); return r; };
+  /* bublina vybraného senzoru: co naměřil a co by na jeho místě řekl model (zkouška naslepo); u plánovaného zveřejněný odhad */
   function ukazSenzor() {
     const s = vybranySenzor();
     U.uSenzorVyber.value = s && !s.planovany ? s.i : -1; UP.uSenzorVyber.value = s && s.planovany ? s.i : -1;
@@ -205,16 +236,17 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     bublinaSenzoru.textContent = '';
     if (s.planovany) {
       const p = model.planovane()[s.i];
-      bublinaSenzoru.append(el('p', 'ap-bublina-nadpis', p.nazev), el('div', '', 'plánovaný senzor města'), el('div', 'ap-tlumene', p.text));
+      bublinaSenzoru.append(el('p', 'ap-bublina-nadpis', p.nazev), el('div', '', 'plánovaný senzor města'), el('p', 'ma-bublina-veta', p.veta || p.text));
     } else {
       const d = model.senzor(stav.senzor);
       bublinaSenzoru.append(el('p', 'ap-bublina-nadpis', d.nazev), el('div', 'ap-teple', 'změřeno ' + d.autText.replace(/^změřeno\s*/, '')),
         el('div', 'ap-tlumene', (d.typ === 'křižovatka' ? 'detektory u semaforu' : 'senzor města') + (d.novy ? ' · nový' : '')));
+      if (d.naslepo) bublinaSenzoru.append(el('p', 'ma-bublina-veta', d.naslepo));
     }
   }
   /* výkon lamp na úseku v nastavený čas: popisek a hodnota v barvě režimu */
   function vykonTed(i) {
-    const r = model.rozpisUseku(i, stav.den === 'vikend' ? 'vikend' : 'pracovni', zapasZeStavu(stav)), h = Math.floor(hodinaDne(stav.cas));
+    const r = model.rozpisUseku(i, denStavu(), zapasZeStavu(stav)), h = Math.floor(hodinaDne(stav.cas));
     if (r.dalnice) return ['dálnice', 'spravuje ŘSD, bez rozpisu', 'ap-tlumene'];
     if (!sviti(stav.cas)) return ['lampy teď', 'nesvítí', 'ap-tlumene'];
     const p = F.procenta(r.plan[h]), v = F.procenta(r.provoz[h]);
@@ -235,7 +267,7 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     bublina.textContent = '';
     if (co.senzor !== undefined) {
       const s = co.planovany ? MAPA.planovane[co.senzor] : MAPA.senzory[co.senzor];
-      bublina.append(el('p', 'ap-bublina-nadpis', co.planovany ? s.nazev : F.nazevMista(s.nazev)), el('div', 'ap-tlumene', co.planovany ? 'plánovaný senzor' : 'měřené místo'));
+      bublina.append(el('p', 'ap-bublina-nadpis', F.nazevMista(s.nazev)), el('div', 'ap-tlumene', co.planovany ? 'plánovaný senzor' : 'měřené místo'));
     } else {
       const u = model.uliceZUseku(i);
       bublina.append(el('p', 'ap-bublina-nadpis', u.jmeno), radek('aut za den · ' + u.texty.zdrojKratce, u.texty.autKratce, u.odhad ? 'ap-odhad' : ''), radek(...vykonTed(i)));
@@ -246,12 +278,13 @@ export function pripojMapu(kontejner, app, { MAPA }) {
   const skryjNajeti = () => ukazNajeti(null);
 
   /* ---------- smyčka: kreslí se jen na vyžádání ---------- */
-  let raf = 0, minule = 0, casy = [], pomale = 0, kresliTreba = true, tokCasu = null, cisloSnimku = 0, snimekSvetla = 0, zahrivani = 6;
-  function zadej() { kresliTreba = true; if (!raf) raf = requestAnimationFrame(snimek); }
+  let raf = 0, minule = 0, casy = [], pomale = 0, kresliTreba = true, tokCasu = null, cisloSnimku = 0, snimekSvetla = 0, zahrivani = 6, kaluze = false;
+  function zadej() { kresliTreba = true; if (!raf && !ztraceno) raf = requestAnimationFrame(snimek); }
   const k = (ted, c, dt, r) => (REDUKCE ? c : c + (ted - c) * Math.exp(-r * dt));
   const dal = (a, b) => Math.abs(a - b) > 0.002;
   function snimek(ted) {
     raf = 0;
+    if (ztraceno) return;
     const plynule = ted - minule < 100, dt = plynule ? Math.min(0.05, (ted - minule) / 1000) : 1 / 60;
     /* hustota pixelů dolů, když grafika nestíhá (průměr přes 40 po sobě jdoucích snímků nad 26 ms) */
     if (plynule && pomer > 1) { casy.push(ted - minule); if (casy.length >= 40) { const prumer = casy.reduce((a, b) => a + b, 0) / casy.length; casy = []; if (prumer > 26 && ++pomale >= 2) { pomale = 0; pomer = Math.max(1, pomer - 0.25); velikost(); } else if (prumer <= 26) pomale = 0; } } else casy = [];
@@ -292,6 +325,9 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     hybe = rig.krok(dt) || hybe;
     const t = rig.ted;
     U.uOhnisko.value.set(t.x, -t.y, t.vzd * 0.8 + 700, t.vzd * 1.7 + 1800);
+    /* zblízka jsou podél ulic vidět kaluže světla po 34 m: je to kresba, ne polohy lamp, a u zdroje mapy se to napíše */
+    const jsouKaluze = zapnuto > 0.5 && cil.jistota === 0 && 34 / S.mpp(t.vzd) > 13;
+    if (jsouKaluze !== kaluze) { kaluze = jsouKaluze; okno.classList.toggle('ma-kaluze', kaluze); }
 
     /* světelná mapa jen při změně světla ulic (přechod mezi hodinami, režim, rozsvícení, vrstva jistoty, nový rozpis) */
     const h = U.uHodina.value + U.uPrechod.value, vPrechodu = h - Math.floor(h) < U.uPrechod.value;
@@ -306,7 +342,7 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     if (zmenaSvetla) { klicSvetla = klic; snimekSvetla = cisloSnimku; }
     /* kreslí se jen snímek, ve kterém se něco změnilo; když čas teče a světlo se zrovna nemění, smyčka jen běží naprázdno */
     const kresleno = zmenaSvetla || hybe || kresliTreba;
-    if (kresleno) { kresliTreba = false; S.kresli(zmenaSvetla); rozmistiStitky(); }
+    if (kresleno) { kresliTreba = false; S.kresli(zmenaSvetla); rozmistiStitky(); uklidNacitani(); }
     hlasPohyb(kresleno);
     if ((hybe || tece || klic !== klicSvetla) && !raf) raf = requestAnimationFrame(snimek);
   }
@@ -327,9 +363,23 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     S.velikost(w, h, pomer); rig.velikost(w, h); klicSvetla = ''; zadej();
   }
 
-  /* ---------- ukazatel: myš i prsty ---------- */
+  /* ---------- ztráta WebGL: úvodní obrázek a tlačítko, které mapu postaví znovu ---------- */
+  function ztrata() {
+    if (ztraceno) return;
+    ztraceno = true; cancelAnimationFrame(raf); raf = 0;
+    skryjNajeti(); kontejner.classList.add('ma-ztraceno'); obnovit.hidden = false;
+  }
+  function znovu() {
+    if (!ztraceno) return;
+    if (!postavScenu()) return;                                       /* grafika pořád není: obrázek a tlačítko zůstávají */
+    ztraceno = false; kontejner.classList.remove('ma-ztraceno'); obnovit.hidden = true;
+    stavDoSceny(); velikost();
+  }
+  obnovit.addEventListener('click', znovu);
+
+  /* ---------- ukazatel: myš i prsty (poslouchá plocha, plátno se může vyměnit) ---------- */
   const v3 = new THREE.Vector3();
-  const poloha = e => { const rc = platno.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
+  const poloha = e => { const rc = plocha.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
   function hledejPod(p, prst) {
     /* senzory mají přednost (když je vrstva zapnutá): myší do 14 px od bodu, prstem do 22 px */
     let nej = null, nd = prst ? 22 : 14;
@@ -338,6 +388,7 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     if (stav.vrstvy.planovane) zkus(MAPA.planovane, true);
     if (nej) return nej;
     const g = rig.naZemi(p.x, p.y); if (!g) return null;
+    /* ulice: myší do 11 px, prstem do 22 px */
     const i = najdi(g.x, g.y, Math.max(6, (prst ? 22 : 11) * S.mpp(kamera.position.distanceTo(v3.set(g.x, 0, -g.y)))));
     return i >= 0 ? { usek: i, g } : null;
   }
@@ -365,18 +416,19 @@ export function pripojMapu(kontejner, app, { MAPA }) {
 
   const prsty = new Map();
   let tah = null, dva = null, posledniKlik = { t: 0, x: 0, y: 0 }, cekaNajeti = 0, posledniMys = null;
-  platno.addEventListener('contextmenu', e => e.preventDefault());
-  platno.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button === 1) return;
+  plocha.addEventListener('contextmenu', e => e.preventDefault());
+  plocha.addEventListener('pointerdown', e => {
+    if (ztraceno || (e.pointerType === 'mouse' && e.button === 1)) return;
     const p = poloha(e);
-    try { platno.setPointerCapture(e.pointerId); } catch (err) { /* nevadí */ }
+    try { plocha.setPointerCapture(e.pointerId); } catch (err) { /* nevadí */ }
     prsty.set(e.pointerId, p);
     rig.zasah(); skriptovany = false; posledniZasah = performance.now();   /* sáhnutí do mapy zastaví rozběhnutý přelet */
     if (prsty.size === 1) tah = { ujeto: 0, t: performance.now(), otoc: e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey), prah: e.pointerType === 'mouse' ? 4 : 10, prave: e.button === 2, bylDva: false, prst: e.pointerType !== 'mouse' };
     else { dva = null; if (tah) { tah.bylDva = true; tah.tDva = performance.now(); tah.ujetoDva = 0; } }
     kontejner.classList.add('ma-tahne'); skryjNajeti();
   });
-  platno.addEventListener('pointermove', e => {
+  plocha.addEventListener('pointermove', e => {
+    if (ztraceno) return;
     const p = poloha(e);
     if (prsty.has(e.pointerId)) {
       const pred = prsty.get(e.pointerId); prsty.set(e.pointerId, p);
@@ -415,9 +467,9 @@ export function pripojMapu(kontejner, app, { MAPA }) {
       }
       return;
     }
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse') return;                           /* bublina z najetí je jen pro myš; prst vybírá klepnutím rovnou */
     posledniMys = p;
-    if (!cekaNajeti) cekaNajeti = requestAnimationFrame(() => { cekaNajeti = 0; if (posledniMys && !prsty.size) ukazNajeti(hledejPod(posledniMys), posledniMys); });
+    if (!cekaNajeti) cekaNajeti = requestAnimationFrame(() => { cekaNajeti = 0; if (posledniMys && !prsty.size && !ztraceno) ukazNajeti(hledejPod(posledniMys), posledniMys); });
   });
   const pust = e => {
     if (!prsty.has(e.pointerId)) return;
@@ -425,7 +477,7 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     if (prsty.size) return;
     kontejner.classList.remove('ma-tahne');
     const t = tah, ted = performance.now(); tah = null;
-    if (!t || e.type !== 'pointerup') return;
+    if (!t || e.type !== 'pointerup' || ztraceno) return;
     /* klepnutí dvěma prsty (krátké, bez pohybu): oddálit */
     if (t.bylDva) { if (ted - t.tDva < 320 && (t.ujetoDva || 0) < 24 && t.ujeto <= t.prah) priblizit(1 / 0.5); return; }
     if (t.ujeto > t.prah || t.prave || ted - t.t > 700) return;
@@ -438,17 +490,34 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     posledniKlik = { t: ted, x: p.x, y: p.y };
     klikNa(p, t.prst);
   };
-  platno.addEventListener('pointerup', pust); platno.addEventListener('pointercancel', pust);
-  platno.addEventListener('pointerleave', () => { posledniMys = null; if (!prsty.size) skryjNajeti(); });
-  platno.addEventListener('wheel', e => {
+  plocha.addEventListener('pointerup', pust); plocha.addEventListener('pointercancel', pust);
+  plocha.addEventListener('pointerleave', () => { posledniMys = null; if (!prsty.size) skryjNajeti(); });
+  plocha.addEventListener('wheel', e => {
     e.preventDefault();
+    if (ztraceno) return;
     const p = poloha(e), d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     rig.priblizKBodu(Math.exp(d * (e.ctrlKey ? 0.01 : 0.0015)), rig.naZemi(p.x, p.y));
     skryjNajeti(); zadej();
   }, { passive: false });
 
+  /* ---------- klávesnice na mapě ----------
+     Šipky jinde mění čas. Mapu posouvají, jen když na ni člověk došel tabulátorem (má viditelné zaměření); + a − přibližují. */
+  let posledniTab = -1e9, zKlavesnice = false;
+  addEventListener('keydown', e => { if (e.key === 'Tab') posledniTab = performance.now(); }, true);
+  function klavesy(e) {
+    if (ztraceno || e.ctrlKey || e.metaKey || e.altKey) return;
+    const krok = rig.cil.vzd * 0.12, c = Math.cos(rig.cil.azim), s = Math.sin(rig.cil.azim);
+    const smer = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (smer && zKlavesnice) {
+      /* doprava a dopředu v osách obrazovky → východ a sever v datech */
+      rig.letDo({ x: rig.cil.x + (smer[0] * c - smer[1] * s) * krok, y: rig.cil.y + (smer[0] * s + smer[1] * c) * krok }, 0.25);
+      e.preventDefault(); e.stopPropagation(); zadej();
+    } else if (e.key === '+' || e.key === '=' || e.key === '-') { priblizit(e.key === '-' ? 1 / 0.7 : 0.7); e.preventDefault(); e.stopPropagation(); }
+  }
+
   /* ---------- stav ---------- */
   pri((s, z) => {
+    if (ztraceno) return;
     if (z.has('rezim')) cil.rezim = REZIM[s.rezim] || REZIM.provoz;
     if (z.has('den') || z.has('sport') || z.has('zacatek')) { nactiRozpis(true); nactiStitky(); }
     if (z.has('vrstvy')) nactiVrstvy(false);
@@ -463,13 +532,10 @@ export function pripojMapu(kontejner, app, { MAPA }) {
   });
 
   /* ---------- začátek ---------- */
-  new ResizeObserver(velikost).observe(kontejner);
+  new ResizeObserver(() => { if (!ztraceno) velikost(); }).observe(kontejner);
   velikost();
   rig.letDo(vychoziPohled(), 0);
-  nactiVrstvy(true); ukazSenzor();
-  U.uVyberSila.value = nactiVyber() ? 1 : 0;
-  platno.addEventListener('webglcontextlost', e => e.preventDefault());
-  platno.addEventListener('webglcontextrestored', () => { klicSvetla = ''; zadej(); });
+  stavDoSceny();
   requestAnimationFrame(() => kontejner.classList.add('ma-hotovo'));
 
   /* úvod (jen když se aplikace otevře bez stavu v adrese): kamera pomalu klesne z výšky k městu */
@@ -483,7 +549,7 @@ export function pripojMapu(kontejner, app, { MAPA }) {
   }
   /* uživatel sáhl jinam než do mapy (klik, klávesa, kolečko, dotyk): skriptovaný přelet (úvod, ukázka) se zastaví tam, kde je;
      přelet, o který si sám řekl (hledání, řádek tabulky, předvolba), rychle doletí k cíli, ať nezůstane viset na půl cesty.
-     Sáhnutí přímo do mapy zastaví každý přelet hned (pointerdown na plátně). */
+     Sáhnutí přímo do mapy zastaví každý přelet hned (pointerdown na ploše). */
   function sahl() {
     posledniZasah = performance.now();
     if (!rig.leti()) return;
@@ -496,8 +562,8 @@ export function pripojMapu(kontejner, app, { MAPA }) {
     /* odkud brát plynulý čas při přehrávání a tažení osy: funkce vrací čas, nebo null, když čas neteče */
     casPodle: fn => { tokCasu = fn; },
     /* nový výpočet (změna pravidla): scéna si vezme novou texturu rozpisů */
-    obnov: () => { nactiRozpis(true); nactiVyber(); zadej(); },
+    obnov: () => { if (ztraceno) return; nactiRozpis(true); nactiVyber(); zadej(); },
     /* jen pro zkoušení */
-    ladeni: { rig, S, zadej, get pomer() { return pomer; } },
+    ladeni: { get rig() { return rig; }, get S() { return S; }, zadej, hledejPod, get pomer() { return pomer; }, get ztraceno() { return ztraceno; } },
   };
 }

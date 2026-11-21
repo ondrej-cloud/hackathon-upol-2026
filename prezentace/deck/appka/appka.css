@@ -19,7 +19,10 @@
   --text: #f5f5f7; --text2: #c9ccd3; --text3: #8e929c;
   --svetlo: #ffc27a; --svetlo-jadro: #fff1d6; --svetlo-tlumene: #a07a4c;
   --plan: #c6cdd9; --plan-tlumena: #646c7b;
-  --pismo: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Na zařízeních Applu obojí znamená systémové SF (řez podle velikosti si vybere samo). Na Windows s nainstalovaným SF Pro
+     (nastroje/sf-pro-windows.ps1) se řez vybírá tady: drobný text SF Pro Text, velká čísla a nadpisy SF Pro Display. */
+  --pismo: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pismo-velke: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --okraj-dole: env(safe-area-inset-bottom, 0px); --okraj-nahore: env(safe-area-inset-top, 0px);   /* telefon: výřez a domovský proužek */
   --r: 14px; --r2: 10px;          /* zaoblení panelu a menších prvků */
   --ven: cubic-bezier(0.16, 1, 0.3, 1);        /* vyjetí a odhalení */
@@ -30,6 +33,16 @@
 html, body { margin: 0; height: 100%; background: var(--noc); color: var(--text); overflow: hidden; }
 body { font-family: var(--pismo); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }   /* schované je schované, i když mu styl části dává display */
+/* písmo od 20 px výš (velká čísla, nadpisy, čas) bere řez pro velké velikosti */
+.ap-cislo, .ap-nadpis, .ca-cas { font-family: var(--pismo-velke); }
+/* Prostrkání je v prvcích laděné na Inter. Skutečné SF je užší a velké řezy už mají prostrkání v sobě, proto se u něj nadpisy
+   a velká čísla nestahují (hodnoty podle toho, jak SF Pro sází Apple na svém webu). Které písmo se kreslí, zjišťuje src/pismo.js. */
+html[data-pismo^="sf"] .ap-nadpis, html[data-pismo^="sf"] .ap-nadpis.ap-velky { letter-spacing: 0.006em; }
+html[data-pismo^="sf"] .ap-cislo { letter-spacing: -0.006em; }
+html[data-pismo^="sf"] .ap-cislo.ap-stredni, html[data-pismo^="sf"] .ap-cislo.ap-maly, html[data-pismo^="sf"] .ca-cas { letter-spacing: 0; }
+/* SF Pro Text nainstalované ve Windows nemá systémové prostrkání jako na Macu: drobný text o chlup stáhnout */
+html[data-pismo="sf-mistni"] body { letter-spacing: -0.008em; }
 ::selection { background: rgba(255, 194, 122, 0.3); }
 
 
@@ -699,6 +712,7 @@ button, input, select { font: inherit; color: inherit; }
   transition: transform var(--ap-rychle) var(--ven);
 }
 .ca-osa.je-tazena { cursor: grabbing; }
+.ca-osa.ca-ukazatelem:focus-visible { outline: none; }               /* rámeček jen při ovládání klávesnicí (třídu dává cas.js) */
 .ca-osa.je-tazena .ca-jezdec { transform: scale(1.15); }
 .ca-nahled { position: absolute; top: 11px; width: 1px; height: 22px; margin-left: -0.5px; background: var(--text2); opacity: 0; pointer-events: none; font-style: normal; }
 .ca-nahled > b { position: absolute; left: 0; bottom: 100%; transform: translateX(-50%); padding-bottom: 2px; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -720,7 +734,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* užší okno (tablet, malý notebook): lišta má dva řádky, osa noci dostane celou šířku; vyšší lištu oznámí proměnná --ok-cas,
    podle které css/15-okno.css končí pohledy a kartu nad lištou */
-@media (min-width: 641px) and (max-width: 1296px) {
+@media (min-width: 641px) and (max-width: 1296px) and (min-height: 501px) {
   .ma-rozhrani { --ok-cas: 116px; }
   .ca-lista { flex-wrap: wrap; align-content: center; row-gap: 0; padding: 8px 20px 2px 16px; }
   .ca-rada { display: contents; }
@@ -737,20 +751,31 @@ button, input, select { font: inherit; color: inherit; }
 
 
 /* 20-mapa.css */
-/* Mapa: plátno přes celé okno, štítky míst, bubliny, náhrada bez WebGL. Vlastník: část „mapa“. */
+/* Mapa: plátno přes celé okno, štítky míst, bubliny, ztráta WebGL a náhrada bez něj. Vlastník: část „mapa“.
+   Pozadí okna je úvodní obrázek (dává ho appka/index.html); mapa nad ním je průhledná, dokud se plátno nerozsvítí. */
 html, body { overscroll-behavior: none; }                 /* tažení listu dolů nesmí obnovit stránku */
-#appka { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: var(--noc); touch-action: pan-x pan-y; }   /* rozhraní se prsty nezvětšuje, zvětšuje se mapa */
-.ma-mapa { position: absolute; inset: 0; overflow: hidden; background: #04070d; -webkit-user-select: none; user-select: none; }
-.ma-platno {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none;
-  opacity: 0; transition: opacity 1400ms var(--ven);
-}
+#appka { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background-color: var(--noc); touch-action: pan-x pan-y; }   /* rozhraní se prsty nezvětšuje, zvětšuje se mapa */
+.ma-mapa { position: absolute; inset: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.ma-plocha { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.ma-platno { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 600ms var(--ven); }
 .ma-hotovo .ma-platno { opacity: 1; }
-.ma-nad-ulici .ma-platno { cursor: pointer; }
-.ma-tahne .ma-platno { cursor: grabbing; }
+.ma-nad-ulici .ma-plocha { cursor: pointer; }
+.ma-tahne .ma-plocha { cursor: grabbing; }
+/* na mapu se dá dojít tabulátorem (šipky ji pak posouvají); zaměření myší nebo skriptem rámeček nemá */
+.ma-platno:focus { outline: none; }
+.ma-platno:focus-visible { outline: 2px solid var(--plan); outline-offset: -3px; }
 
-/* bez WebGL: místo mapy jedna tichá věta, zbytek aplikace funguje dál */
-.ma-bez-webgl-veta { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; font-size: 17px; color: var(--text3); }
+/* grafika přišla o WebGL: plátno zhasne, pod ním je úvodní obrázek, uprostřed tlačítko, které mapu postaví znovu */
+.ma-ztraceno .ma-platno, .ma-ztraceno .ma-stitky, .ma-ztraceno .ma-bublina { opacity: 0; transition: none; }
+.ma-ztraceno .ma-plocha { cursor: default; }
+.ma-obnovit { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 5; height: 44px; padding: 0 20px; font-size: 15px; border-radius: var(--r2); }
+.ma-obnovit:active { transform: translate(-50%, -50%) scale(0.97); }
+/* bez WebGL: věta, co jde dělat dál, nad úvodním obrázkem; zbytek aplikace funguje */
+.ma-bez-webgl-veta {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 48px); margin: 0; padding: 10px 16px;
+  border-radius: var(--r2); border: 1px solid var(--ap-hrana); background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo);
+  text-align: center; font-size: 15px; line-height: 1.4; color: var(--text2);
+}
 
 /* štítky míst promítnuté z 3D: text stojí přímo nad mapou */
 .ma-stitky { position: absolute; inset: 0; pointer-events: none; }
@@ -770,6 +795,8 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ma-bublina .ap-radek > .ap-studene { color: var(--plan); }
 .ma-bublina .ap-radek > .ap-tlumene { color: var(--text3); }
 .ma-bublina .ap-radek > .ap-odhad { color: var(--text2); }
+/* věta v bublině senzoru (co by tu odhadl model): jediný text v bublině, který se láme */
+.ma-bublina-veta { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--ap-hrana); width: 236px; white-space: normal; line-height: 1.4; color: var(--text2); text-wrap: pretty; }
 
 /* dokud se mapa hýbe (třídu dává mapa.js), sklo nad ní se nerozmazává: je jen o něco hustší, aby text zůstal čitelný.
    Rozmazání mapy pod panely v každém snímku je na integrované grafice dražší než mapa sama; v klidu se sklo vrátí. */
@@ -789,7 +816,6 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
    Polohu a šířku kontejnerů částí (#ap-detail, #ap-pohled-…) i zvětšení vrstvy na projektoru dává css/15-okno.css (dohled);
    tady je všechno kolem nich. Rozměry podle VZHLED.md: 20 px od kraje, 12 px mezi panely, lišta času 72 px.
    Telefon: css/20-telefon.css. Vlastník: část „mapa“. */
-#appka [hidden] { display: none !important; }
 
 .ma-rozhrani {
   --ma-dole: calc(var(--okraj) + var(--ok-cas) + 12px);           /* kde končí všechno nad lištou času */
@@ -819,7 +845,6 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 /* nadpis panelu dostává zaměření jen kvůli čtečkám (není to ovládací prvek), rámeček zaměření nemá */
 #ap-detail .ap-nadpis:focus, .ok-pohled .ap-nadpis:focus { outline: none; }
-.ma-platno:focus { outline: none; }
 
 /* ---------- zástupná věta v pohledu, který ještě nemá svou část ---------- */
 .ma-zastupka { margin: 48px 0 0; text-align: center; font-size: 13px; color: var(--text3); }
@@ -865,6 +890,9 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ma-odkazy-pata:empty { display: none; }
 .ma-odkazy-pata > button { margin: 0; padding: 0; border: 0; background: none; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); cursor: pointer; text-shadow: 0 0 6px rgba(3, 5, 9, 0.95), 0 0 2px rgba(3, 5, 9, 0.9); }
 .ma-odkazy-pata > button:hover, .ma-odkazy-pata > button[aria-pressed="true"] { color: var(--text); }
+/* zblízka jsou vidět kaluže světla podél ulic: je to kresba, ne polohy lamp (třídu ma-kaluze dává mapa.js) */
+.ma-zdroj-lampy { display: none; }
+#appka.ma-kaluze .ma-zdroj-lampy { display: inline; }
 .ma-zdroj { margin: 0; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text3); white-space: nowrap; text-shadow: 0 0 6px rgba(3, 5, 9, 0.95), 0 0 2px rgba(3, 5, 9, 0.9); }
 
 /* ---------- jednoduchý detail (zástup za část „detail“) ---------- */
@@ -890,27 +918,28 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 
 /* 20-telefon.css */
-/* Telefon a tablet. Telefon (do 640 px, QR kód z prezentace): mapa přes celé okno, nahoře jen přepínač režimu, vpravo pod ním
-   tlačítka mapy a dole list (.ap-list), který nese čas, hledání a pod nimi detail, pohled nebo úvodní obsah.
+/* Telefon a tablet. Telefon na výšku (do 640 px, QR kód z prezentace): mapa přes celé okno, nahoře jen přepínač režimu,
+   vpravo pod ním tlačítka mapy a dole list (.ap-list), který nese čas, hledání a pod nimi detail, pohled nebo úvodní obsah.
+   Telefon na šířku (výška do 500 px): tentýž obsah je v panelu vlevo přes celou výšku, mapa vpravo.
    Tablet (641–1040 px): rozložení počítače s kratšími popisky. Bezpečné okraje z --okraj-nahore a --okraj-dole.
-   Vlastník: část „mapa“. */
+   Stejné podmínky (max-width: 640px, max-height: 500px) má main.js, který podle nich prvky přeskládá. Vlastník: část „mapa“. */
 
 /* ---------- tablet ---------- */
-@media (min-width: 641px) and (max-width: 1040px) {
+@media (min-width: 641px) and (max-width: 1040px) and (min-height: 501px) {
   .ma-hledani { width: 220px; }
   .ma-dlouhy { display: none; }
   .ma-kratky { display: inline; }
   .ma-leg-nadpis { display: none; }
   .ma-zdroj { display: none; }
 }
-@media (min-width: 641px) and (max-width: 860px) {
+@media (min-width: 641px) and (max-width: 860px) and (min-height: 501px) {
   .ma-znacka { display: none; }
   .ma-legenda .ma-leg-mezera, .ma-legenda .ma-leg-mezera ~ * { display: none; }
 }
 
-/* ---------- telefon ---------- */
+/* ---------- telefon: společné pro výšku i šířku ---------- */
 .ma-jen-telefon { display: none; }
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 500px) {
   .ma-jen-telefon { display: inline-flex; }
   .ma-zastin { height: calc(var(--okraj-nahore) + 110px); }
 
@@ -928,12 +957,24 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .ma-sloupek > :nth-child(3) { border-top: 0; }
   .ma-vrstvy-panel { position: absolute; right: 68px; top: calc(var(--okraj-nahore) + 64px); width: 240px; padding: 4px 16px; z-index: 3; }
 
+  /* střední zarážka: aspoň 430 px, aby se u vybrané ulice vešlo jméno, číslo, oba pruhy rozpisu i věta pod nimi i na nízkém
+     telefonu (viditelných 664 px); nejvýš dvě třetiny okna, ať nad listem zůstane třetina mapy. Stejný vzorec má mapa/list.js. */
+  .ma-list[data-zarazka="stredni"] { --ap-zarazka: min(max(52dvh, 430px), 67dvh); }
+  /* dole u okraje okna obsah listu měkce zhasne, ať tam nekončí uříznutý řádek (na velké zarážce obsah roluje, tam ne) */
+  .ma-list::after {
+    content: ""; position: absolute; left: 0; right: 0; top: calc(var(--ap-zarazka) - var(--tah) - 36px); height: 36px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(8, 11, 18, 0), rgba(8, 11, 18, 0.96));
+  }
+  .ma-list[data-zarazka="velka"]::after, .ma-list[data-zarazka="mala"]::after { display: none; }
+  /* u vybrané ulice na střední zarážce ustoupí hledání detailu (na malé zarážce a po zavření detailu je zpátky) */
+  #appka.ma-s-detailem .ma-list[data-zarazka="stredni"] > .ma-hledani { display: none; }
+
   /* list: úchyt, řádek času (přehrát 52 px, čas 30 px, osa přes zbytek), hledání 44 px; pod nimi obsah */
-  .ma-list > .ca-rada { flex: none; height: 52px; margin: 0 16px 12px; gap: 12px; }
+  .ma-list > .ca-rada { display: flex; flex: none; height: 52px; margin: 0 16px 12px; gap: 12px; }
   .ma-list .ca-hodiny { min-width: 0; gap: 0; }
   .ma-list .ca-cas { font-size: 30px; min-width: 2.55em; }
   .ma-list .ca-sviti { display: none; }
-  .ma-list .ca-osa { min-width: 0; height: 52px; }
+  .ma-list .ca-osa { flex: 1 1 0; order: 0; min-width: 0; height: 52px; }
   .ma-list .ca-draha { left: 13px; right: 13px; }
   .ma-list .ca-kolej { top: 18px; }
   .ma-list .ca-jezdec { top: 20px; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
@@ -944,7 +985,8 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .ma-list .ma-vysledky { position: static; width: auto; margin-top: 8px; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .ma-list .ma-vysledky .ap-seznam { padding: 0; max-height: none; }
   /* zdroj mapy se veze nad horním okrajem listu */
-  .ma-list > .ma-zdroj { position: absolute; right: 12px; bottom: 100%; margin-bottom: 7px; pointer-events: none; }
+  .ma-list > .ma-zdroj { display: block; position: absolute; right: 12px; bottom: 100%; margin-bottom: 7px; pointer-events: none; }
+  .ma-list[data-zarazka="velka"] > .ma-zdroj { display: none; }       /* nad celým listem by zdroj mapy stál ve výřezu */
 
   /* úvodní obsah listu: číslo rozdílu, živé číslo, odkazy na pohledy, noc, legenda */
   .ma-domov .ma-rozdil { margin: 0 0 12px; padding: 0; font-size: 15px; line-height: 1.35; text-shadow: none; }
@@ -954,7 +996,7 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .ma-odkazy > li > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; margin: 0; border: 0; border-radius: var(--ap-r3); background: none; font-size: 17px; text-align: left; color: var(--text); cursor: pointer; }
   .ma-odkazy > li > button:active { background: var(--ap-vypln2); }
   .ma-odkazy svg { width: 18px; height: 18px; flex: none; transform: rotate(-90deg); fill: none; stroke: var(--text3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .ma-noc .ca-volby { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ma-noc .ca-volby { flex-direction: column; align-items: stretch; gap: 12px; order: 0; margin-left: 0; }
   .ma-noc .ca-den-obal { flex-direction: column; gap: 10px; }
   .ma-noc .ca-den, .ma-noc .ca-rychlost { display: grid; }
   .ma-noc .ca-rychlost-jedna { display: none; }
@@ -963,6 +1005,37 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .ma-domov .ma-legenda { flex-wrap: wrap; gap: 10px 16px; height: auto; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 13px; white-space: normal; }
   .ma-domov .ma-leg-mezera { display: none; }
   .ma-zastupka { margin-top: 24px; font-size: 15px; }
+}
+
+/* ---------- telefon na šířku: místo listu panel vlevo přes celou výšku (nahoře čas, pod ním obsah), mapa vpravo ---------- */
+@media (max-height: 500px) and (min-width: 641px) {
+  #appka { --ma-panel: calc(340px + env(safe-area-inset-left, 0px)); }
+  #appka .ma-list {
+    left: 0; right: auto; top: 0; bottom: 0; width: var(--ma-panel); height: 100dvh; padding: 10px 0 0 env(safe-area-inset-left, 0px);
+    transform: none; transition: none; visibility: visible; border: 0; border-right: 1px solid var(--ap-hrana); border-radius: 0;
+  }
+  #appka .ma-list > .ap-uchop, #appka .ma-list::after { display: none; }
+  #appka .ma-list > .ca-rada { gap: 10px; }
+  #appka .ma-list .ca-cas { font-size: 26px; }
+  /* u vybrané ulice a u otevřeného pohledu patří celá výška panelu jim; hledání je zpátky po zavření */
+  #appka.ma-s-detailem .ma-list > .ma-hledani, #appka:not([data-pohled="mapa"]) .ma-list > .ma-hledani { display: none; }
+  #appka .ma-list > .ma-zdroj { display: block; left: calc(100% + 12px); right: auto; bottom: 8px; margin: 0; white-space: nowrap; }
+  /* režim a tlačítka mapy nad mapou vpravo od panelu */
+  .ma-vpravo-nahore { left: calc(var(--ma-panel) + 12px); right: calc(12px + env(safe-area-inset-right, 0px)); top: 10px; }
+  .ma-sloupek { right: calc(12px + env(safe-area-inset-right, 0px)); top: 58px; }
+  .ma-vrstvy-panel { right: calc(68px + env(safe-area-inset-right, 0px)); top: 58px; max-height: calc(100dvh - 70px); overflow-y: auto; }
+  .ma-zastin { height: 90px; }
+  /* kontejnery částí v panelu: sloupec na celou zbylou výšku, roluje tělo (na počítači jim css/15-okno.css dává polohu v okně) */
+  #appka .ok-obsah { position: relative; inset: auto; width: auto; z-index: auto; display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+  #appka .ok-obsah[hidden] { display: none; }
+  #appka .ok-obsah > .ap-panel-telo { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #appka .ok-karta { position: static; width: auto; max-height: none; }
+  #appka .ok-karta > .ap-panel-hlava, #appka .ok-karta > .ap-panel-telo { padding-left: 0; padding-right: 0; }
+  #appka .ok-karta > .ap-panel-telo { overflow: visible; }
+  #appka #ap-predvolby { position: static; display: flex; flex-wrap: nowrap; gap: 8px; max-width: none; overflow-x: auto; margin: 0 -20px 12px; padding: 0 20px; scrollbar-width: none; }
+  #appka #ap-predvolby > * { flex: none; }
+  #appka #ap-prouzek { left: calc(var(--ma-panel) + 12px); right: calc(12px + env(safe-area-inset-right, 0px)); top: 58px; transform: none; max-width: none; }
+  #appka:has(#ap-prouzek > *) .ma-sloupek, #appka:has(#ap-prouzek > *) .ma-vrstvy-panel { top: 110px; }
 }
 
 
@@ -1242,70 +1315,76 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 
 /* 50-model.css */
-/* Pohled Model (část pohled-model, třídy mo-…): tři kroky modelu, zkouška naslepo jako pole světel, přesnost, kde by senzor
-   pomohl, zveřejněná předpověď. Barvy a písmo jen z proměnných; prvky ap-… z 10-prvky.css. Rozložení se řídí šířkou
-   kontejneru (@container), ne oknem: pohled musí sedět v 340–1000 px. */
+/* Pohled Model (část pohled-model, třídy mo-…): úvodní věta, zkouška naslepo (čtení nad polem světel, legenda pod ním),
+   zveřejněná předpověď, tři kroky modelu, přesnost, kde by senzor pomohl. Barvy a písmo jen z proměnných; prvky ap-… z 10-prvky.css.
+   Rozložení se řídí šířkou kontejneru (@container), ne oknem: pohled musí sedět v 340–1000 px. Odstupy po 4 px. */
 
 .mo-telo { container-type: inline-size; container-name: mo; }
 
-/* hlavička: jedna věta pod nadpisem; vlasová linka, jen když pod ní zajede obsah */
+/* hlavička: jen nadpis a křížek; vlasová linka, jen když pod ní zajede obsah */
 #ap-pohled-model > .ap-panel-hlava { transition: box-shadow var(--ap-rychle) ease; }
 #ap-pohled-model > .ap-panel-hlava.mo-pod-hlavou { box-shadow: inset 0 -1px 0 var(--ap-hrana); }
-.mo-uvod { margin: 6px 0 0; font-size: 17px; line-height: 1.35; font-weight: 400; color: var(--text2); text-wrap: pretty; }
+/* úvodní věta: první v těle, stejně jako v pohledu Město */
+.mo-uvod { margin: 0; max-width: 36em; font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--text2); text-wrap: pretty; }
 
 /* věta pod nadpisem oddílu */
 .mo-veta { margin: -4px 0 12px; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
-.mo-tlumene { color: var(--text3); }
 
-/* ---------- tři kroky: vedle sebe, v úzkém kontejneru pod sebou ---------- */
-.mo-kroky { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; padding: 0; list-style: none; }
-.mo-krok { position: relative; min-width: 0; }
-.mo-krok-cislo { display: flex; flex-direction: column; gap: 4px; }
-.mo-krok-cislo .ap-popisek { color: var(--text2); }
-.mo-krok-veta { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
-
-@container mo (max-width: 479px) {
-  .mo-kroky { grid-template-columns: 1fr; gap: 14px; }
-  .mo-krok { display: grid; grid-template-columns: 124px 1fr; gap: 12px; align-items: baseline; }
-  .mo-krok-veta { margin: 0; }
-}
-
-/* ---------- zkouška naslepo ---------- */
-.mo-vysledek { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 18px; }
+/* ---------- zkouška naslepo: výsledek ---------- */
+.mo-vysledek { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 16px; }
 .mo-skore { flex: none; }
 .mo-z { font-weight: 400; color: var(--text2); }
-.mo-vysledek-veta { margin: 0 0 3px; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+.mo-vysledek-veta { margin: 0 0 4px; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
 .mo-vysledek-veta strong { font-weight: 600; color: var(--text); }
 @container mo (max-width: 479px) {
   .mo-vysledek { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
-/* pole světel: celé pole je jeden cíl (myš, prst, klávesnice); jednotlivá světla nemusí mít 44 px */
+/* ---------- čtení vybraného místa: nad polem, pevná výška, obsah se jen přepisuje ---------- */
+.mo-cteni { margin: 0 0 8px; color: var(--text2); }
+.mo-cteni p { margin: 0; }
+.mo-cteni-hlava { display: flex; align-items: center; gap: 12px; min-height: var(--ap-vyska); }
+.mo-cteni-nazev { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mo-cteni-nazev > strong { font-size: 15px; line-height: 1.3; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-cteni-verdikt { font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); white-space: nowrap; }
+.mo-cteni-verdikt.mo-trefa { color: var(--svetlo); }
+.mo-na-mape.je-skryte { visibility: hidden; }
+/* dvě čísla vedle sebe jako na přístroji: vlevo změřeno (plná čára), vpravo odhad (přerušovaná) */
+.mo-cteni-cisla { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 8px; }
+.mo-udaj { min-width: 0; }
+.mo-udaj .ap-popisek { display: flex; align-items: center; gap: 8px; margin-top: 4px; white-space: nowrap; }
+.mo-cteni-veta { margin-top: 8px !important; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+.mo-cteni.mo-s-vetou .mo-cteni-veta { min-height: calc(2 * 1.45em); }
+@container mo (max-width: 479px) {
+  .mo-cteni.mo-s-vetou .mo-cteni-veta { min-height: calc(4 * 1.4em); }
+}
+
+/* ---------- pole světel: celé pole je jeden cíl (myš, prst, klávesnice); jednotlivá světla nemusí mít 44 px ---------- */
 .mo-svetla {
   --sloupcu: 14;
   position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--sloupcu), 1fr);
-  max-width: calc(var(--sloupcu) * 36px + 12px); margin: 0 -6px; padding: 6px; border-radius: var(--r2); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  margin: 0 -4px; padding: 4px; border-radius: var(--r2); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .mo-svetla:focus-visible { outline-offset: 0; }
 @container mo (max-width: 479px) { .mo-svetla { --sloupcu: 12; } }
 
 .mo-svetlo { position: relative; aspect-ratio: 1; border-radius: 50%; }
-/* záře: měkké teplé světlo, větší a jasnější u rušnějšího místa; sousední záře se sčítají jako světlo */
+/* záře: měkké teplé světlo, větší a jasnější u rušnějšího místa; sousední záře se jen dotknou */
 .mo-svetlo::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: calc(56% + 96% * var(--v, 0.5)); aspect-ratio: 1; border-radius: 50%;
+  content: ""; position: absolute; left: 50%; top: 50%; width: calc(48% + 56% * var(--v, 0.5)); aspect-ratio: 1; border-radius: 50%;
   transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: plus-lighter;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--svetlo) 70%, transparent), color-mix(in srgb, var(--svetlo) 16%, transparent) 38%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--svetlo) 52%, transparent), color-mix(in srgb, var(--svetlo) 12%, transparent) 42%, transparent);
   opacity: calc(0.2 + 0.8 * var(--v, 0.5));
 }
 /* jádro světla */
 .mo-svetlo::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: calc(12% + 26% * var(--v, 0.5)); aspect-ratio: 1; border-radius: 50%;
+  content: ""; position: absolute; left: 50%; top: 50%; width: calc(12% + 24% * var(--v, 0.5)); aspect-ratio: 1; border-radius: 50%;
   transform: translate(-50%, -50%); background: var(--svetlo-jadro); pointer-events: none;
 }
-/* netrefa: jen obrys, nesvítí */
+/* netrefa: jen obrys, nesvítí (plná barva textu, aby obrys byl vidět i na projektoru) */
 .mo-svetlo:not([data-trefa])::before { display: none; }
-.mo-svetlo:not([data-trefa])::after { width: 32%; background: none; border: 1.5px solid color-mix(in srgb, var(--text3) 75%, transparent); }
+.mo-svetlo:not([data-trefa])::after { width: 36%; background: none; border: 2px solid var(--text3); }
 /* první otevření: světla se rozsvítí vlnou od nejrušnějšího */
 .mo-svetla.mo-nabeh .mo-svetlo[data-trefa]::before, .mo-svetla.mo-nabeh .mo-svetlo[data-trefa]::after {
   animation: mo-rozsvit 420ms var(--ven) both; animation-delay: calc(var(--i, 0) * 4ms + 80ms);
@@ -1314,24 +1393,44 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 /* vybrané nebo najeté místo: tenký prstenec kolem (rozsvítí se hned) */
 .mo-svetlo.je-aktivni { outline: 1.5px solid var(--text); outline-offset: -2px; }
 
-/* čtení pod polem: pevná výška, obsah se mění na místě */
-.mo-cteni { min-height: 52px; margin-top: 10px; font-size: 13px; line-height: 1.4; color: var(--text2); }
-.mo-cteni p { margin: 0; }
-.mo-cteni-hlava { display: flex; align-items: center; gap: 12px; min-height: 26px; }
-.mo-cteni-nazev { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mo-cteni-nazev strong { font-weight: 600; color: var(--text); }
-.mo-cteni-cisla { margin-top: 2px !important; font-variant-numeric: tabular-nums; color: var(--text); }
-.mo-trefa { color: var(--svetlo); }
-.mo-legenda[hidden], .mo-misto[hidden] { display: none; }
-.mo-na-mape.je-skryte { visibility: hidden; }
-.mo-legenda-radek { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 26px; color: var(--text2); }
+/* legenda: stále pod polem */
+.mo-legenda { margin-top: 8px; }
+.mo-legenda p { margin: 0; }
+.mo-legenda-radek { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; font-size: 13px; color: var(--text2); }
 .mo-legenda .ap-popisek { margin-top: 4px; }
 /* značky legendy: světlo a obrys stejně jako v poli */
 .mo-znacka {
-  display: inline-block; flex: none; width: 15px; height: 15px; border-radius: 50%;
+  display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 50%;
   background: radial-gradient(closest-side, var(--svetlo-jadro) 0 58%, color-mix(in srgb, var(--svetlo) 35%, transparent) 62%, transparent);
 }
-.mo-znacka.mo-netrefa { width: 9px; height: 9px; margin: 0 3px 0 14px; background: none; border: 1.5px solid var(--text3); }
+.mo-znacka.mo-netrefa { width: 12px; height: 12px; margin: 0 2px 0 12px; background: none; border: 2px solid var(--text3); }
+
+/* ---------- zveřejněná předpověď ---------- */
+.mo-predpoved-hlava { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.mo-predpoved-akce { margin-top: 16px; }
+.mo-vrstva { min-height: 44px; margin: 0; padding: 4px 8px; color: var(--text); }
+.mo-priklady > li.mo-vrstva-radek { padding: 0; }
+/* kostra příkladů, dokud model počítá plánovaná místa: stejný tvar řádku, nic pak neposkočí */
+.mo-kostra-radek .mo-radek { cursor: default; }
+.mo-kostra-radek .mo-radek::after { visibility: hidden; }
+.mo-kostra { display: inline-block; width: 40%; min-height: 0; height: 0.75em; vertical-align: middle; }
+.mo-kostra.mo-kostra-kus { width: 9em; max-width: 100%; }
+.mo-kostra.mo-kostra-dlouha { width: 14em; }
+@container mo (max-width: 479px) {
+  .mo-pred > .mo-kus { display: block; }                 /* odhad a pásmo na dva řádky, vždy stejně */
+  .mo-predpoved-akce .ap-hlavni { width: 100%; }
+}
+
+/* ---------- tři kroky: vedle sebe, v úzkém kontejneru pod sebou ---------- */
+.mo-kroky { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.mo-krok { position: relative; min-width: 0; }
+.mo-krok-cislo { display: flex; flex-direction: column; gap: 4px; }
+.mo-krok-veta { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+@container mo (max-width: 479px) {
+  .mo-kroky { grid-template-columns: 1fr; gap: 16px; }
+  .mo-krok { display: grid; grid-template-columns: 124px 1fr; gap: 12px; align-items: baseline; }
+  .mo-krok-veta { margin: 0; }
+}
 
 /* ---------- přesnost ---------- */
 .mo-tabulka { --ap-tabulka-pozadi: transparent; }
@@ -1340,58 +1439,50 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .mo-tabulka th:last-child, .mo-tabulka td:last-child { padding-right: 0; }
 .mo-tabulka td { white-space: normal; padding-top: 8px; padding-bottom: 8px; }
 .mo-tabulka tbody tr { cursor: default; }
+.mo-tabulka tbody tr:last-child td { border-bottom: 0; }
 .mo-tabulka td:first-child { font-weight: 400; color: var(--text2); }
-.mo-tabulka td.ap-c { color: var(--text); font-weight: 500; white-space: nowrap; vertical-align: top; padding-top: 9px; }
-.mo-kde { display: flex; align-items: center; gap: 10px; }
+.mo-tabulka td.ap-c { color: var(--text); font-weight: 500; white-space: nowrap; vertical-align: top; }
+.mo-kde { display: flex; align-items: center; gap: 12px; }
 .mo-kde > .ap-cara { color: var(--text3); }
-.mo-pozn { display: block; margin: 2px 0 0 26px; font-size: 12px; line-height: 1.35; color: var(--text3); }
+.mo-pozn { display: block; margin: 4px 0 0 28px; font-size: 12px; line-height: 1.35; color: var(--text3); }
 @media (hover: hover) { .mo-tabulka tbody tr:hover td { background: transparent; } }
 
 /* ---------- seznamy ulic a míst ---------- */
-.mo-seznam { padding: 4px 6px; }
+.mo-seznam { padding: 4px; }
 .mo-seznam > li { padding: 0; }
 .mo-radek {
   display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; width: 100%; min-height: 44px; margin: 0;
-  padding: 9px 8px; border: 0; border-radius: var(--ap-r3); background: transparent; color: var(--text); text-align: left; cursor: pointer;
+  padding: 8px; border: 0; border-radius: var(--ap-r3); background: transparent; color: var(--text); text-align: left; cursor: pointer;
   font-size: 13px; line-height: 1.35; transition: background-color var(--ap-rychle) ease;
 }
 .mo-radek:active { background: var(--ap-vypln); }
 .mo-radek[aria-current="true"] { background: var(--ap-vypln2); }
 .mo-radek-jmeno { min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mo-radek-hodnota { color: var(--text2); font-variant-numeric: tabular-nums; }
-.mo-radek-pod { grid-column: 1 / -1; margin-top: 2px; font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; text-wrap: pretty; }
-@container mo (max-width: 479px) { .mo-oddel { display: none; } .mo-radek-plan, .mo-verdikt { display: block; } }
-.mo-radek-plan { color: var(--text2); white-space: nowrap; }
-.mo-bez-zalomeni { white-space: nowrap; }
+.mo-radek-pod { grid-column: 1 / -1; margin-top: 4px; font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.mo-oddel { color: var(--text3); }
+@container mo (max-width: 479px) { .mo-oddel { display: none; } .mo-radek-plan { display: block; } }
 /* řádek, který někam vede (vybere ulici, ukáže místo na mapě): šipka vpravo jako v seznamech iOS */
-.mo-radek.mo-dal { grid-template-columns: 1fr auto 7px; }
+.mo-radek.mo-dal { grid-template-columns: 1fr auto 8px; }
 .mo-radek.mo-dal::after {
-  content: ""; grid-column: 3; grid-row: 1 / span 2; align-self: center; width: 6px; height: 6px; margin-left: -3px;
+  content: ""; grid-column: 3; grid-row: 1 / span 2; align-self: center; width: 6px; height: 6px; margin-left: -4px;
   border: solid var(--text3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
 }
 .mo-radek.mo-dal > .mo-radek-pod { grid-column: 1 / 3; }
 .mo-radek.mo-dal > .mo-radek-jmeno:nth-last-child(2) { grid-column: 1 / 3; }
 .mo-prazdno { padding: 12px 8px; font-size: 13px; color: var(--text3); }
-.mo-rozbalit { margin: 8px 0 0 -8px; }
+.mo-rozbalit { margin-top: 12px; }
 .mo-rozbalit[hidden] { display: none; }
 @media (hover: hover) { .mo-radek:hover { background: var(--ap-vypln3); transition-duration: 0ms; } .mo-radek[aria-current="true"]:hover { background: var(--ap-vypln2); } }
 
-/* ---------- zveřejněná předpověď ---------- */
-.mo-predpoved-hlava { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.mo-predpoved-hlava .ap-popisek { color: var(--text2); font-size: 13px; }
-.mo-predpoved-akce { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
-
 /* ---------- podrobnosti ---------- */
 .mo-meze { padding-top: 12px; }
-.mo-meze .ap-rozklik + .ap-rozklik { margin-top: 2px; }
 
-/* ---------- telefon: text podle iOS ---------- */
+/* ---------- telefon: text podle iOS (15 px, popisky 13 px) ---------- */
 @media (max-width: 640px) {
-  .mo-veta, .mo-krok-veta, .mo-vysledek-veta, .mo-cteni, .mo-radek { font-size: 15px; }
-  .mo-radek-pod, .mo-pozn { font-size: 13px; }
-  .mo-cteni { min-height: 92px; }
-  .mo-predpoved-hlava .ap-popisek { font-size: 15px; }
-  .mo-pozn { margin-left: 0; }
+  .mo-veta, .mo-krok-veta, .mo-vysledek-veta, .mo-cteni-veta, .mo-radek, .mo-legenda-radek, .mo-tabulka { font-size: 15px; }
+  .mo-tabulka th, .mo-radek-pod, .mo-pozn, .mo-cteni-verdikt { font-size: 13px; }
+  .mo-cteni-veta { line-height: 1.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1401,38 +1492,63 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 /* 60-mesto.css */
 /* Pohled Město (část pohled-mesto, třídy me-…): souhrn za celé město. Kontejner #ap-pohled-mesto i jeho polohu dává okno
-   (css/15-okno.css); tady jen obsah: úvodní věta, tři čísla, graf noci kreslený světlem, energie, peníze, Olomouc v číslech
-   a odkud jsou čísla o provozu. Barvy jen z proměnných (teplé světlo = podle provozu, studená bílá = plán města a data),
-   rozložení podle šířky kontejneru (@container), ne okna. */
+   (css/15-okno.css); tady jen obsah: úvodní věta, čísla s pruhem intenzity, graf noci kreslený světlem (zároveň posuvník
+   času), energie, peníze, silnice v mapě, odkud jsou čísla o provozu a Olomouc v číslech. Barvy jen z proměnných (teplé
+   světlo = podle provozu, studená bílá = plán města a data), rozložení podle šířky kontejneru (@container), ne okna.
+   Odstupy po 4 px. Úzký kontejner (telefon, úzký panel 340–420 px): menší mezery a krátké popisky „plán“ a „provoz“. */
 
 .me-obsah { container: me / inline-size; }
+.me-telo { overflow-x: hidden; }                       /* pojistka: tělo nikdy nejde posunout do stran */
 .me-hlava { border-bottom: 1px solid transparent; transition: border-color var(--ap-rychle) ease; }
 .me-hlava.je-odrolovano { border-bottom-color: var(--ap-hrana); }
-.me-obsah > .me-uvod + .ap-sekce { padding-top: 18px; }
+.me-obsah > .me-uvod + .ap-sekce { padding-top: 20px; }
 .me-uvod { margin: 0; max-width: 36em; font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--text2); text-wrap: pretty; }
+.me-kratke { display: none; }
 
-/* tři čísla vedle sebe, bez rámečků */
+/* čísla vedle sebe, bez rámečků; když jsou jen dvě, druhé zabere dva sloupce (sloupce dál lícují s tabulkou energie) */
 .me-trojice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
-.me-udaj .ap-cislo { margin-bottom: 6px; }
+.me-trojice.je-dve > .me-udaj:nth-child(2) { grid-column: span 2; }
+.me-udaj .ap-cislo { margin-bottom: 8px; }
 .me-udaj .ap-popisek { max-width: 15em; text-wrap: pretty; }
+.me-trojice.je-dve > .me-udaj:nth-child(2) .ap-popisek { max-width: 24em; }
 
-/* závěr nad grafem a řádek s hodnotami (pevná výška, nic neposkočí) */
-.me-zaver { margin: -4px 0 10px; font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--text); text-wrap: balance; }
+/* pruh světla: délka dílu = km */
+.me-pruh { display: flex; gap: 2px; height: 8px; margin: 0 0 8px; }
+.me-dil { flex: 1 1 0; min-width: 2px; border-radius: 2px; }
+.me-dil:first-child { border-radius: 4px 2px 2px 4px; }
+.me-dil:last-child { border-radius: 2px 4px 4px 2px; }
+/* intenzita ve špičce: nízká (nic se nemění) tlumeně, střední a vysoká teplým světlem, jas = intenzita */
+.me-pruh-int { margin-top: 16px; }
+.me-int0 { color: var(--plan-tlumena); }
+.me-int1 { color: color-mix(in srgb, var(--svetlo) 58%, transparent); }
+.me-int2 { color: var(--svetlo); }
+.me-dil.me-int0 { background: var(--plan-tlumena); }
+.me-dil.me-int1 { background: color-mix(in srgb, var(--svetlo) 58%, transparent); }
+.me-dil.me-int2 { background: var(--svetlo); box-shadow: 0 0 10px color-mix(in srgb, var(--svetlo) 35%, transparent); }
+.me-legenda { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.me-legenda > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.me-legenda .ap-cara { width: 12px; margin-right: 6px; }
+.me-legenda b { font-weight: 500; color: var(--text2); }
+/* kolik km stojí na odhadu: přerušovaná čára jako odhad všude jinde */
+.me-odhad-km { display: flex; align-items: flex-start; gap: 8px; text-wrap: pretty; }
+.me-odhad-km .ap-cara { width: 12px; margin-top: calc(0.675em - 1px); color: var(--text3); }
+
+/* závěr nad grafem a řádek s hodnotami (pevná výška a šířky, nic neposkočí; popisky čar vždy vidět) */
+.me-zaver { margin: -4px 0 12px; font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--text); text-wrap: balance; }
 .me-odecet {
-  position: relative; display: flex; align-items: baseline; gap: 14px; height: 20px; margin: 0 0 6px;
+  display: flex; align-items: baseline; gap: 16px; height: 20px; margin: 0 0 8px;
   font-size: 13px; line-height: 20px; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .me-odecet-cas { flex: none; min-width: 3em; font-weight: 600; color: var(--text); }
-.me-odecet-hodnoty { display: flex; gap: 14px; min-width: 0; }
-.me-odecet-hodnoty > span { display: inline-flex; align-items: baseline; gap: 6px; }
+.me-odecet-hodnoty { display: flex; gap: 16px; min-width: 0; }
+.me-odecet-hodnoty > span { display: inline-flex; align-items: baseline; gap: 8px; }
 .me-odecet-hodnoty .ap-cara { align-self: center; width: 12px; }
 .me-odecet-hodnoty b { display: inline-block; min-width: 2.9em; font-weight: 600; color: var(--text); text-align: right; }
-.me-odecet-nesviti { position: absolute; left: calc(3em + 14px); top: 0; color: var(--text3); visibility: hidden; }
-.me-odecet.je-tma .me-odecet-hodnoty { visibility: hidden; }
-.me-odecet.je-tma .me-odecet-nesviti { visibility: visible; }
+.me-odecet-nesviti { display: none; color: var(--text3); }
 
-/* graf: celá plocha je cíl myši i prstu; svisle se dál roluje */
-.me-graf { position: relative; border-radius: 6px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* graf: celá plocha je posuvník času pro myš i prst; svisle se dál roluje */
+.me-graf { position: relative; border-radius: 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.me-graf.je-tazeny { cursor: grabbing; }
 .me-graf:focus-visible { outline-offset: 4px; }
 .me-svg { display: block; width: 100%; overflow: visible; }
 .me-svg text { font-size: 11px; font-weight: 500; fill: var(--text3); font-variant-numeric: tabular-nums; }
@@ -1444,10 +1560,10 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .me-provoz { stroke: var(--svetlo-jadro); }
 .me-zare { stroke-width: 4; opacity: 0.55; }
 .me-zare.me-provoz { stroke: var(--svetlo); opacity: 0.7; }
-.me-rozdil { fill: var(--plan); opacity: 0.13; }
+.me-rozdil { fill: var(--plan); opacity: 0.26; }
 .me-auta-cara { fill: none; stroke: var(--svetlo-tlumene); stroke-width: 1; opacity: 0.9; }
 .me-svg text.me-auta-popis { fill: var(--text3); }
-/* vrstva nad grafem: ryska času (plná) a čára najetí (přerušovaná) s body na obou čarách */
+/* vrstva nad grafem: ryska času (plná) a náhled pod myší (přerušovaný) s body na obou čarách */
 .me-vrstva { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .me-ryska, .me-zkoum { position: absolute; left: -0.5px; top: 0; width: 1px; will-change: transform; }
 .me-ryska { background: var(--text); }
@@ -1458,57 +1574,79 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .me-zkoum-plan { background: var(--plan); }
 .me-zkoum-provoz { background: var(--svetlo-jadro); }
 /* při změně dne se tvar přelije; ryska ne (jede s časem) */
-.me-svg path { transition: d 420ms var(--plynule); }
+.me-svg path { transition: d 400ms var(--plynule); }
 .me-svg.me-hned path { transition: none; }
+.me-osa-popis { margin: 8px 0 0; text-wrap: pretty; }
+.me-plan-rozklik { margin-top: 8px; }
 
-/* energie: malá tabulka za rok a za jednu noc */
+/* energie: rozsah běžným písmem, pod ním malá tabulka za rok a za jednu noc; sloupce lícují s čísly nahoře
+   (buňky po třetině; druhý a třetí sloupec posunutý o 1/3 a 2/3 mezery mřížky čísel) */
+.me-rozsah { margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--text2); font-variant-numeric: tabular-nums; text-wrap: pretty; }
 .me-tabulka { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .me-tabulka th, .me-tabulka td { padding: 0; text-align: left; vertical-align: baseline; }
 .me-tabulka thead th { padding-bottom: 8px; font-size: 12px; font-weight: 500; color: var(--text3); white-space: nowrap; }
-.me-tabulka thead th .ap-cara { width: 12px; margin: -2px 6px 0 0; }
-.me-tabulka thead td, .me-tabulka tbody th { width: 34%; }
+.me-tabulka thead th .ap-cara { width: 12px; margin: -2px 8px 0 0; }
+.me-tabulka thead td, .me-tabulka tbody th { width: 33.333%; }
+.me-tabulka tr > :nth-child(2) { padding-left: 8px; }
+.me-tabulka tr > :nth-child(3) { padding-left: 16px; }
 .me-tabulka tbody th { padding-right: 12px; font-size: 13px; line-height: 1.35; font-weight: 400; color: var(--text2); }
-.me-tabulka tbody tr + tr > * { padding-top: 10px; }
+.me-tabulka tbody tr + tr > * { padding-top: 12px; }
 .me-pozn { margin-top: 12px; text-wrap: pretty; }
 
 /* peníze */
 .me-penize-cislo { margin-bottom: 8px; white-space: normal; }
 .me-penize-cislo .ap-jednotka { font-size: 17px; color: var(--text2); }
 
-/* Olomouc v číslech */
-.me-fakty > li { font-size: 13px; line-height: 1.4; color: var(--text2); }
-.me-fakty strong { font-weight: 600; color: var(--text); }
+/* silnice v mapě */
+.me-km { margin: 0 0 8px; }
+.me-km-popis { margin: 0; text-wrap: pretty; }
 
-/* silnice v mapě: pruh světla podle zdroje, jas = jistota čísla, odhad přerušovaně */
-.me-km { margin: 0 0 6px; }
-.me-km-popis { margin: 0 0 18px; text-wrap: pretty; }
-.me-odkud { margin: 0 0 8px; color: var(--text2); }
-.me-pruh { display: flex; gap: 2px; height: 8px; margin: 0 0 6px; }
-.me-dil {
-  flex: 1 1 0; min-width: 2px; border-radius: 2px;
-  background: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent);
+/* odkud jsou čísla o provozu: jas = jistota čísla, odhad přerušovaně (úzký díl „měření a odhad“ vzor 6 + 3 px a místo
+   aspoň na dvě čárky; poslední dlouhý díl 9 + 3 px vedený zprava, aby pruh končil celou čárkou) */
+.me-pruh-zdroje .me-dil { background: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent); }
+.me-pruh-zdroje .me-dil:first-child { box-shadow: 0 0 10px color-mix(in srgb, var(--plan) 35%, transparent); }
+.me-pruh-zdroje .me-dil.me-odhad {
+  min-width: 15px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent) 0 6px, transparent 6px 9px);
 }
-.me-dil:first-child { border-radius: 4px 2px 2px 4px; box-shadow: 0 0 10px color-mix(in srgb, var(--plan) 35%, transparent); }
-.me-dil:last-child { border-radius: 2px 4px 4px 2px; }
-.me-dil.me-odhad {
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent) 0 9px, transparent 9px 12px);
+.me-pruh-zdroje .me-dil.me-odhad:last-child {
+  background: repeating-linear-gradient(270deg, color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent) 0 9px, transparent 9px 12px);
 }
 .me-zdroje { margin: 0; padding: 0; list-style: none; }
 .me-zdroje .ap-radek { align-items: center; }
 .me-zdroje .ap-radek > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
-.me-zdroje .ap-cara { width: 14px; color: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent); }
+.me-zdroje .ap-cara { width: 12px; color: color-mix(in srgb, var(--plan) calc(var(--me-jas) * 100%), transparent); }
 
-/* úzký kontejner (telefon, úzký panel): menší mezery mezi čísly */
+/* Olomouc v číslech (v rozkliknutí) */
+.me-olomouc { padding-top: 12px; padding-bottom: 12px; }
+.me-fakty > li { font-size: 13px; line-height: 1.4; color: var(--text2); }
+.me-fakty strong { font-weight: 600; color: var(--text); }
+
+/* široký kontejner: u řádku hodnot se vejde i „lampy nesvítí“ */
+@container me (min-width: 480px) {
+  .me-odecet.je-tma .me-odecet-nesviti { display: inline; }
+}
+/* úzký kontejner (telefon, úzký panel): menší mezery; mezera mřížky čísel 12 px, posun sloupců tabulky 4 a 8 px */
 @container me (max-width: 420px) {
-  .me-trojice { column-gap: 14px; }
-  .me-odecet, .me-odecet-hodnoty { gap: 10px; }
-  .me-odecet-nesviti { left: calc(3em + 10px); }
+  .me-trojice { column-gap: 12px; }
+  .me-odecet, .me-odecet-hodnoty { gap: 12px; }
+  .me-tabulka tr > :nth-child(2) { padding-left: 4px; }
+  .me-tabulka tr > :nth-child(3) { padding-left: 8px; }
+}
+/* velmi úzký kontejner (telefon 390 px a užší): krátké popisky jako v přepínači režimu */
+@container me (max-width: 372px) {
+  .me-dlouhe { display: none; }
+  .me-kratke { display: inline; }
+}
+/* nejužší kontejner (pohled 340 px s písmem počítače, telefon 320 px): čísla energie mají přednost před lícováním sloupců */
+@container me (max-width: 330px) {
+  .me-tabulka thead td, .me-tabulka tbody th { width: 28%; }
 }
 
 /* telefon: text podle iOS */
 @media (max-width: 640px) {
   .me-uvod { font-size: 17px; }
-  .me-tabulka tbody th, .me-fakty > li { font-size: 15px; }
+  .me-tabulka tbody th, .me-fakty > li, .me-rozsah { font-size: 15px; }
   .me-tabulka thead th { font-size: 13px; }
 }
 
@@ -1622,79 +1760,123 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 /* 75-pravidlo.css */
 /* Pohled Pravidlo a proužek „vlastní nastavení“ (část pravidlo, třídy pr-…). Barvy a písmo jen z proměnných (00-zaklad.css),
-   prvky ap-… z 10-prvky.css (posuvník, vypínač, skupina, proužek). Pohled je úzký (340–400 px), aby vedle něj byla vidět mapa;
-   na telefonu leží v listu zdola. Účinek nastavení se kreslí světlem: teplá plocha = teď, tenká ryska = výchozí pravidlo. */
+   prvky ap-… z 10-prvky.css (posuvník, vypínač, skupina, proužek, tečka). Pohled je úzký (340–400 px), aby vedle něj byla
+   vidět mapa; na telefonu leží v listu zdola. Hlavička nese jen nadpis, věta je v rolovaném těle. Dvě čísla „co to udělá“
+   se v dost vysokém těle přilepí k jeho spodnímu okraji (při tažení posuvníku jsou vidět i na telefonu). Účinek se kreslí
+   světlem: pruh ulic podle intenzity, jas = intenzita, tenká ryska = výchozí pravidlo (jen když se liší). Mřížka 4 px. */
 
-/* ---------- hlavička ---------- */
-.pr-uvod { margin: 6px 0 0; font-size: 17px; line-height: 1.35; font-weight: 400; color: var(--text2); text-wrap: pretty; }
+.pr-telo { --pr-okraj: 20px; container: pr-telo / size; }
+
+/* ---------- hlavička: po odrolování vlasová linka ---------- */
+.pr-hlava { border-bottom: 1px solid transparent; transition: border-color var(--ap-rychle) ease; }
+.pr-hlava.je-odrolovano { border-bottom-color: var(--ap-hrana); }
+
+/* ---------- úvodní věta (první v těle, jako u pohledu Město) ---------- */
+.pr-uvod { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--text2); text-wrap: pretty; }
+.pr-uvod + .ap-sekce { padding-top: 16px; }
 
 /* ---------- oddíl s tlačítkem vpravo v nadpisu ---------- */
-.pr-sekce-hlava { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin: 0 0 10px; }
+.pr-sekce-hlava { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; margin: 0 0 8px; }
 .pr-sekce-hlava > .ap-sekce-nadpis { margin: 0; }
 .pr-vratit { margin-right: -8px; transition: opacity var(--ap-rychle) ease, background-color var(--ap-rychle) ease, color var(--ap-rychle) ease; }
 .pr-vratit.pr-skryte { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--ap-rychle) ease, visibility 0s linear var(--ap-rychle); }
 
 /* ---------- posuvník s hodnotou, krajními hodnotami a ryskou výchozí hodnoty ---------- */
-.pr-posuvnik + .pr-posuvnik { margin-top: 14px; }
+.pr-posuvnik + .pr-posuvnik { margin-top: 16px; }
 .pr-posuvnik-hlava { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pr-posuvnik-nazev { font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--text2); cursor: default; }
 .pr-posuvnik-hodnota { font-size: 13px; line-height: 1.35; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pr-draha { --palec: 18px; position: relative; margin-top: 2px; }
-.pr-osa { position: relative; height: 18px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pr-osa > span { position: absolute; top: 3px; }
+.pr-draha { --palec: 18px; position: relative; margin-top: 4px; }
+.pr-osa { position: relative; height: 16px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-osa > span { position: absolute; top: 2px; }
 .pr-osa-od { left: 0; }
 .pr-osa-do { right: 0; }
 /* ryska pod kolejnicí přesně pod středem palce při výchozí hodnotě */
 .pr-osa-vychozi { left: calc(var(--palec) / 2 + var(--vychozi) * (100% - var(--palec))); transform: translateX(-50%); }
-.pr-osa-vychozi::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 4px; margin-left: -0.5px; background: var(--text3); }
+.pr-osa-vychozi::before { content: ""; position: absolute; left: 50%; top: -4px; width: 1px; height: 4px; margin-left: -0.5px; background: var(--text3); }
 .pr-posuvnik-popis { margin-top: 4px; }
 /* zaměření klávesnicí: kroužek kolem palce (jako macOS), ne rámeček přes popisky nad a pod posuvníkem */
 .pr-draha .ap-posuvnik:focus-visible { outline: none; }
 .pr-draha .ap-posuvnik:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--plocha), 0 0 0 4px var(--plan); }
 .pr-draha .ap-posuvnik:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--plocha), 0 0 0 4px var(--plan); }
 
-/* ---------- vícepruhové silnice podle normy (vypínač v řádku) ---------- */
-.pr-norma { margin-top: 12px; padding-top: 6px; padding-bottom: 6px; }
-.pr-norma-text { display: flex; flex-direction: column; gap: 1px; }
-.pr-norma-nazev { font-weight: 500; }
+/* ---------- vícepruhové silnice podle normy (vypínač v řádku); název stejně velký jako u posuvníků ---------- */
+.pr-norma { margin-top: 12px; padding-top: 8px; padding-bottom: 8px; }
+.pr-norma-text { display: flex; flex-direction: column; gap: 2px; }
+.pr-norma-nazev { font-size: 13px; font-weight: 500; }
 .pr-norma-pod { font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); }
+
+/* ---------- oddělení oddílů, které neleží v .ap-sekce (kvůli přilepeným číslům) ---------- */
+.pr-ucinek-nadpis { padding-top: 20px; margin-bottom: 4px; border-top: 1px solid var(--ap-hrana); }   /* + 12 px odsazení čísel pod ním */
+.pr-pevne { margin-top: 20px; border-top: 1px solid var(--ap-hrana); }
+
+/* ---------- vybraná ulice (nahoře v „co to udělá“) ---------- */
+.pr-ulice { margin-top: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--ap-hrana); }
+.pr-ulice[hidden] { display: none; }
+.pr-ulice-jmeno { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; color: var(--text); }
+.pr-ulice-veta { margin: 4px 0; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
+.pr-ulice-radek[hidden] { display: none; }
+.pr-ulice-radek > :first-child { color: var(--text2); }
+.pr-ulice-hodnota { display: inline-flex; flex-direction: row-reverse; align-items: baseline; gap: 8px; }
+.pr-ulice-od { color: var(--text); font-weight: 600; white-space: nowrap; }
+.pr-ulice-vychozi { font-size: 12px; font-weight: 500; color: var(--text3); white-space: nowrap; }
+
+/* výchozí hodnota: místo je vyhrazené, ukáže se (prolnutím) jen tam, kde se číslo liší */
+.pr-udaj-vychozi, .pr-ulice-vychozi, .pr-legenda-vychozi, .pr-pruh-ryska { opacity: 0; transition: opacity var(--ap-rychle) ease; }
+.pr-jine .pr-udaj-vychozi, .pr-jine .pr-ulice-vychozi, .pr-jine .pr-legenda-vychozi, .pr-jine .pr-pruh-ryska { opacity: 1; }
+
+/* ---------- dvě čísla města ---------- */
+.pr-souhrn {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 0 calc(-1 * var(--pr-okraj)); padding: 12px var(--pr-okraj);
+  border-top: 1px solid transparent; transition: background-color var(--ap-rychle) ease, border-color var(--ap-rychle) ease;
+}
+.pr-udaj { display: flex; flex-direction: column; min-width: 0; }
+.pr-udaj-cislo { margin-bottom: 4px; }
+.pr-udaj-nazev { text-wrap: balance; }
+.pr-strazce { height: 0; }
+/* tělo aspoň 300 px: čísla se přilepí ke spodnímu okraji (−24 px = spodní odsazení těla, ať leží až na jeho hraně);
+   pozadí a linku dostanou, jen když leží přes obsah */
+@container pr-telo (min-height: 300px) {
+  .pr-souhrn { position: sticky; bottom: -24px; z-index: 1; }
+  .pr-souhrn.je-prilepeny { background: var(--plocha); border-top-color: var(--ap-hrana); }
+}
+/* počítač: tělo končí v zaobleném rohu panelu */
+@media (min-width: 641px) { .pr-souhrn { border-radius: 0 0 calc(var(--r) - 1px) calc(var(--r) - 1px); } }
+
+/* ---------- ulice podle provozu ve špičce: pruh světla, jas = intenzita ---------- */
+.pr-intenzita { padding-top: 4px; }
+.pr-intenzita-nazev { margin: 0 0 8px; font-size: 13px; line-height: 1.35; color: var(--text2); }
+.pr-pruh { position: relative; }
+.pr-pruh-svetlo { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--svetlo) 22%, var(--plocha)); }
+.pr-pruh-svetlo > i { position: absolute; inset: 0; transform-origin: 100% 50%; transition: transform 400ms var(--ven); }
+.pr-pruh-nizka { background: color-mix(in srgb, var(--svetlo) 22%, var(--plocha)); }
+.pr-pruh-stredni { background: color-mix(in srgb, var(--svetlo) 58%, var(--plocha)); transform: scaleX(var(--stredni, 0)); }
+.pr-pruh-vysoka { background: linear-gradient(90deg, var(--svetlo), var(--svetlo-jadro)); transform: scaleX(var(--vysoka, 0)); }
+.pr-pruh.pr-hned .pr-pruh-svetlo > i { transition: none; }
+/* ryska výchozího pravidla: hranice mezi intenzitami, jak by vyšly při výchozím nastavení */
+.pr-pruh-ryska {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--text); box-shadow: 0 0 0 1px var(--plocha);
+}
+.pr-ryska-1 { left: calc(var(--r1, 0) * 100%); }
+.pr-ryska-2 { left: calc(var(--r2, 0) * 100%); }
+.pr-legenda {
+  display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none;
+  font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums;
+}
+.pr-legenda > li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pr-legenda-km { color: var(--text2); }
+.pr-legenda .ap-tecka { margin-right: 2px; }
+.pr-legenda-0 .ap-tecka { color: color-mix(in srgb, var(--svetlo) 40%, var(--plocha)); }
+.pr-legenda-1 .ap-tecka { color: color-mix(in srgb, var(--svetlo) 70%, var(--plocha)); }
+.pr-legenda-2 .ap-tecka { color: var(--svetlo-jadro); }
+.pr-legenda-vychozi { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.pr-ucinek-pozn { margin-top: 12px; }
 
 /* ---------- pevné části pravidla: jen ke čtení ---------- */
 .pr-pevne .ap-skupina > .ap-radek { padding: 8px 0; }
 .pr-pevne .pr-pevne-hodnota { color: var(--text2); white-space: nowrap; }
-
-/* ---------- co to udělá: číslo, výchozí hodnota a pruh světla ---------- */
-.pr-ucinek-radek { padding: 6px 0 8px; }
-.pr-ucinek-horni { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.pr-ucinek-nazev { min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text2); }
-.pr-ucinek-vychozi { flex: none; font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pr-ucinek-dolni { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
-.pr-ucinek-cislo { flex: none; width: 4.4em; }
-/* pruh světla: tma = nic, teplá plocha = teď; ryska = výchozí pravidlo. Jas je údaj. */
-.pr-svetlo { position: relative; flex: 1; min-width: 0; height: 4px; border-radius: 2px; background: var(--ap-vypln3); }
-.pr-svetlo-plocha {
-  position: absolute; inset: 0; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(var(--podil, 0));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--svetlo) 22%, transparent), var(--svetlo) 78%, var(--svetlo-jadro));
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--svetlo) 55%, transparent));
-  transition: transform 400ms var(--ven);
-}
-.pr-svetlo-vychozi {
-  position: absolute; top: -5px; bottom: -5px; left: calc(var(--vychozi, 0) * 100%); width: 1px; margin-left: -0.5px;
-  border-radius: 1px; background: var(--text2);
-}
-.pr-ucinek-pozn { margin-top: 8px; }
-/* liší se od výchozího: výchozí hodnota vystoupí o stupeň, ať je srovnání vidět */
-.pr-jine .pr-ucinek-vychozi, .pr-jine .pr-ulice-vychozi { color: var(--text2); }
-
-/* vybraná ulice */
-.pr-ulice { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ap-hrana); }
-.pr-ulice[hidden] { display: none; }
-.pr-ulice-jmeno { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; color: var(--text); }
-.pr-ulice-veta { margin: 4px 0 2px; font-size: 13px; line-height: 1.45; color: var(--text2); text-wrap: pretty; }
-.pr-ulice-radek[hidden] { display: none; }
-.pr-ulice-radek > :first-child { color: var(--text2); }
-.pr-ulice-od { color: var(--text); font-weight: 600; }
-.pr-ulice-vychozi { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--text3); }
+.pr-pevne-hodnota > span { display: block; }
 
 /* ---------- odkud pravidlo je ---------- */
 /* souvislý text: běžné číslice (tabulkové by roztáhly pomlčku v „13201-1“) */
@@ -1702,19 +1884,25 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .pr-odkud-veta:last-child { margin-bottom: 0; }
 .pr-odkud-veta > strong { font-weight: 600; color: var(--text); }
 
-/* ---------- proužek „vlastní nastavení“ ---------- */
-.pr-prouzek { animation: pr-prichod var(--ap-stredne) var(--ven); }
+/* ---------- proužek „vlastní nastavení“: stejně vysoký jako hledání (36 px), na dotyku 44 px + linka ---------- */
+.pr-prouzek { min-height: 36px; padding-top: 0; padding-bottom: 0; animation: pr-prichod var(--ap-stredne) var(--ven); }
 @keyframes pr-prichod { from { opacity: 0; transform: translateY(-4px); } }
 .pr-prouzek-text {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; min-height: 28px; margin: 0; padding: 0; border: 0;
-  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 6px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; min-height: 28px; margin: 0; padding: 0; border: 0;
+  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 8px;
 }
 .pr-prouzek-text > span { min-width: 0; }
+.pr-prouzek-kratky { display: none; }
 .pr-prouzek-text > svg { width: 14px; height: 14px; flex: none; opacity: 0.7; transition: transform var(--ap-rychle) ease, opacity var(--ap-rychle) ease; }
-.pr-prouzek-text:focus-visible { outline-offset: 3px; }
+.pr-prouzek-text:focus-visible { outline-offset: 4px; }
 .pr-prouzek-vratit { flex: none; }
 @media (hover: hover) {
   .pr-prouzek-text:hover > svg { opacity: 1; transform: translateX(2px); transition-duration: 0ms; }
+}
+/* počítač pod 1 400 px: mezi hledáním a přepínačem režimu je málo místa, krátké znění */
+@media (min-width: 641px) and (max-width: 1399px) {
+  .pr-prouzek-dlouhy { display: none; }
+  .pr-prouzek-kratky { display: inline; }
 }
 
 /* ---------- dotyk ---------- */
@@ -1726,58 +1914,68 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 /* ---------- telefon: text podle iOS ---------- */
 @media (max-width: 640px) {
-  .pr-posuvnik-nazev, .pr-posuvnik-hodnota, .pr-ucinek-nazev, .pr-ulice-jmeno, .pr-ulice-veta, .pr-odkud-veta { font-size: 15px; }
-  .pr-ucinek-vychozi, .pr-norma-pod, .pr-pevne-nadpis, .pr-ulice-vychozi { font-size: 13px; }
-  .pr-ucinek-radek { padding: 8px 0 10px; }
-  .pr-posuvnik + .pr-posuvnik { margin-top: 10px; }
+  .pr-telo { --pr-okraj: 16px; }
+  .pr-posuvnik-nazev, .pr-posuvnik-hodnota, .pr-norma-nazev, .pr-intenzita-nazev, .pr-ulice-jmeno, .pr-ulice-veta, .pr-odkud-veta { font-size: 15px; }
+  .pr-norma-pod, .pr-ulice-vychozi, .pr-legenda { font-size: 13px; }
+  .pr-posuvnik + .pr-posuvnik { margin-top: 12px; }
 }
 
 /* ---------- omezený pohyb ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .pr-svetlo-plocha, .pr-vratit, .pr-prouzek-text > svg { transition-duration: 0.01ms !important; }
+  .pr-pruh-svetlo > i, .pr-vratit, .pr-prouzek-text > svg, .pr-hlava, .pr-souhrn,
+  .pr-udaj-vychozi, .pr-ulice-vychozi, .pr-legenda-vychozi, .pr-pruh-ryska { transition-duration: 0.01ms !important; }
   .pr-prouzek { animation: none; }
 }
 
 
 /* 80-o-projektu.css */
-/* Pohled O projektu (část o-projektu, třídy op-…): stránka ke čtení. Klidné odstupy, řádky textu do 70 znaků, žádné rámečky;
-   zdroje a odkazy jako seskupené řádky .ap-skupina. Velikosti textu: nadpis 22, úvod a hlavní věta 17, text 13 (na telefonu 15),
-   nadpisy oddílů 11. QR kód jen na počítači, klávesy jen tam, kde je klávesnice. Barvy a písmo jen z proměnných. */
+/* Pohled O projektu (část o-projektu, třídy op-…): stránka ke čtení. Klidné odstupy po 4 px, text přes celý sloupec (jeden pravý
+   okraj), žádné rámečky; zdroje a odkazy jako seskupené řádky .ap-skupina. Velikosti textu: nadpis 22, úvod a hlavní věta 17,
+   text 13 (na telefonu 15), nadpisy oddílů 11. QR kód jen na počítači, klávesy jen tam, kde je klávesnice. Úzký kontejner se
+   pozná podle jeho šířky (@container), ne podle okna. Barvy a písmo jen z proměnných. */
 
 /* hlavička: po odrolování ji od textu oddělí vlasová linka (rámeček je průhledný předem, nic neposkočí) */
 .op-hlavicka { border-bottom: 1px solid transparent; transition: border-color var(--ap-rychle) ease; }
 .op-hlavicka.je-odrolovano { border-bottom-color: var(--ap-hrana); }
+.op-hlavicka > :first-child { container: op-titul / inline-size; }
 .op-akce { white-space: nowrap; }
+/* řádek pod nadpisem se do úzkého místa nevejde: hackathon na vlastní řádek a bez tečky (telefon, úzký kontejner) */
+@container op-titul (max-width: 400px) {
+  .op-tecka { display: none; }
+  .op-akce { display: block; }
+}
 
 /* text ke čtení: číslice proporcionální (nic se tu nemění za běhu), adresa bez tabulkových pomlček */
 .op-telo { font-variant-numeric: normal; }
 .op-telo:focus-visible { outline-offset: -2px; border-radius: 0 0 var(--r) var(--r); }
+/* do těla se kliklo myší nebo prstem: klávesa aplikace rámeček nerozsvítí (příchod klávesou Tab ho dál ukáže) */
+.op-telo.op-mysi:focus-visible { outline: none; }
 
 /* úvod: co to je, třemi větami */
 .op-uvod { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 400; color: var(--text2); text-wrap: pretty; }
 
 /* čemu věřit: hlavní věta, legenda čar (stejné značky jako u čísla v detailu ulice), věty */
 .op-klicova { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--text); text-wrap: pretty; }
-.op-legenda { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; color: var(--text2); }
-.op-legenda > li { display: flex; align-items: baseline; gap: 10px; }
+.op-legenda { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; color: var(--text2); }
+.op-legenda > li { display: flex; align-items: baseline; gap: 8px; }
 .op-legenda > li > span { text-wrap: pretty; }
 .op-legenda .ap-cara { width: 16px; transform: translateY(-0.3em); }
-.op-text { margin: 12px 0 0; max-width: 31em; font-size: 13px; line-height: 1.55; color: var(--text2); text-wrap: pretty; }
+.op-text { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--text2); text-wrap: pretty; }
 .op-hlava { font-weight: 600; color: var(--text); }
 .op-legenda + .op-text { margin-top: 16px; }
 
 /* co pravidlo nebere v úvahu: řádky s hlavičkou, bez odrážek */
 .op-vety { margin: 0; padding: 0; list-style: none; }
 .op-vety > .op-text:first-child { margin-top: 0; }
-.op-vety > .op-text + .op-text { margin-top: 10px; }
+.op-vety > .op-text + .op-text { margin-top: 12px; }
 
 /* zdroje dat: seskupené řádky, jméno a pod ním, co z něj bereme */
 .op-zdroj { display: grid; gap: 2px; }
 .op-zdroj-jmeno { font-size: 13px; line-height: 1.4; color: var(--text); text-wrap: pretty; }
-.op-zdroj-co { font-size: 13px; line-height: 1.4; color: var(--text3); }
-.op-pozn { margin: 10px 0 0; max-width: 31em; font-size: 13px; line-height: 1.5; color: var(--text3); text-wrap: pretty; }
+.op-zdroj-co { font-size: 13px; line-height: 1.4; color: var(--text3); text-wrap: pretty; }
+.op-pozn { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text3); text-wrap: pretty; }
 
-/* odkazy: celý řádek je cíl, šipka ven vpravo */
+/* odkazy: celý řádek je cíl, šipka ven vpravo; najetí a stisk jako řádky seznamu (výplň zřetelně nad výplní skupiny) */
 .ap-skupina.op-odkazy > li { padding: 0; }
 .op-odkaz {
   display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0 -10px; padding: 0 10px; border-radius: var(--ap-r3);
@@ -1789,39 +1987,42 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   flex: none; width: 16px; height: 16px; color: var(--text3);
   fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
-.op-odkaz:active { background: var(--ap-vypln3); }
+.op-odkaz:active { background: var(--ap-vypln2); transition-duration: 0ms; }
 .op-odkaz:focus-visible { outline-offset: 0; }
 
-/* otevřít v telefonu: QR kód (světlý čtverec s tmavými body, necháváme ho tak) a adresa */
-.op-qr { display: flex; align-items: center; gap: 20px; }
+/* otevřít v telefonu: QR kód (světlý čtverec s tmavými body, necháváme ho tak) a adresa; když se vedle kódu adresa nevejde,
+   spadne text pod něj */
+.op-qr { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
 .op-qr-obrazek { display: block; flex: none; width: 132px; height: 132px; border-radius: 8px; background: var(--svetlo-jadro); }
-.op-qr-text { min-width: 0; }
+.op-qr-text { flex: 1 1 280px; min-width: 0; }   /* 280 px = adresa 17 px na jednom řádku */
 .op-qr-text > .op-text { margin: 0; }
 .op-adresa {
-  margin: 6px 0 0; font-size: 17px; line-height: 1.3; font-weight: 500; color: var(--text); white-space: nowrap;
+  margin: 8px 0 0; font-size: 17px; line-height: 1.3; font-weight: 500; color: var(--text); overflow-wrap: anywhere;
   user-select: all; -webkit-user-select: all;
 }
 
 /* klávesy: vlevo klávesy ve sloupci stejné šířky, vpravo co dělají */
 .op-klavesy { display: none; }
-.op-klavesy-seznam { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; align-items: center; margin: 0; }
+.op-klavesy-seznam { display: grid; grid-template-columns: max-content 1fr; gap: 12px 20px; align-items: center; margin: 0; }
 .op-klavesy-seznam > dt { display: flex; align-items: center; gap: 4px; }
 .op-klavesy-seznam > dd { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text2); }
 .op-pomlcka { font-size: 13px; color: var(--text3); }
 
 /* najetí myší: rozsvítí se hned, zhasne za 150 ms */
 @media (hover: hover) {
-  .op-odkaz:hover { background: var(--ap-vypln3); transition-duration: 0ms; }
+  .op-odkaz:hover { background: var(--ap-vypln); transition-duration: 0ms; }
   .op-odkaz:hover svg { color: var(--text2); }
+  .op-odkaz:hover:active { background: var(--ap-vypln2); }
 }
 /* klávesy jen tam, kde je klávesnice a myš */
 @media (hover: hover) and (pointer: fine) {
   .op-klavesy { display: block; }
 }
 
-/* dotyk: cíle 44 px */
+/* dotyk: cíle 44 px, ikony 20 px */
 @media (pointer: coarse) {
   .op-odkaz { min-height: 44px; }
+  .op-odkaz svg { width: 20px; height: 20px; }
 }
 
 /* telefon: text podle iOS (15 px), QR kód ani klávesy tu nejsou */
@@ -1830,8 +2031,6 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .op-text { line-height: 1.5; }
   .op-zdroj-co, .op-pozn { font-size: 13px; }
   .op-telefon, .op-klavesy { display: none; }
-  .op-tecka { display: none; }
-  .op-akce { display: block; }
 }
 /* telefon na šířku: QR kód nemá komu ukázat */
 @media (max-height: 500px) and (pointer: coarse) {
@@ -1846,8 +2045,9 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 /* Předvolby a ukázka (část „predvolby“): řádek kapslí v kontejneru #ap-predvolby. Na počítači leží pod přepínačem pohledů
    přímo na mapě, na telefonu nahoře v úvodním obsahu listu (řádek jde posouvat do stran; polohu a posouvání dává css/15-okno.css).
    Kapsle jsou hotové .ap-tlacitko.ap-male; na mapě stojí na skle .ap-plovouci, které tu dostane plnou průhlednou tmu, aby text
-   nad jasnou ulicí zůstal čitelný (VZHLED 11). Vybraná kapsle vypadá jako vybraný segment přepínače nad ní.
-   Během ukázky se kapsle na místě prolnou s jedním řádkem průběhu (text a tenká linka), šířku dávají kapsle, nic neposkočí. */
+   nad jasnou ulicí zůstal čitelný (VZHLED 11), a vlasovou linku jako přepínač nad nimi. Vybraná kapsle vypadá jako vybraný
+   segment přepínače. Během ukázky se kapsle na místě prolnou s jedním řádkem průběhu (jméno scény, dovětek a tenká linka),
+   šířku dávají kapsle, nic neposkočí. */
 
 .pv-radek {
   display: flex; align-items: center; gap: 8px;
@@ -1869,10 +2069,13 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   transition: opacity var(--ap-rychle) var(--plynule), visibility 0s linear var(--ap-rychle);
 }
 
+/* popisky nejsou text ke čtení myší: tah přes řádek nic neoznačí */
+.pv-zkuste, .pv-text { -webkit-user-select: none; user-select: none; }
 .pv-zkuste { margin: 0 2px 0 0; white-space: nowrap; }
 
-/* kapsle na mapě: vlastní sklo s plnou průhlednou tmou; najetí a výběr se přidají jako světlo navrch */
-.pv-kapsle.ap-plovouci { background: var(--plocha-pruhledna); }
+/* kapsle na mapě: vlastní sklo s plnou průhlednou tmou a vlasovou linkou (.ap-tlacitko linku z .ap-plovouci ruší);
+   najetí a výběr se přidají jako světlo navrch */
+.pv-kapsle.ap-plovouci { background: var(--plocha-pruhledna); border: 1px solid var(--ap-hrana); }
 .pv-kapsle.ap-plovouci[aria-pressed="true"] { background: linear-gradient(var(--ap-vypln2), var(--ap-vypln2)), var(--plocha-pruhledna); }
 .pv-kapsle.ap-plovouci:active { background: linear-gradient(var(--ap-vypln3), var(--ap-vypln3)), var(--plocha-pruhledna); }
 @media (hover: hover) {
@@ -1890,15 +2093,16 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .pv-radek.pv-bezi .pv-spustit, .pv-radek:not(.pv-bezi) .pv-zastavit { visibility: hidden; }
 .pv-radek.pv-bezi .pv-ikona-hraj, .pv-radek:not(.pv-bezi) .pv-ikona-stuj { display: none; }
 
-/* průběh ukázky: co je právě vidět a po spodní hraně tenká linka (jako průběh načítání v adresním řádku Safari) */
+/* průběh ukázky: jméno scény a dovětek, po spodní hraně tenká linka (jako průběh načítání v adresním řádku Safari) */
 .pv-prubeh {
   position: relative; display: flex; align-items: center; min-width: 0; contain: inline-size;
   height: var(--ap-vyska-mala); padding: 0 12px 2px; border-radius: 7px; overflow: hidden;
 }
 .pv-text {
-  flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 1; font-weight: 500; color: var(--text2);
+  flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1; font-weight: 500; color: var(--text2);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.pv-jmeno { font-weight: 600; color: var(--text); }
 .pv-linka { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ap-hrana); }
 .pv-linka > i { display: block; width: 100%; height: 100%; background: var(--text2); transform: scaleX(0); transform-origin: 0 50%; }
 
@@ -1907,10 +2111,16 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .pv-zkuste { text-shadow: 0 0 6px color-mix(in srgb, var(--noc) 95%, transparent), 0 0 2px color-mix(in srgb, var(--noc) 90%, transparent); }
 }
 
-/* telefon: řádek v listu posouvá okno do stran a ořízne, co přečnívá; 4 px nahoře a dole, ať se vejde celý cíl 44 px */
+/* telefon: řádek v listu posouvá okno do stran a ořízne, co přečnívá; 4 px nahoře a dole, ať se vejde celý cíl 44 px.
+   „Zkuste“ tu nese jen popisek kontejneru (aria-label), aby se všechny tři kapsle vešly na šířku 390 px bez posouvání.
+   Když ukázka běží (spuštěná odjinud), kapsle ustoupí a průběh se vejde do šířky listu i s tlačítkem Zastavit. */
 @media (max-width: 640px) {
   .pv-radek { padding: 4px 0; }
+  .pv-zkuste { display: none; }
   .pv-text { font-size: 15px; }
+  .pv-radek.pv-bezi { width: 100%; }
+  .pv-radek.pv-bezi .pv-misto { flex: 1; }
+  .pv-radek.pv-bezi .pv-volby { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

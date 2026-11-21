@@ -116,7 +116,7 @@ export function pripojCas(app, { MAPA }) {
   const zPolohy = e => { const rc = kolej.getBoundingClientRect(); return CAS_OD + Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)) * (CAS_DO - CAS_OD); };
   osa.addEventListener('pointerdown', e => {
     if (e.button) return;
-    e.preventDefault(); osa.focus({ preventScroll: true });
+    e.preventDefault(); osa.classList.add('ca-ukazatelem'); osa.focus({ preventScroll: true });   /* zaměření myší nebo prstem rámeček nemá */
     try { osa.setPointerCapture(e.pointerId); } catch (err) { /* nevadí */ }
     tahne = true; osa.classList.add('je-tazena'); let_ = null;
     presny = zPolohy(e); vydej(presny, { hraje: false }); kresliJezdec();
@@ -130,7 +130,9 @@ export function pripojCas(app, { MAPA }) {
   const pust = () => { if (!tahne) return; tahne = false; osa.classList.remove('je-tazena'); presny = ctvrt(presny); kresliJezdec(); };
   osa.addEventListener('pointerup', pust); osa.addEventListener('pointercancel', pust);
   osa.addEventListener('pointerleave', () => osa.classList.remove('je-nahled'));
+  osa.addEventListener('blur', () => osa.classList.remove('ca-ukazatelem'));
   osa.addEventListener('keydown', e => {
+    osa.classList.remove('ca-ukazatelem');
     if (e.key === 'Home') { e.preventDefault(); naCas(CAS_OD, 0); nastav({ hraje: false }); }
     else if (e.key === 'End') { e.preventDefault(); naCas(CAS_DO, 0); nastav({ hraje: false }); }
     else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); posun(e.key === 'PageUp' ? 1 : -1); }

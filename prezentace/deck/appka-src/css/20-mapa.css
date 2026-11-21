@@ -1,17 +1,28 @@
-/* Mapa: plátno přes celé okno, štítky míst, bubliny, náhrada bez WebGL. Vlastník: část „mapa“. */
+/* Mapa: plátno přes celé okno, štítky míst, bubliny, ztráta WebGL a náhrada bez něj. Vlastník: část „mapa“.
+   Pozadí okna je úvodní obrázek (dává ho appka/index.html); mapa nad ním je průhledná, dokud se plátno nerozsvítí. */
 html, body { overscroll-behavior: none; }                 /* tažení listu dolů nesmí obnovit stránku */
-#appka { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: var(--noc); touch-action: pan-x pan-y; }   /* rozhraní se prsty nezvětšuje, zvětšuje se mapa */
-.ma-mapa { position: absolute; inset: 0; overflow: hidden; background: #04070d; -webkit-user-select: none; user-select: none; }
-.ma-platno {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none;
-  opacity: 0; transition: opacity 1400ms var(--ven);
-}
+#appka { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background-color: var(--noc); touch-action: pan-x pan-y; }   /* rozhraní se prsty nezvětšuje, zvětšuje se mapa */
+.ma-mapa { position: absolute; inset: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.ma-plocha { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.ma-platno { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 600ms var(--ven); }
 .ma-hotovo .ma-platno { opacity: 1; }
-.ma-nad-ulici .ma-platno { cursor: pointer; }
-.ma-tahne .ma-platno { cursor: grabbing; }
+.ma-nad-ulici .ma-plocha { cursor: pointer; }
+.ma-tahne .ma-plocha { cursor: grabbing; }
+/* na mapu se dá dojít tabulátorem (šipky ji pak posouvají); zaměření myší nebo skriptem rámeček nemá */
+.ma-platno:focus { outline: none; }
+.ma-platno:focus-visible { outline: 2px solid var(--plan); outline-offset: -3px; }
 
-/* bez WebGL: místo mapy jedna tichá věta, zbytek aplikace funguje dál */
-.ma-bez-webgl-veta { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; font-size: 17px; color: var(--text3); }
+/* grafika přišla o WebGL: plátno zhasne, pod ním je úvodní obrázek, uprostřed tlačítko, které mapu postaví znovu */
+.ma-ztraceno .ma-platno, .ma-ztraceno .ma-stitky, .ma-ztraceno .ma-bublina { opacity: 0; transition: none; }
+.ma-ztraceno .ma-plocha { cursor: default; }
+.ma-obnovit { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 5; height: 44px; padding: 0 20px; font-size: 15px; border-radius: var(--r2); }
+.ma-obnovit:active { transform: translate(-50%, -50%) scale(0.97); }
+/* bez WebGL: věta, co jde dělat dál, nad úvodním obrázkem; zbytek aplikace funguje */
+.ma-bez-webgl-veta {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 48px); margin: 0; padding: 10px 16px;
+  border-radius: var(--r2); border: 1px solid var(--ap-hrana); background: var(--plocha-pruhledna); -webkit-backdrop-filter: var(--ap-sklo); backdrop-filter: var(--ap-sklo);
+  text-align: center; font-size: 15px; line-height: 1.4; color: var(--text2);
+}
 
 /* štítky míst promítnuté z 3D: text stojí přímo nad mapou */
 .ma-stitky { position: absolute; inset: 0; pointer-events: none; }
@@ -31,6 +42,8 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ma-bublina .ap-radek > .ap-studene { color: var(--plan); }
 .ma-bublina .ap-radek > .ap-tlumene { color: var(--text3); }
 .ma-bublina .ap-radek > .ap-odhad { color: var(--text2); }
+/* věta v bublině senzoru (co by tu odhadl model): jediný text v bublině, který se láme */
+.ma-bublina-veta { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--ap-hrana); width: 236px; white-space: normal; line-height: 1.4; color: var(--text2); text-wrap: pretty; }
 
 /* dokud se mapa hýbe (třídu dává mapa.js), sklo nad ní se nerozmazává: je jen o něco hustší, aby text zůstal čitelný.
    Rozmazání mapy pod panely v každém snímku je na integrované grafice dražší než mapa sama; v klidu se sklo vrátí. */

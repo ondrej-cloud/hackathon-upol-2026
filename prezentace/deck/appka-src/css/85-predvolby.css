@@ -1,8 +1,9 @@
 /* Předvolby a ukázka (část „predvolby“): řádek kapslí v kontejneru #ap-predvolby. Na počítači leží pod přepínačem pohledů
    přímo na mapě, na telefonu nahoře v úvodním obsahu listu (řádek jde posouvat do stran; polohu a posouvání dává css/15-okno.css).
    Kapsle jsou hotové .ap-tlacitko.ap-male; na mapě stojí na skle .ap-plovouci, které tu dostane plnou průhlednou tmu, aby text
-   nad jasnou ulicí zůstal čitelný (VZHLED 11). Vybraná kapsle vypadá jako vybraný segment přepínače nad ní.
-   Během ukázky se kapsle na místě prolnou s jedním řádkem průběhu (text a tenká linka), šířku dávají kapsle, nic neposkočí. */
+   nad jasnou ulicí zůstal čitelný (VZHLED 11), a vlasovou linku jako přepínač nad nimi. Vybraná kapsle vypadá jako vybraný
+   segment přepínače. Během ukázky se kapsle na místě prolnou s jedním řádkem průběhu (jméno scény, dovětek a tenká linka),
+   šířku dávají kapsle, nic neposkočí. */
 
 .pv-radek {
   display: flex; align-items: center; gap: 8px;
@@ -24,10 +25,13 @@
   transition: opacity var(--ap-rychle) var(--plynule), visibility 0s linear var(--ap-rychle);
 }
 
+/* popisky nejsou text ke čtení myší: tah přes řádek nic neoznačí */
+.pv-zkuste, .pv-text { -webkit-user-select: none; user-select: none; }
 .pv-zkuste { margin: 0 2px 0 0; white-space: nowrap; }
 
-/* kapsle na mapě: vlastní sklo s plnou průhlednou tmou; najetí a výběr se přidají jako světlo navrch */
-.pv-kapsle.ap-plovouci { background: var(--plocha-pruhledna); }
+/* kapsle na mapě: vlastní sklo s plnou průhlednou tmou a vlasovou linkou (.ap-tlacitko linku z .ap-plovouci ruší);
+   najetí a výběr se přidají jako světlo navrch */
+.pv-kapsle.ap-plovouci { background: var(--plocha-pruhledna); border: 1px solid var(--ap-hrana); }
 .pv-kapsle.ap-plovouci[aria-pressed="true"] { background: linear-gradient(var(--ap-vypln2), var(--ap-vypln2)), var(--plocha-pruhledna); }
 .pv-kapsle.ap-plovouci:active { background: linear-gradient(var(--ap-vypln3), var(--ap-vypln3)), var(--plocha-pruhledna); }
 @media (hover: hover) {
@@ -45,15 +49,16 @@
 .pv-radek.pv-bezi .pv-spustit, .pv-radek:not(.pv-bezi) .pv-zastavit { visibility: hidden; }
 .pv-radek.pv-bezi .pv-ikona-hraj, .pv-radek:not(.pv-bezi) .pv-ikona-stuj { display: none; }
 
-/* průběh ukázky: co je právě vidět a po spodní hraně tenká linka (jako průběh načítání v adresním řádku Safari) */
+/* průběh ukázky: jméno scény a dovětek, po spodní hraně tenká linka (jako průběh načítání v adresním řádku Safari) */
 .pv-prubeh {
   position: relative; display: flex; align-items: center; min-width: 0; contain: inline-size;
   height: var(--ap-vyska-mala); padding: 0 12px 2px; border-radius: 7px; overflow: hidden;
 }
 .pv-text {
-  flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 1; font-weight: 500; color: var(--text2);
+  flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1; font-weight: 500; color: var(--text2);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.pv-jmeno { font-weight: 600; color: var(--text); }
 .pv-linka { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ap-hrana); }
 .pv-linka > i { display: block; width: 100%; height: 100%; background: var(--text2); transform: scaleX(0); transform-origin: 0 50%; }
 
@@ -62,10 +67,16 @@
   .pv-zkuste { text-shadow: 0 0 6px color-mix(in srgb, var(--noc) 95%, transparent), 0 0 2px color-mix(in srgb, var(--noc) 90%, transparent); }
 }
 
-/* telefon: řádek v listu posouvá okno do stran a ořízne, co přečnívá; 4 px nahoře a dole, ať se vejde celý cíl 44 px */
+/* telefon: řádek v listu posouvá okno do stran a ořízne, co přečnívá; 4 px nahoře a dole, ať se vejde celý cíl 44 px.
+   „Zkuste“ tu nese jen popisek kontejneru (aria-label), aby se všechny tři kapsle vešly na šířku 390 px bez posouvání.
+   Když ukázka běží (spuštěná odjinud), kapsle ustoupí a průběh se vejde do šířky listu i s tlačítkem Zastavit. */
 @media (max-width: 640px) {
   .pv-radek { padding: 4px 0; }
+  .pv-zkuste { display: none; }
   .pv-text { font-size: 15px; }
+  .pv-radek.pv-bezi { width: 100%; }
+  .pv-radek.pv-bezi .pv-misto { flex: 1; }
+  .pv-radek.pv-bezi .pv-volby { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,13 +9,28 @@
 <title>Světlo na míru · noční mapa Olomouce</title>
 <meta name="description" content="Noční mapa Olomouce: kolik aut jezdí kterou ulicí, jak to víme a kdy tam smí lampy ubrat.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070c'/%3E%3Ccircle cx='32' cy='26' r='10' fill='%23ffc27a'/%3E%3Cpath d='M18 56l8-22h12l8 22z' fill='%23ffc27a' opacity='.35'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="plakat.webp" media="(orientation: landscape)">
+<link rel="preload" as="image" href="plakat-vyska.webp" media="(orientation: portrait)">
 <link rel="stylesheet" href="appka.css">
+<style>
+/* Úvodní obrázek: výchozí záběr mapy je vidět hned, ještě než se stáhnou data a přeloží shadery; živá mapa se do něj prolne.
+   Stejný obrázek zůstává pod mapou i potom (vrátí se, kdyby grafika přišla o WebGL). Když soubor chybí, je tu jen tma. */
+html, body { margin: 0; height: 100%; background: #030509; }
+#appka { position: fixed; inset: 0; background: #030509 url(plakat.webp) center / cover no-repeat; }
+@media (orientation: portrait) { #appka { background-image: url(plakat-vyska.webp); } }
+/* trvá-li načítání déle než vteřinu a půl, objeví se klidný řádek (žádné kolečko); zmizí s prvním snímkem mapy */
+.ma-nacitam {
+  position: absolute; left: 0; right: 0; bottom: 24%; margin: 0; text-align: center; font-size: 15px; font-weight: 500; color: #c9ccd3;
+  text-shadow: 0 0 10px #030509, 0 0 3px #030509; opacity: 0; animation: ma-nacitam 600ms ease 1500ms forwards; pointer-events: none;
+}
+@keyframes ma-nacitam { to { opacity: 1; } }
+</style>
 </head>
 <body>
-<div id="appka"></div>
-<noscript><p style="position:fixed;left:0;right:0;top:45%;text-align:center;color:#8e929c;font:17px sans-serif">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
-<script src="../data/mapa.js"></script>
-<script src="../js/00-data.js"></script>
-<script src="appka.js"></script>
+<div id="appka"><p class="ma-nacitam" role="status">Načítám mapu Olomouce…</p></div>
+<noscript><p style="position:fixed;left:0;right:0;top:45%;text-align:center;color:#c9ccd3;font-size:17px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
+<script defer src="../data/mapa.js"></script>
+<script defer src="../js/00-data.js"></script>
+<script defer src="appka.js"></script>
 </body>
 </html>
