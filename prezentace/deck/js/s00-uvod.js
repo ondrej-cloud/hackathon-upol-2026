@@ -13,11 +13,11 @@
   if (!s || !window.Svetlo || !window.DATA) return;
 
   /* ---------- časová osa: jediná tabulka, ze které čte i budoucí render filmu ---------- */
-  const TRVANI = [0, 0, 3.0, 5.0, 8.0, 8.0, 6.0, 9.0];   /* sekundy animace kroku 0–7, potom drží */
+  const TRVANI = [0, 0, 3.0, 5.0, 6.0, 8.0, 6.0, 9.0];   /* sekundy animace kroku 0–7, potom drží */
   const T = {
     vynoreni: 3.0,                     /* krok 2: z černé */
     auto: { start: 0.3, z0: 53.25, v: 15 }, /* krok 3: auto 53 m daleko, 15 m/s; kameru míjí v 3.85 s (stejně jako ve videu) */
-    kles: 6.7,                         /* krok 4: číslo „30“ naskočí, když auto přejede senzor (6.9 s od stisku) */
+    kles: 4.2,                         /* krok 4: číslo „30“ naskočí, když auto přejede senzor (4.4 s od stisku) */
     den: [3, 15],                      /* krok 5: hodiny */
     noc: [15, 27], noc_trvani: 3.6,    /* krok 6: hodiny 15:00 → 3:00 v prvních 3,6 s, pak stoupání k lampě */
     zpet: 2.4, vecer: [17, 23.5],      /* krok 7: hodiny zpět na 17:00 téhož večera (lampy už svítí), pak večerem */
@@ -26,7 +26,7 @@
   /* video bez textu (stupeň B a A): src prázdné = kreslí se plátno.
      kroky = [začátek, konec děje, konec klidného dojezdu] úseku kroku 1–7 v sekundách videa (tabulka z renderu: out/uvod/kroky.json).
      Krok se přehraje i s dojezdem a zastaví na jeho posledním snímku; ten je zároveň prvním snímkem dalšího úseku. */
-  const VIDEO = { src: 'media/uvod.mp4', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 37, 45], [45, 53, 59], [59, 65, 73], [73, 82, 86]] };
+  const VIDEO = { src: 'media/uvod.mp4', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 35, 43], [43, 51, 57], [57, 63, 71], [71, 80, 84]] };
   const zVideo = Svetlo.ladeni('video'); if (typeof zVideo === 'string') VIDEO.src = zVideo;
   const OBRAZ_3D = Svetlo.ladeni('obraz') !== null;          /* ?obraz=1: rozmístění textů jako nad videem (pro náhledy složené z renderu) */
   const VYKON_VE_VIDEU = [1104, 468];                        /* poloha údaje o výkonu lampy v kroku 6 nad videem [px] */

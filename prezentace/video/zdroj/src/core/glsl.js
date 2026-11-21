@@ -57,9 +57,9 @@ float sat(float x){ return clamp(x, 0., 1.); }
 vec2 streetUV(vec2 xz){ vec2 d = xz - vec2(750.0, 340.0); return vec2(dot(d, vec2(0.502, -0.865)), dot(d, vec2(0.865, 0.502))); }
 // --- Řez vozovkou u senzoru (roh U Reálky): půdorys otevřené jámy v souřadnicích ulice (u0, u1, v0, v1) ---
 // Severní stěna u = CUT_BOX.y je ROVINA ŘEZU kolmá na ulici; uprostřed ní (v = CUT_SENSOR.y, osa západního pruhu) sedí senzor.
-const vec4 CUT_BOX = vec4(476.0, 481.0, -4.35, -0.85);
-const vec2 CUT_SENSOR = vec2(481.0, -2.6);      // senzor v západním pruhu (u, v)
-const vec2 CUT_SENSOR2 = vec2(481.0, 1.4);      // senzor ve východním pruhu
+const vec4 CUT_BOX = vec4(75.5, 80.5, -3.95, -0.45);      // úprava D: před fakultou, 10 m před původní kamerou (část C: 476.0, 481.0, -4.35, -0.85)
+const vec2 CUT_SENSOR = vec2(80.5, -2.2);      // senzor v západním pruhu (u, v)
+const vec2 CUT_SENSOR2 = vec2(80.5, 1.4);      // senzor ve východním pruhu
 // 1 = bod leží v otevřené části jámy (povrch země se tam nekreslí); 0 = jinde nebo když je řez zavřený
 float cutHole(vec3 w){
   if (uCut <= 0.001) return 0.0;

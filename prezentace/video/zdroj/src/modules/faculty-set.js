@@ -469,6 +469,14 @@ export default {
           damp = smoothstep(0.58, 0.78, fbm(vW.xz * 0.11 + 3.0)) * (0.6 + 0.4 * vnoise(vW.xz * 0.8));
           alb = mix(vec3(0.030, 0.031, 0.034), vec3(0.060, 0.060, 0.062), uDaylight) * (0.9 + 0.2 * big + grain) * (1.0 - 0.35 * damp);
           wet = mix(0.8 + 0.2 * damp, 0.25 + 0.5 * damp, uDaylight);
+          {                                     // kulaté záplaty studeného asfaltu nad senzory (Ø 0,16 m), stejné jako v sensor-site
+            float r1 = length(uv - CUT_SENSOR), r2 = length(uv - CUT_SENSOR2), fwp = max(fw, 1e-4);
+            float pat = max(1.0 - smoothstep(0.08 - fwp, 0.08 + fwp, r1), 1.0 - smoothstep(0.08 - fwp, 0.08 + fwp, r2));
+            float sq1 = (r1 - 0.08) / max(0.004, fwp), sq2 = (r2 - 0.08) / max(0.004, fwp);
+            alb = mix(alb, mix(vec3(0.022, 0.022, 0.024), vec3(0.042, 0.042, 0.044), uDaylight) * (0.95 + 0.1 * n2), pat);
+            alb *= 1.0 - 0.25 * max(exp(-sq1 * sq1), exp(-sq2 * sq2));
+            wet *= 1.0 - 0.25 * pat;
+          }
         } else if (kind == 2.0 || kind == 13.0) {
           alb = vec3(0.045, 0.046, 0.048) * (0.85 + 0.25 * big); wet = 0.4 + 0.3 * n1;
           if (kind == 13.0) {                   // čáry stání: kolmá stání ve dvou řadách (krajní 5.4 m) + uličky
