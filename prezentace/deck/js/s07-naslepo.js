@@ -8,7 +8,7 @@
   if (!s || !window.DATA || !window.Svetlo) return;
   const { JADRO, rgba, zar, hladce, REDUKCE } = Svetlo;
   const W = 1920, H = 1080, X0 = 960, Y0 = 372, ROZTEC = 62, SLOUPCU = 14, HRANICE = 3000;
-  const NABEH = 0.45, VLNA = 1.7, JEDNO = 0.4;                       /* s: pauza po vstupu, délka vlny, rozsvícení jednoho světla */
+  const NABEH = 1.1, VLNA = 1.6, JEDNO = 0.4;                       /* s: pauza po vstupu (snímek se nejdřív prolne), délka vlny, rozsvícení jednoho světla */
   const cz = n => Math.round(n).toLocaleString('cs-CZ').replace(/ |\s/g, ' ');
   const jmeno = n => n.split(',')[0].replace(/^\d+\./, '').replace(/\.(IN|OUT)$/, '')
     .replace(/([^\s.]+)\.(?=\S)/g, (m, w) => (/^\d+$/.test(w) || w.length <= 3) ? w + '. ' : w + ' ')
