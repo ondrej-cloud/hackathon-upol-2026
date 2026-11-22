@@ -1,5 +1,5 @@
 /* Komponenta „číslo jako světlo“ (js/s08c-cislo-svetlo.js, tým 7C). Velké číslo se rozžhaví jako řada sodíkových výbojek:
-   každý znak je jedna lampa, zapalují se zleva doprava, z tmavě oranžové přes sodíkovou oranžovou do teple bílé.
+   každý znak je jedna lampa, zapalují se zleva doprava, ze ztlumeného teplého světla přes teplé světlo do teplého jádra (jen paleta).
    Text je vždy skutečný a ostrý (HTML nahoře), světlo kolem něj kreslí WebGL do plátna .cs-gl POD textem.
    Sazba podle out/noc/sazba/SPEC.md: obří číslo 360 px / 700, ř. 0,86, −0,045 em; jednotka 100 px / 600; popisek 40 px / 500, 64 px pod číslem.
    Všechny třídy začínají cs-. Velikosti jdou přepsat proměnnými na kontejneru (--cs-cislo, --cs-jednotka, --cs-podtitul). */

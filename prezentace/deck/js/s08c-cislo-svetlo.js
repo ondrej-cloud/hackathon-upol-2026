@@ -1,6 +1,6 @@
-/* Komponenta „číslo jako světlo“ (tým 7C) pro krok 7.1 varianty prinos:b. Číslo se rozžhaví jako řada sodíkových výbojek:
-   každý znak je jedna lampa; zapalují se zleva doprava, každá nejdřív slabě tmavě oranžově (zážeh), pak sílí přes sodíkovou
-   oranžovou a teplé světlo (--svetlo) do teple bílé (--svetlo-jadro). Žádné rozmazání, zvětšení ani částice.
+/* Komponenta „číslo jako světlo“ (tým 7C) pro krok 7.1 varianty prinos:b. Číslo se rozžhaví jako řada lamp:
+   každý znak je jedna lampa; zapalují se zleva doprava, každá nejdřív slabě ztlumeným teplým světlem (--svetlo-tlumene, zážeh),
+   pak sílí přes teplé světlo (--svetlo) do teplého jádra (--svetlo-jadro). Jen barvy palety. Žádné rozmazání, zvětšení ani částice.
    Ostrost dělá skutečný text (HTML), světlo kolem něj kreslí WebGL do plátna POD textem: záře znaků ve čtyřech šířkách
    (jako titul po zaostření), filmová křivka na jasu, plátno průhledné s předem násobenou alfou, takže město pod ním zůstane
    vidět (svítí do něj, nezakryje ho). Bez WebGL (nebo ?cs_gl=0) zůstane prostý text bez nástupu (při odchodu jen
@@ -8,7 +8,7 @@
    Rozhraní:
      const c = CisloSvetlo.vytvor(kontejner, { cislo: '2,5', jednotka: 'milionu korun ročně.', podtitul: 'odhad úspory…' });
      c.vstup()     rozsvícení od začátku (CisloSvetlo.TRVANI s), pak stojí a nic nekreslí
-     c.odchod()    rychlé zhasnutí (0,32 s), barva při tom sklouzne zpátky do oranžové; další volání během zhasínání nic nedělá
+     c.odchod()    rychlé zhasnutí (0,32 s), barva při tom sklouzne zpátky k teplému světlu; další volání během zhasínání nic nedělá
      c.priprav()   rozvrh a maska předem (volat, když už je sekce vidět, např. při vstupu na snímek v kroku 0)
      c.nastav(u)   pevný stav průběhu rozsvícení, u = 0 až 1 (zastaví běžící pohyb)
      c.znic()      odstraní obsah z kontejneru, uvolní WebGL
@@ -26,9 +26,21 @@
   /* ---------- časování (s od vstupu) a světlo jednoho znaku ---------- */
   const ZACATEK = 0.12, PRUCHOD = 1.1, ZHAVENI = 1.25;               /* první zážeh, rozestup zleva doprava, žhavení jednoho znaku */
   const TRVANI = ZACATEK + PRUCHOD + ZHAVENI, ZHASNUTI = 0.32;
-  /* barva výbojky podle fáze žhavení: tmavě oranžová, sodíková oranžová, --svetlo, --svetlo-jadro */
-  const BARVY = [[0, 214, 88, 28], [0.42, 255, 150, 62], [0.72, 255, 194, 122], [1, 255, 241, 214]];
+  /* barva lampy podle fáze žhavení, jen z palety (css/00-tema.css, ZADANI pravidla 3 a 5): ztlumené teplé světlo (--svetlo-tlumene)
+     → teplé světlo (--svetlo) → teplé jádro (--svetlo-jadro). Kolo 5: dřív natvrdo tmavě a sodíkově oranžová (214,88,28 a 255,150,62),
+     tedy třetí, cihlový tón. Hodnoty se čtou z proměnných při prvním kreslení; záloha Svetlo.TEPLA a Svetlo.JADRO (ztlumené = TEPLA
+     × 0,627, stejný poměr jako v tématu). */
+  let BARVY = null;
+  function paleta() {
+    const S = window.Svetlo || {};
+    let cs = null; try { cs = getComputedStyle(document.documentElement); } catch (e) { cs = null; }
+    const hex = jm => { const m = cs && String(cs.getPropertyValue(jm)).trim().match(/^#([0-9a-f]{6})$/i); return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null; };
+    const tepla = hex('--svetlo') || S.TEPLA, jadro = hex('--svetlo-jadro') || S.JADRO || tepla;
+    const tlumene = hex('--svetlo-tlumene') || tepla.map(c => Math.round(c * 0.627));
+    return [[0].concat(tlumene), [0.55].concat(tepla), [1].concat(jadro)];
+  }
   function barva(tau, ven) {
+    if (!BARVY) BARVY = paleta();
     let i = 1; while (i < BARVY.length - 1 && tau > BARVY[i][0]) i++;
     const a = BARVY[i - 1], b = BARVY[i], u = cl((tau - a[0]) / (b[0] - a[0]));
     ven[0] = a[1] + (b[1] - a[1]) * u; ven[1] = a[2] + (b[2] - a[2]) * u; ven[2] = a[3] + (b[3] - a[3]) * u;
@@ -41,7 +53,7 @@
     const o = zaz * (0.3 + 0.7 * sm(0.02, 0.45, p));                  /* čitelné brzy, barva dozrává déle */
     const q = (p - 0.8) / 0.12;
     const z = zaz * (0.16 + 0.84 * sm(0.04, 0.82, p)) * (1 + 0.28 * Math.exp(-q * q));   /* záře na konci žhavení krátce přidá */
-    const tau = sm(0.02, 1, p) * (0.45 + 0.55 * f);                    /* při zhasínání zpátky do oranžové */
+    const tau = sm(0.02, 1, p) * (0.45 + 0.55 * f);                    /* při zhasínání zpátky k teplému světlu */
     return [o * f, z * f * f, tau];
   }
 
@@ -58,14 +70,14 @@ void main() {
 }`;
   const FS_SLOZ = `precision mediump float; varying vec2 vU;
 uniform sampler2D uA; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3; uniform sampler2D uB4;
-uniform float uZar; uniform float uTma; uniform float uK;
+uniform float uZar; uniform float uTma; uniform float uK; uniform vec3 uJ;
 void main() {
   vec4 a = texture2D(uA, vU), b1 = texture2D(uB1, vU), b2 = texture2D(uB2, vU), b3 = texture2D(uB3, vU), b4 = texture2D(uB4, vU);
   vec3 c = uK * (0.15 * a.rgb + uZar * (0.4 * b1.rgb + 0.7 * b2.rgb + 0.75 * b3.rgb + 0.6 * b4.rgb));   /* blízká záře slabší: písmo zůstane ostré */
   float L = max(max(c.r, c.g), c.b);
   float Lm = 1.0 - exp(-1.3 * L);                                              /* filmová křivka na jasu: odstín zůstane teplý */
   vec3 m = L > 1e-5 ? c / L * Lm : vec3(0.0);
-  m = mix(m, vec3(1.0, 0.945, 0.839) * Lm, 0.75 * smoothstep(1.0, 3.5, L));   /* jen nejjasnější místa se blíží teple bílé */
+  m = mix(m, uJ * Lm, 0.75 * smoothstep(1.0, 3.5, L));                         /* jen nejjasnější místa se blíží teplému jádru (--svetlo-jadro) */
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   m = max(m + n / 255.0, 0.0);                                                 /* rozptyl proti schodům v měkké záři */
   float al = max(max(m.r, max(m.g, m.b)), uTma * clamp(b4.a * 2.2 + b3.a * 0.6, 0.0, 1.0));   /* jemné ztmavení města těsně za číslem */
@@ -273,6 +285,8 @@ void main() {
       const u = G.P.sloz.u;
       g.uniform1i(u.uA, 0); g.uniform1i(u.uB1, 1); g.uniform1i(u.uB2, 2); g.uniform1i(u.uB3, 3); g.uniform1i(u.uB4, 4);
       g.uniform1f(u.uZar, ZAR); g.uniform1f(u.uTma, TMA * f); g.uniform1f(u.uK, 1.4 * 1.15);
+      if (!BARVY) BARVY = paleta();
+      const J = BARVY[BARVY.length - 1]; g.uniform3f(u.uJ, J[1] / 255, J[2] / 255, J[3] / 255);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
       g.activeTexture(g.TEXTURE0);
     }
