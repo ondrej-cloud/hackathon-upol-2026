@@ -180,7 +180,8 @@
     nakresliLampu();
     if (VAR0 !== 'b') kresliGraf(ladGraf !== null ? ladGraf : ted() - tGraf);
     const tl = ladLampa !== null ? ladLampa : ted() - tLampa;
-    jas = k >= 1 ? jasLampy(tl) : S.plynule(jas, 0, dt, 9);
+    const zb = k >= 1 && s.zbJas ? s.zbJas(tl) : null;          /* jen varianta b (js/s10-zaver0-b.js): lampa vyjde ze světla rovnou naplno */
+    jas = k >= 1 ? (zb !== null ? zb : jasLampy(tl)) : S.plynule(jas, 0, dt, 9);
     const j = jas.toFixed(4), c = String(Math.round(jas * 100));
     if (j !== s.style.getPropertyValue('--jas')) s.style.setProperty('--jas', j);   /* zapisovat jen změnu */
     if (c !== cislo.textContent) cislo.textContent = c;
