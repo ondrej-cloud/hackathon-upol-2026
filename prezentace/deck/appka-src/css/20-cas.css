@@ -33,7 +33,11 @@
 .ca-osa.je-tazena .ca-jezdec { transform: scale(1.15); }
 .ca-nahled { position: absolute; top: 11px; width: 1px; height: 22px; margin-left: -0.5px; background: var(--text2); opacity: 0; pointer-events: none; font-style: normal; }
 .ca-nahled > b { position: absolute; left: 0; bottom: 100%; transform: translateX(-50%); padding-bottom: 2px; font-size: 11px; line-height: 1; font-weight: 500; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ca-osa.je-nahled:not(.je-tazena) .ca-nahled { opacity: 1; }
+.ca-osa.je-nahled:not(.je-tazena) .ca-nahled { opacity: 1; transition-duration: 0ms; }
+.ca-nahled { transition: opacity 150ms ease; }                         /* náhled se ukáže hned, zhasne za 150 ms */
+/* zaměření klávesnicí: kroužek kolem jezdce, ne rámeček kolem celé osy */
+.ca-osa:focus-visible { outline: none; }
+.ca-osa:not(.ca-ukazatelem):focus-visible .ca-jezdec { outline: 2px solid var(--plan); outline-offset: 3px; }
 
 /* volby vpravo: druh dne, rychlost, Dnes večer */
 .ca-volby { display: flex; align-items: center; gap: 12px; flex: none; }
@@ -64,4 +68,4 @@
   .ca-zapas { bottom: calc(100% + 26px); }
 }
 
-@media (prefers-reduced-motion: reduce) { .ca-lista, .ca-jezdec { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ca-lista, .ca-jezdec, .ca-nahled { transition: none; } }
