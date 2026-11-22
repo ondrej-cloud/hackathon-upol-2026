@@ -28,6 +28,10 @@
     const m = p.trim().match(/^([a-z0-9][a-z0-9-]*):([a-z])$/i);
     if (m) zadano[m[1].toLowerCase()] = m[2].toLowerCase();
   });
+  /* sazba má i krátký přepínač ?sazba=1 | ?sazba=0 (js/00-sazba.js, má přednost před var=): ať Varianty.get('sazba') a štítek
+     klávesy V říkají totéž, co je vidět, i když bude sazba: 'b' ve VYCHOZI */
+  const sazbaKratce = { '1': 'b', '0': 'a' }[dotaz.get('sazba')];
+  if (sazbaKratce) zadano.sazba = sazbaKratce;
   const vybrane = Object.assign({}, VYCHOZI, zadano);
 
   /* nabídka písmen podle sekcí v DOM (posbíraná před odstraněním) */
@@ -108,6 +112,7 @@
     const n = pismena(j), dalsi = n[(n.indexOf(Varianty.get(j)) + 1) % n.length];
     if (n.length < 2 || dalsi === Varianty.get(j)) { ukaz('bez variant'); return; }
     const mapa = Object.assign({}, zadano, { [j]: dalsi });
+    if (j === 'sazba') dotaz.delete('sazba');   /* krátký přepínač by nové písmeno přebil */
     dotaz.set('var', Object.keys(mapa).map(k => k + ':' + mapa[k]).join(','));
     const q = dotaz.toString().replace(/%3A/gi, ':').replace(/%2C/gi, ',');
     location.assign(location.pathname + '?' + q + location.hash);
