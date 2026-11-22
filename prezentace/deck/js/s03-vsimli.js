@@ -1,12 +1,14 @@
 /* 03 · všimli jste si: stejná ulice jako na snímku 02 (window.S02.kresli) v klidu: lampy 100 %, řídký provoz jako ve 22:00
    (sdílený S02.provoz, auta plynule pokračují ze snímku 02). Ztmavení plátna navazuje na snímek 02 (window.S02.tma).
    Krok 1: dělicí čára přejede zleva doprostřed; vlevo od ní je plný jas (před minutou), vpravo 75 % (teď). Čáru jde táhnout myší.
-   Krok 2: celé plátno se plynule vrátí na 100 %. Ladění: ?ubrat=25 (pevné ztmavení v %), ?deleni=700 (poloha čáry v px). */
+   Krok 2: celé plátno se plynule vrátí na 100 %. Ladění: ?ubrat=25 (pevné ztmavení v %), ?deleni=700 (poloha čáry v px).
+   Text a popisky leží nad ztmavovací vrstvou (celé stejně jasné), šipky na čáře jen při tažení; ?s4=0 vrátí dřívější vzhled. */
 (function () {
   'use strict';
   const s = document.getElementById('s-vsimli');
   if (!s || !window.S02) return;
   const W = 1920, STRED = 960, MIN = 420, MAX = 1560;
+  if (Svetlo.ladeni('s4') !== 0) s.classList.add('s4-oprava');        /* text nad tmou, šipky jen při tažení (css/s03-vsimli.css); ?s4=0 vypne */
   const c = s.querySelector('.v3-platno'), g = c.getContext('2d');
   const vrstva = s.querySelector('.v3-tma'), deleni = s.querySelector('.v3-deleni');
   const pred = s.querySelector('.v3-pred'), ted = s.querySelector('.v3-ted');

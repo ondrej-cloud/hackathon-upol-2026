@@ -16,7 +16,7 @@ const VYSKA = 9, RAMENO = 2.4, OD_OSY = 8.5, KALUZ = 14;   /* metry: výška sv�
 const PLAN_T = 1.5;           /* k0 po příchodu ze tmy: jak dlouho svítí plán města */
 const VLNA_T = 1.9, VLNA_SIRKA = 900;   /* přelití teplého rozpisu: doba a šířka čela (m) */
 const T_LAMPY = 2.2, T_LAMPA = 0.09;    /* k2: kdy se při přeletu rozsvítí první lampa a o kolik později každá další (s) */
-const T_NOC = 5.0, S_HOD = 0.9, DRZ = 1.6;   /* k2: kdy se rozběhne noc, sekund na hodinu, kolik sekund noc stojí v 7:00 */
+const T_NOC = 5.0, S_HOD = 0.9, KONEC_NOCI = 2;   /* k2: kdy se rozběhne noc, sekund na hodinu; noc proběhne jednou a zůstane stát ve 2:00 (ztlumeno) */
 const ZPOZDENI_LAMPY = 0.05;  /* k2: lampy přepínají jedna po druhé od senzoru, 3 minuty na lampu (krátká vlna, rozpis je pro celou ulici stejný) */
 const JAS_MESTO = [1, 0.17, 0.2], JAS_ULICE = [1, 0.17, 1.2], NOC_ZEM = [1, 0.42, 0.55], SENZORY = [14, 0, 0];   /* po krocích */
 
@@ -207,12 +207,12 @@ function postav(ctx) {
     }
     if (sty.zmena && st.k >= 0) { pisStyl(); sty.zmena = false; }
 
-    /* k2: noc běží vlastním tempem (pomaleji než 'beh', ať je vidět, jak lampy ubírají) */
+    /* k2: noc běží vlastním tempem (pomaleji než 'beh', ať je vidět, jak lampy ubírají), jen jednou: od 17:00 do KONEC_NOCI a tam stojí */
     if (st.k === 2 && pevna === null) {
       const t = st.hned2 ? st.tk : st.tk - T_NOC;
       if (t >= 0) {
-        const L = 14 * S_HOD + DRZ, q = t % L;
-        ctx.nastavCas(q < 14 * S_HOD ? 17 + q / S_HOD : 7, true);
+        const h = 17 + Math.min(t, (KONEC_NOCI + 24 - 17) * S_HOD) / S_HOD;
+        ctx.nastavCas(h >= 24 ? h - 24 : h, true);
       }
     }
 

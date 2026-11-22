@@ -1,0 +1,33 @@
+/* 08b · 365 nocí, varianta b (rok:b): pole nocí kreslí js/s08b-rok-b.js do plátna, tady je jen text kolem.
+   Proti dnešní podobě: pole o 50 px výš, číslo podle sazby (řez 700, horní hrana bloku y 82), popisky režimu se střídají (jeden odejde, pak
+   přijde druhý), nikdy nejsou vidět oba přes sebe. Stav drží třída .rb-teple na sekci. */
+#s-rok-b h1, #s-rok-b .rb-pod { position: relative; z-index: 1; }
+#s-rok-b .rb-pod { color: var(--text3); }
+
+/* číslo vpravo nahoře: úspora energie proti svícení naplno */
+#s-rok-b .rb-blok { position: absolute; right: var(--okraj-x); top: 82px; z-index: 1; text-align: right; }
+#s-rok-b .rb-cislo {
+  margin: 0; font-weight: 700; font-size: 200px; line-height: 0.9; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+  color: var(--plan); transition: color 1800ms var(--plynule);
+}
+#s-rok-b .rb-cislo small { font-size: 0.4em; font-weight: 600; letter-spacing: -0.01em; }
+#s-rok-b.rb-teple .rb-cislo { color: var(--svetlo-jadro); }
+#s-rok-b .rb-popis { margin: 14px 0 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap; }
+#s-rok-b .rb-rezimy { display: inline-grid; justify-items: end; font-weight: 600; }
+/* střídání: odcházející popisek zmizí za 400 ms, přicházející začne až po něm */
+#s-rok-b .rb-rezim { grid-area: 1 / 1; transition: opacity 400ms var(--ven) 0ms; }
+#s-rok-b .rb-plan { color: var(--plan); transition-delay: 450ms; }
+#s-rok-b .rb-provoz { color: var(--svetlo); opacity: 0; }
+#s-rok-b.rb-teple .rb-plan { opacity: 0; transition-delay: 0ms; }
+#s-rok-b.rb-teple .rb-provoz { opacity: 1; transition-delay: 450ms; }
+#s-rok-b.hned .rb-cislo, #s-rok-b.hned .rb-rezim { transition: none; }
+
+/* oblast pole pro myš (stejné souřadnice jako v js/s08b-rok-b.js) a řádek se čtením jedné noci */
+#s-rok-b .rb-pole { position: absolute; left: 270px; top: 302px; width: 1460px; height: 576px; z-index: 2; cursor: crosshair; }
+#s-rok-b .rb-cteni {
+  position: absolute; left: 270px; top: 254px; z-index: 1; margin: 0; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--text);
+  font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 200ms var(--ven);
+}
+#s-rok-b .rb-cteni.je { opacity: 1; }
+
+@media print { #s-rok-b .rb-cteni { display: none; } }

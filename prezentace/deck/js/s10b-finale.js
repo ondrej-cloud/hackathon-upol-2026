@@ -162,7 +162,8 @@
   function nacti() {
     if (pripraveno || nacita) return;
     nacita = true;
-    S.nactiMapu().then(M => { const udelej = () => priprav(M); (window.requestIdleCallback || (f => setTimeout(f, 200)))(udelej); }).catch(() => { nacita = false; });
+    /* kolo 5: Finale.klid nastavuje jen zaver0:b (plánovač přípravy v klidu, js/s10-zaver0-b.js); dnešní podoba ho nemá, beze změny */
+    S.nactiMapu().then(M => { const udelej = () => priprav(M); ((window.Finale && window.Finale.klid) || window.requestIdleCallback || (f => setTimeout(f, 200)))(udelej); }).catch(() => { nacita = false; });
   }
 
   /* ---------- jas ulice v danou hodinu města (plynulý přechod na konci hodiny) ---------- */
@@ -348,6 +349,7 @@
   }
 
   s.addEventListener('vstup', nacti);                              /* mapa se načte při příchodu na snímek, ať je do rozsvícení lampy připravená */
+  (window.Finale = window.Finale || {}).nacti2d = nacti;            /* kolo 4: zaver0:b (js/s10-zaver0-b.js) to volá předem v klidu; dnešní podoba ne */
   s.addEventListener('odchod', zastav);
   S.smycka(s, (t, dt) => snimek(dt));
 })();

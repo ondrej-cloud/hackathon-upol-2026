@@ -63,7 +63,8 @@
     const reka = window.FINALE_REKA ? Promise.resolve(true) : nactiSkript('media/finale/reka.js');
     Promise.all([S.nactiMapu(), reka]).then(([M]) => {
       const udelej = () => { try { priprav(M); } catch (e) { selhal(e); } };
-      if (window.requestIdleCallback) requestIdleCallback(udelej, { timeout: 1200 }); else setTimeout(udelej, 60);
+      if (F.klid) F.klid(udelej);                                  /* kolo 5: jen zaver0:b (plánovač v js/s10-zaver0-b.js); dnešní podoba ho nemá */
+      else if (window.requestIdleCallback) requestIdleCallback(udelej, { timeout: 1200 }); else setTimeout(udelej, 60);
     }).catch(selhal);
   }
   function priprav(M) {
@@ -129,12 +130,20 @@
     for (let h = ZACATEK; h < T; h++) { const w = Math.min(T, h + 1) - h, k = h % 24; my += sumMy[k] * w; pl += sumPlan[k] * w; }
     return pl > 0 ? Math.max(0, 100 * (1 - my / pl)) : 0;
   };
+  /* Řádek „od 17:00 o X % méně energie než plán“ se ukáže až od 22:00. Podíl od 17:00 je pravdivý v každé chvíli, ale do 22:00
+     plán města netlumí nic, takže večer roste jen pomalu (17:30 0,6 %, 19:00 1,3 %, 21:00 3,9 %) a hned po startu finále se
+     četl jako přiznání nulové úspory. Večer rozdíl ukazují řádky „ztlumeno N z 13 362 lamp“ / „plán města: 0“. Ve 22:00 je
+     za sebou celá večerní špička i nástup plánu: 5,1 %, nejvíc 5,6 % ve 23:00, za celou noc do 7:15 3,8 % (měřeno z F.data,
+     tools/noc-nx-panel.mjs). Ladění: ?finale_uspora=17.5 dřívější chování (od 17:30), ?finale_uspora=H od hodiny H,
+     ?finale_uspora=0 řádek vůbec. */
+  const ladUsp = cislo(lad('finale_uspora'));
+  const USPORA_OD = ladUsp === null ? 22 : ladUsp <= 0 ? Infinity : ladUsp < 12 ? ladUsp + 24 : ladUsp;
   const hodinaDne = T => ((Math.floor(T) % 24) + 24) % 24;
   function ukazCteni(Tc, Tdisp) {
     if (!cteni) return;
     const z = cteni.text, cz = window.cisloCz || (x => String(Math.round(x)));
     const h = S.cas(Math.floor(Tdisp * 6 + 1e-6) / 6), hh = hodinaDne(Tc);
-    const a = cz(ztlH[hh]), b = cz(planH[hh]), us = uspora(Tc), c = cz(us, 1) + ' %', je = faze !== 'soumrak' && Tc >= ZACATEK + 0.5;
+    const a = cz(ztlH[hh]), b = cz(planH[hh]), us = uspora(Tc), c = cz(us, 1) + ' %', je = faze !== 'soumrak' && Tc >= USPORA_OD;
     if (h !== z.h) { z.h = h; cteni.hodiny.textContent = h; }
     if (a !== z.a) { z.a = a; cteni.b1.textContent = a; }
     if (b !== z.b) { z.b = b; cteni.b2.textContent = b; }
@@ -280,6 +289,7 @@
 
   s.addEventListener('krok', e => { posledniHned = !!(e.detail && e.detail.hned); });
   s.addEventListener('vstup', nacti);
+  F.rezie.nacti = nacti;                                           /* kolo 4: zaver0:b (js/s10-zaver0-b.js) to volá předem v klidu; dnešní podoba ne */
   s.addEventListener('odchod', () => { zastav(); if (odlozeno) sundejTridy(true); });   /* třídy zůstanou, město zmizí spolu se snímkem */
   s.addEventListener('tisk', () => { zastav(); sundejTridy(true); });
   if (S.smycka) S.smycka(s, (_, dt) => snimek(dt));

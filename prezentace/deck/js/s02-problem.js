@@ -1,10 +1,13 @@
 /* 02 · problém: noční ulice z boku přes celou šířku plátna. Šest lamp (Svetlo.lampa) na jedné linii země, pod nimi pás
    mokrého asfaltu s odlesky lamp a auta (v režimu rt světla a silueta auta z renderu, ve 2D jen dvojice světel).
-   Krok 0: lampy se při příchodu rozsvítí jedna po druhé · krok 1: předvedou tlumení 100 → 50 → 100 % (asi 1,4 s)
+   Krok 0: lampy se při příchodu rozsvítí jedna po druhé · krok 1: předvedou tlumení 100 → 50 → 100 % (asi 3 s, na 50 % drží 1,2 s)
    · krok 2: hodiny běží 17:00 → 22:00 (asi 4 s) a stojí. Aut za hodinu ubývá podle senzoru na 17. listopadu
    (DATA.ulice, pracovní den, mezi hodinami lineárně), auta na silnici řídnou, lampy zůstávají na 100 %:
    plán (Pravidla.rozpisPlan) ubírá až v hodině, kde hodiny zastaví.
-   Trik: od vstupu celý snímek lineárně tmavne (černá vrstva 0 → 0,25 za 35 s), snímek 03 na stejnou hodnotu navazuje.
+   Trik: od vstupu celý snímek lineárně tmavne (černá vrstva 0 → 0,25 za 16 s; scénář dává snímku asi 20 s, takže na
+   „Všimli jste si?“ je ztmaveno o celou čtvrtinu), snímek 03 na stejnou hodnotu navazuje.
+   Krok 2: hodiny studeně a největší, aut za hodinu teple (skutečný provoz), lampy 100 % menší a studeně (výkon podle plánu),
+   pointa „Plán ubere až teď.“ velká; vypnutí ?s3=0 (dřívější sazba, třída s3-hier se nepřidá).
    Scénu, provoz a ztmavení sdílí se snímkem 03 přes window.S02.
    Režim „rt“: když je k dispozici media/ulice/ulice-data.js (window.ULICE_DATA, zdroj.cycles === true), je ulice jedna scéna
    spočítaná sledováním paprsků v Blenderu (Cycles) a rozložená na vrstvy světla: noc bez lamp, každá lampa zvlášť, světla
@@ -670,7 +673,7 @@ void main() {
   const AUT_KONEC = Math.round(autV(H1));
 
   /* ---------- ztmavení celého snímku (sdílené se snímkem 03) ---------- */
-  const UBRAT = 0.25, POMALU = 35000;
+  const UBRAT = 0.25, POMALU = 16000;                                    /* 16 s: doběhne dřív, než snímek 3 skončí (asi 20 s) */
   const vynuceno = Svetlo.ladeni('ubrat');
   const tma = { od: 0, cil: 0, t0: 0, trvani: 1, plynule: false, je: false };
   function tmaHodnota(ted) {
@@ -701,9 +704,13 @@ void main() {
   const c = s.querySelector('.p2-platno'), g = c.getContext('2d');
   const vrstva = s.querySelector('.p2-tma'), casEl = s.querySelector('.p2-cas'), autEl = s.querySelector('.p2-aut');
   const konecEl = s.querySelector('.p2-konec'), umiEl = s.querySelector('.p2-umi span');
+  if (Svetlo.ladeni('s3') !== 0) s.classList.add('s3-hier');              /* krok 2: nová hierarchie (css/s02-problem.css), ?s3=0 vypne */
 
   const ROZSVIT = [0.6, 0.13, 0.55];                                      /* příchod: první lampa po 0,6 s, další o 0,13 s později, náběh 0,55 s */
-  const UKAZKA = [0.3, 0.5, 0.3, 0.6];                                    /* krok 1: čekání, dolů na 50 %, chvíle na 50 %, zpět na 100 % (1,4 s) */
+  /* krok 1: čekání, dolů na 50 %, držet 50 %, zpět na 100 % (3,1 s). Text „Umí tlumit.“ nastoupí za 0,48 s, lampy jsou
+     na polovině od 1,1 s a drží ji 1,2 s, aby si divák ztlumení stihl všimnout (dřív 0,3 / 0,5 / 0,3 / 0,6 = 1,4 s). */
+  const UKAZKA = [0.4, 0.7, 1.2, 0.8];
+  const UKAZKA_DOBA = UKAZKA[0] + UKAZKA[1] + UKAZKA[2];                 /* bez pohybu: tak dlouho 50 %, pak hned 100 % */
   const CEKAT = 0.55, BEH = 4.0, VETA = 0.3;                              /* krok 2: hodiny chvíli stojí, pak běží H0 → H1, věta naskočí po zastavení */
   const PRECHOD = 0.6;                                                    /* s, dojezd světla při předčasném mezerníku */
   const hodLadeni = Svetlo.ladeni('hodina'), vykLadeni = Svetlo.ladeni('vykon');
@@ -745,7 +752,7 @@ void main() {
     if (Math.abs(v - minTma) > 0.00005) { vrstva.style.opacity = v.toFixed(4); minTma = v; }
 
     let cil = 1, h = null, aut = autStart(), f = 1;
-    if (k === 1) cil = typeof vykLadeni === 'number' ? vykLadeni / 100 : hned ? 1 : Svetlo.REDUKCE ? (t < 1.4 ? 0.5 : 1) : jasUkazka(t);
+    if (k === 1) cil = typeof vykLadeni === 'number' ? vykLadeni / 100 : hned ? 1 : Svetlo.REDUKCE ? (t < UKAZKA_DOBA ? 0.5 : 1) : jasUkazka(t);
     else if (k === 2) { h = hodina(t); aut = typeof autLadeni === 'number' ? autLadeni : autV(h); f = zrychleni(t); }
     /* mezerník uprostřed animace: světlo do nového kroku doplyne, neskočí */
     jas = (hned || Svetlo.REDUKCE || t >= PRECHOD) ? cil : Svetlo.mezi(jasOd, cil, Svetlo.hladce(t / PRECHOD));

@@ -33,6 +33,9 @@
 }
 #s-zaver.hotovo .za-vize { opacity: 1; transform: none; }
 #s-zaver.bez-prechodu .za-vize { transition: none; }
+/* oprava celku 22. 11.: při vstupu na závěr se věty skryjí hned (dřív zbyly z minulého stavu a „Teď si to představte…“
+   svítila první 2 s před grafem, zpožděním 2,2 s i při mizení); objevení se zpožděním zůstává. Variantu b to netýká (vlastní třídy). */
+#s-zaver:not([data-zaver0="b"]):not(.hotovo) .za-veta, #s-zaver:not([data-zaver0="b"]):not(.hotovo) .za-vize { transition: none; }
 @media (prefers-reduced-motion: reduce) { .za-vize { transition: none !important; } }
 @media print { #s-zaver .za-vize { opacity: 1; transform: none; } }
 #s-zaver.bez-prechodu .za-popisek, #s-zaver.bez-prechodu .za-veta { transition: none; }
