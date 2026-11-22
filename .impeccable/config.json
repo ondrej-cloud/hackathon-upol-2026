@@ -55,6 +55,15 @@
         ],
         "createdAt": "2026-11-22T07:21:48.000Z",
         "reason": "Claude triage: slabá záře je jen na dílcích pruhu v pohledu Město (appka-src/css/60-mesto.css), které znázorňují svítící lampy; kód je od Honzy z 21. 11. a na telefonu se pohled nenabízí"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "prezentace/deck/index.html"
+        ],
+        "createdAt": "2026-11-22T09:28:55.000Z",
+        "reason": "Claude triage: záře je jen na dílcích rozpisu „naplno“ v Danově nevýchozí variantě mapy rozpis:b (css/s05-mapa-rozpis-b.css), znázorňuje lampu svítící na 100 %; světlo lamp je obsah prezentace"
       }
     ]
   }
