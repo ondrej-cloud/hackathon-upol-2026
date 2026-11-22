@@ -1,6 +1,6 @@
 /* 08b · 365 nocí na jedné ulici, varianta b (rok:b): stejné pole nocí jako js/s08b-rok.js, doladěné.
    Proti dnešní podobě: tlumenější jas (plocha naplno 0,72 místo 0,95) a silnější měkká záře okraje; úrovně napsané přímo
-   v pásech místo legendy; „západ slunce“ a „východ slunce“ u hran; dnešní sloupec o 15 % jasnější; pole o 60 px výš.
+   v pásech místo legendy; „západ slunce“ a „východ slunce“ u hran; dnešní sloupec o 15 % jasnější; pole o 40 px výš.
    Krok 1: vlna přejde zleva doprava, co proti plánu ztmavlo, krátce teple zazáří a pohasne na novou úroveň; studená linka
    plánu (hrany jeho stupňů, hlavně 22:00) zůstane přes celé pole a popisek 22:00 studeně vedle teplého 19:00.
    Zapnutí: ?var=rok:b (přepínač js/00-varianty.js; dokud v decku není, vybírá tenhle skript sám, viz níže).
@@ -23,13 +23,15 @@
   const elPole = s.querySelector('.rb-pole'), elHodnota = s.querySelector('.rb-hodnota'), elCteni = s.querySelector('.rb-cteni');
 
   /* geometrie pole (stejná jako .rb-pole v css): sloupec 4 px, hodina 32 px, osa od 15:00 do 9:00 */
-  const N = R.zap.length, SL = 4, X0 = 270, Y0 = 292, PXH = 32, OD = 15, HODIN = 18;
+  const N = R.zap.length, SL = 4, X0 = 270, Y0 = 312, PXH = 32, OD = 15, HODIN = 18;
   const W = N * SL, H = HODIN * PXH, X1 = X0 + W, Y1 = Y0 + H;
   const yVecer = t => (t - OD) * PXH, yRano = t => (t + 24 - OD) * PXH;
   const JAS = { 100: 0.72, 75: 0.45, 50: 0.24 };                      /* tlumeně: ve zhasnutém sále nesmí být pole světelný panel */
-  const VLNA = 1.5, NABEH = 0.9;                                    /* vlna přejde rok za 1,5 s, každá noc se mění 0,9 s */
-  const ZABLESK = 1.1, ZAR_SILA = 0.42;                             /* co ztmavlo: teplý záblesk 1,1 s od začátku změny noci */
-  const TRVANI = VLNA + Math.max(NABEH, ZABLESK);
+  /* přechod ve dvou fázích: (1) vlna zleva doprava přebarví rok ze studené na teplou, jas zatím drží plán;
+     (2) všechno, co proti plánu ztmavne, naráz krátce teple zazáří a pohasne na novou úroveň, číslo přitom doběhne na −39 */
+  const VLNA = 1.2, NABEH = 0.7, F2 = VLNA + NABEH;                 /* fáze 1: 1,9 s */
+  const ZAZAR = 0.3, ZHAS = 1.0, ZAR_PLUS = 0.14;                   /* fáze 2: náběh záře 0,3 s, pohasnutí 1,0 s; záře čistě teplá, o 0,14 jasu nad plán (ne bílá) */
+  const TRVANI = F2 + ZAZAR + ZHAS;
 
   /* ---------- rozpisy a noci ---------- */
   const plan = Pravidla.rozpisPlan(U.aut_za_hodinu, U.pruhu, R.trida);
@@ -49,8 +51,8 @@
     for (let h = Math.floor(R.zap[i]); h < 24; h++) { const a = Math.max(h, R.zap[i]); pridej(yVecer(a), yVecer(h + 1), plan[h], provoz[tVecer][h], h + 1 - a); }
     for (let h = 0; h < R.vyp[i]; h++) { const b = Math.min(h + 1, R.vyp[i]); pridej(yRano(h), yRano(b), plan[h], provoz[tRano][h], b - h); }
     /* hrany stupňů plánu (kde se mění výkon podle plánu): studená linka, která po přepnutí zůstane */
-    const hrany = [];
-    for (let k = 1; k < useky.length; k++) if (useky[k].p !== useky[k - 1].p) hrany.push(useky[k].y0);
+    const hrany = [];                                               /* silná je hrana 22:00 (plán začne ubírat), ostatní slabě */
+    for (let k = 1; k < useky.length; k++) if (useky[k].p !== useky[k - 1].p) hrany.push({ y: useky[k].y0, silna: Math.abs(useky[k].y0 - yVecer(TLUMI ? TLUMI.plan : 22)) < 0.5 });
     noci.push({ useky, hrany, hod, zap: R.zap[i], vyp: R.vyp[i], svatek: tVecer === 1, typ: tVecer });
     ['plan', 'provoz'].forEach(k => [100, 75, 50].forEach(v => { soucet[k][v] += hod[k][v]; }));
     soucet.celkem += (24 - R.zap[i]) + R.vyp[i];
@@ -68,9 +70,8 @@
   const studena = b => [P[0] * b, P[1] * b, P[2] * b];
   /* teplé světlo: ztlumené stupně zůstávají světlem lampy (směs teplé barvy a jádra), ne hnědou; plný výkon je skoro jádro */
   const tepla = b => { const k = 0.15 + 0.85 * Math.max(0, Math.min(1, (b - 0.5) * 2)); return [(T[0] + (J[0] - T[0]) * k) * b, (T[1] + (J[1] - T[1]) * k) * b, (T[2] + (J[2] - T[2]) * k) * b]; };
-  const S = {}, TP = {};
-  [100, 75, 50].forEach(v => { S[v] = studena(JAS[v]); TP[v] = tepla(JAS[v]); });
-  const ZARC = [T[0] * ZAR_SILA, T[1] * ZAR_SILA, T[2] * ZAR_SILA];
+  const S = {}, TP = {}, TZ = {};                                     /* studeně, teple, teplá záře nad úrovní plánu */
+  [100, 75, 50].forEach(v => { S[v] = studena(JAS[v]); TP[v] = tepla(JAS[v]); TZ[v] = T.map(c => c * Math.min(1, JAS[v] + ZAR_PLUS)); });
   const rgb = c => 'rgb(' + Math.min(255, Math.round(c[0])) + ',' + Math.min(255, Math.round(c[1])) + ',' + Math.min(255, Math.round(c[2])) + ')';
   const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 
@@ -83,18 +84,26 @@
   const ZM2 = 24, OKR2 = 6, velky = document.createElement('canvas');          /* širší a slabší záře: měkký okraj, ne ostrá hrana */
   velky.width = Math.ceil(W / ZM2) + 2 * OKR2; velky.height = Math.ceil(H / ZM2) + 2 * OKR2;
   const vg = velky.getContext('2d');
-  /* záblesk co ztmavlo: náběh rychle, dohasnutí pomaleji; 0 před změnou noci i po ní */
-  const zablesk = tau => { if (tau <= 0 || tau >= ZABLESK) return 0; const x = tau / ZABLESK; return x < 0.22 ? Svetlo.hladce(x / 0.22) : Math.pow(1 - Svetlo.hladce((x - 0.22) / 0.78), 1.3); };
+  /* fáze přechodu z postupu 0–1: z = záře (0–1, jen cestou plán → provoz), d = pohasnutí na novou úroveň (0–1) */
+  const faze = (postup, sZari) => {
+    const t = postup * TRVANI, t2 = t - F2;
+    const nabeh = t2 <= 0 ? 0 : Svetlo.hladce(t2 / ZAZAR), d = Svetlo.hladce((t2 - ZAZAR) / ZHAS);
+    return { t, z: sZari ? nabeh : 0, d };
+  };
 
-  function kresliPole(postup, sZablesk) {
+  function kresliPole(postup, sZari) {
     pg.clearRect(0, 0, W, H);
-    const t = postup * TRVANI;
+    const { t, z, d } = faze(postup, sZari);
     for (let i = 0; i < N; i++) {
-      const tau = t - VLNA * i / (N - 1), u = Svetlo.hladce(tau / NABEH), n = noci[i], z = sZablesk ? zablesk(tau) : 0;
+      const u = Svetlo.hladce((t - VLNA * i / (N - 1)) / NABEH), n = noci[i];
       for (let k = 0; k < n.useky.length; k++) {
         const e = n.useky[k];
-        let c = mix(S[e.p], TP[e.q], u);
-        if (z > 0 && e.q < e.p) { const sila = z * (e.p - e.q) / 50; c = [c[0] + ZARC[0] * sila, c[1] + ZARC[1] * sila, c[2] + ZARC[2] * sila]; }
+        let c;
+        if (e.q < e.p) {                                              /* ztmavne proti plánu: teple na úrovni plánu, záře, pak nová úroveň */
+          c = mix(S[e.p], TP[e.p], u);
+          if (z > 0) c = mix(c, TZ[e.p], z);
+          c = mix(c, TP[e.q], d);
+        } else c = mix(S[e.p], TP[e.q], u);
         pg.fillStyle = rgb(c);
         pg.fillRect(i * SL, e.y0, SL, e.y1 - e.y0);
       }
@@ -130,7 +139,7 @@
   const I_LETO = denVRoce(5, 21);                                   /* slunovrat: nejtmavší kapsa nad i pod polem */
 
   function kresliPopisky(postup) {
-    const uo = Svetlo.hladce(postup);
+    const { t, d } = faze(postup, false), uo = d;
     g.font = '500 24px ' + PISMO; g.fillStyle = POPISEK; g.strokeStyle = POPISEK; g.lineWidth = 1; g.textBaseline = 'middle';
     /* čas vlevo: čárka co tři hodiny, popisek u půlnoci a v šest ráno */
     g.textAlign = 'right';
@@ -177,7 +186,7 @@
     }
     /* úrovně přímo v pásech: plán odejde, pak přijde provoz (nikdy přes sebe) */
     g.font = '600 24px ' + PISMO; g.textAlign = 'left'; g.textBaseline = 'middle';
-    [['p', 1 - Svetlo.hladce(uo * 2)], ['q', Svetlo.hladce(uo * 2 - 1)]].forEach(([klic, sila]) => {
+    [['p', 1 - Svetlo.hladce(t / 0.5)], ['q', Svetlo.hladce(d * 1.4 - 0.4)]].forEach(([klic, sila]) => {
       if (sila < 0.01) return;
       UROVNE[klic].forEach(({ v, y }) => {
         g.fillStyle = JAS[v] >= 0.6 ? STRANKA : TEXT; g.globalAlpha = sila * (JAS[v] >= 0.6 ? 0.82 : 0.86);
@@ -189,13 +198,12 @@
 
   /* studená linka plánu: hrany jeho stupňů přes celé pole, přibude s vlnou a v kroku 1 zůstane */
   function kresliPlan(postup) {
-    const t = postup * TRVANI;
-    g.fillStyle = Svetlo.rgba(P, 0.62);
+    const t = postup * TRVANI, silna = Svetlo.rgba(P, 0.75), slaba = Svetlo.rgba(P, 0.32);
     for (let i = 0; i < N; i++) {
       const u = Svetlo.hladce((t - VLNA * i / (N - 1)) / NABEH);
       if (u < 0.02) continue;
       g.globalAlpha = u;
-      noci[i].hrany.forEach(y => g.fillRect(X0 + i * SL, Y0 + y - 1, SL, 2));
+      noci[i].hrany.forEach(h => { g.fillStyle = h.silna ? silna : slaba; g.fillRect(X0 + i * SL, Y0 + h.y - 1, SL, h.silna ? 2 : 1.5); });
     }
     g.globalAlpha = 1;
   }
@@ -239,8 +247,8 @@
       const x = X0 + noc * SL, ya = Y0 + yVecer(noci[noc].zap) - 8, yb = Y0 + yRano(noci[noc].vyp) + 8;
       g.fillStyle = TEXT; g.globalAlpha = 0.85; g.fillRect(x - 1, ya, 1, yb - ya); g.fillRect(x + SL, ya, 1, yb - ya); g.globalAlpha = 1;
     }
-    /* číslo doběhne s vlnou (bez doby záblesku) */
-    elHodnota.textContent = '−' + Math.round(A + (B - A) * Svetlo.hladce(Math.min(1, p * TRVANI / (VLNA + NABEH))));
+    /* číslo doběhne, zatímco to, co ztmavlo, pohasíná: ušetřená energie */
+    elHodnota.textContent = '−' + Math.round(A + (B - A) * faze(p, false).d);
     cteni(noc, p >= 0.5 ? 1 : 0);
   }
 
