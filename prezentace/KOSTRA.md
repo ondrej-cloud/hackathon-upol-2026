@@ -14,7 +14,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „Jsou tři ráno. Stojíte na třídě 17. listopadu, před touhle budovou.“
 - **[mezerník]** „Tahle budova. Tahle ulice.“
 - **[mezerník]** „Jedno auto.“
-- **[mezerník]** „V téhle ulici leží v silnici senzor města. Právě ho napočítal. Ve tři ráno jich tudy projede třicet za hodinu.“
+- **[mezerník]** „V téhle ulici leží v silnici senzor města. To auto právě spočítal. Ve tři ráno jich tudy projede třicet za hodinu.“
 - **[mezerník]** „Ve tři odpoledne přes tisíc.“
 - **[mezerník]** „Lampa neví, kolik aut pod ní jede. Svítí podle hodin.“
 - **[mezerník]** „My jsme ty dva seznámili.“
