@@ -237,7 +237,7 @@
     const A = R.souhrn.plan.uspora_pct, B = R.souhrn.provoz.uspora_pct;
     const k = A * Svetlo.hladce(tK / KRESLENI), v = tV < 0 ? 0 : Math.max(0, Math.min(1, tV / (VLNA + NABEH)));
     const x = cil === 1 && odkud === 0 ? k + (B - A) * Svetlo.hladce(v) : cil === 0 && odkud === 1 ? B + (k - B) * Svetlo.hladce(v) : cil ? B : k;
-    const t = '−' + Math.round(x);
+    const t = Math.round(x) < 1 ? '0' : '−' + Math.round(x);              /* na začátku 0, ne −0 */
     if (t !== zobrazeno) { elHodnota.textContent = t; zobrazeno = t; }
   }
 
