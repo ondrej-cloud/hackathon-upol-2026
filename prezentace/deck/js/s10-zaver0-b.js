@@ -87,16 +87,37 @@
     const hlavni = vsechny.slice(0, konec + 1);
     /* data-ulice="plna" na závěru (22. 11., světla v aule jdou jen zapnout a vypnout): ulice není záznam světla v sále, všechny lampy svítí naplno */
     const PLNA = s.dataset.ulice === 'plna';
-    urovne = hlavni.map(e => { const v = parseFloat(e.dataset.sal); return PLNA ? 1 : (isFinite(v) ? Math.max(0, Math.min(100, v)) : 50) / 100; });
+    /* data-ulice="ulice": každá lampa je jedna skutečná ulice ve 21:00 a svítí na výkon podle jejího provozu (DATA.ulice,
+       vykon_podle_provozu[21]): z každé úrovně 100, 75 a 50 % tři ulice s největším denním provozem, mezi nimi 17. listopadu;
+       úrovně se střídají a poslední lampa (ta, ke které se pak přiblíží) svítí naplno. Když data chybí, všechny naplno. */
+    let ULICE = null;
+    if (s.dataset.ulice === 'ulice') {
+      const H = 21, U = ((window.DATA || {}).ulice || []).filter(u => u.ulice && u.vykon_podle_provozu);
+      const jmeno = u => String(u.ulice).replace(/^17 listopadu$/, '17. listopadu').replace(/^Tř /, 'tř. ');
+      const skupina = L => {
+        const videne = new Set(), ven = [];
+        U.filter(u => u.vykon_podle_provozu[H] === L).sort((a, b) => b.aut_za_den - a.aut_za_den).forEach(u => { if (!videne.has(u.ulice)) { videne.add(u.ulice); ven.push(u); } });
+        const f = ven.find(u => /17.? ?listopadu/.test(u.ulice));
+        return (f ? ven.filter(u => u !== f).slice(0, 2).concat(f) : ven.slice(0, 3)).map(u => ({ jmeno: jmeno(u), uroven: L }));
+      };
+      const a100 = skupina(100), a75 = skupina(75), a50 = skupina(50);
+      if (a100.length === 3 && a75.length === 3 && a50.length === 3) {
+        a100.push(a100.shift());                                   /* nejrušnější ulice na 100 % až na konec, k ní se pak přiblíží */
+        ULICE = [0, 1, 2].flatMap(i => [a50[i], a75[i], a100[i]]);
+      }
+    }
+    urovne = ULICE ? ULICE.map(u => u.uroven / 100)
+      : hlavni.map(e => { const v = parseFloat(e.dataset.sal); return PLNA || s.dataset.ulice === 'ulice' ? 1 : (isFinite(v) ? Math.max(0, Math.min(100, v)) : 50) / 100; });
     n = urovne.length;
     const w = (X1 - X0) / n;
     LX = urovne.map((_, i) => X0 + (i + 0.5) * w);
     obal = document.createElement('div'); obal.className = 'zb-ulice'; obal.setAttribute('aria-hidden', 'true');
     const pop = document.createElement('div'); pop.className = 'zb-popisky'; pop.setAttribute('aria-hidden', 'true');
-    popisky = hlavni.map((e, i) => {
+    popisky = (ULICE || hlavni).map((e, i) => {
       const p = document.createElement('span');
-      p.className = 'zb-popisek' + (e === s ? ' ted' : '') + (urovne[i] <= 0 ? ' tma' : '');
-      p.textContent = e === s ? 'teď' : (e.dataset.kratce || e.dataset.nazev || '');
+      p.className = 'zb-popisek' + (!ULICE && e === s ? ' ted' : '') + (urovne[i] <= 0 ? ' tma' : '');
+      if (ULICE) { p.textContent = e.jmeno; const b = document.createElement('b'); b.textContent = e.uroven + '\u00a0%'; p.appendChild(document.createElement('br')); p.appendChild(b); }
+      else p.textContent = e === s ? 'teď' : (e.dataset.kratce || e.dataset.nazev || '');
       p.style.left = (LX[i] - w / 2) + 'px'; p.style.width = w + 'px';
       pop.appendChild(p);
       return p;

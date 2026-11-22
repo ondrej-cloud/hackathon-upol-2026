@@ -34,7 +34,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 ### 4 · Všimli jste si? · Ondra · asi 1:22
 
 - **[mezerník]** „Všimli jste si?“ Chvíli ticho.
-- **[mezerník]** „Na plátně jsme vám totiž ubrali čtvrtinu světla.“
+- **[mezerník]** „Na plátně jsme vám totiž ubrali polovinu světla.“
 - **[mezerník]** „Lampa to umí taky, jen neví kdy. A proto jí to řekneme my: podle toho, kolik aut ulicí opravdu jede.“
 
 ### 5 · Mapa · Ondra · asi 1:37
@@ -64,7 +64,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 
 ### 9 · Závěr · Honza · asi 3:50
 
-- **[mezerník]** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy. A teď si to představte na všech 13 362 lampách ve městě.“
+- **[mezerník]** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy. Tohle je devět ulic v devět večer a každá svítí podle svého provozu. A teď si to představte na všech 13 362 lampách ve městě.“
 - **[mezerník]** „A není to jen nápad, aplikace už běží. Naskenujte si kód a najděte si svou ulici. Tohle je Světlo na míru. Ptejte se.“
 
 Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
@@ -100,4 +100,4 @@ Světla v aule jdou jen zapnout a vypnout.
 
 Každý pokyn je navázaný na větu nebo obraz, ne na čas. Aspoň jednou projít přímo v aule.
 
-Čtvrtina světla na snímcích 3 a 4 se ubírá jen na plátně, světla v aule se při ní nemění.
+Polovina světla na snímcích 3 a 4 se ubírá jen na plátně (za 10 vteřin od začátku snímku 3), světla v aule se při ní nemění.

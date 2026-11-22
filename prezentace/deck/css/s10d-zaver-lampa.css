@@ -13,3 +13,8 @@
 /* první stav závěru bez popisků snímků pod lampami (ulice už není záznam světla v sále, data-ulice="plna") */
 #s-zaver[data-ulice="plna"] .zb-popisky { display: none !important; }
 #s-zaver[data-ulice="plna"] .za-graf h1 { line-height: 1.04; }
+
+/* první stav závěru jako devět skutečných ulic (data-ulice="ulice"): pod každou lampou jméno ulice a její výkon ve 21:00 */
+#s-zaver[data-ulice="ulice"] .za-graf h1 { line-height: 1.04; }
+#s-zaver[data-ulice="ulice"] .zb-popisek { top: 798px; font-size: 23px; line-height: 1.25; color: var(--text2, var(--text)); white-space: nowrap; }
+#s-zaver[data-ulice="ulice"] .zb-popisek b { font-size: 27px; font-weight: 700; color: var(--svetlo); }

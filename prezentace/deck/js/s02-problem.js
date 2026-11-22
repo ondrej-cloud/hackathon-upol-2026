@@ -673,7 +673,7 @@ void main() {
   const AUT_KONEC = Math.round(autV(H1));
 
   /* ---------- ztmavení celého snímku (sdílené se snímkem 03) ---------- */
-  const UBRAT = 0.25, POMALU = 10000;                                    /* 10 s (22. 11., přání týmu; dřív 16 s): doběhne s rezervou, než snímek 3 skončí */
+  const UBRAT = 0.5, POMALU = 10000;   /* 22. 11.: plátno klesne na 50 % jasu (dřív o čtvrtinu) */                                    /* 10 s (22. 11., přání týmu; dřív 16 s): doběhne s rezervou, než snímek 3 skončí */
   const vynuceno = Svetlo.ladeni('ubrat');
   const tma = { od: 0, cil: 0, t0: 0, trvani: 1, plynule: false, je: false };
   function tmaHodnota(ted) {
