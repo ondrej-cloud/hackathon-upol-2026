@@ -1,0 +1,54 @@
+/* 09 · data a AI, varianta b (malá): sedm zdrojů v jednom sloupci, vpravo od každého jeho lampa a vedení do řádku „model provozu“
+   (kreslí js/s09-data-ai-b.js). Krok 1: vedení zhasne a na jeho místě je velké 74 z 84 se dvěma řádky. Řádky zdrojů po 84 px od y 300. */
+#s-data-ai-b h1 { z-index: 2; }
+/* nadtitulek „Využití AI“ v kroku 1 (povinná část): css/00-sazba.css .sz-nad, hodnoty i tady pro případ, že společná sazba chybí */
+#s-data-ai-b .dab-nad {
+  position: absolute; left: var(--okraj-x); top: 44px; margin: 0; z-index: 2;
+  font-size: 25px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo);
+}
+
+#s-data-ai-b .dab-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: opacity 600ms var(--ven) 250ms; }
+#s-data-ai-b[data-k="1"] .dab-scena { opacity: 0; transition-duration: 380ms; transition-delay: 0ms; }
+/* tam: vedení nejdřív zhasne a číslo přijde až za ním; zpět: číslo zhasne a vedení se rozsvítí za ním */
+#s-data-ai-b .dab-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* sloupec zdrojů: název, číslo; jas řádku řídí skript spolu s lampou */
+#s-data-ai-b .dab-zdroje { margin: 0; padding: 0; list-style: none; }
+#s-data-ai-b .dab-zdroj {
+  position: absolute; left: var(--okraj-x); top: calc(var(--y, 0px) - 21px); height: 42px;
+  display: flex; align-items: baseline; white-space: nowrap; opacity: 0;
+}
+#s-data-ai-b .dab-jm { width: 350px; font-size: 30px; line-height: 42px; font-weight: 500; letter-spacing: -0.005em; color: var(--text); }
+#s-data-ai-b .dab-n { font-size: 26px; line-height: 42px; font-weight: 400; color: var(--text3); font-variant-numeric: tabular-nums; }
+
+/* řádek, do kterého se světlo slije: jas podle toho, kolik světla už doteklo */
+#s-data-ai-b .dab-model {
+  position: absolute; left: 1462px; top: calc(var(--ym, 552px) - 26px); margin: 0; white-space: nowrap; opacity: 0;
+  font-size: 40px; line-height: 52px; font-weight: 600; letter-spacing: -0.012em; color: var(--svetlo-jadro);
+}
+
+/* krok 1: jedno velké číslo podle out/noc/sazba/SPEC.md (200 px, 700; css/00-sazba.css .sz-cislo, hodnoty i tady pro případ,
+   že společná sazba chybí). „z 84“ není jednotka, proto šedě jako na záložní Zkoušce naslepo. Pod ním popisek a dva řádky po 40 px. */
+#s-data-ai-b .dab-vysledek { position: absolute; left: var(--okraj-x); top: 352px; }
+#s-data-ai-b .dab-cislo {
+  margin: 0; font-size: 200px; line-height: 0.9; font-weight: 700; letter-spacing: -0.035em; color: var(--svetlo-jadro);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+#s-data-ai-b .dab-cislo small { margin-left: 0.3em; font-size: 0.4em; font-weight: 600; letter-spacing: -0.01em; color: var(--text3); }
+#s-data-ai-b .dab-popis { margin: 14px 0 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap; }
+#s-data-ai-b .dab-ai { position: absolute; left: var(--okraj-x); top: 700px; }
+#s-data-ai-b .dab-ai p { margin: 0; font-size: 40px; line-height: 1.25; letter-spacing: -0.014em; }
+#s-data-ai-b .dab-veta { font-weight: 600; color: var(--text); }
+#s-data-ai-b .dab-nase { margin-top: 6px !important; font-weight: 500; color: var(--svetlo); }
+#s-data-ai-b .dab-vysledek, #s-data-ai-b .dab-ai { transition-duration: 260ms; }
+#s-data-ai-b .dab-vysledek.je { transition-delay: 330ms; transition-duration: 700ms; }
+#s-data-ai-b .dab-ai.je { transition-delay: 620ms; transition-duration: 650ms; }
+
+#s-data-ai-b.hned .dab-scena { transition: none; }
+@media (prefers-reduced-motion: reduce) { #s-data-ai-b .dab-scena { transition: none !important; } }
+/* tisk: krok 1 vlevo, seznam zdrojů vpravo od x 1100 (bez plátna a řádku modelu, ať se nic nepřekrývá) */
+@media print {
+  #s-data-ai-b .dab-scena { display: block; opacity: 1 !important; }
+  #s-data-ai-b .dab-platno, #s-data-ai-b .dab-model { display: none; }
+  #s-data-ai-b .dab-zdroj { opacity: 1 !important; left: 1100px; }
+}
