@@ -7,19 +7,23 @@
 
 /* krok 1: místo a čas uprostřed černé */
 #s-uvod .uv-misto { left: 0; right: 0; top: 486px; text-align: center; font-size: 88px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+/* „3:00“ stejným písmem a barvou jako pozdější hodiny (studená bílá, číslice stejně široké); ?uvodpuv=1 vrátí bílou */
+#s-uvod .uv-misto-cas { color: var(--plan); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+#s-uvod.uv-puv .uv-misto-cas { color: inherit; }
 
 /* hodiny vpravo nahoře v bezpečné ploše, číslice stejně široké */
 #s-uvod .uv-hodiny { right: 200px; top: 150px; font-size: 112px; font-weight: 600; letter-spacing: -0.02em; line-height: 1;
   font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: right; min-width: 320px; color: var(--plan); }   /* hodiny = studená bílá (deck/ZADANI.md) */
 
-/* počítadlo vlevo uprostřed, mimo místo kruhu */
-#s-uvod .uv-pocitadlo { left: 240px; top: 330px; }
+/* počítadlo vlevo nahoře: popisek končí kolem y 545, nad bílým kruhem senzoru (horní okraj kruhu ve videu y ≈ 600) */
+#s-uvod .uv-pocitadlo { left: 240px; top: 240px; text-shadow: 0 0 18px rgba(0,0,0,.7); }   /* popisek čitelný i přes světlý sloup lampy a pás střechy */
 #s-uvod .uv-cislo { margin: 0; font-size: 220px; font-weight: 700; letter-spacing: -0.035em; line-height: 1;
   font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 #s-uvod .uv-jednotka { margin: 14px 0 0 6px; font-size: 64px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; }
 
 /* výkon lampy v teplé barvě vedle svítidla (polohu dopočítá skript podle kamery) */
-#s-uvod .uv-vykon { left: 0; top: 0; font-size: 64px; font-weight: 600; color: var(--svetlo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#s-uvod .uv-vykon { left: 0; top: 0; font-size: 112px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: var(--svetlo); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap; }   /* stejně velké jako hodiny: nese pointu kroku 6 */
+#s-uvod.uv-puv .uv-vykon { font-size: 64px; letter-spacing: 0; line-height: normal; }
 
-/* zdroj: jediný drobný text */
-#s-uvod .uv-zdroj { left: 240px; right: 240px; bottom: 120px; font-size: 20px; color: var(--text3); }
+/* zdroj: jediný drobný text, levý okraj jako na ostatních snímcích; tmavý stín jen kvůli čitelnosti nad odlesky lamp na vozovce */
+#s-uvod .uv-zdroj { left: 150px; bottom: 56px; font-size: 22px; line-height: 1.3; color: var(--text3); white-space: nowrap; text-shadow: 0 0 10px #000, 0 0 3px #000; }

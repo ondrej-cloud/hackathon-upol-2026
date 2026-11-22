@@ -29,8 +29,16 @@
   const VIDEO = { src: 'media/uvod.mp4', kroky: [[0, 1, 1], [1, 4, 18], [18, 23, 29], [29, 35, 43], [43, 51, 57], [57, 63, 71], [71, 80, 84]] };
   const zVideo = Svetlo.ladeni('video'); if (typeof zVideo === 'string') VIDEO.src = zVideo;
   const OBRAZ_3D = Svetlo.ladeni('obraz') !== null;          /* ?obraz=1: rozmístění textů jako nad videem (pro náhledy složené z renderu) */
-  const VYKON_VE_VIDEU = [1104, 468];                        /* poloha údaje o výkonu lampy v kroku 6 nad videem [px] */
+  /* ?uvodpuv=1: texty v původní podobě z 21. 11. (bílé „3:00“ v kroku 1, malé „100 %“, počítadlo v kroku 6 zhasne); opravy kolizí platí vždy */
+  const PUV = Svetlo.ladeni('uvodpuv') !== null;
+  if (PUV) s.classList.add('uv-puv');
+  const VYKON_VE_VIDEU = PUV ? [1104, 468] : [1090, 420];    /* poloha údaje o výkonu lampy v kroku 6 nad videem [px] (112 px písmo: nad svítidlem vpravo) */
   const ZVUK = Svetlo.ladeni('zvuk') !== 0;               /* jeden přepínač zvuku: ?zvuk=0 */
+  /* Děj E (noc 22. 11.): video, ve kterém kamera v kroku 7 nejdřív 2,2 s stojí u lampy ve 3:00, celá ulice naráz ubere na výkon pro
+     30 aut za hodinu a teprve potom stoupá (render out/noc/nu/uvod_e.mp4, režie out/noc/nu/src_e/director.js, tabulka E7 tamtéž).
+     Zapne se samo podle jména videa (…uvod_e…) nebo ?dej=e. S původním videem se nic nemění. */
+  const DEJ_E = /uvod_e/.test(VIDEO.src) || Svetlo.ladeni('dej') === 'e';
+  const E7 = { drz: 2.2, dim: [0.3, 1.3], zpet: [4.4, 5.8] };
 
   const U = DATA.ulice.find(u => u.profil_id === 550);
   const AUT = U.aut_za_hodinu, MAX = Math.max.apply(null, AUT);
@@ -45,6 +53,11 @@
     if (k <= 4) return 3;
     if (k === 5) return M(T.den[0], T.den[1], H(t / TRVANI[5]));
     if (k === 6) return hodina6(t);
+    if (DEJ_E) {                                                   /* děj E: drží 3:00, během výstupu zpět na 19:00, nad městem do 23:30 */
+      if (t < E7.zpet[0]) return 3;
+      if (t < E7.zpet[1]) return 3 - 8 * H((t - E7.zpet[0]) / (E7.zpet[1] - E7.zpet[0]));
+      return 19 + 4.5 * Math.min(1, (t - E7.zpet[1]) / (TRVANI[7] - E7.zpet[1]));
+    }
     if (t < T.zpet) return 3 - 10 * H(t / T.zpet);                 /* zpět na 17:00 téhož večera */
     if (t < 5.0) return 17 + 2.0 * (t - T.zpet) / (5.0 - T.zpet);  /* během výstupu jen 17:00 → 19:00 */
     return 19 + 4.5 * Math.min(1, (t - 5.0) / (TRVANI[7] - 5.0));  /* nad městem 19:00 → 23:30: ulice se tlumí jedna po druhé (stejně jako ve videu) */
@@ -86,26 +99,36 @@
     misto: s.querySelector('.uv-misto'), hodiny: s.querySelector('.uv-hodiny'), poc: s.querySelector('.uv-pocitadlo'),
     cislo: s.querySelector('.uv-cislo'), vykon: s.querySelector('.uv-vykon'), zdroj: s.querySelector('.uv-zdroj'),
   };
-  el.zdroj.textContent = `Senzor na 17. listopadu u fakulty, typický pracovní den, podzim 2026`;
+  el.zdroj.textContent = `Senzor 17. listopadu, pracovní den, podzim 2026`;
+  /* výkon lampy: „100 %“ = svítí podle hodin (kroky 6 a 7); děj E: úroveň pro provoz ve 3:00 z DATA (vykon_podle_provozu[3]) */
+  const VYK_PROVOZ = U.vykon_podle_provozu[3];
   const op = (e, a) => { const v = cl(a).toFixed(3); if (e.style.opacity !== v) e.style.opacity = v; };
   const txt = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+  /* krok 4: „30“ naskočí až po výjezdu kamery z řezu (ve videu kamera vyjede nad vozovku asi 5,4 s od stisku) */
+  const NABEH4 = (t) => (t - T.kles - 1.3) / 0.6;
   function texty(k, t, cam) {
     op(el.misto, k === 1 ? t / 1.0 : 0);
     const h = hodina(k, t);
-    op(el.hodiny, k === 5 ? t / 0.8 : k === 6 ? 1 : k === 7 ? 1 : 0);
-    txt(el.hodiny, Svetlo.cas(h));
+    /* krok 7: hodiny nikdy neběží viditelně pozpátku: „3:00“ zhasne, během přetáčení jsou skryté a rozsvítí se až na večerním čase */
+    const Z7 = DEJ_E ? E7.zpet : [0, T.zpet];
+    const ho = k === 5 ? t / 0.8 : k === 6 ? 1 : k === 7 ? (t < Z7[1] ? 1 - (t - Z7[0]) / 0.3 : (t - Z7[1]) / 0.4) : 0;
+    op(el.hodiny, ho);
+    txt(el.hodiny, k === 7 && t < Z7[1] ? Svetlo.cas(3) : Svetlo.cas(h));
     let pa = 0, n = AUT[3];
-    if (k === 4) pa = (t - T.kles - 0.3) / 0.8;
+    if (k === 4) pa = NABEH4(t);
     else if (k === 5) { pa = 1; n = h >= T.den[1] - 1e-6 ? AUT[15] : autV(h); }
-    else if (k === 6) { pa = 1 - (t - T.noc_trvani) / 1.0; n = h >= T.noc[1] - 1e-6 ? AUT[3] : autV(h); }
+    else if (k === 6) { pa = PUV ? 1 - (t - T.noc_trvani) / 1.0 : 1; n = h >= T.noc[1] - 1e-6 ? AUT[3] : autV(h); }   /* 30 aut zůstane vedle 100 % (pointa) */
+    else if (k === 7 && !PUV) pa = DEJ_E ? 1 - (t - E7.drz) / 0.4 : 1 - t / 0.35;   /* odchází spolu s výkonem lampy */
     op(el.poc, pa); txt(el.cislo, cz(Math.round(n)));
-    op(el.zdroj, k === 4 ? (t - T.kles - 0.3) / 0.8 : 0);
+    op(el.zdroj, k === 4 ? NABEH4(t) : k === 5 ? 1 : k === 6 ? 1 - t / 0.5 : 0);   /* na začátku kroku 6 zdroj dozní za 0,5 s, ne skokem */
     /* 100 % vedle svítidla nejbližší lampy. Plátno: lampa je v obraze pořád, údaj drží celý krok 6.
-       Video: kamera k lampě teprve stoupá, údaj se objeví až v posledních 0,7 s děje a při odjezdu v kroku 7 rychle zmizí. */
+       Video: kamera k lampě teprve stoupá, údaj se objeví až v posledních 0,7 s děje a při odjezdu v kroku 7 rychle zmizí.
+       Děj E: v kroku 7 kamera ještě stojí, výkon spolu s ulicí ubere na úroveň pro 30 aut za hodinu a zmizí, až kamera stoupá. */
     const NAD_VIDEEM = VIDEO.src || OBRAZ_3D;
-    const vy = NAD_VIDEEM ? (k === 6 ? cl((t - (TRVANI[6] - 0.7)) / 0.7) : k === 7 ? cl(1 - t / 0.35) : 0)
+    const vy = NAD_VIDEEM ? (k === 6 ? cl((t - (TRVANI[6] - 0.7)) / 0.7) : k === 7 ? cl(DEJ_E ? 1 - (t - E7.drz) / 0.4 : 1 - t / 0.35) : 0)
                           : (k === 6 ? cl((t - ROZ6b - 0.4) / 0.8) : 0);
     op(el.vykon, vy);
+    if (vy > 0) txt(el.vykon, `${k === 7 && DEJ_E ? Math.round(M(100, VYK_PROVOZ, H((t - E7.dim[0]) / (E7.dim[1] - E7.dim[0])))) : 100} %`);
     if (vy > 0) {
       if (NAD_VIDEEM) el.vykon.style.transform = `translate(${VYKON_VE_VIDEU[0]}px, ${VYKON_VE_VIDEU[1]}px)`;      /* ve videu je hlava lampy uprostřed obrazu */
       else { const h = naObrazovku(cam, HLAVA.x, HLAVA.y), st = naObrazovku(cam, L0.x, L0.y); el.vykon.style.transform = `translate(${Math.round(st.x + 44)}px, ${Math.round(Math.max(330, h.y + 70))}px)`; }
