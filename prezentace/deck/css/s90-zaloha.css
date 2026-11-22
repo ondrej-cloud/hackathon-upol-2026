@@ -34,3 +34,7 @@
 .zl-tab .jadro { color: var(--svetlo-jadro); font-weight: 700; }
 .zl-tab col.c1 { width: 660px; }                         /* obě tabulky mají stejné sloupce, čísla stojí pod sebou */
 .slajd .zl-vyhrada { margin-top: 36px; font-size: 32px; line-height: 1.3; color: var(--svetlo); }
+
+/* 99 · jak vyšlo 2,5 milionu: čtyři kroky výpočtu, mezivýsledky tučně, výsledek teple */
+.zl-radky.cs-vypocet .zl-veta b { font-weight: 700; color: var(--text); white-space: nowrap; }
+.zl-radky.cs-vypocet .zl-veta b.cs-vysledek { color: var(--svetlo); }

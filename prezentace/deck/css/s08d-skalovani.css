@@ -1,0 +1,10 @@
+/* 08d · škálování: plátno přes celou plochu, nadpis vlevo nahoře, dole vlevo se střídají tři stavy (číslo a popisek). */
+#s-skalovani .sk-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#s-skalovani .sk-nadpis { position: relative; z-index: 2; }
+#s-skalovani .sk-stavy { position: absolute; left: var(--okraj-x); bottom: 96px; width: 1400px; height: 190px; z-index: 2; }
+#s-skalovani .sk-stav { position: absolute; left: 0; bottom: 0; margin: 0; opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ven), transform 500ms var(--ven); }
+#s-skalovani .sk-stav.je { opacity: 1; transform: none; }
+#s-skalovani .sk-stav b { text-shadow: 0 0 44px #04070d, 0 0 16px #04070d, 0 0 6px #04070d; display: block; font-size: 120px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; }
+#s-skalovani .sk-stav span { text-shadow: 0 0 30px #04070d, 0 0 10px #04070d; display: block; margin-top: 14px; font-size: 40px; line-height: 1.2; font-weight: 500; color: var(--text); }
+#s-skalovani.hned .sk-stav { transition: none; }
+@media (prefers-reduced-motion: reduce) { #s-skalovani .sk-stav { transition: none; } }

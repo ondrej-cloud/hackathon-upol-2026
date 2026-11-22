@@ -1,0 +1,24 @@
+<!-- 95c · záloha: tabulka přesnosti modelu (DATA.fakta.model, analyzy/v7.txt). Typická chyba = medián odchylky odhadu od měření. -->
+<section class="slajd" id="s-z-presnost" data-nazev="Jak přesný je model" data-zaloha data-sal="100" data-bez-prubehu>
+  <p class="nad">Na dotaz</p>
+  <h1>Jak přesný je model</h1>
+
+  <p class="zl-popis">Typická chyba odhadu počtu aut</p>
+  <table class="zl-tab">
+    <colgroup><col class="c1"><col><col><col></colgroup>
+    <thead><tr><th>Kde</th><th>Se senzorem, další den</th><th>Se senzorem, hodina</th><th>Bez senzoru, za den</th></tr></thead>
+    <tbody>
+      <tr><td>Hlavní silnice</td><td class="chladne">3&nbsp;%</td><td class="chladne"><span class="slabe">–</span></td><td class="teple">16&nbsp;%</td></tr>
+      <tr><td>Sběrné ulice</td><td class="chladne">5&nbsp;%</td><td class="chladne">9&nbsp;%</td><td class="teple">34&nbsp;%</td></tr>
+      <tr><td>Místní ulice</td><td class="chladne">6&nbsp;%</td><td class="chladne">14&nbsp;%</td><td class="teple">38&nbsp;%</td></tr>
+      <tr><td>Křižovatky</td><td class="chladne"><span class="slabe">–</span></td><td class="chladne">5&nbsp;%</td><td class="teple">25&nbsp;%</td></tr>
+    </tbody>
+  </table>
+
+  <ul class="zl-radky huste">
+    <li><span class="zl-klic">K čemu to stačí</span><span class="zl-veta">rozpis potřebuje vědět, jestli je ulice rušná, nebo klidná: naslepo správně 74 z&nbsp;84 ulic</span></li>
+    <li><span class="zl-klic chladne">Nezávislá kontrola</span><span class="zl-veta">proti celostátnímu sčítání ŘSD na 40 úsecích chyba 29&nbsp;%</span></li>
+    <li><span class="zl-klic slabe">Kde je slabší</span><span class="zl-veta">na 56 ulicích s&nbsp;novými senzory, které nikdy neviděl, 41&nbsp;%; proto u&nbsp;odhadu píšeme „asi“ a&nbsp;pásmo</span></li>
+  </ul>
+  <script type="application/json" class="poznamky-data">["záloha · jak přesný je model", "Typická chyba je medián: polovina míst má chybu menší, polovina větší. „Se senzorem“ znamená předpověď dalšího dne nebo hodiny na místě, kde se měří. „Bez senzoru“ je odhad pro ulici, kterou model neviděl, ani nic do 300 m.", "Pro rozpis nepotřebujeme přesný počet aut, stačí správně zařadit ulici. Proto je hlavní číslo 74 z 84."]</script>
+</section>
