@@ -35,15 +35,18 @@ const HB_OD = 20.5, HB_DO = 22.75, HB_BEH = 5.6, HB_PAUZA = 0.35, HB_PAUZA_HNED 
 const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 /* px: štítek „5×“ výš než střed stadionu, ať neleží na hlavní silnici, která od stadionu vede doprava: u stadionu svítí naplno,
    dál od něj se během večera ztlumí (to je ten kontrast) */
-const HB_STITEK_DY = -170;
+const HB_STITEK_DY = -220, HB_STITEK_DX = 40;   /* po prověrce: výš a doprava, ať „113 aut místo 22“ neleží na silnici ke kruhovému objezdu */
+/* hokej:b po prověrce: zóna naplno jako v poznámkách záložního snímku hokeje (96-vykyvy: „kruh asi 500 m kolem obou stadionů“),
+   plně svítí do 0,55 × 500 = 275 m od Zimního i Androva stadionu, do 500 m přechází na rozpis (shader uUd1/uUd2) */
+const HB_ZONA = 500;
 /* hokej:b: poznámky řečníka popisují běžící hodiny (věta řečníka zůstává beze změny); jen při ?var=hokej:b */
 if (HOKEJ_B) {
   try {
     const el = document.querySelector('#s-mapa script.poznamky-data'), p = JSON.parse(el.textContent);
     const i = p.findIndex(x => /^\[mezerník\] Přelet ke stadion/.test(x));
     if (i >= 0) {
-      p[i] = p[i].replace(/^\[mezerník\] Přelet ke stadionům, okolí se rozsvítí naplno\./, '[mezerník] Přelet k Zimnímu stadionu, okolí (360 m) se rozsvítí naplno. '
-        + 'Pak se jednou rozběhnou hodiny 20:30 → 22:45 (asi 5,5 s): město tlumí ulici po ulici podle svého rozpisu, okolí stadionu zůstane na 100 %. Na 22:45 obraz stojí.');
+      p[i] = p[i].replace(/^\[mezerník\] Přelet ke stadionům, okolí se rozsvítí naplno\./, '[mezerník] Přelet ke stadionům, okolí obou stadionů (asi 500 m, naplno do 275 m) se rozsvítí naplno. Štítek „Hodinu před hokejem“ zmizí, jakmile se rozběhnou hodiny. '
+        + 'Hodiny jednou proběhnou 20:30 → 22:45 (asi 5,5 s): město tlumí ulici po ulici podle svého rozpisu, okolí stadionů zůstane na 100 %. Na 22:45 obraz stojí.');
       el.textContent = JSON.stringify(p);
     }
   } catch (e) { /* poznámky jsou jen pro řečníka */ }
@@ -139,7 +142,7 @@ function postav(ctx) {
   };
   const HB = {
     od: num(ladeni('hokej_od'), HB_OD), do: num(ladeni('hokej_do'), HB_DO), beh: Math.max(0.5, num(ladeni('hokej_beh'), HB_BEH)),
-    zona: Math.max(1, num(ladeni('hokej_zona'), HOKEJ_ZONA_M)),   /* jen ladění a srovnání (?hokej_zona=1 = město bez zápasu) */
+    zona: Math.max(1, num(ladeni('hokej_zona'), HB_ZONA)),   /* jen ladění a srovnání (?hokej_zona=1 = město bez zápasu) */
     dy: num(ladeni('hokej_dy'), HB_STITEK_DY),
     /* ?hokej_zona_do=21: okolí stadionu naplno jen do 21:00 jako pravidlo na záložním snímku hokeje (16:00–21:00), pak podle rozpisu */
     zonaDo: num(ladeni('hokej_zona_do'), null),
@@ -195,7 +198,8 @@ function postav(ctx) {
     else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(HOKEJ_B ? HB.od : NOC ? HOKEJ_HODINA : 20.5, hned || NOC); pohled = 'stadion'; odc = NOC ? null : ODECET.stadion; if (hned && !letLadeni) st.udZpozdeni = 0.01; else st.udPristani = true; }   /* špičky jednou větou: 5× u stadionu a okolí, které se ten večer netlumí (samostatný snímek o hokeji je záložní); světlo zápasu najede 0,3 s před dosednutím kamery */
     else { ctx.rezim('provoz'); ctx.nastavCas('beh'); pohled = 'celek'; }
     /* noc: zóna „naplno“ jen kolem Zimního stadionu (uUd2 = totéž místo), jinak obě jako dřív */
-    if (NOC && k === 7) { const zm = HOKEJ_B ? HB.zona : HOKEJ_ZONA_M; U.uUd1.value.set(ZS[0], -ZS[1], zm); U.uUd2.value.set(ZS[0], -ZS[1], zm); } else { U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520); }
+    if (NOC && k === 7 && HOKEJ_B) { U.uUd1.value.set(ZS[0], -ZS[1], HB.zona); U.uUd2.value.set(AS[0], -AS[1], HB.zona); }   /* hokej:b: oba stadiony, 500 m */
+    else if (NOC && k === 7) { U.uUd1.value.set(ZS[0], -ZS[1], HOKEJ_ZONA_M); U.uUd2.value.set(ZS[0], -ZS[1], HOKEJ_ZONA_M); } else { U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520); }
     s.classList.remove('mp-pryc');
     /* hokej:b: večer poběží jednou od začátku; jiný krok běh zruší (čas nastavil řádek výš, hodiny nezůstanou v polovině) */
     st.hb = HOKEJ_B && k === 7 ? { pauza: hned ? HB_PAUZA_HNED : HB_PAUZA, t: 0, hotovo: false } : null;
@@ -249,7 +253,7 @@ function postav(ctx) {
     skryjNajeti(); st.pohled = null; st.udPristani = false; st.udRampa = -1;
     st.okna.cil = 0; st.okna.v = 0; st.okna.ceka = false;
     st.leti = false; st.cekaOdecet = undefined; s.classList.remove('mp-leti'); rychlaKulisa(false);
-    if (st.hb) { st.hb = null; s.classList.remove('mp-hokej-b'); }   /* hokej:b: běh večera končí s odchodem (návrat ho pustí znovu od 20:30) */
+    if (st.hb) { st.hb = null; s.classList.remove('mp-hokej-b', 'mp-hokej-bezi'); }   /* hokej:b: běh večera končí s odchodem (návrat ho pustí znovu od 20:30) */
     U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520);
     if (NOC) s.classList.add('mp-pryc');   /* texty zmizí hned, ať se neprolínají do dalšího snímku */
     const f = ctx.fakulta(); if (f) f.okna(0);
@@ -276,6 +280,8 @@ function postav(ctx) {
         if (u >= 1) hb.hotovo = true;
       }
     }
+    /* hokej:b: jakmile hodiny vyrazí (nebo rovnou stojí na konci), „Hodinu před hokejem“ zmizí, ať neodporuje hodinám (věta je v poznámkách) */
+    if (HOKEJ_B) s.classList.toggle('mp-hokej-bezi', !!(hb && (hb.bezi || hb.hotovo)));
     /* noc: konec přeletu k místu (kamera opticky dosedla), teď naskočí nadpis, hodiny a odečet */
     if (st.leti && (!rig.leti() || rig.postup() >= 0.75 || rig.zbyva() <= 0.6)) {
       st.leti = false; s.classList.remove('mp-leti');
@@ -306,7 +312,7 @@ function postav(ctx) {
         if (t.vpravo) {   /* „5×“ až za pravou hranou zóny naplno, ať tma pod číslem neleží na okolí stadionu */
           let xz = p.x;
           for (let a = 0; a < 8; a++) xz = Math.max(xz, ctx.naPlatno(t.b[0] + Math.cos(a * Math.PI / 4) * HOKEJ_ZONA_M, t.b[1] + Math.sin(a * Math.PI / 4) * HOKEJ_ZONA_M).x);
-          t.e.style.transform = `translate(${(xz + 60).toFixed(1)}px, ${(p.y + (HOKEJ_B ? HB.dy : 0)).toFixed(1)}px) translate(0, -50%)`;
+          t.e.style.transform = `translate(${(xz + 60 + (HOKEJ_B ? HB_STITEK_DX : 0)).toFixed(1)}px, ${(p.y + (HOKEJ_B ? HB.dy : 0)).toFixed(1)}px) translate(0, -50%)`;
         } else t.e.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, ${t.dole ? '22px' : 'calc(-100% - 22px)'})`;
       }
       if (vid !== t.vid) { t.vid = vid; t.e.classList.toggle('je', vid); }
@@ -408,10 +414,15 @@ function postav(ctx) {
   /* měření (tools/noc-rh-hokej.mjs): body mřížky po 20 m v px plochy, okolí stadionu (do 300 m) a zbytek města (450–1500 m) */
   s.__hokejBody = () => {
     const zona = [], mesto = [];
+    /* hokej:b: okolí = do 275 m od kteréhokoli stadionu (plně svítí), město = dál než 600 m od obou; geometrie pevná i s ?hokej_zona */
+    const SB = HOKEJ_B ? [(ZS[0] + AS[0]) / 2, (ZS[1] + AS[1]) / 2] : ZS;
     for (let dx = -1500; dx <= 1500; dx += 20) for (let dy = -1500; dy <= 1500; dy += 20) {
-      const d = Math.hypot(dx, dy), cil = d <= 300 ? zona : d >= 450 && d <= 1500 ? mesto : null;
+      const x = SB[0] + dx, y = SB[1] + dy;
+      const d = HOKEJ_B ? Math.min(Math.hypot(x - ZS[0], y - ZS[1]), Math.hypot(x - AS[0], y - AS[1])) : Math.hypot(dx, dy);
+      const cil = HOKEJ_B ? (d <= HB_ZONA * 0.55 ? zona : d >= HB_ZONA + 100 && Math.hypot(dx, dy) <= 1500 ? mesto : null)
+        : d <= 300 ? zona : d >= 450 && d <= 1500 ? mesto : null;
       if (!cil) continue;
-      const p = ctx.naPlatno(ZS[0] + dx, ZS[1] + dy, 0);
+      const p = ctx.naPlatno(x, y, 0);
       if (p.videt && p.x > 4 && p.x < 1916 && p.y > 4 && p.y < 1076) cil.push(Math.round(p.x), Math.round(p.y));
     }
     return { zona, mesto, hodina: ctx.hodina(), ud: U.uUdSila.value };
