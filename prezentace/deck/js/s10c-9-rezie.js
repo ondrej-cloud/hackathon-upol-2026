@@ -288,6 +288,7 @@
 
   s.addEventListener('krok', e => { posledniHned = !!(e.detail && e.detail.hned); });
   s.addEventListener('vstup', nacti);
+  F.rezie.nacti = nacti;                                           /* kolo 4: zaver0:b (js/s10-zaver0-b.js) to volá předem v klidu; dnešní podoba ne */
   s.addEventListener('odchod', () => { zastav(); if (odlozeno) sundejTridy(true); });   /* třídy zůstanou, město zmizí spolu se snímkem */
   s.addEventListener('tisk', () => { zastav(); sundejTridy(true); });
   if (S.smycka) S.smycka(s, (_, dt) => snimek(dt));

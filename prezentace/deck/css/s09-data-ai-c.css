@@ -16,6 +16,10 @@
 #s-data-ai-c .dc-nad { position: absolute; left: var(--okraj-x); top: 44px; margin: 0; line-height: 30px; text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
 #s-data-ai-c.mp-bez-3d .dc-nad { text-shadow: none; }
 #s-data-ai-c h1 { max-width: 760px; line-height: 1.06; letter-spacing: -0.025em; }   /* sazba: nadpis 76 px / 700, x 150, y 84 */
+/* kolo 4: při vstupu dopředu nadpis naskočí až po zmizení odcházejícího snímku (css/00-tema.css: odchod 380 ms, příchod od 260 ms;
+   dřív se v 330–430 ms po stisku překryly dva nadpisy na stejném místě). Stejná animace s .vstup i bez ní, takže ji deck.js nepřeruší. */
+#s-data-ai-c.kresli > h1, #s-data-ai-c.kresli > h1.vstup { animation: dc-nadpis-c 560ms var(--ven) 400ms both; }
+@keyframes dc-nadpis-c { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* sloupec zdrojů: jedno jméno na řádek, číslo drobně pod ním */
 #s-data-ai-c .dc-zdroje {
@@ -38,7 +42,9 @@
 #s-data-ai-c .dc-naslepo { position: absolute; left: var(--okraj-x); top: 318px; width: 700px; pointer-events: none; }
 #s-data-ai-c .dc-naslepo .nad { margin-bottom: 10px; }
 #s-data-ai-c .dc-cislo { margin: 0; font-size: 200px; line-height: 0.9; font-weight: 700; letter-spacing: -0.035em; color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; white-space: nowrap; }
-#s-data-ai-c .dc-hodnota { display: inline-block; text-align: right; }   /* šířku konečného čísla dá js/s09-data-ai-c.js */
+#s-data-ai-c .dc-hodnota { display: inline-block; text-align: right; transition: opacity 160ms var(--ven); }   /* šířku konečného čísla dá js/s09-data-ai-c.js */
+/* kolo 4: do první trefené ulice je číslo skryté (žádná „0 z 84“), třídu dává js/s09-data-ai-c.js */
+#s-data-ai-c.dc-cekej .dc-hodnota { opacity: 0; transition: none; }
 #s-data-ai-c .dc-cislo small { margin-left: 22px; font-size: 0.4em; font-weight: 600; letter-spacing: -0.02em; color: var(--text3); }
 #s-data-ai-c .dc-popis { margin: 14px 0 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); }   /* sazba: popisek u čísla */
 #s-data-ai-c .dc-veta { margin: 56px 0 0; font-size: 40px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }   /* sazba: věta 40 px */
@@ -64,4 +70,4 @@
 @media print { #s-data-ai-c .dc-zdroje { display: none !important; } }
 /* v tisku kulisa města není (css/s05-mapa.css), legenda mapy by visela nad prázdnem; stejně jako bez WebGL */
 @media print { #s-data-ai-c .dc-legenda { display: none !important; } }
-@media (prefers-reduced-motion: reduce) { #s-data-ai-c .dc-zdroj, #s-data-ai-c .dc-zdroje { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #s-data-ai-c .dc-zdroj, #s-data-ai-c .dc-zdroje, #s-data-ai-c .dc-hodnota { transition: none; } #s-data-ai-c.kresli > h1 { animation: none; } }

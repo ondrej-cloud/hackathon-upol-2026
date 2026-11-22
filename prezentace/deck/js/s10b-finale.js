@@ -348,6 +348,7 @@
   }
 
   s.addEventListener('vstup', nacti);                              /* mapa se načte při příchodu na snímek, ať je do rozsvícení lampy připravená */
+  (window.Finale = window.Finale || {}).nacti2d = nacti;            /* kolo 4: zaver0:b (js/s10-zaver0-b.js) to volá předem v klidu; dnešní podoba ne */
   s.addEventListener('odchod', zastav);
   S.smycka(s, (t, dt) => snimek(dt));
 })();
