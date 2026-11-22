@@ -114,7 +114,8 @@
   let polePlan = null, poleProvoz = null, poleRozdil = null, obrys = null;
   const ulohy = [].concat(ulohyPole(0, c => { polePlan = c; }), ulohyPole(1, c => { poleProvoz = c; }), ulohyPole(2, c => { poleRozdil = c; }), [() => { obrys = vyrobObrys(); }]);
   const hotovo = () => !ulohy.length;
-  const pracuj = ms => { const t0 = performance.now(); while (ulohy.length && performance.now() - t0 < ms) ulohy.shift()(); };
+  const MER = Svetlo.ladeni('rokc_mer') === 1 ? (window.__rokcUlohy = []) : null;   /* ladění: délky úloh předvýpočtu v ms */
+  const pracuj = ms => { const t0 = performance.now(); while (ulohy.length && performance.now() - t0 < ms) { const t1 = performance.now(); ulohy.shift()(); if (MER) MER.push(Math.round((performance.now() - t1) * 10) / 10); } };
   const priprav = () => { while (ulohy.length) ulohy.shift()(); };   /* jen pro tisk */
   const naPozadi = () => { if (!ulohy.length) return; pracuj(5); setTimeout(naPozadi, 24); };
   addEventListener('load', () => setTimeout(naPozadi, 400));
@@ -350,6 +351,7 @@
     if (!hotovo()) pracuj(6);
     if (!ceka) tK += dt;
     tV += dt; cas += dt; dtTed = dt;
-    posunKurzor(dt); kresli();
+    posunKurzor(dt);
+    if (MER) { const t1 = performance.now(); kresli(); (window.__rokcSnimky = window.__rokcSnimky || []).push(Math.round((performance.now() - t1) * 10) / 10); } else kresli();
   });
 })();
