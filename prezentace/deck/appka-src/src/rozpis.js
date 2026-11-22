@@ -40,7 +40,9 @@ const SLOUPCE = [
   { klic: 'intenzita', nazev: 'Intenzita', sirka: 82, od: 900, typ: 'cislo', hodnota: r => r.trida },
   { klic: 'rozpis', nazev: 'Rozpis noci', sirka: 144 },
   { klic: 'tlumi', nazev: 'Tlumí od', sirka: 98, c: true, typ: 'text', hodnota: poradiCasu },
-  { klic: 'uspora', nazev: 'Úspora za rok', sirka: 140, c: true, typ: 'cislo', hodnota: r => r.rozdil,
+  { klic: 'uspora', nazev: 'Úspora za rok', sirka: 164, c: true, typ: 'cislo', hodnota: r => r.rozdil,
+    /* hlavička je zároveň legenda: teplé „provoz“ nad teplým číslem, studený „plán“ nad studeným */
+    html: '<span class="ro-h-uspora"><span>Úspora za rok</span><span class="ro-h-legenda"><span class="ap-jadro">provoz</span><span class="ap-studene">plán</span></span></span>',
     popis: 'Úspora energie za rok proti svícení naplno: podle provozu (teple) a podle plánu města (studeně). Řadí se podle rozdílu proti plánu.' },
 ];
 const VYCHOZI_RAZENI = { sloupec: 'uspora', smer: 'desc' };
@@ -166,7 +168,7 @@ export function pripojRozpis(kontejner, app) {
   function polozka(r) {
     return '<span class="ro-p-jmeno">' + esc(r.jmeno) + '</span>'
       + '<span class="ro-p-aut ' + (r.odhad ? 'ap-odhad' : 'ro-mereno') + '">' + esc(r.autText) + '</span>'
-      + '<span class="ro-p-pod">' + (r.tlumi ? 'od ' + esc(r.tlumiOdText) + ' · ' + esc(r.energieText) : esc(r.tlumiOdText)) + '</span>'
+      + '<span class="ro-p-pod">' + (r.tlumi ? 'od ' + esc(r.tlumiOdText) + ' · ' + esc(r.energieText) + ' energie' : esc(r.tlumiOdText)) + '</span>'
       + pruh(r.provoz, 'ro-p-pruh');
   }
   function radekHtml(r, i) {
@@ -187,7 +189,11 @@ export function pripojRozpis(kontejner, app) {
     pole.classList.toggle('ap-male', !uzky);
     den.classList.toggle('ap-maly', !uzky);
     tlCsv.classList.toggle('ap-male', !uzky);
-    if (uzky) nastroje.replaceChildren(hledaniEl, filtrySkupina, el('div', { class: 'ro-radek-den' }, den, akceStazeni));
+    /* telefon: hledání ulice je v listu hned nad rozpisem, druhé pole pod ním by vypadalo jako chyba; filtry těsně nad seznamem */
+    if (uzky) {
+      if (hledani || pole.value) { pole.value = ''; hledani = ''; }
+      nastroje.replaceChildren(el('div', { class: 'ro-radek-den' }, den, akceStazeni), filtrySkupina);
+    }
     else nastroje.replaceChildren(hledaniEl, den, filtrySkupina);
     tlJson.hidden = uzky;
     akceStazeni.classList.toggle('ro-akce-uzke', uzky);
@@ -205,7 +211,8 @@ export function pripojRozpis(kontejner, app) {
       const colgroup = el('colgroup', {}, ...sloupce.map(c => el('col', { class: 'ro-s-' + c.klic, style: c.sirka ? 'width:' + (c.klic === 'rozpis' && sirka < 740 ? 120 : c.sirka) + 'px' : null })));
       const tr = el('tr', {}, ...sloupce.map(c => {
         const th = el('th', { scope: 'col', class: c.c ? 'ap-c' : null, 'data-sloupec': c.klic });
-        if (c.typ) th.append(el('button', { type: 'button', text: c.nazev, title: c.popis || null, 'aria-description': c.popis || null, onclick: () => serad(c.klic) }));
+        if (c.typ) th.append(el('button', { type: 'button', text: c.html ? null : c.nazev, html: c.html || null, 'aria-label': c.html ? c.nazev : null,
+          title: c.popis || null, 'aria-description': c.popis || null, onclick: () => serad(c.klic) }));
         else th.textContent = c.nazev;
         return th;
       }));
@@ -291,7 +298,7 @@ export function pripojRozpis(kontejner, app) {
     prazdne.hidden = n > 0;
     if (!n) {
       prazdne.replaceChildren(el('span', { html: IKONY.lupa }).firstChild, el('strong', { text: 'Žádná ulice neodpovídá filtrům' }),
-        el('span', { text: hledani ? 'Hledáno „' + pole.value.trim() + '“' + (filtry.size ? ' s filtry' : '') + '.' : 'Zkuste méně filtrů.' }),
+        el('span', { text: hledani ? 'Hledáno „' + pole.value.trim() + '“' + (filtry.size ? ' s filtry' : '') : 'Zkuste méně filtrů' }),
         el('button', { class: 'ap-tlacitko', type: 'button', text: 'Zrušit filtry', onclick: zrusFiltry }));
     }
     mrizka.hidden = !n && uzky;
