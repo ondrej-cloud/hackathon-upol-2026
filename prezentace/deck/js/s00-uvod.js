@@ -105,8 +105,9 @@
   const VYK_PROVOZ = U.vykon_podle_provozu[3];
   const op = (e, a) => { const v = cl(a).toFixed(3); if (e.style.opacity !== v) e.style.opacity = v; };
   const txt = (e, v) => { if (e.textContent !== v) e.textContent = v; };
-  /* krok 4: „30“ naskočí až po výjezdu kamery z řezu (ve videu kamera vyjede nad vozovku asi 5,4 s od stisku) */
-  const NABEH4 = (t) => (t - T.kles - 1.3) / 0.6;
+  /* krok 4: „30“ a zdrojový řádek naskočí spolu s bílým pulzem senzoru (video S1 bez řezu: pulz asi 4,6 s od stisku, plně vidět v 5,2 s;
+     s řezem se čekalo na výjezd kamery z výkopu, proto dřív −1,3 s) */
+  const NABEH4 = (t) => (t - T.kles - 0.4) / 0.6;
   function texty(k, t, cam) {
     op(el.misto, k === 1 ? t / 1.0 : 0);
     const h = hodina(k, t);

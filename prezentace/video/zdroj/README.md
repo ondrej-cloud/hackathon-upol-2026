@@ -5,6 +5,10 @@ počítači. Stav odpovídá videu z 21. 11. ve 22:50: části A a B zadání `Z
 (senzor a řez vozovky jsou nakreslené před fakultou, bez jízdy ulicí; důvod je v `../README.md`). Zdroj části C s jízdou
 ke skutečnému senzoru je v této složce v zápisu `dfc3fb6`.
 
+**Od 22. 11. rána je tu varianta S1 „zemní světlo“** (přepínač `S1 = true` v `src/director.js`): vozovka zůstává celá, řez
+je vypnutý (`p.cut = 0`) a senzor je kulatá zátka, která v kroku 4 svítí zevnitř; popis je v `../README.md`, oddíl S1.
+Zdroj ve stavu D (s řezem) je v této složce v zápisu `ed9f627`. Tabulky níž popisují soubory; zmínky o řezu platí pro D.
+
 Scéna je psaná v three.js (verze 0.170) s vlastními shadery. Snímky kreslí Chrome bez okna na grafické kartě, ffmpeg z nich
 skládá video. Všechno je čistá funkce času filmu, takže dva rendery téhož času dají stejný obraz.
 

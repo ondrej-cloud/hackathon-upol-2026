@@ -533,7 +533,7 @@ export default {
         const open = cut > 0.001;
         meshP.visible = true;                     // obrubníky jsou v téže síti; stěny a senzor se při zavřeném řezu zahodí ve shaderu
         meshG.visible = open;
-        meshH.visible = open || U.uP2.value > 0.001 || U.uP1.value > 0.001;
+        meshH.visible = false;                    // S1: žádné zářící halo (svit senzoru kreslí faculty-set.js přímo ve vozovce)
         if (p.siteNear && ctx.camera) { ctx.camera.near = p.siteNear; ctx.camera.updateProjectionMatrix(); }   // jen pro testy s director=0
       },
     };

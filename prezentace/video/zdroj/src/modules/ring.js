@@ -10,25 +10,25 @@ export default {
     const FA = [750, 340], FD = [0.502, -0.865], FR = [0.865, 0.502];
     const u0 = 80.5, v0 = -2.2;                                    // docs/ZABERY.json → kruh
     const cx = FA[0] + FD[0] * u0 + FR[0] * v0, cz = FA[1] + FD[1] * u0 + FR[1] * v0;
-    const RMAX = 3.3;                                             // kruh zůstane celý před kamerou (ta stojí 5,5 m od středu)
+    const RMAX = 1.5;                                             // kruh zůstane celý před kamerou (ta stojí 5,5 m od středu)
     const U = { ...G, uRing: { value: 0 }, uMark: { value: 0 }, uC: { value: new THREE.Vector2(cx, cz) } };
     const geo = new THREE.PlaneGeometry(2 * RMAX + 4, 2 * RMAX + 4).rotateX(-Math.PI / 2);      // střed v počátku, na místo ji posouvá mesh.position (p.ringPos)
     const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,   /* kruh je vidět i zespodu (kamera v řezu vozovky) */ polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16,
       vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `${head} uniform float uRing; uniform float uMark; uniform vec2 uC; varying vec3 vW;
         void main(){
-          float r = length(vW.xz - uC);
+          float r = length(vW.xz - uC); const float RMAXF = ${RMAX.toFixed(2)};
           float e = 1.0 - (1.0 - uRing) * (1.0 - uRing);            // rozběh se zpomaluje
           float R = ${RMAX.toFixed(1)} * e;
-          float w = mix(0.10, 0.24, e);                             // prstenec se cestou rozšiřuje a měkne
+          float w = mix(0.07, 0.20, e);                             // S1: jeden měkký prstenec, cestou se rozšiřuje, měkne a slábne
           float q = (r - R) / w;
-          float live = smoothstep(0.0, 0.10, uRing) * (1.0 - smoothstep(0.40, 1.0, uRing));
+          float live = smoothstep(0.0, 0.08, uRing) * (1.0 - smoothstep(0.25, 0.95, uRing));
           float ring = exp(-q * q) * live;
-          float fill = (1.0 - smoothstep(0.0, R + 0.02, r)) * 0.05 * (1.0 - uRing) * step(0.001, uRing);   // krátké prosvětlení uvnitř
+          float fill = (1.0 - smoothstep(0.0, R + 0.02, r)) * 0.025 * (1.0 - uRing) * step(0.001, uRing);   // krátké prosvětlení uvnitř
           float qm = (r - 1.9) / 0.075;                              // trvalá stopa: klidný tenký kroužek
           float dot0 = exp(-r * r / 0.05);                          // a malý střed
           float mark = (exp(-qm * qm) * 0.5 + dot0 * 0.45) * uMark;
-          float a = (ring * mix(0.95, 0.50, e) + fill + mark) * (1.0 - smoothstep(3.7, 4.3, r));
+          float a = (ring * mix(0.42, 0.12, e) * (1.0 - 0.5 * uDaylight) + fill + mark) * (1.0 - smoothstep(RMAXF + 0.3, RMAXF + 0.9, r));
           if (a < 0.003) discard;
           gl_FragColor = vec4(vec3(0.95, 0.97, 1.0) * a * fogTransmit(vW) * (gl_FrontFacing ? 1.0 : 0.22), 1.0);     // bílá = data; zespodu (z řezu) jen slabě
         }` });

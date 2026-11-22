@@ -451,8 +451,17 @@ export default {
         return night * (1.0 - uDaylight) + (sky + sun) * uDaylight;
       }
     `;
+    // S1 „ZEMNÍ SVĚTLO“: dva senzory (CUT_SENSOR, CUT_SENSOR2) pod kulatou zátkou studeného asfaltu Ø 14 cm (tmavší, lesklejší,
+    // tenký klidný kroužek). Pod zátkou je skutečná malá prohlubeň Ø 10 cm, hluboká 8 cm, v ní nízký válec senzoru Ø 9 cm (horní plocha
+    // 1,2 cm pod povrchem). Kreslí se v povrchu vozovky paralaxou (paprsek kamery pod povrch: horní plocha válce, mezera, stěna otvoru),
+    // takže žádná geometrie navíc, žádné z-fighting, žádné díry v zemi. uSen.x = průsvit zátky (mléčné sklo), uSen.y/z = svit senzoru 1/2.
     const FSG = `${head} ${FS_LIGHT}
       varying vec3 vW; varying vec3 vN; varying vec3 vC; varying vec2 vK;
+      uniform vec4 uSen;
+      #define PLUG_R 0.070
+      #define HOLE_R 0.050
+      #define BODY_R 0.045
+      #define BODY_D 0.012
       void main(){
         float m = revealMask(vW.xz) * (1.0 - cutHole(vW)); if (m < 0.01) discard;
         vec2 Ad = vec2(${A[0].toFixed(3)}, ${A[1].toFixed(3)}), Dd = vec2(${D[0]}, ${D[1]}), Rr = vec2(${Rt[0]}, ${Rt[1]});
@@ -463,22 +472,28 @@ export default {
         float big = fbm(vW.xz * 0.06), n1 = vnoise(vW.xz * 1.3), n2 = vnoise(vW.xz * 7.0);
         vec3 alb; float wet = 0.0;
         float damp = 0.0;
+        float plugM = 0.0, rN = 10.0, gN = 0.0; vec2 cN = CUT_SENSOR;
+        bool asph = kind == 1.0 || kind == 2.0;   // senzor může ležet i na asfaltu zálivu (druh 2)
+        {
+          float r1 = length(uv - CUT_SENSOR), r2 = length(uv - CUT_SENSOR2);
+          if (r1 < r2) { rN = r1; cN = CUT_SENSOR; gN = uSen.y; } else { rN = r2; cN = CUT_SENSOR2; gN = uSen.z; }
+        }
         if (kind == 1.0) {                      // vozovka: tmavý mokrý asfalt, jemné zrno kameniva, několik tmavších vlhkých skvrn
           float fine2 = 1.0 - smoothstep(0.004, 0.04, fw);
           float grain = (hash12(floor(uv * 55.0)) - 0.5) * 0.22 * fine2 + (vnoise(uv * 14.0) - 0.5) * 0.16 * fine;
           damp = smoothstep(0.58, 0.78, fbm(vW.xz * 0.11 + 3.0)) * (0.6 + 0.4 * vnoise(vW.xz * 0.8));
           alb = mix(vec3(0.030, 0.031, 0.034), vec3(0.060, 0.060, 0.062), uDaylight) * (0.9 + 0.2 * big + grain) * (1.0 - 0.35 * damp);
           wet = mix(0.8 + 0.2 * damp, 0.25 + 0.5 * damp, uDaylight);
-          {                                     // kulaté záplaty studeného asfaltu nad senzory (Ø 0,16 m), stejné jako v sensor-site
-            float r1 = length(uv - CUT_SENSOR), r2 = length(uv - CUT_SENSOR2), fwp = max(fw, 1e-4);
-            float pat = max(1.0 - smoothstep(0.08 - fwp, 0.08 + fwp, r1), 1.0 - smoothstep(0.08 - fwp, 0.08 + fwp, r2));
-            float sq1 = (r1 - 0.08) / max(0.004, fwp), sq2 = (r2 - 0.08) / max(0.004, fwp);
-            alb = mix(alb, mix(vec3(0.022, 0.022, 0.024), vec3(0.042, 0.042, 0.044), uDaylight) * (0.95 + 0.1 * n2), pat);
-            alb *= 1.0 - 0.25 * max(exp(-sq1 * sq1), exp(-sq2 * sq2));
-            wet *= 1.0 - 0.25 * pat;
+          {                                     // S1: kulatá zátka studeného asfaltu nad senzorem (Ø 14 cm): tmavší, hladší a lesklejší
+            float fwp = max(fw, 1e-4);
+            plugM = 1.0 - smoothstep(PLUG_R - fwp, PLUG_R + fwp, rN);
+            alb = mix(alb, mix(vec3(0.019, 0.019, 0.021), vec3(0.036, 0.036, 0.038), uDaylight) * (0.97 + 0.06 * n2), plugM);
+            wet = mix(wet, max(wet, 0.97), plugM);
           }
         } else if (kind == 2.0 || kind == 13.0) {
           alb = vec3(0.045, 0.046, 0.048) * (0.85 + 0.25 * big); wet = 0.4 + 0.3 * n1;
+          if (kind == 2.0) { float fwp = max(fw, 1e-4); plugM = 1.0 - smoothstep(PLUG_R - fwp, PLUG_R + fwp, rN);
+            alb = mix(alb, mix(vec3(0.019, 0.019, 0.021), vec3(0.036, 0.036, 0.038), uDaylight), plugM); wet = mix(wet, 0.97, plugM); }
           if (kind == 13.0) {                   // čáry stání: kolmá stání ve dvou řadách (krajní 5.4 m) + uličky
             float u0 = vC.x, u1 = vC.y, v0 = vC.z, v1 = vK.y;
             float rowA = step(uv.y, v0 + 5.4), rowB = step(v1 - 6.2, uv.y);
@@ -531,6 +546,7 @@ export default {
           vec2 rp = vec2(vnoise(uv * vec2(1.2, 2.6)) - 0.5, vnoise(uv * vec2(1.2, 2.6) + 11.0) - 0.5) * 0.010
                   + vec2(vnoise(uv * 9.0) - 0.5, vnoise(uv * 9.0 + 5.0) - 0.5) * 0.006 * fine;
           nn = normalize(vec3(rp.x, 1.0, rp.y));
+          nn = normalize(mix(nn, vec3(0.0, 1.0, 0.0), plugM * 0.85));     // zátka je hladší → ostřejší odlesk lamp
         }
         float shin = road ? 0.0 : mix(16.0, 160.0, wet * wet);
         float diff, spec; lampsAt(vW, nn, V, wet > 0.01 ? shin : 0.0, diff, spec);
@@ -550,6 +566,48 @@ export default {
           vec3 cL = carLight(vW, nn);
           vec3 Hc = normalize(normalize(uCarA.xyz - vW) + V);
           col += cL * (alb + wet * (0.25 + 0.75 * fres) * 0.6 * pow(max(dot(nn, Hc), 0.0), road ? 90.0 : 30.0));
+        }
+        if (asph && rN < 1.2) {           // S1: senzor pod zátkou, svit a jeho rozliv po mokrém asfaltu
+          vec3 Wc = vec3(0.92, 0.96, 1.0);
+          float fwp = max(fw, 1e-4);
+          vec2 q0 = uv - cN;                    // vstup paprsku do zátky (souřadnice ulice, střed senzoru = 0)
+          float milk = clamp(max(uSen.x, gN * 0.8), 0.0, 1.0) * plugM;
+          if (milk > 0.001) {
+            vec3 rd = -V; vec2 rs = vec2(dot(rd.xz, Dd), dot(rd.xz, Rr)); float dy = max(-rd.y, 0.05);
+            vec2 qT = q0 + rs * (BODY_D / dy);  // kde paprsek dopadne na horní plochu válce
+            float rT = length(qT), r0 = length(q0);
+            float inHole = 1.0 - smoothstep(HOLE_R - fwp, HOLE_R + fwp, r0);
+            float onTop = (1.0 - smoothstep(BODY_R - 0.004, BODY_R + 0.002, rT)) * (1.0 - smoothstep(HOLE_R - 0.002, HOLE_R + 0.003, rT));
+            // horní plocha: grafit, světlejší prstenec, jádro svítí zevnitř (měkce, mléčným sklem rozmazané)
+            vec3 body = vec3(0.05, 0.052, 0.056) * (ambientAt(vec3(0.0, 1.0, 0.0)) + 0.4);
+            float rim = smoothstep(0.030, 0.036, rT) * (1.0 - smoothstep(0.040, 0.044, rT));
+            body += vec3(0.10, 0.104, 0.11) * rim * 0.6;
+            float core = 1.0 - smoothstep(0.012, 0.034, rT);
+            body += Wc * (gN * (0.55 + 1.6 * core + 0.5 * rim) + 0.03 * uSen.x);
+            // mezera mezi válcem a stěnou + stěna otvoru (ve stínu, odspodu jemně prosvětlená svitem)
+            vec3 wall = vec3(0.012, 0.012, 0.014) + Wc * gN * 0.10 * (1.0 - smoothstep(BODY_R, HOLE_R + 0.03, rT));
+            vec3 inside = mix(wall, body, onTop);
+            // mléčné sklo: část světla rozptýlí (měkký kotouč nad otvorem), zbytek propustí obraz pod ním
+            float soft = exp(-r0 * r0 / 0.0016);
+            vec3 haze = Wc * (gN * (0.30 + 0.9 * soft) + 0.012 * uSen.x) + vec3(0.018, 0.019, 0.021) * (0.4 + 0.6 * uDaylight);
+            vec3 glass = mix(inside, haze, 0.42) * inHole + (haze * 0.75 + vec3(0.010, 0.010, 0.011)) * (1.0 - inHole);   // mezikruží zátky leží na asfaltu
+            // odlesk lamp na hladké horní ploše skla zůstane
+            glass += Lc * wetGlints(vW, nn, V) * (0.25 + 0.75 * fres) * 0.8;
+            col = mix(col, glass, milk);
+          }
+          // tenký klidný kroužek na okraji zátky (šířka podle velikosti pixelu, aby z dálky neblikal)
+          float wR = max(0.0035, fwp * 0.9), qR = (rN - PLUG_R) / wR;
+          float ringL = exp(-qR * qR) * (0.0035 / wR);
+          col += Wc * ringL * (0.014 + 0.05 * uSen.x + 0.10 * gN) * mix(1.0, 3.0, uDaylight);
+          col += Wc * exp(-qR * qR) * sqrt(0.0035 / wR) * uSen.w * mix(0.24, 0.30, uDaylight);
+          col += Wc * uSen.w * exp(-rN * rN / max(0.0012, fwp * fwp * 3.0)) * mix(0.05, 0.08, uDaylight) * (1.0 - plugM * 0.0);   // S1: jemně svítící střed zátky   // S1: klidový kroužek (po průjezdu, krok 5 a 6): z širokého záběru tenká světlá elipsa
+          // svit se měkce rozlije po mokrém asfaltu kolem (bez koule, jen světlo na povrchu)
+          float outP = 1.0 - plugM, d2 = rN * rN;
+          float spill = gN * (0.050 * exp(-d2 / 0.06) + 0.0012 / (d2 + 0.012)) * (0.35 + 0.65 * wet) * smoothstep(1.2, 0.5, rN);
+          spill += gN * uDaylight * 0.07 * exp(-d2 / 0.035);
+          spill += smoothstep(0.55, 1.0, gN) * 0.07 * exp(-d2 / 0.45) * (0.4 + 0.6 * wet) * smoothstep(1.2, 0.75, rN);   // jen silný pulz: širší měkký svit, vykoukne i zpod auta      // ve dne: malý světlý terč, aby byl senzor z dálky vidět i na světlém asfaltu
+          col += Wc * spill * outP;
+          col += Wc * gN * 0.12 * exp(-d2 / 0.012) * (1.0 - milk);   // malý světlý terč (zátka + nejbližší okolí): v kroku 5 vidět i z 9 m
         }
         col = applyFog(col, vW);
         col += revealFront(vW.xz) * uData * 0.8 * fogTransmit(vW);
@@ -585,7 +643,8 @@ export default {
         col += revealFront(vW.xz) * uData * 1.0 * fogTransmit(vW);
         gl_FragColor = vec4(col, 1.0);
       }`;
-    const mG = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VS, fragmentShader: FSG, side: THREE.DoubleSide,
+    const UG = uni(); UG.uSen = { value: new THREE.Vector4(0, 0, 0, 0) };
+    const mG = new THREE.ShaderMaterial({ uniforms: UG, vertexShader: VS, fragmentShader: FSG, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const mO = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VS, fragmentShader: FSO, side: THREE.DoubleSide });
     const meshG = new THREE.Mesh(GR.geo(), mG); meshG.renderOrder = 2;
@@ -598,6 +657,8 @@ export default {
       update(p) {
         const cy = p.cam && p.cam.pos ? p.cam.pos[1] : 0;
         group.visible = (p.reveal === undefined || p.reveal >= 0) && cy < 1500;
+        const cl = (x) => Math.min(1, Math.max(0, x ?? 0)), rv = cl(p.sReveal), fl = cl(p.flow);
+        UG.uSen.value.set(rv, Math.max(rv * 0.55, cl(p.pulse), fl * 0.75), Math.max(rv * 0.45, cl(p.pulse2), fl * 0.75), cl(p.senRing));
       },
     };
   },

@@ -1,16 +1,16 @@
 # Úvod (snímek 00): video, náhledy a záloha
 
 Obraz úvodu je jedno video bez textu, render 3D scény ulice před fakultou (Dan). Texty, hodiny a počítadlo nad ním
-kreslí snímek `deck/slajdy/00-uvod.html`. Stav 21. 11. ve 23:00: části A a B podle zadání `ZADANI-ANIMACE-2.md`, část C v úpravě D (senzor a řez jsou nakreslené před fakultou, bez jízdy ulicí; důvod a rozdíly jsou níž).
+kreslí snímek `deck/slajdy/00-uvod.html`. Stav 22. 11. ráno: části A a B podle zadání `ZADANI-ANIMACE-2.md`, část C v úpravě D (senzor před fakultou, bez jízdy ulicí) a s1 (senzor jako zemní světlo, vozovka zůstává celá, bez řezu); důvody a rozdíly jsou níž.
 
 ## Co je kde
 
 | soubor | co to je |
 |---|---|
-| `deck/media/uvod.mp4` | obraz úvodu: 1920 × 1080, 30 sn./s, H.264, 40,0 MB, 84,0 s, bez zvuku a bez textu |
+| `deck/media/uvod.mp4` | obraz úvodu: 1920 × 1080, 30 sn./s, H.264, 37,1 MB, 84,0 s, bez zvuku a bez textu |
 | `deck/js/s00-uvod.js` | kroky, texty, hodiny, počítadlo a zvuk průjezdu; tabulka `VIDEO` říká, který úsek videa patří ke kterému kroku |
-| `video/uvod-zalozni.mp4` | celý úvod i s texty jako jedno video (53,1 s, 20,5 MB), kdyby se prezentace v aule sekala |
-| `video/nahledy/` | snímky kroků 2–7 z videa, s texty i bez (`prehled.jpg` = všech šest); `A_krok7_*`, `B_krok3_*` a `D_krok4_*` jsou kontrolní snímky částí A, B a kroku 4 v úpravě D |
+| `video/uvod-zalozni.mp4` | celý úvod i s texty jako jedno video (53,1 s, 24,1 MB), kdyby se prezentace v aule sekala |
+| `video/nahledy/` | snímky kroků 2–7 z videa, s texty i bez (`prehled.jpg` = všech šest); `A_krok7_*`, `B_krok3_*`, `S_krok4_*` a `S_krok5_*` jsou kontrolní snímky částí A, B a kroků 4 a 5 v úpravě S1 |
 | `video/zdroj/` | zdroj 3D scény úvodu (three.js, nástroje, data bez stažených podkladů a bez renderů); jak video přerenderovat popisuje `zdroj/README.md` |
 
 ## Jak se video chová při klikání
@@ -25,9 +25,9 @@ kreslí snímek `deck/slajdy/00-uvod.html`. Stav 21. 11. ve 23:00: části A a B
 | 1 | 1 s | – | 0–1 s | černá, „Olomouc, 3:00“ |
 | 2 | 3 s | 14 s | 1–18 s | ulice před fakultou vystoupí z černé |
 | 3 | 5 s | 6 s | 18–29 s | jedno auto: dvě světla v dálce, světlomety postupně nasvítí ulici, obraz zalijí ve 3,5 s, kameru auto mine kolem 4. sekundy |
-| 4 | 6 s | 8 s | 29–43 s | kamera klesne od obrubníku nízko nad vozovku (2,3 s), vozovka se před ní otevře v řezu, kamera klesne do řezu, auto přejede senzor ve 4,4 s, bílý pulz, kruh, „30 aut za hodinu“ |
-| 5 | 8 s | 6 s | 43–57 s | den zrychleně u řezu před fakultou, 3:00 → 15:00, senzory svítí klidně, počítadlo 30 → 1 032 |
-| 6 | 6 s | 8 s | 57–71 s | zpět do noci (hodiny doběhnou za 3,6 s), řez se zavře, výstup k lampě před fakultou, „100 %“ |
+| 4 | 6 s | 8 s | 29–43 s | kamera klesne od obrubníku nízko k vozovce nad senzor, zátka senzoru se rozsvítí zevnitř, kamera poodjede do širšího záběru, auto přejede senzor ve 4,4 s, bílý pulz, kruh a s pulzem „30 aut za hodinu“ |
+| 5 | 8 s | 6 s | 43–57 s | den zrychleně před fakultou, 3:00 → 15:00, senzory jsou dva klidné bílé terče ve vozovce, počítadlo 30 → 1 032 |
+| 6 | 6 s | 8 s | 57–71 s | zpět do noci (hodiny doběhnou za 3,6 s), výstup k lampě před fakultou, „100 %“ |
 | 7 | 9 s | 4 s | 71–84 s | hodiny zpět na 17:00, klidný odlet od lampy nad město (7,2 s), do 23:30 se ulice tlumí |
 
 Děj všech kroků dohromady trvá 38 s (limit zadání je 40 s), s řečí vychází úvod asi na 45–50 s.
@@ -103,7 +103,7 @@ Při jízdě ulicí se jas mění nejvýš o několik jednotek za desetinu sekun
 
 **Věty pro Honzu** v poznámkách snímku jsou podle tabulky ze zadání (kroky 1, 3, 4, 5).
 
-### D. Senzor před fakultou (úprava části C z 21. 11. večer)
+### D. Senzor před fakultou (úprava části C z 21. 11. večer) – v prezentaci nahrazeno úpravou S1 (popis platí pro zápis `ed9f627`)
 
 **Proč.** Jízda ulicí ke skutečnému senzoru (406 m za 4,6 s) byla i s dlouhou závěrkou rozmazaná: barvy a předměty se při ní
 slévaly. Dan proto rozhodl jízdu vypustit a senzor s řezem nakreslit přímo před fakultou, 10 m před místem, kde kamera stojí
@@ -125,6 +125,39 @@ jsou čísla 30 a 1 032, leží na téže ulici o čtvrt kilometru dál, na rohu
 leží v silnici senzor“, ne „tady“. Poznámka u kroku 4 to opakuje.
 
 **Jas hotového videa** (průměr 0–255): krok 3 26–54, krok 4 25–53, krok 5 35–65 (nejjasnější místo úvodu), krok 6 23–62, krok 7 18–46.
+
+### S1. Senzor jako zemní světlo, bez řezu vozovky (22. 11. ráno)
+
+**Proč.** Přání Dana z 22. 11.: senzor znázornit hezky, „ne jako díru v silnici“. Řez vozovkou s vrstvami asfaltu a zeminy
+působil jako výkop. Ondrova výtka k verzi bez řezu („není vidět, co to vlastně je“) přitom platí dál, takže senzor se musí
+ukázat, jen ne výkopem. Ze dvou zkoušených podob (S1 zemní světlo, S2 vynoření) vybral vedoucí S1. Verze D s řezem zůstává
+v historii: video, náhledy `D_krok4_*` a zdroj scény v zápisu `ed9f627`.
+
+**Co je jinak proti D.**
+- **Vozovka zůstává celá** ve všech krocích 4 až 7. Řez, jeho stěny, vrstvy zeminy ani otevírání země ve videu nejsou.
+- Dva senzory na stejném místě jako v D (u = 80,5 m; v = −2,2 a 1,4 m): nízký válec ⌀ 10 cm pod kulatou zátkou studeného
+  asfaltu (⌀ asi 14 cm, o něco tmavší a lesklejší než okolí), v klidu jen zátka s tenkým klidným kroužkem.
+- **Krok 4** (časy beze změny, auto míjí senzor ve 4,4 s): kamera klesne na makro nad bližší senzor, zátka zprůhlední jako
+  mléčné sklo a senzor pod ní měkce bíle svítí zevnitř (jako zapuštěné zemní svítidlo), světlo se rozlije po mokrém asfaltu.
+  Kamera pak klidně poodjede do širšího nízkého záběru, auto přejede senzor, bílý pulz (ve videu vidět ve 33,6 s, těsně
+  předtím senzor na pár snímků zakryje auto), měkký bílý kruh a po něm tenký kroužek.
+- **Krok 5:** oba senzory jsou ve dne dva malé klidné bílé terče. Při hustém provozu svítí klidně, propady jasu jsou jen auta,
+  která je přejedou. **Kroky 6 a 7** jsou obrazem stejné jako v D, jen bez řezu.
+- **Web:** počítadlo „30 aut za hodinu“ a zdrojový řádek v kroku 4 naskočí s pulzem (4,6 s od stisku, plně vidět v 5,2 s;
+  `NABEH4` v `deck/js/s00-uvod.js`). V D čekaly do 5,5 s na výjezd kamery z řezu. Poloha textů a `css/s00-uvod.css` beze změny.
+  Data titulu (`s01-titul-data.js`, `uvod-konec.jpg`) beze změny: šev do titulu má průměrný rozdíl 0,03 (práh 0,1).
+
+**Jak vzniklo.** Zdroj scény je v `zdroj/src` (zmrazená kopie `src_S1`; změny proti D v `director.js`,
+`modules/faculty-set.js`, `herocar.js`, `ring.js`, `sensor-site.js`). Kroky 1–3 (0–29 s) jsou převzaté z videa D, kroky 4–7
+(29–84 s) jsou nový render ve dvou úsecích (`render.mjs --q director=1 --fps 30 --sub 8 --shutter 0.5 --crf 12`, 840 + 810 snímků).
+Web verze má crf 22 (s crf 21 by měla 42,7 MB, nad limitem 40 MB); rozdíl v kvalitě není vidět. Poslední snímek se od D liší
+jen šumem (PSNR 38,6 dB, jas 18,50 proti 18,55), švy ve 29, 57 a 71 s jsou bez skoku jasu.
+
+**Jas hotového videa** (průměr 0–255): krok 3 26–55, krok 4 26–47, krok 5 28–63 (nejjasnější místo úvodu), krok 6 23–58, krok 7 18–46.
+
+**Na co si dát pozor při řeči.** Samotná svítící zátka se dá číst jako zapuštěné světlo. Smysl dává až řetěz auto → pulz →
+kruh → „30 aut za hodinu“, proto slovo „senzor“ musí zaznít nahlas (věta v poznámkách ho má). Skutečný senzor profilu 550
+leží dál na téže ulici, na rohu U Reálky, stejně jako v D.
 
 ## Přepínače v adrese
 
