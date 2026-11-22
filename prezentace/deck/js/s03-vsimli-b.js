@@ -38,26 +38,41 @@
   const hned = (p, v) => { p.od = p.cil = v; p.t0 = 0; p.ms = 1; };
 
   const obrys = nova(0);                                                 /* krytí obrysů 0–1 */
+  const kresba = nova(1);                                                /* jak daleko je obrys dotažený od svítidla dolů, 0–1 */
   const pas = LAMPY.map(() => nova(0));                                  /* 0 = světlo vyplní obrys, 1 = staženo na 75 % */
   const zbyva = LAMPY.map(() => nova(0));                                /* krok 2: ztmavení u každé lampy zvlášť (místo S02.tma) */
   let k = 0, faze2 = 0, aktivni = false, minTma = -1, minKlic = '', minN = -1;
   let zrcadlo = null, zrcadloDo = 0;
 
-  /* obrys světla jedné lampy; sirka 1 = 100 %, TED = teď. Kužel bez horní hrany (ta by šla přes svítidlo), stopa jen oblouk */
-  function kuzel(q, x, sirka, zavrit) {
+  /* plocha světla jedné lampy (kužel a stopa na vozovce); sirka 1 = 100 %, TED = teď */
+  function kuzel(q, x, sirka) {
     q.moveTo(x - KUZEL_HORE * sirka, HLAVA); q.lineTo(x - KUZEL_DOLE * sirka, KUZEL_Y);
-    q.lineTo(x + KUZEL_DOLE * sirka, KUZEL_Y); q.lineTo(x + KUZEL_HORE * sirka, HLAVA);
-    if (zavrit) q.closePath();
+    q.lineTo(x + KUZEL_DOLE * sirka, KUZEL_Y); q.lineTo(x + KUZEL_HORE * sirka, HLAVA); q.closePath();
   }
-  function stopa(q, x, sirka, zavrit) {
+  function stopa(q, x, sirka) {
     q.moveTo(x + STOPA_RX * sirka, OBRUBNIK);
-    q.ellipse(x, OBRUBNIK, STOPA_RX * sirka, STOPA_RY, 0, 0, Math.PI);
-    if (zavrit) q.closePath();
+    q.ellipse(x, OBRUBNIK, STOPA_RX * sirka, STOPA_RY, 0, 0, Math.PI); q.closePath();
+  }
+
+  /* obrys při 100 % (kužel bez horní hrany, ta by šla přes svítidlo; stopa jen oblouk) se kreslí od svítidla dolů, na obě strany zároveň: polovina kužele (bok + půl základny) a čtvrt stopy */
+  const KUZEL_PUL = Math.hypot(KUZEL_DOLE - KUZEL_HORE, KUZEL_Y - HLAVA) + KUZEL_DOLE;
+  const STOPA_CTVRT = Math.PI * (3 * (STOPA_RX + STOPA_RY) - Math.sqrt((3 * STOPA_RX + STOPA_RY) * (STOPA_RX + 3 * STOPA_RY))) / 4;
+  function obrysy(q, u) {
+    q.beginPath();
+    LAMPY.forEach(x => [-1, 1].forEach(d => { q.moveTo(x + d * KUZEL_HORE, HLAVA); q.lineTo(x + d * KUZEL_DOLE, KUZEL_Y); q.lineTo(x, KUZEL_Y); }));
+    q.setLineDash(u >= 1 ? [] : [u * KUZEL_PUL, 2 * KUZEL_PUL]); q.stroke();
+    q.beginPath();
+    LAMPY.forEach(x => {
+      q.moveTo(x + STOPA_RX, OBRUBNIK); q.ellipse(x, OBRUBNIK, STOPA_RX, STOPA_RY, 0, 0, Math.PI / 2);
+      q.moveTo(x - STOPA_RX, OBRUBNIK); q.ellipse(x, OBRUBNIK, STOPA_RX, STOPA_RY, 0, Math.PI, Math.PI / 2, true);
+    });
+    q.setLineDash(u >= 1 ? [] : [u * STOPA_CTVRT, 2 * STOPA_CTVRT]); q.stroke();
+    q.setLineDash([]);
   }
 
   function kresliTvar(t) {
-    const ob = hodnota(obrys, t), ps = pas.map(p => hodnota(p, t)), zb = zbyva.map(p => hodnota(p, t));
-    const klic = [ob, ...ps, ...zb].map(v => Math.round(v * 2000)).join(',');
+    const ob = hodnota(obrys, t), kr = hodnota(kresba, t), ps = pas.map(p => hodnota(p, t)), zb = zbyva.map(p => hodnota(p, t));
+    const klic = [ob, kr, ...ps, ...zb].map(v => Math.round(v * 2000)).join(',');
     if (klic === minKlic) return;
     minKlic = klic;
     /* prázdný pruh: obrys při 100 % minus světlo teď (pravidlo sudé–liché), měkký okraj dává CSS */
@@ -68,8 +83,8 @@
       if (ps[i] < 0.002) return;
       pruh = true;
       const uvnitr = 1 - (1 - TED) * ps[i];
-      kuzel(gp, x, 1, true); kuzel(gp, x, uvnitr, true);
-      stopa(gp, x, 1, true); stopa(gp, x, uvnitr, true);
+      kuzel(gp, x, 1); kuzel(gp, x, uvnitr);
+      stopa(gp, x, 1); stopa(gp, x, uvnitr);
     });
     if (pruh) { gp.fillStyle = `rgba(0,0,0,${PRUH})`; gp.fill('evenodd'); }
     go.clearRect(0, 0, W, 1080);
@@ -79,12 +94,10 @@
       LAMPY.forEach((x, i) => gr.addColorStop(x / W, `rgba(0,0,0,${Math.max(0, zb[i]).toFixed(4)})`));
       go.fillStyle = gr; go.fillRect(0, 0, W, 1080);
     }
-    if (ob > 0.002) {
-      go.beginPath();
-      LAMPY.forEach(x => { kuzel(go, x, 1, false); stopa(go, x, 1, false); });
+    if (ob > 0.002 && kr > 0.002) {
       go.strokeStyle = `rgba(${PLAN.join(',')},${(0.78 * ob).toFixed(3)})`;
-      go.lineWidth = 2; go.lineJoin = 'round'; go.lineCap = 'round';
-      go.stroke();
+      go.lineWidth = 2; go.lineJoin = 'round'; go.lineCap = 'butt';
+      obrysy(go, kr);
     }
   }
 
@@ -124,13 +137,13 @@
     if (nove === 1) {
       if (ihned) {
         tma.nastav(UBRAT, 1, false, UBRAT);
-        hned(obrys, 1); pas.forEach(p => hned(p, 1)); zbyva.forEach(p => hned(p, 0));
+        hned(obrys, 1); hned(kresba, 1); pas.forEach(p => hned(p, 1)); zbyva.forEach(p => hned(p, 0));
       } else if (zpet) {                                                 /* zpět z kroku 2: rovnou konečný stav kroku 1, plynule */
         tma.nastav(UBRAT, 1000, true);
-        jed(obrys, 1, 600, 0, t); pas.forEach(p => jed(p, 1, 1000, 0, t)); zbyva.forEach(p => jed(p, 0, 1000, 0, t));
+        hned(kresba, 1); jed(obrys, 1, 600, 0, t); pas.forEach(p => jed(p, 1, 1000, 0, t)); zbyva.forEach(p => jed(p, 0, 1000, 0, t));
       } else {                                                           /* vpřed: nejdřív plný jas a obrysy, pak stažení */
         tma.nastav(0, ROZSVIT, true);
-        jed(obrys, 1, 900, 200, t); pas.forEach(p => jed(p, 0, 600, 0, t)); zbyva.forEach(p => jed(p, 0, 600, 0, t));
+        hned(obrys, 1); hned(kresba, 0); jed(kresba, 1, 1000, 150, t); pas.forEach(p => jed(p, 0, 600, 0, t)); zbyva.forEach(p => jed(p, 0, 600, 0, t));
         faze2 = t + ROZSVIT;
         cisloEl.textContent = '100'; minN = 100;
       }
