@@ -1,0 +1,51 @@
+/* 03 · všimli jste si, varianta b „Chybějící čtvrtina“ (?var=vsimli:b). Ulice ze snímku 02 (lampy od y = 600 dolů).
+   Vrstvy odspodu: ulice (v4b-platno) · černá vrstva ztmavení (v4b-tma, navazuje na 02) · prázdný pruh mezi obrysem a světlem
+   (v4b-pas, měkce rozmazaný) · obrysy světla při 100 % a návrat světla lampu po lampě (v4b-obrys) · text. Kreslí js/s03-vsimli-b.js. */
+#s-vsimli-b { padding: 0; transform: none; }
+
+/* návrat na snímek 02 (třídu na-02 dává js/s03-vsimli-b.js): ulice zůstane pod nastupujícím snímkem celá vidět, text zhasne */
+#s-vsimli-b.odchazi.na-02 { transition: opacity 0s linear 720ms, visibility 0s linear 720ms; }
+#s-vsimli-b.odchazi.na-02 .v4b-stred, #s-vsimli-b.odchazi.na-02 .v4b-cislo, #s-vsimli-b.odchazi.na-02 .v4b-popisky { opacity: 0; transition: opacity 160ms var(--ven); }
+
+#s-vsimli-b .v4b-platno, #s-vsimli-b .v4b-pas, #s-vsimli-b .v4b-obrys { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+#s-vsimli-b .v4b-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
+#s-vsimli-b .v4b-pas { z-index: 21; filter: blur(3px); }                 /* okraj pruhu je měkký jako okraj světla */
+#s-vsimli-b .v4b-obrys { z-index: 22; }
+
+/* věta stojí ve tmě nad řadou lamp, stejně jako v originálu */
+#s-vsimli-b .v4b-stred { position: absolute; z-index: 25; left: 0; width: 1920px; top: 236px; height: 232px; display: grid; justify-items: center; align-items: center; text-align: center; }
+#s-vsimli-b .v4b-stred > * { grid-area: 1 / 1; margin: 0; }
+#s-vsimli-b .v4b-otazka { font-size: 150px; line-height: 1; letter-spacing: -0.045em; font-weight: 700; max-width: none; }
+#s-vsimli-b .v4b-veta { font-size: 108px; line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; color: var(--text); }
+
+/* velká číslice nahoře: výkon lamp teď (100 → 75 %), tenký řez, jádro světla; číslice stejně široké, ať při odpočtu nepodskakují */
+#s-vsimli-b .v4b-cislo {
+  position: absolute; z-index: 25; left: 0; width: 1920px; top: 50px; margin: 0; text-align: center; white-space: nowrap;
+  font-size: 140px; line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--svetlo-jadro);
+  opacity: 0; transition: opacity 350ms var(--ven);
+}
+#s-vsimli-b .v4b-cislo b { font-weight: inherit; }
+#s-vsimli-b .v4b-cislo small { font-size: 0.5em; font-weight: 300; letter-spacing: 0; color: inherit; }
+#s-vsimli-b[data-k="1"] .v4b-cislo { opacity: 1; transition: opacity 700ms var(--ven) 250ms; }
+
+/* popisky: obrys = před minutou (studeně, stejná linka jako obrys), světlo = teď (teple, užší tvar); stojí těsně nad lampami */
+#s-vsimli-b .v4b-popisky {
+  position: absolute; z-index: 25; left: 0; width: 1920px; top: 500px; margin: 0; display: flex; justify-content: center; gap: 80px;
+  font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: 0.005em; white-space: nowrap;
+}
+#s-vsimli-b .v4b-popisky > span { display: inline-flex; align-items: center; gap: 14px; opacity: 0; transition: opacity 350ms var(--ven); }
+#s-vsimli-b .v4b-popisky svg { display: block; overflow: visible; }
+#s-vsimli-b .v4b-pred { color: var(--plan); }
+#s-vsimli-b .v4b-pred path { fill: none; stroke: var(--plan); stroke-width: 2; stroke-linejoin: round; }
+#s-vsimli-b .v4b-ted { color: var(--svetlo); }
+#s-vsimli-b .v4b-ted path { fill: var(--svetlo); }
+#s-vsimli-b[data-k="1"] .v4b-pred { opacity: 1; transition: opacity 700ms var(--ven) 600ms; }
+#s-vsimli-b[data-k="1"] .v4b-ted { opacity: 1; transition: opacity 700ms var(--ven) 1700ms; }
+
+#s-vsimli-b.hned .v4b-cislo, #s-vsimli-b.hned .v4b-popisky > span { transition: none; }      /* skok adresou: rovnou konečný stav */
+@media (prefers-reduced-motion: reduce) { #s-vsimli-b .v4b-cislo, #s-vsimli-b .v4b-popisky > span { transition: none !important; } }
+
+@media print {
+  #s-vsimli-b .v4b-tma, #s-vsimli-b .v4b-pas, #s-vsimli-b .v4b-obrys, #s-vsimli-b .v4b-cislo, #s-vsimli-b .v4b-popisky { display: none !important; }
+  #s-vsimli-b .v4b-stred > :not(.v4b-otazka) { display: none; }
+}
