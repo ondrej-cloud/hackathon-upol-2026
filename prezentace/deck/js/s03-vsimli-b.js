@@ -160,7 +160,8 @@
           jed(zbyva[i], 0, NAVRAT, i * ROZESTUP, t, Math.max(d, hodnota(zbyva[i], t)));
           jed(pas[i], 0, NAVRAT, i * ROZESTUP, t);
         });
-        jed(obrys, 0, 700, (LAMPY.length - 1) * ROZESTUP + NAVRAT - 100, t);
+        if (hodnota(kresba, t) < 0.98) { hned(kresba, hodnota(kresba, t)); jed(obrys, 0, 600, 0, t); }   /* rychlý dvojí stisk: nedotažený obrys hned zhasne */
+        else jed(obrys, 0, 700, (LAMPY.length - 1) * ROZESTUP + NAVRAT - 100, t);
       }
     }
     k = nove;
