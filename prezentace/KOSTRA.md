@@ -67,7 +67,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“
 - **[mezerník]** „A není to jen nápad, aplikace běží: naskenujte si kód a najděte si svou ulici. Tohle je Světlo na míru. Ptejte se.“
 
-Na posledním snímku už mezerník nic neudělá.
+Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
 
 ## Kde zazní kritéria poroty
 
@@ -85,7 +85,7 @@ Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (m
 
 - Mezerník nebo šipka vpravo jde dál, šipka vlevo zpět. Držení klávesy neposouvá.
 - Klávesa N ukáže poznámky řečníka, F celou obrazovku.
-- Záložní snímky na otázky: klávesa Z (první), End (poslední). Jsou to Bezpečnost, Úspora krok za krokem, Co už existuje, Zdroje, Zkouška naslepo, Hokej u stadionu, Jedna ulice za 24 hodin, Důkaz.
+- Záložní snímky na otázky jsou hned za závěrem, jde se na ně mezerníkem; klávesa Z skočí na první, End na poslední. Jsou to Bezpečnost, Úspora krok za krokem, Co už existuje, Zdroje, Zkouška naslepo, Hokej u stadionu, Jedna ulice za 24 hodin, Důkaz.
 - Odpovědi na otázky a zdroje čísel: `NA-DOTAZY.md`.
 
 ## Lístek pro toho, kdo ovládá světla

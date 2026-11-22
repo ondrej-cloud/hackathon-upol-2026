@@ -1,7 +1,9 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      "prezentace/deck/nahled-*.html"
+    ],
     "ignoreValues": [
       {
         "rule": "overused-font",
@@ -12,7 +14,8 @@
         "rule": "cramped-padding",
         "value": "*",
         "files": [
-          "prezentace/deck/index.html"
+          "prezentace/deck/index.html",
+          "prezentace/deck/nahled-02-03.html"
         ],
         "createdAt": "2026-11-21T22:30:44.445Z",
         "reason": "Claude triage: plátno prezentace a snímky jdou schválně přes celou plochu 1920×1080, text odsazuje vlastní okraj snímku (84 a 150 px), ne rámeček"

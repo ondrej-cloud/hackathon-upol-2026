@@ -54,6 +54,6 @@
 }
 @media print { .za-titul canvas.fi-gl, .fi-k { display: none !important; } }
 
-/* 22. 11.: hodiny a tři řádky čísel vpravo nahoře (ztlumeno N z 13 362 lamp, plán města, o X % méně energie než plán) se na závěru
-   neukazují (přání týmu) */
-#s-zaver .fi-k-vpravo { display: none; }
+/* 22. 11.: tři řádky čísel vpravo nahoře pod hodinami (ztlumeno N z 13 362 lamp, plán města, o X % méně energie než plán) se na závěru
+   neukazují (přání týmu); hodiny zůstávají */
+#s-zaver .fi-k-vpravo .fi-cteni { display: none; }
