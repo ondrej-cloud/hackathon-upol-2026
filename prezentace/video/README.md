@@ -1,16 +1,16 @@
 # Úvod (snímek 00): video, náhledy a záloha
 
 Obraz úvodu je jedno video bez textu, render 3D scény ulice před fakultou (Dan). Texty, hodiny a počítadlo nad ním
-kreslí snímek `deck/slajdy/00-uvod.html`. Stav 22. 11. ráno: části A a B podle zadání `ZADANI-ANIMACE-2.md`, část C v úpravě D (senzor před fakultou, bez jízdy ulicí) a s1 (senzor jako zemní světlo, vozovka zůstává celá, bez řezu); důvody a rozdíly jsou níž.
+kreslí snímek `deck/slajdy/00-uvod.html`. Stav 22. 11. ráno: části A a B podle zadání `ZADANI-ANIMACE-2.md`, část C v úpravě D (senzor před fakultou, bez jízdy ulicí) a s1 (senzor jako zemní světlo, vozovka zůstává celá, bez řezu), k tomu T1 (na konci kroku 7 se po městě rozsvítí bílé tečky ostatních senzorů); důvody a rozdíly jsou níž.
 
 ## Co je kde
 
 | soubor | co to je |
 |---|---|
-| `deck/media/uvod.mp4` | obraz úvodu: 1920 × 1080, 30 sn./s, H.264, 37,1 MB, 84,0 s, bez zvuku a bez textu |
+| `deck/media/uvod.mp4` | obraz úvodu: 1920 × 1080, 30 sn./s, H.264, 37,9 MB, 84,0 s, bez zvuku a bez textu |
 | `deck/js/s00-uvod.js` | kroky, texty, hodiny, počítadlo a zvuk průjezdu; tabulka `VIDEO` říká, který úsek videa patří ke kterému kroku |
-| `video/uvod-zalozni.mp4` | celý úvod i s texty jako jedno video (53,1 s, 24,1 MB), kdyby se prezentace v aule sekala |
-| `video/nahledy/` | snímky kroků 2–7 z videa, s texty i bez (`prehled.jpg` = všech šest); `A_krok7_*`, `B_krok3_*`, `S_krok4_*` a `S_krok5_*` jsou kontrolní snímky částí A, B a kroků 4 a 5 v úpravě S1 |
+| `video/uvod-zalozni.mp4` | celý úvod i s texty jako jedno video (53,1 s, 24,8 MB), kdyby se prezentace v aule sekala |
+| `video/nahledy/` | snímky kroků 2–7 z videa, s texty i bez (`prehled.jpg` = všech šest); `A_krok7_*`, `B_krok3_*`, `S_krok4_*` a `S_krok5_*` jsou kontrolní snímky částí A, B a kroků 4 a 5 v úpravě S1, `T_krok7_vlna-senzoru.jpg` je vlna teček senzorů v kroku 7 (77,3 s) |
 | `video/zdroj/` | zdroj 3D scény úvodu (three.js, nástroje, data bez stažených podkladů a bez renderů); jak video přerenderovat popisuje `zdroj/README.md` |
 
 ## Jak se video chová při klikání
@@ -28,7 +28,7 @@ kreslí snímek `deck/slajdy/00-uvod.html`. Stav 22. 11. ráno: části A a B po
 | 4 | 6 s | 8 s | 29–43 s | kamera klesne od obrubníku nízko k vozovce nad senzor, zátka senzoru se rozsvítí zevnitř, kamera poodjede do širšího záběru, auto přejede senzor ve 4,4 s, bílý pulz, kruh a s pulzem „30 aut za hodinu“ |
 | 5 | 8 s | 6 s | 43–57 s | den zrychleně před fakultou, 3:00 → 15:00, senzory jsou dva klidné bílé terče ve vozovce, počítadlo 30 → 1 032 |
 | 6 | 6 s | 8 s | 57–71 s | zpět do noci (hodiny doběhnou za 3,6 s), výstup k lampě před fakultou, „100 %“ |
-| 7 | 9 s | 4 s | 71–84 s | hodiny zpět na 17:00, klidný odlet od lampy nad město (7,2 s), do 23:30 se ulice tlumí |
+| 7 | 9 s | 4 s | 71–84 s | hodiny zpět na 17:00, klidný odlet od lampy nad město (7,2 s), bílá značka ukáže naše místo a od ní se po městě rozsvítí bílé tečky ostatních senzorů, do 23:30 se ulice tlumí |
 
 Děj všech kroků dohromady trvá 38 s (limit zadání je 40 s), s řečí vychází úvod asi na 45–50 s.
 
@@ -158,6 +158,34 @@ jen šumem (PSNR 38,6 dB, jas 18,50 proti 18,55), švy ve 29, 57 a 71 s jsou bez
 **Na co si dát pozor při řeči.** Samotná svítící zátka se dá číst jako zapuštěné světlo. Smysl dává až řetěz auto → pulz →
 kruh → „30 aut za hodinu“, proto slovo „senzor“ musí zaznít nahlas (věta v poznámkách ho má). Skutečný senzor profilu 550
 leží dál na téže ulici, na rohu U Reálky, stejně jako v D.
+
+### T1. Síť senzorů města na konci kroku 7 (22. 11. dopoledne)
+
+**Proč.** Na konci úvodu se k značce našeho místa rozsvítí bílé tečky ostatních senzorů města, přání Dana, 22. 11.
+Když kamera odletí nad město a bílá značka ukáže, kde jsme stáli, má být vidět, že takových míst je ve městě víc.
+
+**Co je ve videu.** Kroky 1 až 6 a první část kroku 7 jsou stejné jako v S1. Jakmile je značka vidět (asi 5,4 s od stisku
+kroku 7, tedy v 76,4 s), rozběhne se od ní po Olomouci vlna malých bílých teček. Každá tečka jednou měkce zesvětlá a pak
+zůstane klidně svítit až do posledního snímku. Vlna doběhne k nejvzdálenějšímu místu za 2 s, od 80,5 s je obraz klidný.
+- Tečky leží přesně na 121 měřených místech z mapy prezentace (`deck/data/mapa.js`, stejná množina jako na snímku 05).
+  Převod do souřadnic scény je zkontrolovaný na 106 místech společných s daty města (odchylka medián 0,4 m, nejvýš 1,2 m).
+- V posledním snímku je vidět 76 teček (ostatní jsou mimo záběr). Žádná neleží v poli ani ve vodě. Místo 25 m od značky
+  zastupuje značka sama, takže kroužek zůstává nejvýraznější.
+- Tečky jsou chladně bílé, asi 7 px s malou září, lampy ulic zůstávají jantarové. Hodiny „23:30“ vpravo nahoře nic nezakrývá.
+
+**Jak vzniklo.** Zdroj scény je v `zdroj/src` (zmrazená kopie `src_T1`): nový modul `modules/sensor-net.js`, parametr `p.net`
+a konstanta `NET` v `director.js`, modul zapsaný v `modules.js`. Prvních 71 s je převzatých z masteru S1, krok 7 (71–84 s,
+390 snímků) je nový render se stejnými parametry (`render.mjs --q director=1 --fps 30 --sub 8 --shutter 0.5 --crf 12`).
+Web verze má crf 22 jako S1 (37,9 MB). Šev v 71 s je bez skoku (PSNR 46,8 dB, jas 23,90 → 23,84), jas kroku 7 se proti S1 zvedne
+nejvýš o 1,6 při vlně a na konci asi o 0,8.
+
+**Titul.** `deck/media/uvod-konec.jpg` je nový poslední snímek videa i s tečkami. Bez něj by tečky v přechodu do titulu
+skočily. `js/s01-titul-data.js` (jas v bodech lamp) zůstává beze změny, kamera i lampy jsou stejné a tečky do něj nepatří.
+Tečky jsou jen ve fotografii města, takže v titulu zmizí spolu s ní. Záložní video `video/uvod-zalozni.mp4` končí stejně.
+
+**Na co si dát pozor při řeči.** Po doběhnutí vlny se tečky od lamp liší hlavně jasem a osamocením, na projektoru s vybledlou
+černou méně. Nejčitelnější je samotná vlna (76,4–78,5 s), proto je dobré do ní mlčet nebo říct, že takových míst je ve
+městě 121. Náhledy: `nahledy/krok7.jpg` (klidný stav, 81 s) a `nahledy/T_krok7_vlna-senzoru.jpg` (vlna, 77,3 s).
 
 ## Přepínače v adrese
 

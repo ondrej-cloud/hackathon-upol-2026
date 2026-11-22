@@ -9,6 +9,10 @@ ke skutečnému senzoru je v této složce v zápisu `dfc3fb6`.
 je vypnutý (`p.cut = 0`) a senzor je kulatá zátka, která v kroku 4 svítí zevnitř; popis je v `../README.md`, oddíl S1.
 Zdroj ve stavu D (s řezem) je v této složce v zápisu `ed9f627`. Tabulky níž popisují soubory; zmínky o řezu platí pro D.
 
+**Od 22. 11. dopoledne je tu navíc T1 „síť senzorů města“:** v kroku 7 se po rozsvícení značky rozsvítí bílé tečky na
+121 měřených místech mapy prezentace (`src/modules/sensor-net.js`, parametr `p.net` a konstanta `NET` v `src/director.js`);
+popis je v `../README.md`, oddíl T1.
+
 Scéna je psaná v three.js (verze 0.170) s vlastními shadery. Snímky kreslí Chrome bez okna na grafické kartě, ffmpeg z nich
 skládá video. Všechno je čistá funkce času filmu, takže dva rendery téhož času dají stejný obraz.
 
