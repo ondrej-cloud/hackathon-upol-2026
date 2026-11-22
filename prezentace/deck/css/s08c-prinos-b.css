@@ -6,8 +6,8 @@
 #s-prinos-b .pb-zastin {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(1500px 560px at 0 0, rgba(4, 7, 13, 0.94), rgba(4, 7, 13, 0.62) 48%, rgba(4, 7, 13, 0) 100%),
-    radial-gradient(820px 420px at 100% 0, rgba(4, 7, 13, 0.8), rgba(4, 7, 13, 0) 100%),
+    radial-gradient(1800px 640px at 0 0, rgba(4, 7, 13, 0.96), rgba(4, 7, 13, 0.74) 50%, rgba(4, 7, 13, 0) 100%),
+    radial-gradient(900px 460px at 100% 0, rgba(4, 7, 13, 0.9), rgba(4, 7, 13, 0.5) 50%, rgba(4, 7, 13, 0) 100%),
     linear-gradient(to top, rgba(4, 7, 13, 0.9) 0, rgba(4, 7, 13, 0.5) 110px, rgba(4, 7, 13, 0) 260px);
 }
 /* krok 1: tma jen tam, kde stojí číslo; zbytek města je vidět, jak ztmavne na rozpis */
@@ -27,6 +27,9 @@
 /* krok 1: obří ověřená částka; nastoupí světlem (průhlednost), bez rozmazání a bez zvětšení */
 #s-prinos-b .pb-castka { position: absolute; left: var(--sz-x, 150px); top: 300px; width: 1640px; pointer-events: none; transform: none; transition: opacity 300ms var(--ven); }
 #s-prinos-b .pb-castka.je { transition: opacity 1100ms var(--ven) 380ms; }
+/* s komponentou „číslo jako světlo“ (js/s08c-cislo-svetlo.js): prosté číslo schovat, kontejner jen rychle odkrýt, nástup dělá komponenta */
+#s-prinos-b .pb-castka.pb-s-cs > p { display: none; }
+#s-prinos-b .pb-castka.pb-s-cs, #s-prinos-b .pb-castka.pb-s-cs.je { transition: opacity 150ms linear; }
 #s-prinos-b .pb-cislo { text-shadow: 0 2px 40px rgba(4, 7, 13, 0.85); }
 #s-prinos-b .pb-popis { text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
 

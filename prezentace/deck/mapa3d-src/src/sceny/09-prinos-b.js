@@ -24,9 +24,9 @@ const CVAK_T = 0.42, CVAK_SILA = 1.5;                 /* cvaknutí ulice, která
 const T_LAMPY = 1.0, T_LAMPA = 0.05;                  /* k2: kdy se při přeletu rozsvítí první lampa a o kolik později každá další (s) */
 const T_NOC = 1.2, S_HOD = 0.73, KONEC_NOCI = 2;      /* k2: kdy se rozběhne noc, sekund na hodinu, kde noc zůstane stát */
 const ZPOZDENI_LAMPY = 0.05;                          /* k2: lampy přepínají jedna po druhé od senzoru, 3 minuty na lampu */
-const T_CAS1 = 0.9, T_USPORA = 1.6, HODINA1 = 23;     /* k1: kdy skočí čas (město už svítí naplno), kdy ztmavne na rozpis, v kolik */
+const T_CAS1 = 0.9, T_USPORA = 2.3, HODINA1 = 23;     /* k1: kdy skočí čas (město už svítí naplno), kdy ztmavne na rozpis, v kolik */
 const KOTVA = 1;                                      /* k2: štítek visí nad hlavou této lampy (0 = nejblíž senzoru) */
-const JAS_MESTO = [1, 0.62, 0.2], JAS_ULICE = [1, 0.62, 1.2], NOC_ZEM = [1, 0.5, 0.55], SENZORY = [0, 0, 0];   /* po krocích */
+const JAS_MESTO = [1, 0.78, 0.2], JAS_ULICE = [1, 0.78, 1.2], NOC_ZEM = [1, 0.55, 0.55], SENZORY = [0, 0, 0];   /* po krocích */
 
 /* pohledy jako v originále (x, y v metrech, x východ, y sever; azim 0 = kamera na jihu) */
 const POHLED0 = { x: 420, y: 900, vzd: 7000, azim: -0.42, sklon: 0.84, posun: -300 };
@@ -92,7 +92,7 @@ function postav(ctx) {
     ctx.styl.nastav(i, o1);
   };
   function pisStyl() { for (let i = 0; i < N; i++) pis(i); }
-  function zapniCvak(i) { if (cvak[i] <= 0) cvakajici.push(i); cvak[i] = 1; }
+  function zapniCvak(i) { if (cvak[i] <= 0) cvakajici.push(i); cvak[i] = 1; s.__pbCvaku = (s.__pbCvaku || 0) + 1; }   /* počítadlo jen pro kontrolu */
   function zrusCvaky() { for (const i of cvakajici) cvak[i] = 0; cvakajici.length = 0; }
   /* noc se posunula z hodiny a na b (souvisle, 17 … 31): cvaknou úseky, které v tom úseku času ubraly */
   function cvakni(a, b, r) {

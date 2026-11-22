@@ -19,9 +19,13 @@
     c = CS.vytvor(hostitel, { cislo: el.textContent, jednotka: jednotka ? jednotka.textContent : '', podtitul: popis ? popis.textContent : '' });
     box.classList.add('pb-s-cs'); box.appendChild(hostitel);
   } catch (e) { console.warn('přínos b: komponenta čísla nejde použít, zůstává prosté číslo', e); return; }
+  /* krok 1: rozsvítit (skok adresou: hned hotový stav), mimo krok 1 zhasnout */
   let byl = false;
-  const ukaz = k => { if (k === 1 && !byl) { byl = true; c.vstup(); } else if (k !== 1 && byl) { byl = false; c.odchod(); } };
-  s.addEventListener('krok', e => ukaz(e.detail && e.detail.k));
+  const ukaz = (k, hned) => {
+    if (k === 1 && !byl) { byl = true; if (hned) c.nastav(1); else c.vstup(); }
+    else if (k !== 1 && byl) { byl = false; c.odchod(); }
+  };
+  s.addEventListener('krok', e => ukaz(e.detail && e.detail.k, !!(e.detail && e.detail.hned)));
   s.addEventListener('odchod', () => ukaz(-1));
   s.addEventListener('tisk', () => { try { c.nastav(1); } catch (e) { /* nic */ } });
 })();
