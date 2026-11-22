@@ -1,6 +1,6 @@
 # Světlo na míru · scénář (devátá verze)
 
-Stav 22. 11. 2026 v 7:49. Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad délky je 4:10 až 4:40; nahlas to zatím nikdo nezměřil.
+Stav 22. 11. 2026 v 7:49. Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad délky podle počtu slov je 4:25 až 4:55, tedy těsně; nahlas to zatím nikdo nezměřil.
 
 **Jedna věta:** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy.“
 
@@ -28,23 +28,23 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 ### 3 · 375 milionů · Dan · asi 1:02
 
 - **[mezerník]** „Olomouc dává 375 milionů korun do nových lamp.“
-- **[mezerník]** „Umí tlumit.“
-- **[mezerník]** „Kdy? To řídí hodiny: aut ubývá od pěti, lampy svítí naplno do deseti.“
+- **[mezerník]** „Umí tlumit: když je ulice prázdná, nemusí svítit naplno.“
+- **[mezerník]** „Jenže kdy ubrat, to dnes určuje pevný čas. Aut ubývá od pěti, lampy svítí naplno do deseti.“
 
 ### 4 · Všimli jste si? · Ondra · asi 1:22
 
 - **[mezerník]** „Všimli jste si?“ Chvíli ticho.
 - **[mezerník]** „Ubrali jsme čtvrtinu světla.“
-- **[mezerník]** „Lampa to umí taky. Jen neví kdy.“
+- **[mezerník]** „Lampa to umí taky. Jen neví kdy. My jí to řekneme: podle toho, kolik aut ulicí opravdu jede.“
 
 ### 5 · Mapa · Ondra · asi 1:37
 
-- **[mezerník]** „Tohle je Olomouc v noci. Městské senzory tu počítají auta na 121 místech.“
-- **[mezerník]** „Tady provoz známe přesně, ze senzorů a ze sčítání ŘSD.“
+- **[mezerník]** „Odkud to víme? Město má senzory, které počítají auta na 121 místech.“
+- **[mezerník]** „Na těchhle ulicích známe provoz přesně, hodinu po hodině.“
 - **[mezerník]** „Kde senzor není, dopočítá provoz umělá inteligence: model strojového učení, který jsme sami natrénovali.“
-- **[mezerník]** „A každá ulice dostane vlastní rozpis tlumení. To je na tom nové: neřídí ho hodiny, ale změřený provoz.“
-- **[mezerník]** „Tady sedíte.“
-- **[mezerník]** „I špičky máme vyřešené: před hokejem sem přijede pětkrát víc aut, a tak se tu ten večer netlumí.“
+- **[mezerník]** „A to je to nové: každá ulice dostane vlastní rozpis. Kde aut ubude brzy, lampy uberou dřív. Kde se jezdí do noci, svítí naplno déle.“
+- **[mezerník]** „Tady sedíte. Na téhle ulici můžou lampy ubrat už v sedm večer, ne až v deset.“
+- **[mezerník]** „A před hokejem, kdy sem přijede pětkrát víc aut, se tu netlumí.“
 
 ### 6 · 365 nocí · Ondra · asi 2:40
 
@@ -73,7 +73,7 @@ Na posledním snímku už mezerník nic neudělá.
 
 | Kritérium | Věta, která ho pokrývá |
 |---|---|
-| Inovativnost | Mapa: „To je na tom nové: neřídí ho hodiny, ale změřený provoz.“ Úvod: „Senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „My jsme je seznámili.“ |
+| Inovativnost | Mapa: „A to je to nové: každá ulice dostane vlastní rozpis.“ Úvod: „Senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „My jsme je seznámili.“ |
 | Zpracování | Závěr: „Není to jen nápad, aplikace běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
 | Využitelnost | Přínos: rozpis do lamp, které město už kupuje; 2,5 milionu korun ročně; začít se dá hned na jedné ulici. |
 | Využití AI | Mapa: „model strojového učení, který jsme sami natrénovali“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
