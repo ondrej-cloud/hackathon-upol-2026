@@ -6,6 +6,10 @@
 #s-zaver[data-zaver0="b"] .za-popisky { display: none; }
 #s-zaver[data-zaver0="b"] .zb-ulice { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #s-zaver[data-zaver0="b"] .zb-ulice canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+/* render ulice (režim gl, tým r9b): když se dohraje až na otevřeném závěru (F5 na #9), objeví se prolnutím, ne skokem */
+#s-zaver[data-zaver0="b"] .zb-gl { animation: zb-objev 500ms var(--ven) both; }
+@keyframes zb-objev { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #s-zaver[data-zaver0="b"] .zb-gl { animation: none; } }
 #s-zaver[data-zaver0="b"] .zb-popisky { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
 #s-zaver[data-zaver0="b"] .zb-popisek {
   position: absolute; top: 800px; padding: 0 6px; box-sizing: border-box; text-align: center;

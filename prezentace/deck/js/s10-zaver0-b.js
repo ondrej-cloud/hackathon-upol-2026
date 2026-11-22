@@ -89,7 +89,7 @@
     graf.insertBefore(obal, graf.firstChild);
     graf.insertBefore(pop, obal.nextSibling);
     if (!VYNUT2D) zkusGL();
-    if (rezim !== 'gl') priprav2D();
+    if (!gl) priprav2D();                                       /* s rendrem se kreslená ulice vůbec nekreslí (žádné přeskočení 2d → gl) */
   }
 
   /* =====================================================================================================================
@@ -155,7 +155,9 @@ vec3 usek(float c, vec2 p, float sh) {
   w = lv(m + 5.0); if (w > 0.0) L += w * vr(u_t6, u_max[6], uv);
   /* chvění jen v rozptýleném světle nad zemí; jasná místa (svítidla) se omezí, ať neblikají */
   float nadZemi = 1.0 - smoothstep(${ZEM_S - 60}.0, ${ZEM_S - 6}.0, src.y);
-  return c0 + L + sh * nadZemi * min(L, vec3(0.22));
+  /* okraje rendru (nahoře obloha, dole popředí pod silnicí) odejdou do tmy, ať pod popisky není vidět hrana obrazu */
+  float okraj = smoothstep(${SILNICE_KONEC_S + 70}.0, ${SILNICE_KONEC_S + 8}.0, src.y) * smoothstep(0.0, 120.0, src.y);
+  return (c0 + L + sh * nadZemi * min(L, vec3(0.22))) * okraj;
 }
 ${'' /* filmová křivka a kódování přesně jako na snímku 3 (js/s02-problem.js, TON) */}
 vec3 ton(vec3 c) {
@@ -211,7 +213,7 @@ void main() {
       glPlatno = platno(W, H); glPlatno.className = 'zb-gl';
       gl = glPlatno.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
       if (!gl) throw new Error('bez WebGL2');
-      glPlatno.addEventListener('webglcontextlost', e => { e.preventDefault(); glChyba = 'kontext ztracen'; if (rezim === 'gl') prepni2D(); });
+      glPlatno.addEventListener('webglcontextlost', e => { e.preventDefault(); glChyba = 'kontext ztracen'; prepni2D(); });
       prog = program(gl, VS, FS); uni = prog.u;
       gl.useProgram(prog.p);
       for (let i = 0; i < 7; i++) gl.uniform1i(uni['u_t' + i], i);
@@ -228,7 +230,8 @@ void main() {
       gl.uniform1f(uni.u_n, n);
       gl.uniform4f(uni.u_geo, X0, w, K, OY);
       const lin = c => Math.pow(c / 255, 2.2);
-      gl.uniform3f(uni.u_barva, lin(JADRO[0]) * 0.55 + lin(TEPLA[0]) * 0.45, lin(JADRO[1]) * 0.55 + lin(TEPLA[1]) * 0.45, lin(JADRO[2]) * 0.55 + lin(TEPLA[2]) * 0.45);
+      /* barva rozptýleného světla: skoro jádro svítidla (teplá bílá), jen s trochou teplé; sytější by v polojasu hnědla */
+      gl.uniform3f(uni.u_barva, lin(JADRO[0]) * 0.85 + lin(TEPLA[0]) * 0.15, lin(JADRO[1]) * 0.85 + lin(TEPLA[1]) * 0.15, lin(JADRO[2]) * 0.85 + lin(TEPLA[2]) * 0.15);
       gl.bindVertexArray(gl.createVertexArray());
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.DITHER);
       /* textury po jedné v klidu: dekódování obrázku je asynchronní, nahrání + mipmapy jedné vrstvy je pár ms */
@@ -247,7 +250,7 @@ void main() {
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           texHotovo++;
           if (texHotovo === vrstvy.length) glHotovo();
-        })).catch(e => { glChyba = 'obrázek: ' + (e && e.message || e); });
+        })).catch(e => { glChyba = 'obrázek: ' + (e && e.message || e); console.warn('zaver0:b render se nenačetl, kreslená ulice:', glChyba); prepni2D(); });
       });
     } catch (e) {
       glChyba = String(e && e.message || e); gl = null;
@@ -267,6 +270,7 @@ void main() {
   function prepni2D() {
     rezim = ''; delete s.dataset.zb;
     priprav2D(); obal.textContent = ''; obal.append(zaklad, svetlo); minule = '';
+    if (pripravenoKresleni) snimek();
   }
   addEventListener('ulice-pripravena', () => { if (pripraveno && !VYNUT2D) zkusGL(); });
 
@@ -451,7 +455,7 @@ void main() {
     s.classList.toggle('zb-veta', t >= VETA);
     s.classList.toggle('zb-vize', t >= tTed() + VIZE_PO);
     if (rezim === 'gl') kresliGL(t, tk >= 0 ? Math.min(tk, 30) : -1);
-    else kresli2D(t, tk < 0 ? 0 : Math.min(1, tk / 0.9));
+    else if (g) kresli2D(t, tk < 0 ? 0 : Math.min(1, tk / 0.9));   /* bez g: render se ještě nahrává (ulice zatím tmavá) */
   }
   /* titulní lampa u b: ze světla „teď“ vyjde rovnou naplno (pod zalitím 0,35–0,85 s), nikdy neklesne pod cíl.
      js/s10-zaver.js to volá místo své křivky 0 → 50 → 100 %, jen když je zvolená b a běží režim gl. */
