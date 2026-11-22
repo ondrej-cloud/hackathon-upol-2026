@@ -41,7 +41,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 
 - **[mezerník]** „A odkud to víme? Město má senzory, které počítají auta na 121 místech.“
 - **[mezerník]** „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“
-- **[mezerník]** „A kde senzor není, tam provoz dopočítá umělá inteligence: model strojového učení, který jsme sami natrénovali.“
+- **[mezerník]** „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“
 - **[mezerník]** „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“
 - **[mezerník]** „Tady sedíte.“
 - **[mezerník]** „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“
@@ -59,8 +59,8 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 
 ### 8 · Data a AI · Honza · asi 3:25
 
-- **[mezerník]** „Vychází to ze sedmi zdrojů dat, od městských senzorů po data operátora, a z jednoho modelu umělé inteligence, který jsme natrénovali sami.“
-- **[mezerník]** „Ověřili jsme ho naslepo a u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód s námi psal Claude, ale rozhodnutí jsou naše.“
+- **[mezerník]** „Vychází to ze sedmi zdrojů dat, od městských senzorů po data operátora, a z jednoho modelu, který jsme natrénovali sami.“
+- **[mezerník]** „Při zkoušce naslepo u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód s námi psal Claude, ale rozhodnutí jsou naše.“
 
 ### 9 · Závěr · Honza · asi 3:50
 
@@ -76,7 +76,7 @@ Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
 | Inovativnost | Mapa: „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové.“ Úvod: „…senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „A tak jsme je seznámili.“ |
 | Zpracování | Závěr: „A není to jen nápad, aplikace už běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
 | Využitelnost | Přínos: rozpis do lamp, které město už kupuje; tři výhody (světlo tam, kde se jezdí, úspora energie a 2,5 milionu korun ročně, méně světelného smogu); začít se dá hned na jedné ulici. |
-| Využití AI | Mapa: „model strojového učení, který jsme sami natrénovali“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
+| Využití AI | Mapa: „soubor pěti regresních modelů“ a „prostorová křížová validace“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
 | Prezentace | Světlo jako téma celé prezentace; závěr: „Celou dobu jsme svítili podle toho, co se dělo.“ |
 
 Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (mapa a Data a AI), popis řešení (mapa), výstupy a ukázka (přínos, QR kód na závěru), využitelnost (přínos), způsob a míra využití AI (Data a AI).
