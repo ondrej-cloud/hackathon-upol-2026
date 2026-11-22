@@ -48,6 +48,7 @@ function postav(ctx) {
   const lp = cisla('rokd_pohled');
   const V = lp && lp.length === 6 ? { x: lp[0], y: lp[1], vzd: lp[2], azim: lp[3], sklon: lp[4], posun: lp[5] } : POHLED;
   const KLID = adresa.get('klid') === '1' || REDUKCE;
+  if (adresa.get('rokd_ladit')) window.__rokdLadit = { rig, V, st: () => st };
   const C = ctx.cil;
 
   const usek0 = usekUBodu(D.useky, ULICE, FAK[0], FAK[1]);
@@ -87,7 +88,7 @@ function postav(ctx) {
   s._rokd3d = NL > 0;                              /* skript snímku pak nekreslí 2D řadu lamp */
 
   /* ---------- stav ---------- */
-  const st = { k: 0, kyv: -1, h: -1 };
+  const st = { k: 0, kyv: -1, h: -1, az0: 0, sk0: 0 };
 
   function krok(k, hned) {
     st.k = k;
@@ -146,13 +147,15 @@ function postav(ctx) {
 
     /* kamera: po příletu jen nepatrné kývání kolem pohledu (začíná z nuly, žádné trhnutí) */
     if (!rig.leti()) {
-      if (st.kyv < 0) st.kyv = 0;
+      /* výchozí póza je ta, ve které přelet skončil (azimut jádro drží spojitě, může být V.azim + 2πn) */
+      if (st.kyv < 0) { st.kyv = 0; st.az0 = rig.cil.azim; st.sk0 = rig.cil.sklon; }
       if (!KLID) {
         st.kyv += dt;
         const ro = Math.min(1, st.kyv / 6), rr = ro * ro * (3 - 2 * ro);   /* rozjezd kývání za 6 s */
-        rig.cil.azim = V.azim + KYV_AZ * rr * Math.sin(KYV_W * st.kyv);
-        rig.cil.sklon = V.sklon + KYV_SK * rr * Math.sin(KYV_W * 0.83 * st.kyv + 0.6);
+        rig.cil.azim = st.az0 + KYV_AZ * rr * Math.sin(KYV_W * st.kyv);
+        rig.cil.sklon = st.sk0 + KYV_SK * rr * Math.sin(KYV_W * 0.83 * st.kyv + 0.6);
       }
+      rig.cil.vzd = V.vzd;   /* jádro po přeletu kameru ještě přibližuje (dojezd); řada lamp by sjela do zdroje dole */
     }
 
     /* lampy podle kurzoru (cíl ze skriptu snímku, dojíždí jako LED za zlomek vteřiny) */
