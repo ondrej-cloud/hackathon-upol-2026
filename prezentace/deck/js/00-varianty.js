@@ -10,7 +10,8 @@
                     sekce b se postaví na místo originálu. Vybraná varianta, která v DOM není → zůstane originál, varování v konzoli.
    Rozhraní:        Varianty.get('rok') → 'a' | 'b' …   Varianty.vse() → { rok: 'a', … }   Varianty.vychozi → tabulka
                     Varianty.nabidka('rok') → ['a', 'b']   Varianty.nabidni('zaver0', ['a', 'b', 'c']) (varianty, které nejsou sekce)
-                    <html data-var-rok="b"> pro styly.
+                    <html data-var-rok="b"> pro styly (jen jména s písmenem jiným než a).
+   Náhled jen ze souboru varianty (python build.py 08b-rok-b, originál v DOM není): varianta zůstane, nabídka je bez a.
    Jen s ?varianty=1: klávesa V přepne variantu právě zobrazeného snímku (na #s-zaver přepíná zaver0) na další písmeno,
                     přepíše var= v adrese a načte stránku znovu na stejném #N.K; vlevo dole na 2 s štítek „varianta B“.
                     Bez ?varianty=1 se nic nepřidává a klávesa V nic nedělá. */
@@ -42,15 +43,19 @@
   Object.keys(nabidka).forEach(jmeno => {
     const chci = vybrane[jmeno] || 'a';
     const varianty = sekceVariant.filter(s => s.dataset.variantaJmeno === jmeno);
-    const cil = chci === 'a' ? null : varianty.find(s => s.dataset.variantaPismeno === chci);
-    if (chci !== 'a' && !cil) console.warn(`varianty: ${jmeno}:${chci} v prezentaci není, zůstává originál (a)`);
-    const original = document.getElementById('s-' + jmeno);
-    if (cil && original && !original.hasAttribute('data-varianta')) { original.parentNode.insertBefore(cil, original); original.remove(); }
+    const o = document.getElementById('s-' + jmeno), original = o && !o.hasAttribute('data-varianta') ? o : null;
+    let cil = chci === 'a' ? null : varianty.find(s => s.dataset.variantaPismeno === chci);
+    const chybi = chci !== 'a' && !cil;
+    /* náhled jen ze souboru varianty (python build.py 08b-rok-b): originál v DOM není, varianta zůstane (vybraná, jinak první) */
+    if (!original) { nabidka[jmeno] = nabidka[jmeno].filter(p => p !== 'a'); if (!cil) cil = varianty[0]; }
+    if (chybi) console.warn(`varianty: ${jmeno}:${chci} v prezentaci není, zůstává ${original ? 'originál (a)' : cil.dataset.variantaPismeno}`);
+    if (cil && original) { original.parentNode.insertBefore(cil, original); original.remove(); }
     varianty.forEach(s => { if (s !== cil) s.remove(); });
-    vybrane[jmeno] = cil ? chci : 'a';
+    vybrane[jmeno] = cil ? cil.dataset.variantaPismeno : 'a';
   });
-  /* zadané jméno, které nemá sekce ani nabídku: písmeno platí (např. zaver0 čte skript závěru), jen se ověří při nabidni() */
-  Object.keys(vybrane).forEach(j => document.documentElement.setAttribute('data-var-' + j, vybrane[j]));
+  /* zadané jméno, které nemá sekce ani nabídku: písmeno platí (např. zaver0 čte skript závěru), jen se ověří při nabidni().
+     Na <html> jen jména s jiným písmenem než a: výchozí prezentace nedostane žádný atribut navíc. */
+  Object.keys(vybrane).forEach(j => { if (vybrane[j] !== 'a') document.documentElement.setAttribute('data-var-' + j, vybrane[j]); });
 
   window.Varianty = {
     get: jmeno => vybrane[jmeno] || 'a',
@@ -69,14 +74,16 @@
   if (dotaz.get('varianty') !== '1') return;
 
   /* ---------- režim výběru (?varianty=1) ---------- */
-  const NAHRADNI = { zaver0: ['a', 'b', 'c'] };                     /* dokud skript závěru nezavolá Varianty.nabidni('zaver0', …) */
-  const pismena = j => nabidka[j] || NAHRADNI[j] || ['a'];
+  /* bez náhradní nabídky: zaver0 se nabízí, jen když skript závěru zavolá Varianty.nabidni('zaver0', […]) (tým n9 to dělá
+     v js/s10-zaver0-b.js), jinak V na závěru ukáže „bez variant“ a štítek nelže o podobě, která neexistuje */
+  const pismena = j => nabidka[j] || ['a'];
   const jmenoSekce = s => {
     if (!s) return null;
     if (s.dataset.variantaJmeno) return s.dataset.variantaJmeno;
     const j = s.id.replace(/^s-/, '');
     if (nabidka[j] && nabidka[j].length > 1) return j;
-    return NESEKCNI[s.id] || null;
+    const n = NESEKCNI[s.id];
+    return n && pismena(n).length > 1 ? n : null;
   };
   const styl = document.createElement('style');
   styl.textContent = '.varianty-stitek { position: fixed; left: 22px; bottom: 16px; z-index: 2147483647; pointer-events: none;'
@@ -109,5 +116,5 @@
   /* štítek při příchodu na snímek s variantami, po přepnutí i po F5 */
   document.querySelectorAll('section.slajd').forEach(s => s.addEventListener('vstup', () => ukazPro(s)));
   console.info('varianty: ' + Object.keys(vybrane).map(k => k + ':' + vybrane[k]).join(', ')
-    + ' · nabídka ' + Object.keys(Object.assign({}, NAHRADNI, nabidka)).map(k => k + ' ' + pismena(k).join('')).join(', '));
+    + ' · nabídka ' + Object.keys(nabidka).map(k => k + ' ' + pismena(k).join('')).join(', '));
 })();
