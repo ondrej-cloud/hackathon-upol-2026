@@ -20,7 +20,7 @@
   /* ráno: sem se zapíše, které varianty jsou výchozí (a = dnešní podoba) */
   const VYCHOZI = Object.freeze({ rok: 'a', prinos: 'a', 'data-ai': 'a', zaver0: 'a' });
   /* varianty, které nejsou sekce: id sekce → jméno, které na ní přepíná klávesa V */
-  const NESEKCNI = { 's-zaver': 'zaver0' };
+  const NESEKCNI = { 's-zaver': 'zaver0', 's-mapa': 'sazba' };
 
   const dotaz = new URLSearchParams(location.search);
   const zadano = {};
