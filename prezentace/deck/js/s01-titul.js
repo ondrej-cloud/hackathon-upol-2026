@@ -1,10 +1,15 @@
 /* 01 · titul: světla města napíšou název. Jedna částice = jedna lampa Olomouce (DATA.fakta.plan.svitidel, 13 362).
-   Krok 0 (sám po vstupu): lampy z posledního snímku úvodu se od fakulty zvednou z mapy a slijí do kroužícího hejna.
-   Krok 1: hejno steče do nápisu (body vzorkované z písma skutečného nadpisu), písmena se rozsvítí zleva doprava.
+   Krok 0 (sám po vstupu), PŘEOSTŘENÍ: kamera úvodu dál pomalu stoupá (město se za 7 s zmenší kolem středu na 0,56) a objektiv
+   se rozostří: každá lampa naroste z ostrého bodu do měkkého kroužku podle své hloubky. Pak drží (smyčka do stisku): rozostřená
+   fotografie nočního města, jen ostření pomalu dýchá, záběr se z ruky nepatrně chvěje a blízké a vzdálené vrstvy se o pár px
+   posouvají proti sobě. Nic nekrouží. Lampy mimo záběr videa mají skutečné polohy (TITUL_SVETLA.body), do obrazu vejdou samy.
+   Krok 1: objektiv zaostří na název: rozostřené světlo sklouzne po přímce na body písma (vzorkované z písma skutečného nadpisu),
+   pak se zleva doprava s časy zapálení písmen zaostří do ostrých bodů.
+   ?titul_prechod=hejno: původní krok 0 (lampy se zvednou z mapy a krouží jako hejno) a krok 1 (hejno steče do nápisu).
    Krok 2: každé písmeno = jedna ulice ve 21:00, ztlumí se na svůj výkon podle provozu (100, 75, 50 %).
    Odchod dopředu: světlo steče do šesti lamp snímku 02 (plátno se na ty dvě vteřiny přesune nad všechny snímky).
    Pohyb je čistá funkce (stav, čas od stisku) ve vertex shaderu; stavy se řetězí (až 4 úrovně), každý začíná z polohy předchozího.
-   Ladění: ?titul=K&titult=T (K = 0, 1, 2 nebo x = odchod; T s od stisku, bez T konečný stav), ?titulf=F (s hejna před krokem 1). */
+   Ladění: ?titul=K&titult=T (K = 0, 1, 2 nebo x = odchod; T s od stisku, bez T konečný stav), ?titulf=F (s kroku 0 před krokem 1). */
 (function () {
   'use strict';
   const s = document.getElementById('s-titul');
@@ -156,6 +161,27 @@
       A_GAL[4 * i] = r; A_GAL[4 * i + 1] = th; A_GAL[4 * i + 2] = tl; A_GAL[4 * i + 3] = blizko;
     }
   })();
+  /* přeostření (výchozí krok 0): skutečné polohy lamp i za okrajem videa (ne body těsně za okrajem) a hloubka lampy pro rozostření.
+     aPra = [x, y, hloubka 0–1 (víc = větší kroužek; 1–2 = pár světel blízko objektivu, větší a slabší), 1 = lampa má polohu].
+     Vlastní generátor, aby se pořadí náhod hejna (?titul_prechod=hejno) nezměnilo. */
+  const A_PRA = new Float32Array(N * 4);
+  (function prostor() {
+    semeno = 5150;
+    for (let i = 0; i < N; i++) {
+      const ma = i < D.lamp && D.body[2 * i] !== -9999;
+      const x = ma ? D.body[2 * i] / 10 : A_MAP[2 * i], y = ma ? D.body[2 * i + 1] / 10 : A_MAP[2 * i + 1];
+      const r = nahoda(), dole = cl((y + 300) / 1700);               /* níž v obraze = blíž kameře = o něco víc rozostřené */
+      let h = cl(0.68 * r + 0.32 * dole + 0.12 * (nahoda() - 0.5));
+      if (nahoda() < 0.022) h = 1 + nahoda();
+      A_PRA[4 * i] = x; A_PRA[4 * i + 1] = y; A_PRA[4 * i + 2] = h; A_PRA[4 * i + 3] = ma ? 1 : 0;
+    }
+  })();
+  const PRECHOD_HEJNO = new URLSearchParams(location.search).get('titul_prechod') === 'hejno';   /* ?titul_prechod=hejno: původní kroužící hejno */
+  /* přeostření v JS: stejné vzorce jako ostS(), ostPlov() v shaderu (měřítko „kamera stoupá“ a ruční chvění) */
+  const ostS = t => 1 - 0.44 * sm(0, 7, t) - 0.012 * sm(6, 40, t);
+  const ostPlov = t => { const a = sm(1, 6, t); return [(2.6 * Math.sin(0.29 * t + 0.3) + 1.3 * Math.sin(0.71 * t + 1.1)) * a, (2.0 * Math.sin(0.21 * t + 2.3) + 1.1 * Math.sin(0.63 * t + 0.4)) * a]; };
+  function ostreniX(i, t) { const s = ostS(t); return [CX + (A_PRA[4 * i] - CX) * s, CY + (A_PRA[4 * i + 1] - CY) * s]; }
+  const ZPET0 = PRECHOD_HEJNO ? 30 : 40;                             /* zpět do kroku 0: čas stavu 0, do kterého se světla vracejí */
   /* hejno v čase t: stejný vzorec jako gal() v shaderu (z něj se jen počítá, kdo poletí do kterého písmene) */
   function hejnoX(i, t) {
     const r = A_GAL[4 * i], om = 0.05 + 0.035 / (0.12 + r), a = A_GAL[4 * i + 1] + om * t;
@@ -170,17 +196,27 @@
   function prirad(tHejna) {
     if (!BODY) return;
     const zdroj = new Array(N);
-    for (let i = 0; i < N; i++) { const p = hejnoX(i, tHejna); zdroj[i] = [p[0], p[1], i]; }
-    zdroj.sort((a, b) => a[0] - b[0]);
+    const odkud = PRECHOD_HEJNO ? hejnoX : ostreniX;
+    for (let i = 0; i < N; i++) { const p = odkud(i, tHejna); zdroj[i] = [p[0], p[1], i]; }
     const cil = BODY.map((b, j) => [b[0], b[1], j]).sort((a, b) => a[0] - b[0]);
+    let pary = [[zdroj, cil]];
+    if (!PRECHOD_HEJNO) {                                            /* přeostření: viditelné a tmavé světlo zvlášť, body písma prokládaně (každé písmeno stejný podíl světla) */
+      const vid = p => A_PRA[4 * p[2] + 3] > 0 && p[0] >= 0 && p[0] < W && p[1] >= 0 && p[1] < H;
+      const zv = zdroj.filter(vid), zt = zdroj.filter(p => !vid(p)), cv = [], ct = [];
+      cil.forEach((c, j) => (Math.floor((j + 1) * zv.length / N) > Math.floor(j * zv.length / N) ? cv : ct).push(c));
+      pary = [[zv, cv], [zt, ct]];
+    }
     const PRUH = 160;
-    for (let o = 0; o < N; o += PRUH) {
-      const zs = zdroj.slice(o, o + PRUH).sort((a, b) => a[1] - b[1]), cs = cil.slice(o, o + PRUH).sort((a, b) => a[1] - b[1]);
-      for (let q = 0; q < zs.length; q++) {
-        const i = zs[q][2], b = BODY[cs[q][2]], tx = b[0], ty = b[1];
-        A_TXT[4 * i] = tx; A_TXT[4 * i + 1] = ty; A_TXT[4 * i + 2] = b[2]; A_TXT[4 * i + 3] = (tx - xmin) / (xmax - xmin);
-        const li = Math.max(0, Math.min(LAMP - 1, Math.round((tx - X0) / ROZESTUP)));
-        A_LMP[2 * i] = li; A_LMP[2 * i + 1] = cl(Math.abs(tx - (X0 + li * ROZESTUP)) / 200) * 0.75 + 0.25 * A_INF[4 * i + 3];
+    for (const [zd, ci] of pary) {
+      zd.sort((a, b) => a[0] - b[0]);
+      for (let o = 0; o < zd.length; o += PRUH) {
+        const zs = zd.slice(o, o + PRUH).sort((a, b) => a[1] - b[1]), cs = ci.slice(o, o + PRUH).sort((a, b) => a[1] - b[1]);
+        for (let q = 0; q < zs.length; q++) {
+          const i = zs[q][2], b = BODY[cs[q][2]], tx = b[0], ty = b[1];
+          A_TXT[4 * i] = tx; A_TXT[4 * i + 1] = ty; A_TXT[4 * i + 2] = b[2]; A_TXT[4 * i + 3] = (tx - xmin) / (xmax - xmin);
+          const li = Math.max(0, Math.min(LAMP - 1, Math.round((tx - X0) / ROZESTUP)));
+          A_LMP[2 * i] = li; A_LMP[2 * i + 1] = cl(Math.abs(tx - (X0 + li * ROZESTUP)) / 200) * 0.75 + 0.25 * A_INF[4 * i + 3];
+        }
       }
     }
     if (G) nahrajText();
@@ -189,12 +225,14 @@
 
   /* ---------- WebGL ---------- */
   let G = null, gl = null, VER = 1, P = {}, FB = {}, enc = 1, bTxt = null, bLmp = null;
+  const DEF_POD = 0.045;   /* kolik světla si rozostřený kroužek nechá navíc (1 = jako bod) */
   const VS = `
 precision highp float;
-attribute vec2 aMap; attribute vec4 aInf; attribute vec4 aGal; attribute vec4 aTxt; attribute vec2 aLmp;
+attribute vec2 aMap; attribute vec4 aInf; attribute vec4 aGal; attribute vec4 aTxt; attribute vec2 aLmp; attribute vec4 aPra;
 uniform vec4 uS; uniform vec4 uT; uniform vec2 uFak; uniform float uLev[12]; uniform float uZap[12]; uniform float uPx; uniform float uK;
+uniform float uHejno;
 varying float vB; varying float vDef;
-float gSz;
+float gSz; float gDef;
 const float PI = 3.14159265;
 float sm(float a, float b, float x) { float u = clamp((x - a) / (b - a), 0.0, 1.0); return u * u * u * (u * (u * 6.0 - 15.0) + 10.0); }
 float sh(float t) { return 0.93 + 0.07 * sin(0.55 * t + 6.2832 * aInf.z); }                 /* velmi pomalé chvění, žádné blikání */
@@ -230,12 +268,14 @@ vec4 st1(float t, vec4 z) {
   p.z += sin(PI * w) * (220.0 + 180.0 * aInf.w);
   p.y += sin(PI * w) * (aInf.w - 0.5) * 70.0;
   float ig = zap(aTxt.z);
-  float zablesk = 1.0 + 1.1 * exp(-pow((t - ig) / 0.25, 2.0));
+  float qz = (t - ig) / 0.25;                                                                 /* čtverec násobením: pow se zápornou bází je v GLSL nedefinovaný */
+  float zablesk = 1.0 + 1.1 * exp(-qz * qz);
   return vec4(p, mix(z.w, bTxt(t), w) * mix(1.0, zablesk, w));
 }
 /* krok 2: písmena na úrovně ulic */
 vec4 st2(float t, vec4 z) {
   float L = aTxt.z;
+  gDef *= 1.0 - sm(0.0, 0.7, t);                                                             /* rychlý stisk: zbytek rozostření doostřit */
   vec3 p = mix(z.xyz, vec3(aTxt.xy, 0.0), sm(0.0, 1.2, t));
   float u = sm(0.06 * L, 0.06 * L + 1.1, t);
   return vec4(p, mix(z.w, bTxt(t) * lev(L), u));
@@ -246,6 +286,7 @@ vec4 st4(float t, vec4 z) { return vec4(mix(z.xyz, vec3(aTxt.xy, 0.0), sm(0.0, 1
 vec4 st5(float t, vec4 z) { float w = sm(0.0, 2.2, t); vec3 g = gal(t + 30.0); vec3 p = mix(z.xyz, g, w); p.z += sin(PI * w) * 200.0; return vec4(p, mix(z.w, bGal(t), w)); }
 /* odchod: světlo steče do šesti lamp snímku 02 a rozplyne se v jejich záři */
 vec4 st3(float t, vec4 z) {
+  gDef *= 1.0 - sm(0.0, 0.4, t);                                                             /* rychlé stisky: do lamp snímku 02 nepouštět rozmazané skvrny */
   float i = aLmp.x;
   float ta = ${ROZSVIT[0].toFixed(2)} + ${ROZSVIT[1].toFixed(2)} * i + 0.30 * aLmp.y;
   float dur = min(0.62 + 0.28 * aInf.z, ta - 0.04);
@@ -259,16 +300,63 @@ vec4 st3(float t, vec4 z) {
   float b = mix(z.w, 0.75, e) * (1.0 + 0.8 * e) * (1.0 - sm(ta, ta + 0.32, t));
   return vec4(q, mix(z.z, 0.0, e), b);
 }
+/* ===== přeostření (výchozí): kamera dál stoupá, objektiv se rozostří; nic nekrouží ===== */
+float ostS(float t) { return 1.0 - 0.44 * sm(0.0, 7.0, t) - 0.012 * sm(6.0, 40.0, t); }        /* měřítko města kolem středu plochy */
+vec2 ostPlov(float t) { return vec2(2.6 * sin(0.29 * t + 0.3) + 1.3 * sin(0.71 * t + 1.1), 2.0 * sin(0.21 * t + 2.3) + 1.1 * sin(0.63 * t + 0.4)) * sm(1.0, 6.0, t); }
+/* krok 0: město se zmenšuje k ose objektivu, každá lampa se rozostří do kroužku podle své hloubky; potom jen dýchání ostření */
+vec4 st0n(float t) {
+  float s = ostS(t);
+  vec2 p = vec2(960.0, 540.0) + (aPra.xy - vec2(960.0, 540.0)) * s;
+  float h = aPra.z, blizko = step(1.0, h);
+  float par = mix(h - 0.5, 1.5 + h, blizko);                                                 /* paralaxa: blízké a vzdálené vrstvy proti sobě */
+  p += ostPlov(t) + par * vec2(4.5 * sin(0.13 * t + 0.4) + 1.5 * sin(0.051 * t + 2.0), 3.0 * sin(0.097 * t + 1.9)) * sm(2.0, 9.0, t);
+  float dech = 1.0 + 0.1 * sin(6.2832 * t / 19.0) * sm(6.0, 12.0, t);                         /* ostření pomalu dýchá */
+  float prumer = mix(7.0 + 27.0 * h, 44.0 + 40.0 * (h - 1.0), blizko);
+  gDef = prumer * sm(0.1, 5.5, t) * dech;
+  float vid = aInf.y;
+  float b0 = vid > 0.5 ? 0.12 + 0.88 * aInf.x : 0.16 + 0.42 * aInf.w * aInf.w;
+  b0 *= aPra.w * mix(1.0, 0.42, blizko);
+  float fade = vid > 0.5 ? sm(0.0, 1.0, t) * (1.0 + 0.9 * sm(0.3, 1.4, t) * (1.0 - sm(2.0, 4.5, t))) : sm(0.3, 2.5, t);   /* při předání ze snímku nepropadnout; lampy za okrajem fotky dřív */
+  return vec4(p, 0.0, b0 * fade * sh(t));
+}
+/* krok 1: rozostřené světlo sklouzne po přímce na svůj bod písma, pak objektiv zaostří zleva doprava (s časy zapálení písmen) */
+vec4 st1n(float t, vec4 z) {
+  float d = 0.4 * aTxt.w + 0.14 * aInf.z;
+  float w = sm(d, d + 0.78 + 0.2 * aTxt.w, t);
+  float wy = sm(d, d + 0.6 + 0.15 * aTxt.w, t), wx = sm(d + 0.25, d + 0.95 + 0.2 * aTxt.w, t);    /* nejdřív svisle do pásu, pak vodorovně: bez štěrbin mezi slovy */
+  vec2 p = vec2(mix(z.x, aTxt.x, wx), mix(z.y, aTxt.y, wy));
+  float ig = zap(aTxt.z);
+  float f = sm(ig - 0.5, ig + 0.06, t);
+  gDef *= (1.0 - f) * (1.0 + 0.45 * sin(PI * w));                                             /* objektiv při hledání ostrosti nejdřív ještě povolí */
+  float qs = (t - ig - 0.1) / 0.16, qb = (t - ig - 0.04) / 0.3;                                /* čtverce násobením (pow se zápornou bází je v GLSL nedefinovaný) */
+  gSz *= 1.0 - 0.28 * exp(-qs * qs);                                 /* ostrost lehce přejede a vrátí se */
+  vec2 o = max(max(-z.xy, z.xy - vec2(1920.0, 1080.0)), 0.0);
+  float na = 1.0 - smoothstep(0.0, 80.0, max(o.x, o.y));                                     /* světlo mimo obraz přiletí tmavé */
+  float zablesk = 1.0 + 1.9 * exp(-qb * qb);                          /* zaostřené světlo se soustředí do bodu */
+  float sber = 1.0 - 0.55 * w * (1.0 - f);                                                   /* kroužky se v písmenech překrývají: pás nesmí přezářit zaostřený bod */
+  return vec4(p, 0.0, mix(z.w * na * sber, bTxt(t), f * mix(f, 1.0, na)) * mix(1.0, zablesk, f));
+}
+/* zpět do kroku 0: objektiv pustí ostrost, světla sklouznou zpět do rozostřeného města */
+vec4 st5n(float t, vec4 z) {
+  float g0 = gDef;
+  vec4 c = st0n(t + ${ZPET0.toFixed(1)});
+  float f = sm(0.0, 0.9, t);
+  gDef = mix(g0, gDef, f);
+  float zw = mix(z.w, min(z.w, 1.0), f);                                                     /* jasný bod (zablesk) se nesmí rozostřit do velkého kroužku */
+  float wx = sm(0.1, 1.3, t), wy = sm(0.45, 2.3, t);                                         /* nejdřív do šířky, pak dolů do města: písmena se nerozpadnou do svislých pruhů */
+  return vec4(mix(z.x, c.x, wx), mix(z.y, c.y, wy), 0.0, mix(zw, c.w, f));                   /* jas sleduje uvolnění ostrosti, ne polohu: bez přepalu */
+}
 vec4 krok(float k, float t, vec4 z) {
-  if (k < 0.5) return st0(t);
-  if (k < 1.5) return st1(t, z);
+  bool h = uHejno > 0.5;
+  if (k < 0.5) return h ? st0(t) : st0n(t);
+  if (k < 1.5) return h ? st1(t, z) : st1n(t, z);
   if (k < 2.5) return st2(t, z);
   if (k < 3.5) return st3(t, z);
   if (k < 4.5) return st4(t, z);
-  return st5(t, z);
+  return h ? st5(t, z) : st5n(t, z);
 }
 void main() {
-  gSz = 1.0;
+  gSz = 1.0; gDef = 0.0;
   vec4 z = vec4(aMap, 0.0, 0.0);
   if (uS.x >= 0.0) z = krok(uS.x, uT.x, z);
   if (uS.y >= 0.0) z = krok(uS.y, uT.y, z);
@@ -279,10 +367,12 @@ void main() {
   vec2 sp = vec2(960.0, 540.0) + (z.xy - vec2(960.0, 540.0)) * k;
   float zaklad = (2.3 + 1.7 * aInf.w * aInf.w) * gSz;
   float coc = 30.0 * max(0.0, abs(zz) - 210.0) / 400.0;
-  float vel = zaklad * k + coc;
-  float energie = (zaklad * k) * (zaklad * k) / (vel * vel);
-  vDef = clamp(coc / max(vel, 1.0) * 1.4, 0.0, 1.0);
-  float b = max(z.w, 0.0) * mix(energie, 1.0, 0.18) * uK;
+  float vel0 = zaklad * k + coc;
+  float energie = (zaklad * k) * (zaklad * k) / (vel0 * vel0);
+  float vel = vel0 + gDef;                                                                   /* rozostření objektivu v px (jen přeostření) */
+  float eDef = vel0 / vel;                                                                   /* mírnější než plocha kroužku: bez propadu jasu při rozostřování */
+  vDef = clamp((coc + gDef) / max(vel, 1.0) * 1.4, 0.0, 1.0);
+  float b = max(z.w, 0.0) * mix(energie, 1.0, 0.18) * mix(eDef, 1.0, ${DEF_POD.toFixed(3)}) * uK;
   vB = b;
   gl_PointSize = max(vel * uPx, 1.0);
   gl_Position = vec4(sp.x / 960.0 - 1.0, 1.0 - sp.y / 540.0, 0.0, 1.0);
@@ -298,6 +388,7 @@ void main() {
   float r = sqrt(r2);
   float disk = (1.0 - smoothstep(0.72, 1.0, r)) * (0.8 + 0.25 * r2) * 0.5;
   vec3 c = mix(vec3(1.0, 0.761, 0.478), vec3(1.0, 0.945, 0.839), g * g * (1.0 - vDef) * 0.85);   /* teplé světlo, jádro bodu teple bílé */
+  ${PRECHOD_HEJNO ? '' : 'c = mix(c, vec3(1.0, 0.66, 0.33), 0.35 * vDef);'}                                  /* přeostření: rozostřený kroužek sodíkově oranžový, ne béžový */
   gl_FragColor = vec4(c * vB * mix(g, disk, vDef), 1.0);
 }`;
   const VS_QUAD = `attribute vec2 aP; varying vec2 vU; void main() { vU = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }`;
@@ -373,19 +464,19 @@ void main() {
       G = gl0.getContext('webgl2', o); VER = 2;
       if (!G) { G = gl0.getContext('webgl', o) || gl0.getContext('experimental-webgl', o); VER = 1; }
       if (!G) return false;
-      P.bod = program(VS, FS_BOD, ['aMap', 'aInf', 'aGal', 'aTxt', 'aLmp']);
+      P.bod = program(VS, FS_BOD, ['aMap', 'aInf', 'aGal', 'aTxt', 'aLmp', 'aPra']);
       P.blur = program(VS_QUAD, FS_BLUR, ['aP']);
       P.sloz = program(VS_QUAD, FS_SLOZ, ['aP']);
       if (!pripravCile()) return false;
       const buf = (data, n, loc, usage) => { const b = G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER, b); G.bufferData(G.ARRAY_BUFFER, data, usage || G.STATIC_DRAW); bufs[loc] = { b, n }; return b; };
-      buf(A_MAP, 2, 0); buf(A_INF, 4, 1); buf(A_GAL, 4, 2); bTxt = buf(A_TXT, 4, 3, G.DYNAMIC_DRAW); bLmp = buf(A_LMP, 2, 4, G.DYNAMIC_DRAW);
+      buf(A_MAP, 2, 0); buf(A_INF, 4, 1); buf(A_GAL, 4, 2); bTxt = buf(A_TXT, 4, 3, G.DYNAMIC_DRAW); bLmp = buf(A_LMP, 2, 4, G.DYNAMIC_DRAW); buf(A_PRA, 4, 5);
       bQuad = G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER, bQuad); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), G.STATIC_DRAW);
       gl0.addEventListener('webglcontextlost', e => { e.preventDefault(); G = null; staticky(); }, false);
       return true;
     } catch (e) { console.warn('titul: WebGL nejde, statická verze', e); G = null; return false; }
   }
   function quad(prog) {
-    for (let i = 0; i < 5; i++) G.disableVertexAttribArray(i);
+    for (let i = 0; i < 6; i++) G.disableVertexAttribArray(i);
     G.useProgram(prog.p); G.bindBuffer(G.ARRAY_BUFFER, bQuad); G.enableVertexAttribArray(0); G.vertexAttribPointer(0, 2, G.FLOAT, false, 0, 0);
   }
   function blur(zdroj, mezi, ven) {
@@ -404,13 +495,13 @@ void main() {
     G.clearColor(0, 0, 0, 1); G.clear(G.COLOR_BUFFER_BIT);
     G.enable(G.BLEND); G.blendFunc(G.ONE, G.ONE);
     G.useProgram(P.bod.p);
-    for (let i = 0; i < 5; i++) { const b = bufs[i]; G.bindBuffer(G.ARRAY_BUFFER, b.b); G.enableVertexAttribArray(i); G.vertexAttribPointer(i, b.n, G.FLOAT, false, 0, 0); }
+    for (let i = 0; i < 6; i++) { const b = bufs[i]; G.bindBuffer(G.ARRAY_BUFFER, b.b); G.enableVertexAttribArray(i); G.vertexAttribPointer(i, b.n, G.FLOAT, false, 0, 0); }
     const S = [-1, -1, -1, -1], T = [0, 0, 0, 0], o = 4 - retez.length;
     retez.forEach((r, j) => { S[o + j] = r.k; T[o + j] = r.t; });
     const u = P.bod.u;
     G.uniform4fv(u.uS, S); G.uniform4fv(u.uT, T); G.uniform2f(u.uFak, FAK[0], FAK[1]);
     UROVNE.forEach((v, i) => { LEV[i] = JAS_CASTIC[v]; ZAPF[i] = ZAP[i] || 2; });
-    G.uniform1fv(u.uLev, LEV); G.uniform1fv(u.uZap, ZAPF); G.uniform1f(u.uPx, gl0.width / W); G.uniform1f(u.uK, 1.3 * enc);
+    G.uniform1fv(u.uLev, LEV); G.uniform1fv(u.uZap, ZAPF); G.uniform1f(u.uPx, gl0.width / W); G.uniform1f(u.uK, 1.3 * enc); G.uniform1f(u.uHejno, PRECHOD_HEJNO ? 1 : 0);
     G.drawArrays(G.POINTS, 0, N);
     G.disable(G.BLEND);
     /* záře: tři úrovně rozmazání */
@@ -425,23 +516,42 @@ void main() {
   }
 
   /* ---------- texty a síla záře: stejný řetěz stavů jako částice (skaláry v JS) ---------- */
+  const ZAR0 = PRECHOD_HEJNO ? 0.9 : 0.7, EXP0 = 1.0;               /* záře a expozice v kroku 0 */
   const POSL = () => ZAP.length ? Math.max.apply(null, ZAP) : 2.1;
   function textStav(k, t, z) {
     const n = { nad: 0, h: 0, cisla: 0, veta: 0, pod: 0, zar: 1, exp: 1, p: new Array(12).fill(1) };
-    if (k === 0) { n.zar = 0.9; n.exp = 1.0; }
+    if (k === 0) { n.zar = ZAR0; n.exp = EXP0; }
     else if (k === 1 || k === 4) {
       const ig = POSL(), u = k === 1 ? sm(ig - 0.25, ig + 1.3, t) : sm(0, 1, t);
       const a = k === 1 ? 0 : 1;
       n.h = Math.max(z.h * (1 - u), u); n.nad = n.pod = Math.max(z.nad * (1 - u), u * 0.85);
-      n.zar = Svetlo.mezi(z.zar, 1.8, k === 1 ? sm(ig - 0.4, ig + 1.3, t) : u); n.exp = Svetlo.mezi(z.exp, 1.15, k === 1 ? sm(ig - 0.4, ig + 1.3, t) : u);
+      if (k === 4 && !PRECHOD_HEJNO) { n.h = Svetlo.mezi(z.h, 1, u); n.nad = n.pod = Svetlo.mezi(z.nad, 0.85, u); }   /* návrat z úrovní: nadpis je vidět, cestou neztmavne */
+      const r = k === 1 ? (PRECHOD_HEJNO ? sm(ig - 0.4, ig + 1.3, t) : sm(ig - 1.0, ig + 0.8, t)) : u;   /* přeostření: záře dřív, písmena po zaostření nezhnědnou */
+      n.zar = Svetlo.mezi(z.zar, 1.8, r); n.exp = Svetlo.mezi(z.exp, 1.15, r);
       n.cisla = z.cisla * (1 - sm(0, 0.5, t)); n.veta = z.veta * (1 - sm(0, 0.5, t));
       n.p = z.p.map(v => Svetlo.mezi(a ? v : 1, 1, u));
+      if (k === 1 && !PRECHOD_HEJNO) {
+        /* přeostření: písmeno nadpisu naběhne hned po svém zaostření (zleva doprava s časy ZAP), ne až po posledním písmenu;
+           zaostřené body by jinak vteřinu svítily jen matně hnědě. Co bylo vidět z dřívějška (návrat a hned znovu vpřed), dozní. */
+        const zb = 1 - sm(0, 0.3, t);
+        n.p = z.p.map((v, i) => { const ig1 = ZAP[i] || 2; return Math.max(z.h * v * zb, sm(ig1 - 0.05, ig1 + 0.45, t)); });
+        n.h = 1;
+      }
     } else if (k === 2) {
       const u = sm(0, 0.6, t);
       n.h = Svetlo.mezi(z.h, 1, u); n.nad = n.pod = Svetlo.mezi(z.nad, 0.85, u);
       n.zar = Svetlo.mezi(z.zar, 1.5, sm(0, 1.4, t)); n.exp = Svetlo.mezi(z.exp, 1.1, sm(0, 1.4, t));
-      n.p = UROVNE.map((v, i) => Svetlo.mezi(z.p[i], JAS_PISMA[v], sm(0.06 * i, 0.06 * i + 1.1, t)));
-      n.cisla = sm(0.5, 1.3, t); n.veta = sm(0.9, 1.7, t);
+      if (PRECHOD_HEJNO) {
+        n.p = UROVNE.map((v, i) => Svetlo.mezi(z.p[i], JAS_PISMA[v], sm(0.06 * i, 0.06 * i + 1.1, t)));
+        n.cisla = sm(0.5, 1.3, t); n.veta = sm(0.9, 1.7, t);
+      } else {
+        /* přeostření: úroveň násobí rozsvícení písmene z kroku 1 (v klidu 1, tedy stejné jako dřív); při dvojstisku se nadpis
+           neukáže dřív, než se písmena zaostří, a čísla s větou počkají na poslední písmeno */
+        const hotovo = Math.min.apply(null, z.p);
+        n.nad = n.pod = Svetlo.mezi(z.nad, 0.85, u * hotovo);
+        n.p = UROVNE.map((v, i) => z.p[i] * Svetlo.mezi(1, JAS_PISMA[v], sm(0.06 * i, 0.06 * i + 1.1, t)));
+        n.cisla = Math.max(z.cisla, sm(0.5, 1.3, t) * hotovo); n.veta = Math.max(z.veta, sm(0.9, 1.7, t) * hotovo);
+      }
     } else if (k === 3) {
       const u = 1 - sm(0, 0.2, t);
       n.h = z.h * u; n.nad = z.nad * u; n.pod = z.pod * u; n.cisla = z.cisla * u; n.veta = z.veta * u; n.p = z.p.slice();
@@ -449,11 +559,13 @@ void main() {
     } else if (k === 5) {
       const u = 1 - sm(0, 0.5, t);
       n.h = z.h * u; n.nad = z.nad * u; n.pod = z.pod * u; n.cisla = z.cisla * u; n.veta = z.veta * u;
-      n.zar = Svetlo.mezi(z.zar, 0.9, sm(0, 2, t)); n.exp = Svetlo.mezi(z.exp, 1, sm(0, 2, t));
+      const r = PRECHOD_HEJNO ? sm(0, 2, t) : sm(0, 0.9, t);         /* přeostření: spolu s uvolněním ostrosti (st5n f), bez přepalu */
+      n.zar = Svetlo.mezi(z.zar, ZAR0, r); n.exp = Svetlo.mezi(z.exp, EXP0, r);
+      if (!PRECHOD_HEJNO) n.p = z.p.slice();                         /* písmena, která se ještě nerozsvítila, při návratu nenaskočí */
     }
     return n;
   }
-  const PRAZDNY = { nad: 0, h: 0, cisla: 0, veta: 0, pod: 0, zar: 0.9, exp: 1, p: new Array(12).fill(1) };
+  const PRAZDNY = { nad: 0, h: 0, cisla: 0, veta: 0, pod: 0, zar: ZAR0, exp: EXP0, p: new Array(12).fill(1) };
   let minule = {};
   const nastavO = (el, klic, v) => { v = Math.round(cl(v) * 1000) / 1000; if (minule[klic] !== v) { el.style.opacity = v; minule[klic] = v; } };
   function texty(n) {
@@ -494,8 +606,25 @@ void main() {
       }
     }
   }
+  /* přeostření: snímek pod částicemi se zmenšuje stejně jako lampy (stejný střed i chvění), rozmaže se s rozostřením a do 2,5 s zhasne */
+  let maskaMinule = 'none';
+  function maska(mk) { if (maskaMinule !== mk) { mapa.style.webkitMaskImage = mapa.style.maskImage = mk; mapa.style.maskComposite = 'intersect'; mapa.style.webkitMaskComposite = 'source-in'; maskaMinule = mk; } }
+  function sevSnimekOst(t) {
+    let a = 1 - sm(0.35, 2.7, t); const s = ostS(t), pl = ostPlov(t);
+    if (krok1T >= 0) a *= 1 - sm(0, 0.5, ted() - krok1T);           /* časný stisk: fotka zhasne se stiskem, jinak dvojitý obraz */
+    const tr = a > 0.001 ? `translate(${pl[0].toFixed(2)}px,${pl[1].toFixed(2)}px) scale(${s.toFixed(5)})` : '';
+    const f = a > 0.001 && t > 0.2 ? `blur(${(7.5 * sm(0.1, 5.5, t)).toFixed(2)}px)` : 'none';
+    mapa.style.opacity = a.toFixed(3); mapa.style.transform = tr; mapa.style.filter = f;
+    const m = (40 * sm(0.2, 1.0, t)).toFixed(1);                     /* měkký okraj zmenšené fotky (na začátku 0: šev s videem) */
+    const mk = a > 0.001 && m > 0.5 ? `linear-gradient(90deg,transparent,#000 ${m}px,#000 calc(100% - ${m}px),transparent),linear-gradient(transparent,#000 ${m}px,#000 calc(100% - ${m}px),transparent)` : 'none';
+    maska(mk);
+    zachyt.style.opacity = sev.prolnout ? (1 - sm(0, 0.4, t)).toFixed(3) : 0; zachyt.style.transform = tr; zachyt.style.filter = f;
+    hodiny.style.opacity = (sev.hodiny * (1 - sm(0.15, 0.85, t))).toFixed(3);
+  }
+  if (!PRECHOD_HEJNO) { mapa.style.transformOrigin = zachyt.style.transformOrigin = CX + 'px ' + CY + 'px'; }
   function sevSnimek(t) {
     if (!sev) { mapa.style.opacity = 0; zachyt.style.opacity = 0; hodiny.style.opacity = 0; return; }
+    if (!PRECHOD_HEJNO) { sevSnimekOst(t); return; }
     const a = t < 0.5 ? 1 : Svetlo.mezi(1, 0.22, sm(0.5, 1.9, t)) * (1 - sm(1.9, 3.4, t));
     const m = 1 - 0.035 * sm(0.5, 3.4, t);
     mapa.style.opacity = a.toFixed(3); mapa.style.transform = `scale(${m.toFixed(4)})`;
@@ -507,11 +636,11 @@ void main() {
   const LK = Svetlo.ladeni('titul'), LT = Svetlo.ladeni('titult'), LF = Svetlo.ladeni('titulf');
   const HEJNO = typeof LF === 'number' ? LF : 8;                     /* výchozí doba hejna pro ladění a skoky */
   let retez = [];                                                    /* [{k, start}] nejstarší první, nejvýš 4 */
-  let aktivni = false, odchazi = 0, raf = 0, vstupT = -1, krokDeck = 0;
+  let aktivni = false, odchazi = 0, raf = 0, vstupT = -1, krokDeck = 0, krok1T = -1;   /* krok1T: kdy přišel krok 1 (pro zhasnutí fotky) */
   const ted = () => performance.now() / 1000;
   const pridej = (k, start) => { retez.push({ k, start }); if (retez.length > 4) retez.shift(); };
   function casHejna(t) {                                             /* čas hejna v posledním stavu 0 (pro přiřazení k nápisu) */
-    for (let i = retez.length - 1; i >= 0; i--) { if (retez[i].k === 0) return t - retez[i].start; if (retez[i].k === 5) return t - retez[i].start + 30; }
+    for (let i = retez.length - 1; i >= 0; i--) { if (retez[i].k === 0) return t - retez[i].start; if (retez[i].k === 5) return t - retez[i].start + ZPET0; }
     return HEJNO;
   }
   function konecny(k) {                                              /* hotový stav kroku bez animace */
@@ -544,6 +673,7 @@ void main() {
   function smycka() {
     raf = 0;
     if (!aktivni && !odchazi) return;
+    if (!G) return;                                                  /* WebGL vypadl: platí statický stav (staticky), smyčka ho nepřepisuje */
     snimek();
     if (odchazi && ted() - odchazi > ODCHOD) { vratPlatno(); return; }
     raf = requestAnimationFrame(smycka);
@@ -573,7 +703,7 @@ void main() {
     if (k === 0) {                                                   /* krok 0 bez pohybu: město z posledního snímku úvodu */
       sev = { prolnout: 0, hodiny: 0, cekaJpg: !konecOk };
       if (konecOk) mapa.getContext('2d').drawImage(konecImg, 0, 0, W, H);
-      mapa.style.opacity = 1; mapa.style.transform = '';
+      mapa.style.opacity = 1; mapa.style.transform = ''; mapa.style.filter = ''; maska('none');
     }
   }
 
@@ -597,7 +727,7 @@ void main() {
     if (!G) { staticky(); return; }
     if (LK !== null) return;
     if (e.detail.hned) { konecny(k); }
-    else if (k === pred + 1) { if (k === 1) { prirad(casHejna(t)); nahrajText(); } pridej(k, t); }
+    else if (k === pred + 1) { if (k === 1) { prirad(casHejna(t)); nahrajText(); krok1T = t; } pridej(k, t); }
     else if (k === pred - 1) pridej(k === 1 ? 4 : 5, t);
     else konecny(k);
     snimek();
@@ -606,7 +736,7 @@ void main() {
     aktivni = true;
     if (odchazi) vratPlatno();
     if (!G) { staticky(); return; }
-    gl0.style.display = '';
+    gl0.style.display = ''; krok1T = -1;
     const zUvodu = e.detail.dopredu && document.querySelector('#s-uvod') && document.querySelector('#s-uvod').classList.contains('odchazi');
     if (e.detail.dopredu && LK === null) {
       if (zUvodu) { zachytUvod(); vstupT = ted(); retez = [{ k: 0, start: vstupT }]; }
