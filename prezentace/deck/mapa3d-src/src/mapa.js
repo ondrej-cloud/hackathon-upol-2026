@@ -56,6 +56,9 @@
                            rig.postup() 0–1 a rig.zbyva() v sekundách říkají, kde přelet je (např. popisky ukázat od 90 %).
      fakulta()             ovladač modelu fakulty (modely/prf.glb, přibalený v bundle) nebo null, dokud se nenačte:
                            fakulta().okna(0–1) rozsvítí okna; mimo scénu 05 jsou zhasnutá
+     budovy                THREE.InstancedMesh krabic budov (scena.js), instance i = D.budovy[i]. Scéna smí krabici schovat
+                           (budovy.setMatrixAt(i, nulová matice), instanceMatrix.needsUpdate = true), nejpozději v odchod ji musí
+                           vrátit (getMatrixAt předem): krabice sdílejí všechny snímky města. Vzor: prf.js, hala.js
      nastavCas(h, hned)    hodina 0–24 (číslo; hned = bez přeletu času) nebo 'beh' = noc 17:00–7:00 běží dokola (7 s)
      hodina()              právě zobrazená hodina (desetinná)
      rezim(r)              '' všechno 100 %, 'plan' rozpis plánu města, 'provoz' náš rozpis; píše i sekce.dataset.rezim
@@ -250,7 +253,7 @@ const PRF_DALEKO = 2100;                                                        
     const mista = M.mista || {};
     const FAK = mista['Přírodovědecká fakulta UP'] || [876, -257];
     const SEN = mista['Senzor 17. listopadu'] || [992, -27];
-    const ZS = mista['Zimní stadion'] || [-434, 680], AS = mista['Andrův stadion'] || [-119, 705];
+    const ZS = mista['Zimní stadion'] || [-408, 418], AS = mista['Andrův stadion'] || [-119, 705];   /* Zimní stadion = střed haly (OSM way 52954596) */
     const MISTA = { fakulta: FAK, senzor: SEN, zimniStadion: ZS, andruvStadion: AS };
     const usekBez = vyberBezSenzoru(D.useky);
     const smerBez = (() => {                 /* kamera k ulici šikmo, ať je vidět její délka */
@@ -326,7 +329,7 @@ const PRF_DALEKO = 2100;                                                        
       z.skupina = new THREE.Group(); z.skupina.visible = false; z.skupina.name = 'scena-' + z.jmeno; S.scena.add(z.skupina);
       z.ctx = {
         THREE, renderer: S.renderer, scena: S.scena, kamera, rig, U, cil, D, M, DATA, P, Sv,
-        sekce: z.sekce, POHLEDY, MISTA, styl, ladeni, fakulta: () => fakulta,
+        sekce: z.sekce, POHLEDY, MISTA, styl, ladeni, fakulta: () => fakulta, budovy: S.budovy,
         letDo, nastavCas, hodina: () => st.hodina, rezim: r => rezim(r, z.sekce), ulice, naPlatno,
         pridej: o => { z.skupina.add(o); return o; }, odeber: o => { z.skupina.remove(o); },
       };

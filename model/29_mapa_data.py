@@ -161,7 +161,8 @@ senzory = [dict(id=str(m.lok), nazev=str(m.nazev), x=R(m.x - cx), y=R(m.yk - cy)
            for m in M[tr].itertuples()]
 PL = pd.read_csv(os.path.join(A, "profily_planovane_odhad.csv"))
 planovane = [dict(nazev=str(p.nazev), x=R(p.x - cx), y=R(p.yk - cy), odhad=R(p.odhad)) for p in PL.itertuples()]
-mista = {k: [R(tk(lo, la)[0] - cx), R(tk(lo, la)[1] - cy)] for k, (la, lo) in {"Senzor 17. listopadu": (49.594445, 17.264594), "Andrův stadion": (49.6000, 17.2483), "Zimní stadion": (49.5995, 17.2440),
+# Zimní stadion = těžiště haly z OSM (way 52954596, Hynaisova 1091/9a) → [-408, 418]; dřívější (49.5995, 17.2440) ležel na hřištích severně od plaveckého stadionu
+mista = {k: [R(tk(lo, la)[0] - cx), R(tk(lo, la)[1] - cy)] for k, (la, lo) in {"Senzor 17. listopadu": (49.594445, 17.264594), "Andrův stadion": (49.6000, 17.2483), "Zimní stadion": (49.59718, 17.244704),
                                                                               "Výstaviště Flora": (49.5893, 17.2452), "Horní náměstí": (49.5938, 17.2509)}.items()}
 mista["Přírodovědecká fakulta UP"] = [R(-546291.55 - cx), R(-1121728.32 - cy)]          # adresní bod 17. listopadu 1192/12 (RÚIAN)
 out = dict(popis="Souřadnice v metrech od Horního náměstí (x na východ, y na sever). useky: [třída 0–5 (0–2 místní, 3 sběrná, 4–5 hlavní), pruhy podle mapy (0 = neznámo), jednosměrka, index do jmena, "

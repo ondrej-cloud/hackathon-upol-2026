@@ -1,9 +1,11 @@
-/* Scéna snímku 05 (s-mapa): senzory, měřené a odhadnuté ulice, noc podle plánu a podle provozu, fakulta, stadiony.
+/* Scéna snímku 05 (s-mapa): senzory, měřené a odhadnuté ulice, noc podle plánu a podle provozu, fakulta, stadiony
+   (v kroku hokeje svítí model haly Zimního stadionu, hala.js).
    Kroky viz slajdy/05-mapa.html. HTML nad městem (štítky, odečet, čas, najetí, legenda) je v sekci; myš chytá .mp-scena.
    Rozhraní scén a ctx popisuje hlavička src/mapa.js. */
 import { vyberBezSenzoru, usekUBodu, mrizka } from '../data.js';
 import { vytvorOdecet, zaokrouhli, rozsah } from '../odecet.js';
 import { noc, zNoci, NOC_DELKA } from '../cas.js';
+import { postavHalu } from '../hala.js';
 
 const NBSP = ' ';
 const cz = x => (window.cisloCz ? window.cisloCz(x) : String(Math.round(x)));
@@ -107,12 +109,18 @@ function postav(ctx) {
     } : null,
   };
 
+  /* ---------- hala Zimního stadionu (hala.js): jen v kroku hokeje, místo krabice z mapy; rozsvítí se s doletem kamery ---------- */
+  let hala = null;
+  try { hala = postavHalu(ctx); } catch (e) { console.warn('mapa: hala Zimního stadionu', e); hala = null; }
+  const HALA_ROZSVIT = 1.2, HALA_ZHASNI = 0.6, HALA_DECH = 0.05, HALA_DECH_S = 4.2;   /* s; dýchání ±5 % s periodou 4,2 s */
+
   /* ---------- štítky v mapě ---------- */
   s.classList.toggle('mp-noc', NOC);
   const STITKY = [
-    { text: 'Přírodovědecká fakulta', b: FAK, kroky: [5], vyska: 26 },   /* nad střechou modelu (atika 20 m, technika 25,5 m) */
+    { text: 'Přírodovědecká fakulta', b: FAK, kroky: [5], vyska: 26, sModelem: true },   /* nad střechou modelu (atika 20 m, technika 25,5 m) */
     { text: 'senzor', b: SEN, kroky: NOC ? [] : [5] },
-    { text: 'Zimní stadion', b: ZS, kroky: [7], dole: true },
+    /* nad hřebenem haly (bez haly nad středem stadionu na zemi) */
+    { text: 'Zimní stadion', b: hala ? hala.stred : ZS, kroky: [7], vyska: hala ? hala.vyska + 2 : 0 },
     { text: 'Andrův stadion', b: AS, kroky: NOC ? [] : [7] },
     /* noc: „5× víc aut“ ukotvené u Zimního stadionu, vpravo od něj */
     ...(NOC && ODECET.stadion ? [{ html: `<span class="mp-h-pred">${ODECET.stadion.jmeno}</span><b>${ODECET.stadion.cislo}</b><span class="mp-h-vic">${ODECET.stadion.radek}</span><span class="mp-h-pod">${ODECET.stadion.pod}</span>`, b: ZS, kroky: [7], vpravo: true }] : []),
@@ -137,6 +145,7 @@ function postav(ctx) {
   const st = {
     k: 0, pohled: null, vybrany: -1, vybranyKlik: false, najety: -1, udZpozdeni: 0, udPristani: false, udRampa: -1, pevnaHodina: ladeni('hodina'), minulaN: null,
     okna: { v: 0, cil: 0, ceka: false },      /* okna fakulty: 0 tma, 1 rozsvícená; ceka = rozsvítit, až přelet projde 92 % */
+    hala: { v: 0, cil: 0, ceka: false, t: 0 },   /* hala Zimního stadionu: totéž jako okna; t = s od plného rozsvícení (dýchání) */
     leti: false, cekaOdecet: undefined,   /* noc: přelet k místu, odečet čekající na dolet */
     hb: null,                             /* hokej:b: běh večera { pauza, t, hotovo } nebo null (jiný krok, varianta a) */
   };
@@ -157,7 +166,7 @@ function postav(ctx) {
   const DOBA_LETU = 3.8, DOBA_PREHLEDU = 4.5, K_MISTUM = ['fakulta', 'bez', 'stadion'];
   const POZA = String(new URLSearchParams(location.search).get('poza') || '').split(',').map(Number);
   /* noc: záběr na hokej blíž a jen na Zimní stadion, ať je vidět hranice zóny naplno a ztlumené okolí */
-  const POHLED_HOKEJ = { x: ZS[0] + 60, y: ZS[1] - 40, vzd: 1800, azim: -0.4, sklon: 0.62, posun: 330 };
+  const POHLED_HOKEJ = { x: ZS[0] + 60, y: ZS[1] - 40, vzd: 1250, azim: -0.4, sklon: 0.62, posun: 330 };   /* 1250 m (dřív 1800): hala zimního stadionu je v záběru větší */
   /* hokej:b: širší záběr, stadion se zónou vlevo od středu a kolem něj dost města, které se během večera ztlumí */
   const POHLED_HOKEJ_B = { x: ZS[0] + 260, y: ZS[1] - 120, vzd: 2700, azim: -0.4, sklon: 0.7, posun: 330 };
   const pozaKroku = jm => (POZA.length === 6 && POZA.every(isFinite) && K_MISTUM.includes(jm)
@@ -225,6 +234,17 @@ function postav(ctx) {
       if (hned && !letLadeni) { st.okna.cil = 1; st.okna.v = 1; st.okna.ceka = false; }
       else if (st.okna.cil < 1) st.okna.ceka = true;
     } else { st.okna.cil = 0; st.okna.ceka = false; if (hned) st.okna.v = 0; }
+    /* hala Zimního stadionu: stojí jen v kroku hokeje, při přeletu tmavá, rozsvítí se jako okna fakulty (92 % přeletu, 1,2 s);
+       hned (skok, omezený pohyb) rovnou svítí. Jiný krok: zhasne (0,6 s) a zmizí, krabici z mapy vrátí snimek */
+    const ha = st.hala;
+    if (k === 7) {
+      if (hala) hala.ukaz(true);
+      if (hned && !letLadeni) { ha.cil = 1; ha.v = 1; ha.ceka = false; }
+      else if (ha.cil < 1) ha.ceka = true;
+    } else {
+      ha.cil = 0; ha.ceka = false;
+      if (hned) { ha.v = 0; if (hala) hala.ukaz(false); }
+    }
     rig.nastavUnos(K_MISTUM.includes(pohled) ? 0.004 : 0.012);
     /* noc: při přeletu k místu nadpis, odečet a hodiny počkají na 88 % přeletu (snimek) */
     st.leti = NOC && !hned && K_MISTUM.includes(pohled) && rig.leti();
@@ -252,6 +272,7 @@ function postav(ctx) {
   function odchod() {
     skryjNajeti(); st.pohled = null; st.udPristani = false; st.udRampa = -1;
     st.okna.cil = 0; st.okna.v = 0; st.okna.ceka = false;
+    st.hala.cil = 0; st.hala.v = 0; st.hala.ceka = false; if (hala) { hala.svit(0); hala.ukaz(false); }   /* krabice budov sdílejí další snímky města */
     st.leti = false; st.cekaOdecet = undefined; s.classList.remove('mp-leti'); rychlaKulisa(false);
     if (st.hb) { st.hb = null; s.classList.remove('mp-hokej-b', 'mp-hokej-bezi'); }   /* hokej:b: běh večera končí s odchodem (návrat ho pustí znovu od 20:30) */
     U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520);
@@ -294,6 +315,18 @@ function postav(ctx) {
     else if (ok.v < ok.cil) ok.v = Math.min(ok.cil, ok.v + dt / 1.2);
     else if (ok.v > ok.cil) ok.v = Math.max(ok.cil, ok.v - dt / 0.6);
     if (fak) fak.okna(ok.v * ok.v * (3 - 2 * ok.v));
+    /* hala Zimního stadionu: stejné rozsvícení jako okna fakulty, po plném rozsvícení jemně dýchá (s omezeným pohybem ne) */
+    const ha = st.hala;
+    if (ha.ceka && (!rig.leti() || rig.postup() >= 0.92)) { ha.ceka = false; ha.cil = 1; }
+    if (REDUKCE) ha.v = ha.cil;
+    else if (ha.v < ha.cil) ha.v = Math.min(ha.cil, ha.v + dt / HALA_ROZSVIT);
+    else if (ha.v > ha.cil) ha.v = Math.max(ha.cil, ha.v - dt / HALA_ZHASNI);
+    ha.t = ha.v >= 1 ? ha.t + dt : 0;
+    if (hala) {
+      const dech = REDUKCE ? 1 : 1 + HALA_DECH * Math.sin(ha.t * 2 * Math.PI / HALA_DECH_S) * Math.min(1, ha.t / 2);
+      hala.svit(ha.v * ha.v * (3 - 2 * ha.v) * dech);
+      if (st.k !== 7 && ha.v <= 0) hala.ukaz(false);   /* po zhasnutí pryč, krabice z mapy zpět */
+    }
     zvyrazneni(U.uNajeti.value, st.najety);
     const h = ctx.hodina(), n = noc(h);
     if (st.minulaN !== null && n < st.minulaN - 6) blikniZnacku();   /* noc v běhu začala znovu */
@@ -307,7 +340,7 @@ function postav(ctx) {
     STITKY.forEach(t => {
       let vid = t.kroky.includes(st.k) && (!rig.leti() || rig.postup() >= 0.9);   /* kamera po přistání nestojí: štítky najedou ke konci přeletu */
       if (vid || t.vid) {
-        const p = ctx.naPlatno(t.b[0], t.b[1], t.vyska && ctx.fakulta() ? t.vyska : 0);
+        const p = ctx.naPlatno(t.b[0], t.b[1], t.vyska && (!t.sModelem || ctx.fakulta()) ? t.vyska : 0);
         vid = vid && p.videt && p.x > 40 && p.x < 1880 && p.y > 120 && p.y < 900;
         if (t.vpravo) {   /* „5×“ až za pravou hranou zóny naplno, ať tma pod číslem neleží na okolí stadionu */
           let xz = p.x;
