@@ -1,0 +1,25 @@
+/* Komponenta „číslo jako světlo“ (js/s08c-cislo-svetlo.js, tým 7C). Velké číslo se rozžhaví jako řada sodíkových výbojek:
+   každý znak je jedna lampa, zapalují se zleva doprava, z tmavě oranžové přes sodíkovou oranžovou do teple bílé.
+   Text je vždy skutečný a ostrý (HTML nahoře), světlo kolem něj kreslí WebGL do plátna .cs-gl POD textem.
+   Sazba podle out/noc/sazba/SPEC.md: obří číslo 360 px / 700, ř. 0,86, −0,045 em; jednotka 100 px / 600; popisek 40 px / 500, 64 px pod číslem.
+   Všechny třídy začínají cs-. Velikosti jdou přepsat proměnnými na kontejneru (--cs-cislo, --cs-jednotka, --cs-podtitul). */
+.cs-koren { position: relative; display: block; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.cs-koren .cs-gl { position: absolute; left: 0; top: 0; display: block; pointer-events: none; z-index: 0; }
+.cs-koren .cs-radek { position: relative; z-index: 1; margin: 0; white-space: nowrap; line-height: 1; color: var(--svetlo-jadro, #fff1d6); }
+.cs-koren .cs-cislo { font-size: var(--cs-cislo, 360px); font-weight: 700; letter-spacing: -0.045em; line-height: 0.86; font-variant-numeric: tabular-nums; }
+.cs-koren .cs-jednotka { margin-left: 0.08em; font-size: var(--cs-jednotka, 100px); font-weight: 600; letter-spacing: -0.02em; }
+.cs-koren .cs-z { opacity: 0; }                                    /* jas a barvu každého znaku píše skript */
+.cs-koren .cs-zaklad { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.cs-koren .cs-podtitul {
+  position: relative; z-index: 1; margin: 64px 0 0; font-size: var(--cs-podtitul, 40px); line-height: 1.2; font-weight: 500;
+  letter-spacing: -0.01em; color: var(--text, #f5f5f7); white-space: nowrap; opacity: 0;
+  text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9);                     /* jako .sz-nad-mestem: čitelnost nad městem bez podložky */
+}
+/* bez WebGL: plátno pryč, zůstává prostý text v barvě .cs-radek (skript nastavuje jen průhlednost) */
+.cs-koren.cs-bez-gl .cs-gl { display: none; }
+
+@media print {
+  .cs-koren .cs-gl { display: none; }
+  .cs-koren .cs-z, .cs-koren .cs-podtitul { opacity: 1 !important; color: var(--svetlo-jadro, #fff1d6) !important; }
+  .cs-koren .cs-podtitul { color: var(--text, #f5f5f7) !important; text-shadow: none; }
+}
