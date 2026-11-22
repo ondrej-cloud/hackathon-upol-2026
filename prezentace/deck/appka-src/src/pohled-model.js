@@ -54,6 +54,8 @@ function poCarkach(text) {
   });
   return f;
 }
+/* značka odhadu před číslem v řádku seznamu: přerušovaná čára (měření má plnou), pro čtečku skrytá, slovo „asi“ nese text */
+function znakOdhadu() { const i = el('i', 'ap-cara ap-prerusovana mo-znak-odhad'); i.setAttribute('aria-hidden', 'true'); return i; }
 /* prolnutí obsahu na místě (150 ms), při omezeném pohybu nic */
 function prolni(e) { if (!redukce() && e.animate) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' }); }
 /* až bude prohlížeč volný (nejpozději za limit): těžší výpočet nesmí brzdit vyjetí panelu a vlnu světel */
@@ -285,6 +287,7 @@ export function pripojPohledModel(kontejner, app) {
     const radky = model.planovane().slice(0, PRIKLADU).map(p => {
       const li = el('li'), b = tlacitko('mo-radek mo-dal', '');
       const pod = el('span', 'mo-radek-pod mo-pred'); pod.append(poCarkach(p.text));
+      if (pod.firstChild) pod.firstChild.prepend(znakOdhadu());      /* předpověď je vždy odhad: přerušovaná čára jako na mapě */
       b.append(el('span', 'mo-radek-jmeno', p.nazev), pod);
       b.setAttribute('aria-label', p.nazev + ': ' + p.text + '. Ukázat na mapě.');
       /* vybere plánovaný senzor: mapa sama přeletí a ukáže bublinu se jménem a odhadem */
@@ -349,7 +352,7 @@ export function pripojPohledModel(kontejner, app) {
   function postavPomuze() {
     const s = sekce('mo-pomuze-nadpis', 'Kde by senzor nejvíc pomohl');
     sekcePomuze = s;
-    s.appendChild(el('p', 'mo-veta', 'Ulice, kde rozpis závisí na přesném čísle, od nejdelší.'));
+    s.appendChild(el('p', 'mo-veta', 'Ulice, kde rozpis závisí na přesném čísle, od nejdelší'));
     seznamUlic = el('ul', 'ap-skupina mo-seznam');
     seznamUlic.setAttribute('aria-labelledby', 'mo-pomuze-nadpis');
     rozbalit = tlacitko('ap-tlacitko mo-rozbalit', '');
@@ -377,14 +380,17 @@ export function pripojPohledModel(kontejner, app) {
       const jm = el('span', 'mo-radek-jmeno', p.ulice.jmeno);
       const dl = el('span', 'mo-radek-hodnota', p.delkaText);
       const pod = el('span', 'mo-radek-pod');
-      pod.append(el('span', 'ap-bez-zalomeni', p.ulice.texty.aut + NBSP + 'aut za den'));
+      /* odhad a pásmo se lámou jen za čárkou (na úzkém telefonu na dva řádky), nikdy v rozsahu */
+      const aut = el('span'); aut.append(poCarkach(p.ulice.texty.aut + NBSP + 'aut za den'));
+      if (p.ulice.odhad && aut.firstChild) aut.firstChild.prepend(znakOdhadu());
+      pod.append(aut);
       if (p.planovany) pod.append(el('span', 'mo-oddel', ' · '), el('span', 'mo-radek-plan', textPlanovany(p)));
       b.append(jm, dl, pod);
       b.addEventListener('click', () => nastav({ ulice: p.ulice.klic, usek: -1 }));
       li.appendChild(b);
       return li;
     }));
-    if (!vse.length) seznamUlic.replaceChildren(el('li', 'mo-prazdno', 'S tímhle pravidlem nezávisí rozpis nikde na přesném čísle.'));
+    if (!vse.length) seznamUlic.replaceChildren(el('li', 'mo-prazdno', 'S tímhle pravidlem nezávisí rozpis nikde na přesném čísle'));
     rozbalit.hidden = vse.length <= PRVNICH_ULIC;
     rozbalit.textContent = vseUlice ? 'Ukázat méně' : 'Ukázat všech ' + F.cislo(vse.length);
     rozbalit.setAttribute('aria-expanded', vseUlice ? 'true' : 'false');
@@ -428,11 +434,11 @@ export function pripojPohledModel(kontejner, app) {
 
   /* ---------- sestavení a obnova ---------- */
   function postav() {
-    const uvod = el('p', 'mo-uvod', 'Kde senzor je, měříme. Kde není, dopočítá to model.');
+    const uvod = el('p', 'mo-uvod', 'Kde senzor je, měříme; kde není, dopočítá to model');
     telo.replaceChildren(uvod, postavNaslepo(), postavPredpoved(), postavKroky(), postavPresnost(), postavPomuze(), postavMeze());
     postaveno = true;
-    /* světla se při prvním otevření rozsvítí vlnou od nejrušnějšího (jen průhlednost, 0,7 s; při omezeném pohybu hned) */
-    if (!redukce()) { pole.classList.add('mo-nabeh'); setTimeout(() => pole.classList.remove('mo-nabeh'), 1200); }
+    /* světla se při prvním otevření rozsvítí krátkou vlnou od nejrušnějšího (jen průhlednost, do 0,5 s; při omezeném pohybu hned) */
+    if (!redukce()) { pole.classList.add('mo-nabeh'); setTimeout(() => pole.classList.remove('mo-nabeh'), 800); }
     /* příklady předpovědi až po vyjetí panelu a vlně světel (do té doby kostra stejného tvaru) */
     setTimeout(() => az(vyplnPriklady, 1500), redukce() ? 0 : 900);
   }
