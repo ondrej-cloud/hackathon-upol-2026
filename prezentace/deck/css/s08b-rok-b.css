@@ -1,11 +1,11 @@
 /* 08b · 365 nocí, varianta b (rok:b): pole nocí kreslí js/s08b-rok-b.js do plátna, tady je jen text kolem.
-   Proti dnešní podobě: pole o 40 px výš, číslo podle sazby (řez 700, horní hrana y 94), popisky režimu se střídají (jeden odejde, pak
+   Proti dnešní podobě: pole o 50 px výš, číslo podle sazby (řez 700, horní hrana bloku y 82), popisky režimu se střídají (jeden odejde, pak
    přijde druhý), nikdy nejsou vidět oba přes sebe. Stav drží třída .rb-teple na sekci. */
 #s-rok-b h1, #s-rok-b .rb-pod { position: relative; z-index: 1; }
 #s-rok-b .rb-pod { color: var(--text3); }
 
 /* číslo vpravo nahoře: úspora energie proti svícení naplno */
-#s-rok-b .rb-blok { position: absolute; right: var(--okraj-x); top: 94px; z-index: 1; text-align: right; }
+#s-rok-b .rb-blok { position: absolute; right: var(--okraj-x); top: 82px; z-index: 1; text-align: right; }
 #s-rok-b .rb-cislo {
   margin: 0; font-weight: 700; font-size: 200px; line-height: 0.9; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
   color: var(--plan); transition: color 1800ms var(--plynule);
@@ -23,9 +23,9 @@
 #s-rok-b.hned .rb-cislo, #s-rok-b.hned .rb-rezim { transition: none; }
 
 /* oblast pole pro myš (stejné souřadnice jako v js/s08b-rok-b.js) a řádek se čtením jedné noci */
-#s-rok-b .rb-pole { position: absolute; left: 270px; top: 312px; width: 1460px; height: 576px; z-index: 2; cursor: crosshair; }
+#s-rok-b .rb-pole { position: absolute; left: 270px; top: 302px; width: 1460px; height: 576px; z-index: 2; cursor: crosshair; }
 #s-rok-b .rb-cteni {
-  position: absolute; left: 270px; top: 264px; z-index: 1; margin: 0; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--text);
+  position: absolute; left: 270px; top: 254px; z-index: 1; margin: 0; font-size: 24px; line-height: 1.3; font-weight: 500; color: var(--text);
   font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 200ms var(--ven);
 }
 #s-rok-b .rb-cteni.je { opacity: 1; }

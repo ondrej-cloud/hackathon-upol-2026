@@ -1,6 +1,7 @@
 /* 08b · 365 nocí na jedné ulici, varianta b (rok:b): stejné pole nocí jako js/s08b-rok.js, doladěné.
-   Proti dnešní podobě: tlumenější jas (plocha naplno 0,72 místo 0,95) a silnější měkká záře okraje; úrovně napsané přímo
-   v pásech místo legendy; „západ slunce“ a „východ slunce“ u hran; dnešní sloupec o 15 % jasnější; pole o 40 px výš.
+   Proti dnešní podobě: tlumenější jas (plocha naplno 0,72 místo 0,95) a měkká záře jen vně okraje (vnitřek má přesně JAS);
+   úrovně napsané přímo v pásech místo legendy; „západ slunce“ a „východ slunce“ u hran; dnešní sloupec o 30 % jasnější;
+   pole o 50 px výš.
    Krok 1: vlna přejde zleva doprava, co proti plánu ztmavlo, krátce teple zazáří a pohasne na novou úroveň; studená linka
    plánu (hrany jeho stupňů, hlavně 22:00) zůstane přes celé pole a popisek 22:00 studeně vedle teplého 19:00.
    Zapnutí: ?var=rok:b (přepínač js/00-varianty.js; dokud v decku není, vybírá tenhle skript sám, viz níže).
@@ -23,14 +24,14 @@
   const elPole = s.querySelector('.rb-pole'), elHodnota = s.querySelector('.rb-hodnota'), elCteni = s.querySelector('.rb-cteni');
 
   /* geometrie pole (stejná jako .rb-pole v css): sloupec 4 px, hodina 32 px, osa od 15:00 do 9:00 */
-  const N = R.zap.length, SL = 4, X0 = 270, Y0 = 312, PXH = 32, OD = 15, HODIN = 18;
+  const N = R.zap.length, SL = 4, X0 = 270, Y0 = 302, PXH = 32, OD = 15, HODIN = 18;
   const W = N * SL, H = HODIN * PXH, X1 = X0 + W, Y1 = Y0 + H;
   const yVecer = t => (t - OD) * PXH, yRano = t => (t + 24 - OD) * PXH;
   const JAS = { 100: 0.72, 75: 0.45, 50: 0.24 };                      /* tlumeně: ve zhasnutém sále nesmí být pole světelný panel */
   /* přechod ve dvou fázích: (1) vlna zleva doprava přebarví rok ze studené na teplou, jas zatím drží plán;
      (2) všechno, co proti plánu ztmavne, naráz krátce teple zazáří a pohasne na novou úroveň, číslo přitom doběhne na −39 */
   const VLNA = 1.2, NABEH = 0.7, F2 = VLNA + NABEH;                 /* fáze 1: 1,9 s */
-  const ZAZAR = 0.3, ZHAS = 1.0, ZAR_PLUS = 0.06;                   /* fáze 2: náběh záře 0,3 s, pohasnutí 1,0 s; záře čistě teplá, o 0,06 jasu nad plán (ne bílá) */
+  const ZAZAR = 0.3, ZHAS = 1.0, ZAR_PLUS = 0.15;                   /* fáze 2: náběh záře 0,3 s, pohasnutí 1,0 s; záře = stejné teplé světlo o 0,15 jasu nad plán */
   const TRVANI = F2 + ZAZAR + ZHAS;
 
   /* ---------- rozpisy a noci ---------- */
@@ -71,7 +72,7 @@
   /* teplé světlo: ztlumené stupně zůstávají světlem lampy (směs teplé barvy a jádra), ne hnědou; plný výkon je skoro jádro */
   const tepla = b => { const k = 0.15 + 0.85 * Math.max(0, Math.min(1, (b - 0.5) * 2)); return [(T[0] + (J[0] - T[0]) * k) * b, (T[1] + (J[1] - T[1]) * k) * b, (T[2] + (J[2] - T[2]) * k) * b]; };
   const S = {}, TP = {}, TZ = {};                                     /* studeně, teple, teplá záře nad úrovní plánu */
-  [100, 75, 50].forEach(v => { S[v] = studena(JAS[v]); TP[v] = tepla(JAS[v]); TZ[v] = T.map(c => c * Math.min(1, JAS[v] + ZAR_PLUS)); });
+  [100, 75, 50].forEach(v => { S[v] = studena(JAS[v]); TP[v] = tepla(JAS[v]); TZ[v] = tepla(Math.min(1, JAS[v] + ZAR_PLUS)); });
   const rgb = c => 'rgb(' + Math.min(255, Math.round(c[0])) + ',' + Math.min(255, Math.round(c[1])) + ',' + Math.min(255, Math.round(c[2])) + ')';
   const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 
@@ -84,11 +85,11 @@
   const ZM2 = 24, OKR2 = 6, velky = document.createElement('canvas');          /* širší a slabší záře: měkký okraj, ne ostrá hrana */
   velky.width = Math.ceil(W / ZM2) + 2 * OKR2; velky.height = Math.ceil(H / ZM2) + 2 * OKR2;
   const vg = velky.getContext('2d');
-  /* fáze přechodu z postupu 0–1: z = záře (0–1, jen cestou plán → provoz), d = pohasnutí na novou úroveň (0–1) */
+  /* fáze přechodu z postupu 0–1: z = záře (0–1, jen cestou plán → provoz; sZari = obálka 0–1), d = pohasnutí na novou úroveň (0–1) */
   const faze = (postup, sZari) => {
     const t = postup * TRVANI, t2 = t - F2;
     const nabeh = t2 <= 0 ? 0 : Svetlo.hladce(t2 / ZAZAR), d = Svetlo.hladce((t2 - ZAZAR) / ZHAS);
-    return { t, z: sZari ? nabeh : 0, d };
+    return { t, z: nabeh * (+sZari || 0), d };
   };
 
   function kresliPole(postup, sZari) {
@@ -223,23 +224,24 @@
   /* ---------- stav a kreslení ---------- */
   const zmrazeno = Svetlo.ladeni('rok'), nocLadeni = Svetlo.ladeni('noc');
   let cil = 0, postup = 0, noc = typeof nocLadeni === 'number' ? Math.max(0, Math.min(N - 1, Math.round(nocLadeni))) : -1, spina = true, minuly = '';
-  let dopredu = true;                                                 /* záblesk jen při cestě plán → provoz */
+  let dopredu = true, zar = 1;                                        /* záblesk jen při cestě plán → provoz; zar = obálka, při obratu dozní za 0,3 s */
 
   function kresli() {
     const p = typeof zmrazeno === 'number' ? Math.max(0, Math.min(1, zmrazeno)) : postup;
-    const sZ = typeof zmrazeno === 'number' ? true : dopredu && !Svetlo.REDUKCE;
+    const sZ = typeof zmrazeno === 'number' ? 1 : Svetlo.REDUKCE ? 0 : zar;
     const klic = p + '|' + sZ;
     if (klic !== minuly) { kresliPole(p, sZ); minuly = klic; }
     g.clearRect(0, 0, 1920, 1080);
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = false;
-    g.drawImage(pole, X0, Y0);
-    if (dnes >= 0 && dnes < N) {                                      /* dnešní noc o 15 % jasnější */
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.15;
-      g.drawImage(pole, dnes * SL, 0, SL, H, X0 + dnes * SL, Y0, SL, H);
-    }
+    /* nejdřív měkká záře, pak pole přes ni: záře zůstane jen vně okraje, vnitřek má přesně JAS (žádný bílý panel) */
     g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.globalAlpha = 0.30; g.drawImage(maly, X0 - OKR * ZM, Y0 - OKR * ZM, maly.width * ZM, maly.height * ZM);
     g.globalAlpha = 0.22; g.drawImage(velky, X0 - OKR2 * ZM2, Y0 - OKR2 * ZM2, velky.width * ZM2, velky.height * ZM2);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+    g.drawImage(pole, X0, Y0);
+    if (dnes >= 0 && dnes < N) {                                      /* dnešní noc o 30 % jasnější */
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3;
+      g.drawImage(pole, dnes * SL, 0, SL, H, X0 + dnes * SL, Y0, SL, H);
+    }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     kresliPlan(p);
     kresliPopisky(p);
@@ -257,7 +259,7 @@
     dopredu = novy > cil || (novy === cil && dopredu);
     cil = novy;
     s.classList.toggle('rb-teple', cil === 1);
-    if (hned || Svetlo.REDUKCE) postup = cil;
+    if (hned || Svetlo.REDUKCE) { postup = cil; zar = dopredu ? 1 : 0; }
     spina = true;
   }
   s.addEventListener('krok', e => nastav(e.detail.k, e.detail.hned));
@@ -265,6 +267,8 @@
   s.addEventListener('tisk', () => { postup = cil; kresli(); });
   Svetlo.smycka(s, (t, dt) => {
     if (postup !== cil) { const d = dt / TRVANI; postup = cil > postup ? Math.min(cil, postup + d) : Math.max(cil, postup - d); spina = true; }
+    const zCil = dopredu ? 1 : 0;                                     /* obálka záře: při obratu záře dozní za 0,3 s, ne skokem */
+    if (zar !== zCil) { zar = zCil > zar ? Math.min(1, zar + dt / 0.3) : Math.max(0, zar - dt / 0.3); spina = true; }
     if (spina) { spina = false; kresli(); }
   });
 
