@@ -15,7 +15,11 @@
    Ladění: ?rozpis_od=17&rozpis_do=21&rozpis_beh=8 (hodiny a délka běhu v s). */
 const ROZPIS_OD = 17, ROZPIS_DO = 21, ROZPIS_BEH = 8, PAUZA = 0.5, PAUZA_HNED = 0;
 const POZA = { x: 1140, y: -680, vzd: 2350, azim: 0.05, sklon: 0.66, posun: 0 };
-const CVAK_T = 0.7, CVAK_SILA = 1.3;   /* záblesk ulice při ubrání: doba doznění (s), o kolik jas na okamžik vyskočí (jako 09-prinos-b) */
+const CVAK_T = 1.0, CVAK_SILA = 2.6;   /* záblesk ulice při ubrání: doba doznění (s), o kolik jas na okamžik vyskočí (jako 09-prinos-b, silněji) */
+/* vyrovnání lamp (oprava m53): vybrané ulice se v tomhle kroku kreslí se základním jasem hlavní silnice (scena.js zaklad()), aby jas
+   ukazoval jen podíl výkonu z rozpisu (100/75/50 %), ne slabší lampy místních ulic; nejvýš ×VYR_MAX. Vypnout ?rozpis_vyrovnej=0. */
+const VYR_MAX = 4, VYR_T = 0.8;
+const zakladJas = t => (t < 2.5 ? 0.14 + 0.02 * t : t < 3.5 ? 0.68 : 0.95);
 const PRUH_W = 240, PRUH_H0 = 17, PRUH_H1 = 24;
 /* ulice: jméno, bod v metrech (kotva linky = nejbližší úsek s tím jménem), umístění rozpisu vůči kotvě v px plochy */
 const ULICE = [
@@ -35,6 +39,7 @@ export function postavRozpisB(ctx) {
   const { D, U, P, rig, ladeni } = ctx, s = ctx.sekce, REDUKCE = ctx.Sv.REDUKCE;
   const OD = num(ladeni('rozpis_od'), ROZPIS_OD), DO = num(ladeni('rozpis_do'), ROZPIS_DO), BEH = Math.max(0.5, num(ladeni('rozpis_beh'), ROZPIS_BEH));
   const pz = String(new URLSearchParams(location.search).get('rozpis_poza') || '').split(',').map(Number);
+  const vyrovnej = new URLSearchParams(location.search).get('rozpis_vyrovnej') !== '0';
   const poza = pz.length === 6 && pz.every(isFinite) ? { x: pz[0], y: pz[1], vzd: pz[2], azim: pz[3], sklon: pz[4], posun: pz[5] } : POZA;
 
   /* zpoždění úseků v shaderu (stejný vzorec jako scena.js vykon() a 09-prinos-b.js, v přesnosti float32) */
@@ -56,7 +61,7 @@ export function postavRozpisB(ctx) {
     const useky = D.useky.filter(u => u.jm === kotva.jm && u.prov.join(',') === klic && Math.hypot(u.cx - kotva.cx, u.cy - kotva.cy) < 1600);
     let prvni = null;
     for (let h = PRUH_H0; h < PRUH_H1; h++) if (kotva.prov[h] < kotva.prov[h - 1]) { prvni = h; break; }
-    rozpisy.push({ ...o, kotva, useky, z: useky.map(u => zpozd(u.i)), prvni, cvak: 0, ubral: false, e: null, ryska: null, casEl: null, cara: null, vid: 0 });
+    rozpisy.push({ ...o, kotva, useky, z: useky.map(u => zpozd(u.i)), k: useky.map(u => (vyrovnej ? Math.min(VYR_MAX, 0.95 / zakladJas(u.t)) : 1)), prvni, cvak: 0, ubral: false, e: null, ryska: null, casEl: null, cara: null, vid: 0 });
   });
 
   /* ---------- HTML: vrstva rozpisů a linek nad městem ---------- */
@@ -92,11 +97,11 @@ export function postavRozpisB(ctx) {
   s.insertBefore(vrstva, pred || null);
 
   /* ---------- stav ---------- */
-  const st = { aktivni: false, ceka: false, pauza: 0, t: 0, bezi: false, hotovo: false, ukazane: false, hodina: OD };
+  const st = { aktivni: false, ceka: false, pauza: 0, t: 0, bezi: false, hotovo: false, ukazane: false, hodina: OD, vyr: 0 };
 
   function obnovStyl() { rozpisy.forEach(r => { r.cvak = 0; ctx.styl.nastav(r.useky.map(u => u.i), { jas: 1 }); }); }
   function ukaz(ano, hned) {
-    st.ukazane = ano;
+    st.ukazane = ano; if (hned) st.vyr = ano ? 1 : 0;
     vrstva.classList.toggle('je', ano);
     vrstva.classList.toggle('hned', !!hned);
     rozpisy.forEach((r, n) => { r.e.style.transitionDelay = ano && !hned ? (n * 90) + 'ms' : '0ms'; });
@@ -163,6 +168,8 @@ export function postavRozpisB(ctx) {
     const h = ctx.hodina();
     nastavCasy(h, false);
     const up = U.uProvoz.value;
+    st.vyr = Math.max(0, Math.min(1, st.vyr + (st.ukazane ? dt : -dt) / VYR_T));
+    const vy = hladce(st.vyr);
     rozpisy.forEach(r => {
       r.ryska.style.transform = `translateX(${Math.max(0, Math.min(PRUH_W, sirka(h))).toFixed(1)}px)`;
       /* styl úseků: vyrovnání zpoždění shaderu + záblesk při ubrání */
@@ -171,7 +178,7 @@ export function postavRozpisB(ctx) {
       r.useky.forEach((us, n) => {
         const ps = 1 + up * (prov(us, h, r.z[n]) - 1), pw = 1 + up * (prov(us, h, 0) - 1);
         const q = pw / Math.max(0.05, ps);
-        ctx.styl.nastav(us.i, { jas: q * q * zab });
+        ctx.styl.nastav(us.i, { jas: q * q * zab * (1 + (r.k[n] - 1) * vy) });
       });
       /* rozpis u kotvy, linka od rozpisu k ulici */
       const p = ctx.naPlatno(r.kotva.cx, r.kotva.cy, 0);
@@ -181,6 +188,8 @@ export function postavRozpisB(ctx) {
       const dl = Math.hypot(lx - p.x, ly - p.y) || 1, kx = p.x + (lx - p.x) * 6 / dl, ky = p.y + (ly - p.y) * 6 / dl;
       r.cara.setAttribute('x1', lx.toFixed(1)); r.cara.setAttribute('y1', ly.toFixed(1));
       r.cara.setAttribute('x2', kx.toFixed(1)); r.cara.setAttribute('y2', ky.toFixed(1));
+      /* linka při ubrání krátce zesílí spolu se zábleskem ulice */
+      r.cara.style.opacity = (0.7 + 0.3 * r.cvak).toFixed(3); r.cara.style.strokeWidth = (2 + 1.5 * r.cvak).toFixed(2);
     });
   }
 
