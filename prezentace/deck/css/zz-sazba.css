@@ -1,0 +1,22 @@
+/* Jednotná sazba dnešních snímků 5–9 podle out/noc/sazba/SPEC.md (třídy pro nové varianty: css/00-sazba.css).
+   Jen přepisy rozdílů bez důvodu; originální css snímků zůstávají beze změny. Celé jde vypnout adresou ?sazba=0
+   (js/00-sazba.js pak dá na html třídu sazba-0). Předpona html:not(.sazba-0) zároveň zvedá váhu nad originální pravidla. */
+
+/* 5 mapa: nadpisy jako na ostatních snímcích (68 → 76 px), podtitul 32 → 40 px pod nadpisem (y 186), velké číslo 5× 168 → 200 px */
+html:not(.sazba-0) #s-mapa .mp-nadpisy h1 { font-size: 76px; line-height: 1.06; letter-spacing: -0.025em; }
+html:not(.sazba-0) #s-mapa .mp-pod { top: 102px; font-size: 40px; line-height: 1.25; letter-spacing: -0.012em; }
+html:not(.sazba-0) #s-mapa .mp-o-cislo.velke b { font-size: 200px; letter-spacing: -0.035em; }
+
+/* 6 rok: velké číslo řezem 700 jako ostatní velká čísla; o 20 px níž, ať číslice začínají v rovině s nadpisem a nenarážejí na tečky průběhu */
+html:not(.sazba-0) #s-rok .ro-cislo { font-weight: 700; }
+html:not(.sazba-0) #s-rok .ro-blok { top: 82px; }
+
+/* 7 přínos: nadtitulek nad nadpisem (y 44), nadpis kroku 0 na y 84 jako v kroku 2; hodiny u ulice 34 → 46 px jako všechny hodiny */
+html:not(.sazba-0) #s-prinos .pn-texty .nad { top: -40px; line-height: 1.2; }
+html:not(.sazba-0) #s-prinos .pn-h0 { top: 0; }
+html:not(.sazba-0) #s-prinos .pn-znacka .pn-cas { font-size: 46px; line-height: 1.05; letter-spacing: -0.01em; }
+
+/* 8 data a AI: věty 42 → 40 px jako podtitul na ostatních snímcích */
+html:not(.sazba-0) #s-data-ai .da-veta, html:not(.sazba-0) #s-data-ai .da-nase { font-size: 40px; line-height: 1.25; letter-spacing: -0.012em; }
+
+/* 9 závěr, krok 0: nadpis už sedí (76 px, x 150, y 84); závěrečné věty pod grafem (44 px) mají vlastní roli a zůstávají */
