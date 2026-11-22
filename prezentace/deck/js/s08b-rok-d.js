@@ -40,7 +40,9 @@
   /* profil jednoho sloupce (4 px): asi 2 px světla a 2 px tmy, okraje tahu měkké, ať se při zmenšení na projektoru nedělá moaré */
   const TAH = [0.04, 0.9, 1, 0.16];
   const ROZDIL = 2.2;                                                /* zesílení záblesku ztmavnutí */
-  const ZEM = 984, VYSKA = 112;                                      /* řada lamp pod polem */
+  /* číslo v kroku 1 doběhne −24 → −39 % za CISLO_BEH s, vlna jde dál 2 s (jako rok:c po prověrce celku: do 1,2 s žádná čísla mimo scénář) */
+  const CISLO_BEH = 1.0;
+  const ZEM = 984, VYSKA = 112;                                     /* řada lamp pod polem */
   const KUR_OD = 17, KUR_DO = 31, KUR_RYCHLOST = 1.0;                /* kurzor 17:00 → 7:00, hodina za vteřinu (14 s) */
   const KUR_PAUZA = 1.1, KUR_START = 0.9, KUR_PO_VLNE = 0.35;        /* s: pauza na konci noci, prodleva po kreslení a po vlně */
 
@@ -329,7 +331,8 @@
 
   function hodnota() {
     const A = R.souhrn.plan.uspora_pct, B = R.souhrn.provoz.uspora_pct;
-    const k = A * Svetlo.hladce(tK / KRESLENI), v = tV < 0 ? 0 : Math.max(0, Math.min(1, tV / (VLNA + NABEH)));
+    const k = A, v =                                                /* krok 0: hned konečných −24 % (jako rok:c, dřív běželo −3, −16 … a řečník už říkal 24) */
+       tV < 0 ? 0 : Math.max(0, Math.min(1, tV / CISLO_BEH));       /* krok 1: −24 → −39 % do 1 s (dřív s vlnou 2,3 s) */
     const x = cil === 1 && odkud === 0 ? k + (B - A) * Svetlo.hladce(v) : cil === 0 && odkud === 1 ? B + (k - B) * Svetlo.hladce(v) : cil ? B : k;
     const t = Math.round(x) < 1 ? '0' : '−' + Math.round(x);              /* na začátku 0, ne −0 */
     if (t !== zobrazeno) { elHodnota.textContent = t; zobrazeno = t; }
