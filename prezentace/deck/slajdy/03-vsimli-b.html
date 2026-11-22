@@ -1,0 +1,24 @@
+<!-- 03 · všimli jste si, varianta b „Chybějící čtvrtina“ (?var=vsimli:b). Stejná ulice jako na snímku 02 (window.S02.kresli),
+     plátno navazuje na ztmavení snímku 02 bez skoku, auta se nezdvojují (stejný mechanismus jako 03-vsimli.html).
+     Úbytek světla je vidět jako TVAR: krok 1 vrátí ulici na plný jas a obtáhne tenkou studenou linkou obrys světla každé lampy
+     při 100 % (kužel a stopa na vozovce), pak se světlo uvnitř obrysů stáhne na 75 % šířky (plocha přesně 75 %), mezi obrysem
+     a světlem zůstane prázdný pruh. Krok 2: světlo se do obrysů vrátí lampu po lampě zleva doprava, obrysy zmizí. -->
+<section class="slajd" id="s-vsimli-b" data-varianta="vsimli:b" data-nazev="Všimli jste si?" data-kroky="2" data-sal="75" data-prechod="plynule">
+  <canvas class="v4b-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="Stejná noční ulice s řadou lamp"></canvas>
+  <div class="v4b-tma bez-vstupu" aria-hidden="true"></div>
+  <canvas class="v4b-pas bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+  <canvas class="v4b-obrys bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <p class="v4b-cislo bez-vstupu" aria-hidden="true"><b>100</b><small>&nbsp;%</small></p>
+  <div class="v4b-stred">
+    <h1 class="v4b-otazka" data-jen-krok="0">Všimli jste si?</h1>
+    <p class="v4b-veta" data-jen-krok="1">Ubrali jsme<br>čtvrtinu světla.</p>
+    <p class="v4b-veta" data-jen-krok="2">Lampa to umí taky.<br><span class="teple">Jen neví kdy.</span></p>
+  </div>
+  <p class="v4b-popisky bez-vstupu" aria-hidden="true">
+    <span class="v4b-pred"><svg viewBox="0 0 32 26" width="32" height="26"><path d="M13 1 L2 25 L30 25 L19 1"/></svg>před minutou</span>
+    <span class="v4b-ted"><svg viewBox="0 0 32 26" width="32" height="26"><path d="M14 1 L6 25 L26 25 L18 1 Z"/></svg>teď</span>
+  </p>
+
+  <script type="application/json" class="poznamky-data">["1:22 · všimli jste si · Ondra", "„Všimli jste si?“ Chvíli ticho.", "[mezerník] „Ubrali jsme vám totiž čtvrtinu světla.“", "[mezerník] „Lampa to umí taky, jen neví kdy. A proto jí to řekneme my: podle toho, kolik aut ulicí opravdu jede.“"]</script>
+</section>
