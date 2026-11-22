@@ -100,7 +100,7 @@ export function pripojPravidlo(kontejner, app) {
   /* po odrolování oddělí hlavičku od obsahu vlasová linka */
   telo.addEventListener('scroll', () => hlava.classList.toggle('je-odrolovano', telo.scrollTop > 0), { passive: true });
 
-  const uvod = el('p', 'pr-uvod', 'Evropský návod říká „maximální kapacita“ bez čísla, ' + F.cislo(VYCHOZI.kapacita) + NBSP + 'aut na pruh je náš předpoklad.');
+  const uvod = el('p', 'pr-uvod', 'Evropský návod počítá s' + NBSP + '„maximální kapacitou“ ulice, číslo ale neuvádí. Náš předpoklad je ' + F.cislo(VYCHOZI.kapacita) + NBSP + 'aut za' + NBSP + 'hodinu na' + NBSP + 'pruh.');
 
   /* ---------- posuvník ---------- */
   function vytvorPosuvnik(o) {
