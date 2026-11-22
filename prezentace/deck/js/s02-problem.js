@@ -795,12 +795,12 @@ void main() {
   s.addEventListener('vstup', e => {
     if (e.detail.dopredu) { prichod = Svetlo.REDUKCE ? null : performance.now(); provoz.naplnit(autStart()); }
     /* skryté ztmavení má smysl jen s navazujícím snímkem „Všimli jste si?“; ten je teď záložní (data-zaloha), takže se nespouští */
-    const vsimli = document.getElementById('s-vsimli'), trik = !!vsimli && !vsimli.hasAttribute('data-zaloha');
+    const vsimli = document.getElementById('s-vsimli') || document.getElementById('s-vsimli-c'), trik = !!vsimli && !vsimli.hasAttribute('data-zaloha');   /* -c: varianta vsimli:c */
     if (trik && (e.detail.dopredu || !tma.je)) tmaNastav(UBRAT, POMALU, false, 0);   /* vstup zepředu: ztmavení začíná od nuly */
     /* návrat ze snímku 03 (stejná ulice): prolnutí bez tmy jako cestou tam. Třídy na-02 a z-03 nastavuje js/s03-vsimli.js
        těsně před přechodem: snímek 03 zůstane pod tímto celý vidět, tento se přes něj rozsvítí a obě plátna ukazují stejný obraz. */
     zrcadloDo = 0;
-    const s3 = document.querySelector('#s-vsimli.odchazi.na-02');
+    const s3 = document.querySelector('#s-vsimli.odchazi.na-02, #s-vsimli-c.odchazi.na-02');
     if (s3 && !e.detail.dopredu && !Svetlo.REDUKCE) {
       const c3 = s3.querySelector('.v3-platno');
       zrcadlo = zrcadlo || (c3 && c3.getContext('2d')); zrcadloDo = performance.now() + 900;
