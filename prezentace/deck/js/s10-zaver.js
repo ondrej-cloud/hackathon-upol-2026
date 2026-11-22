@@ -200,5 +200,9 @@
     minule = ''; snimek(0);
   });
   s.addEventListener('tisk', () => { k = 0; tGraf = -1e3; minule = ''; snimek(0); });
+  if (VAR0 === 'c') addEventListener('load', () => {             /* c: vrstvy září předkreslit v klidu, ať vstup nezaškobrtne */
+    const predem = () => { try { sestav(); } catch (e) { console.warn('zaver0:c předkreslení', e); } };
+    if (window.requestIdleCallback) requestIdleCallback(predem, { timeout: 5000 }); else setTimeout(predem, 1500);
+  });
   S.smycka(s, (t, dt) => snimek(dt));
 })();

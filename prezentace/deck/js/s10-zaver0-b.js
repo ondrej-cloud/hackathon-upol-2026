@@ -182,6 +182,10 @@
     kresli(lad !== null ? lad : ted() - tVstup);
   }
 
+  /* předkreslit ulici v klidu po načtení, ať vstup na závěr nezaškobrtne (bez toho +100 ms na prvním snímku) */
+  const predem = () => { try { priprav(); } catch (e) { console.warn('zaver0:b předkreslení', e); } };
+  addEventListener('load', () => { if (window.requestIdleCallback) requestIdleCallback(predem, { timeout: 5000 }); else setTimeout(predem, 1500); });
+
   s.addEventListener('vstup', e => {
     const anim = e.detail.dopredu && !S.REDUKCE && +s.dataset.k === 0;
     tVstup = anim ? ted() : -1e3;
