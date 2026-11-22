@@ -36,6 +36,8 @@
 /* režim gl (tým r9b): přiblížení i zalití kreslí skript přímo v obraze rendru, ulice se prolne s titulem stejně (750–1 250 ms) */
 /* ulice se prolne s titulní lampou rovnoměrně (750–1 250 ms), aby lampa mezi nimi neprobleskla do tmy (měřeno tools/noc-n9-opr-cas.mjs) */
 #s-zaver[data-zaver0="b"][data-k="1"] .za-graf { transition: opacity 500ms linear 750ms; }
+/* opravář kola 3: s přizpůsobením expozice (js) delší prolnutí 700–1 400 ms, jas plátna klesá plynule; ?zbadapt=0 vrací 750–1 250 ms */
+#s-zaver[data-zaver0="b"]:not([data-zbadapt="0"])[data-k="1"] .za-graf { transition: opacity 700ms linear 700ms; }
 #s-zaver[data-zaver0="b"][data-k="1"] .za-graf h1,
 #s-zaver[data-zaver0="b"][data-k="1"] .zb-popisky,
 #s-zaver[data-zaver0="b"][data-k="1"] .za-veta,

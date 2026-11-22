@@ -47,7 +47,17 @@
   const X0 = 150, X1 = 1770;                                   /* stejný rozsah jako dnešní graf: popisky na stejných místech */
   const par = new URLSearchParams(location.search);
   const lad = S.ladeni('ulice9'), ladK1 = S.ladeni('ulice9k1');
-  const ZALIT_K1 = typeof S.ladeni('zbzalit') === 'number' ? Math.max(0, S.ladeni('zbzalit')) : 0.4;   /* ?zbzalit=1 = plné zalití z prvního zásahu (bylo jako probliknutí), 0 = bez něj */
+  /* opravář kola 3: přechod do kroku 1 bez probliknutí. Měřeno screencastem (tools/noc-k3opr-jas-cas.mjs): dřív průměrný jas 34 →
+     116 za 0,49 s, drží do 0,75 s a za 0,5 s spadne na 25 (prolnutí ulice s titulem). Teď se při přiblížení „oko přizpůsobí“
+     (expozice obrazu ulice klesá, svítidlo zůstává přepálené naplno), zalití je slabší a pomalejší a prolnutí delší.
+     ?zbadapt=0 vrátí přechod z druhého kola (zalití 0,4, náběh 0,45 s, bez přizpůsobení, prolnutí 750–1 250 ms). */
+  const ADAPT = S.ladeni('zbadapt') !== 0;
+  if (!ADAPT) s.dataset.zbadapt = '0';
+  const ZALIT_K1 = typeof S.ladeni('zbzalit') === 'number' ? Math.max(0, S.ladeni('zbzalit')) : (ADAPT ? 0.2 : 0.4);   /* ?zbzalit=1 = plné zalití z prvního zásahu (bylo jako probliknutí), 0 = bez něj */
+  const cislo = (jm, vychozi) => typeof S.ladeni(jm) === 'number' ? S.ladeni(jm) : vychozi;
+  const EXP_K1 = Math.max(0.05, Math.min(1, cislo('zbexp', 0.35)));   /* expozice ulice po přiblížení (1 = beze změny) */
+  const EXP_T = Math.max(0.1, cislo('zbexpt', 0.8));                    /* za kolik sekund expozice klesne */
+  const RJ_K1 = Math.max(0, cislo('zbrj', 60));                         /* o kolik px poroste rozptyl kolem svítidla (dřív 150) */
   const VYNUT2D = (par.get('zb') || '').toLowerCase() === '2d';
   const ted = () => performance.now() / 1000;
   const graf = s.querySelector('.za-graf');
@@ -301,22 +311,26 @@ void main() {
     /* krok 0: jádro kolem svítidla a záře rozlitá podél ulice (střed mezi svítidlem a zemí, nízká a široká) */
     /* r9b oprava: širší a silnější záře, ať světlo „teď“ opravdu zalije pravou část plátna (pravá horní část luma kolem 35) */
     let jadro = 0.38 * z, rj = 24 + 8 * z, siroka = 0.034 * z, rs = 320 + 380 * z, dy = 110 * K / 0.5733, pomer = 0.45 + 0.27 * z;
-    let zoom = 1, tx = 0, ty = 0, rjNavic = 0, kn = 1;
+    let zoom = 1, tx = 0, ty = 0, rjNavic = 0, kn = 1, exp = 1;
     if (k1) {
       /* zalití plátna: světlo „teď“ se rozzáří (0,5 s) a jeho rozptyl v mlze přeroste přes celé plátno; nejjasnější je pořád
          u svítidla a k levému dolnímu rohu slábne (žádný plochý závoj). Pak pomalu dolů; .za-graf se prolne s titulem (750–1 250 ms) */
-      const nah = S.hladce(tk / 0.45), dol = S.hladce((tk - 0.45) / 1.0);
+      const TN = ADAPT ? 0.6 : 0.45;
+      const nah = S.hladce(tk / TN), dol = S.hladce((tk - TN) / 1.0);
       kn = 1 - nah;
+      /* přizpůsobení: expozice obrazu ulice plynule klesá s přiblížením, takže kaluž pod lampou nezalije půl plátna a jas
+         plátna klesá k jasu titulu ještě před prolnutím (svítidlo samo zůstane přepálené, lampa svítí dál naplno) */
+      if (ADAPT) exp = 1 - (1 - EXP_K1) * S.hladce(tk / EXP_T);
       siroka = (siroka + (0.006 + 0.02 * ZALIT_K1 - siroka) * nah) * (1 - 0.6 * dol);   /* plynule z kroku 0, pak ustoupí (žádný plochý závoj) */
       rs = rs + (850 - rs) * nah;
       pomer = pomer + (0.85 - pomer) * nah; dy = dy * (1 - nah);
-      jadro = jadro + 0.9 * nah * ZALIT_K1 * (1 - 0.85 * dol); rjNavic = 150 * nah * (1 - 0.6 * dol);
+      jadro = jadro + 0.9 * nah * ZALIT_K1 * (1 - 0.85 * dol); rjNavic = (ADAPT ? RJ_K1 : 150) * nah * (1 - 0.6 * dol);
       /* přiblížení: lampa „teď“ dojede na místo titulní lampy (svítidlo 1311 × 268, výška 662) */
       const u = 1 - Math.pow(1 - Math.min(1, tk / 0.9), 3);
       const Z = TL.v / (K * VYSKA_S), cilX = TL.x - 269 * TL.v / 668, cilY = TL.zem - TL.v;
       zoom = 1 + (Z - 1) * u; tx = (cilX - hlava.x) * u; ty = (cilY - hlava.y) * u;
     }
-    return { lv, jadro, rj, rjNavic, siroka, rs, dy, pomer, zoom, tx, ty, kn };
+    return { lv, jadro, rj, rjNavic, siroka, rs, dy, pomer, zoom, tx, ty, kn, exp };
   }
   function kresliGL(t, tk) {
     const st = stavGL(t, tk);
@@ -325,6 +339,7 @@ void main() {
     gl.useProgram(prog.p);
     gl.uniform1fv(uni.u_lv, st.lv);
     gl.uniform1f(uni.u_lod, lod);
+    gl.uniform1f(uni.u_exp, st.exp);
     gl.uniform4f(uni.u_zoom, hlava.x, hlava.y, st.zoom, st.kn);
     gl.uniform2f(uni.u_tr, st.tx, st.ty);
     gl.uniform1f(uni.u_cas, S.REDUKCE ? 0 : ted() % 1000);
@@ -456,7 +471,7 @@ void main() {
      ===================================================================================================================== */
   /* přechod do kroku 1: tK1 = začátek (stisk mezerníku), -1e3 = hned konečný stav (skok, návrat, F5) */
   let tK1 = -1e3, kMinule = 0, tisk = false, pripravenoKresleni = false;
-  const PRECHOD = 1.6;                                          /* gl: zalití a prolnutí s titulem; 2d: 0,9 s jako dřív */
+  const PRECHOD = ADAPT ? 2.0 : 1.6;                            /* gl: zalití a prolnutí s titulem (do 1,7 s); 2d: 0,9 s jako dřív */
   const tk1 = () => (tisk || +s.dataset.k < 1) ? -1 : (ladK1 !== null ? ladK1 : Math.max(0, ted() - tK1));
   function snimek() {
     priprav();
