@@ -134,6 +134,32 @@
 #s-mapa.mp-legenda1 .mp-leg-ostra, #s-mapa.mp-legenda2 .mp-leg-mekka { opacity: 1; }
 #s-mapa .zdroj { right: 760px; }
 
+/* ---------- noční opravy 22. 11. (třída mp-noc dává scéna; ?mapa_noc=0 je vypne a vrátí dřívější vzhled) ---------- */
+/* zesílená noc za nadpisem a podtitulem: svítící silnice pod textem zhasnou, bez rámečku */
+#s-mapa.mp-noc .mp-zastin {
+  background:
+    radial-gradient(1600px 430px at 250px 30px, rgba(4, 7, 13, 0.95), rgba(4, 7, 13, 0.78) 45%, rgba(4, 7, 13, 0) 100%),
+    radial-gradient(1250px 460px at 0 0, rgba(4, 7, 13, 0.9), rgba(4, 7, 13, 0.55) 45%, rgba(4, 7, 13, 0) 100%),
+    linear-gradient(to top, rgba(4, 7, 13, 0.92) 0, rgba(4, 7, 13, 0.6) 120px, rgba(4, 7, 13, 0) 300px);
+}
+/* přelet k fakultě a ke stadionu: nadpis a hodiny počkají na dolet kamery (88 %) */
+#s-mapa.mp-noc.mp-leti .mp-nadpisy h1, #s-mapa.mp-noc.mp-leti .mp-cas { opacity: 0; transition: opacity 300ms var(--ven); }
+/* „Tady sedíte.“ a hokej: bez podružných popisků (popisky osy, režim, legenda), čísla zůstávají */
+#s-mapa.mp-noc.mp-stridme .mp-ryska span, #s-mapa.mp-noc.mp-stridme .mp-rezim, #s-mapa.mp-noc.mp-stridme .mp-legenda { opacity: 0; transition: opacity 400ms var(--ven); }
+/* odchod ze snímku: texty pryč hned, ať se neprolínají do dalšího snímku */
+#s-mapa.mp-noc.mp-pryc .mp-nadpisy, #s-mapa.mp-noc.mp-pryc .mp-stitky, #s-mapa.mp-noc.mp-pryc .mp-odecet,
+#s-mapa.mp-noc.mp-pryc .mp-cas, #s-mapa.mp-noc.mp-pryc .mp-legenda, #s-mapa.mp-noc.mp-pryc .zdroj { opacity: 0 !important; transition: opacity 140ms linear !important; }
+/* hokej: „5× víc aut“ ukotvené vpravo od Zimního stadionu */
+.mp-stitek.mp-hokej { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 18px; white-space: nowrap; isolation: isolate; }
+.mp-stitek.mp-hokej::before {   /* měkká tma pod číslem, aby silnice nevedla přes text (žádný rámeček) */
+  content: ''; position: absolute; left: -110px; right: -110px; top: -70px; bottom: -70px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(4, 7, 13, 0.86), rgba(4, 7, 13, 0.6) 55%, rgba(4, 7, 13, 0));
+}
+.mp-hokej .mp-h-pred { grid-column: 1 / 3; font-size: 30px; font-weight: 600; color: var(--text); }
+.mp-hokej b { font-size: 150px; line-height: 0.92; font-weight: 700; letter-spacing: -0.04em; color: var(--svetlo-jadro); }
+.mp-hokej .mp-h-vic { font-size: 40px; font-weight: 600; color: var(--text); }
+.mp-hokej .mp-h-pod { grid-column: 1 / 3; margin-top: 10px; font-size: 24px; font-weight: 500; color: var(--svetlo); }
+
 @media (prefers-reduced-motion: reduce) {
   #s-mapa .mp-scena, .mp-odecet, .mp-cas, .mp-stitek, .mp-leg, .mp-zastin::after, .mp-rezim span, .kulisa, .kulisa .mp-platno { transition: none; }
 }

@@ -109,7 +109,8 @@ export function nactiFakultu(scena, budovy, D, bod, hotovo, o) {
     kaluz.position.set(VSTUP_M[0], 0.15, VSTUP_M[1]); kaluz.renderOrder = 1;
     m.add(kaluz);
 
-    let posl = -1, poslU = -1, poslB = 1;
+    let posl = -1, poslU = -1, poslB = 1, dalekoTed = false;
+    const schovane = [];                         /* [index krabice, její původní matice] pod půdorysem modelu */
     const ovladac = {
       model: m,
       okna(x) {
@@ -138,8 +139,18 @@ export function nactiFakultu(scena, budovy, D, bod, hotovo, o) {
       /* krabice z mapy pod modelem schovat */
       const obal = new THREE.Box3().setFromObject(m).expandByScalar(PRF_SKRYT_KRABICE_M);
       const nula = new THREE.Matrix4().makeScale(0, 0, 0), v = new THREE.Vector3();
-      D.budovy.forEach((b, i) => { v.set(b[0], 1, -b[1]); if (obal.containsPoint(v.setY(Math.min(obal.max.y, Math.max(obal.min.y, 1))))) budovy.setMatrixAt(i, nula); });
+      D.budovy.forEach((b, i) => {
+        v.set(b[0], 1, -b[1]);
+        if (obal.containsPoint(v.setY(Math.min(obal.max.y, Math.max(obal.min.y, 1))))) { const mx = new THREE.Matrix4(); budovy.getMatrixAt(i, mx); schovane.push([i, mx]); budovy.setMatrixAt(i, nula); }
+      });
       budovy.instanceMatrix.needsUpdate = true;
+      /* noc 22. 11.: z dálky (přehled, půlka přeletu) model schovat a vrátit krabice; zblízka zase model (ovladac.daleko) */
+      ovladac.daleko = d => {
+        d = !!d; if (d === dalekoTed) return; dalekoTed = d;
+        m.visible = !d;
+        schovane.forEach(([i, mx]) => budovy.setMatrixAt(i, d ? mx : nula));
+        budovy.instanceMatrix.needsUpdate = true;
+      };
       mer('vložení do scény', t1);
       if (hotovo) hotovo(ovladac);
     }
