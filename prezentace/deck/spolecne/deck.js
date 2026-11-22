@@ -9,6 +9,13 @@
   const slajdy = Array.from(document.querySelectorAll('.slajd'));
   const N = slajdy.length;
   const hlavniN = slajdy.filter(s => !s.hasAttribute('data-zaloha')).length;
+  /* poslední hlavní snímek: na jeho posledním kroku stisk vpřed (mezerník, šipka, PageDown, Enter, klik) nic neudělá, aby se
+     závěr omylem nepřepnul na záložní snímek. Záložní snímky: Z (první záložní), End (poslední), číslo v adrese (#10).
+     ?zalohy=stisk vrátí dřívější chování (stisk vpřed pokračuje na záložní). Držení klávesy neposouvá (e.repeat), ?opakovani=1 ano. */
+  const parDeck = new URLSearchParams(location.search);
+  const zalohyStiskem = parDeck.get('zalohy') === 'stisk', opakovani = parDeck.get('opakovani') === '1';
+  const posledniHlavni = slajdy.map(s => !s.hasAttribute('data-zaloha')).lastIndexOf(true);
+  const prvniZaloha = slajdy.findIndex((s, n) => n > posledniHlavni && s.hasAttribute('data-zaloha'));
   const hudCas = document.getElementById('hud-cas');
   const poznamky = document.getElementById('poznamky');
   const cerna = document.getElementById('cerna');
@@ -147,6 +154,7 @@
     spustHodiny();
     if (!slajdy[i].dispatchEvent(new CustomEvent('pred-dalsi', { cancelable: true }))) return;
     if (krok < kroku(slajdy[i])) { nastavKrok(krok + 1); history.replaceState(null, '', '#' + (i + 1) + '.' + krok); }
+    else if (i === posledniHlavni && !zalohyStiskem) return;                /* konec hlavní části: dál jen Z, End nebo adresou */
     else prejdi(i + 1);
   }
   function predchozi() {
@@ -205,8 +213,9 @@
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!cerna.hidden && e.key !== 'b' && e.key !== 'B') { cerna.hidden = true; }
     switch (e.key) {
-      case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': case 'Enter': e.preventDefault(); dalsi(); break;
-      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': e.preventDefault(); predchozi(); break;
+      case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': case 'Enter': e.preventDefault(); if (!e.repeat || opakovani) dalsi(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': e.preventDefault(); if (!e.repeat || opakovani) predchozi(); break;
+      case 'z': case 'Z': if (!e.repeat && prvniZaloha >= 0) { e.preventDefault(); prejdi(prvniZaloha); } break;
       case 'Home': e.preventDefault(); prejdi(0); break;
       case 'End': e.preventDefault(); prejdi(N - 1); break;
       case 'f': case 'F':

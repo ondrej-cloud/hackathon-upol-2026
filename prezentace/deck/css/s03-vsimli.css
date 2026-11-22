@@ -25,6 +25,9 @@
 #s-vsimli[data-k="1"] .v3-stitek { opacity: 1; transition: opacity 700ms var(--ven) 650ms; }
 
 .v3-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
+/* text a popisky nad ztmavovací vrstvou (ztmavuje se jen obraz ulice, věta je celá stejně jasná), pod dělicí čárou (z 30).
+   Třídu s4-oprava dává js/s03-vsimli.js, ?s4=0 ji vypne (text zase pod vrstvou a šipky na čáře jako dřív). */
+#s-vsimli.s4-oprava .v3-stred, #s-vsimli.s4-oprava .v3-stitek { z-index: 25; }
 
 /* dělicí čára: jemná přesná čára (2 px, světlo textu s tmavým okrajem), nahoře a dole se ztrácí, přes větu je tlumenější;
    kolem ní široký pás pro tažení myší. Dvě šipky stojí níž než popisky, mezi hlavou lampy a zemí */
@@ -50,6 +53,9 @@
 .v3-deleni:hover i, .v3-deleni.tahne i { background: linear-gradient(90deg, rgba(3, 5, 9, 0.6) 0 1px, #fff 1px 3px, rgba(3, 5, 9, 0.6) 3px 4px); }
 .v3-deleni:hover::before, .v3-deleni.tahne::before { transform: translateX(-5px) rotate(45deg); border-color: var(--text); }
 .v3-deleni:hover::after, .v3-deleni.tahne::after { transform: translateX(5px) rotate(-135deg); border-color: var(--text); }
+/* šipky vypadaly na promítaném snímku jako ovladač z webu: s opravou jsou vidět jen při tažení myší (čára se táhne dál) */
+#s-vsimli.s4-oprava .v3-deleni::before, #s-vsimli.s4-oprava .v3-deleni::after { opacity: 0; }
+#s-vsimli.s4-oprava .v3-deleni.tahne::before, #s-vsimli.s4-oprava .v3-deleni.tahne::after { opacity: 1; }
 #s-vsimli.hned .v3-deleni, #s-vsimli.hned .v3-stitek { transition: none; }     /* skok adresou: rovnou konečný stav */
 @media (prefers-reduced-motion: reduce) { .v3-deleni, .v3-stitek, .v3-deleni i, .v3-deleni::before, .v3-deleni::after { transition: none !important; } }
 
