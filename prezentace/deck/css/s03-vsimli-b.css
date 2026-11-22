@@ -1,6 +1,6 @@
-/* 03 · všimli jste si, varianta b „Chybějící čtvrtina“ (?var=vsimli:b). Ulice ze snímku 02 (lampy od y = 600 dolů).
-   Vrstvy odspodu: ulice (v4b-platno) · černá vrstva ztmavení (v4b-tma, navazuje na 02) · prázdný pruh mezi obrysem a světlem
-   (v4b-pas, měkce rozmazaný) · obrysy světla při 100 % a návrat světla lampu po lampě (v4b-obrys) · text. Kreslí js/s03-vsimli-b.js. */
+/* 03 · všimli jste si, varianta b „Chybějící polovina“ (?var=vsimli:b). Ulice ze snímku 02 (lampy od y = 600 dolů).
+   Vrstvy odspodu: ulice (v4b-platno) · černá vrstva ztmavení (v4b-tma, navazuje na 02) · ztmavení mimo světlo teď, tedy i prázdná
+   část mezi obrysem a světlem (v4b-pas, měkce rozmazaný; šířku světla teď počítá skript z S02.UBRAT) · obrysy světla při 100 % a návrat světla lampu po lampě (v4b-obrys) · text. Kreslí js/s03-vsimli-b.js. */
 #s-vsimli-b { padding: 0; transform: none; }
 
 /* návrat na snímek 02 (třídu na-02 dává js/s03-vsimli-b.js): ulice zůstane pod nastupujícím snímkem celá vidět, text zhasne */
@@ -18,7 +18,7 @@
 #s-vsimli-b .v4b-otazka { font-size: 150px; line-height: 1; letter-spacing: -0.045em; font-weight: 700; max-width: none; }
 #s-vsimli-b .v4b-veta { font-size: 108px; line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; color: var(--text); }
 
-/* velká číslice nahoře: výkon lamp teď (100 → 75 %), tenký řez, jádro světla; číslice stejně široké, ať při odpočtu nepodskakují */
+/* velká číslice nahoře: výkon lamp teď (100 → 50 %, cíl z S02.UBRAT), tenký řez, jádro světla; číslice stejně široké, ať při odpočtu nepodskakují */
 #s-vsimli-b .v4b-cislo {
   position: absolute; z-index: 25; left: 0; width: 1920px; top: 50px; margin: 0; text-align: center; white-space: nowrap;
   font-size: 140px; line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--svetlo-jadro);

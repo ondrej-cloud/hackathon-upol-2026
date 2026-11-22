@@ -1,12 +1,13 @@
-/* 03 · všimli jste si, varianta b „Chybějící čtvrtina“ (?var=vsimli:b, slajdy/03-vsimli-b.html, css/s03-vsimli-b.css).
+/* 03 · všimli jste si, varianta b „Chybějící polovina“ (?var=vsimli:b, slajdy/03-vsimli-b.html, css/s03-vsimli-b.css).
    Stejná ulice jako na snímku 02 (window.S02.kresli), sdílený provoz a ztmavení (S02.provoz, S02.tma) jako v js/s03-vsimli.js:
    navázání ze snímku 02 i návrat na něj je prolnutí bez tmy a auta se nezdvojují (zrcadlo plátna).
    Úbytek světla jako TVAR:
-     krok 0  jen otázka, ulice ztmavená o čtvrtinu (navazuje na 02).
+     krok 0  jen otázka, ulice ztmavená o S02.UBRAT (dnes o polovinu, navazuje na 02).
      krok 1  0–1,2 s: ulice se plynule vrátí na plný jas (před minutou) a u každé lampy se tenkou studenou linkou obtáhne obrys
              jejího světla při 100 % (kužel pod lampou a stopa na vozovce), nahoře „100 %“.
-             1,2–3,0 s: obraz ztmavne zpět o čtvrtinu a světlo se uvnitř obrysů stáhne na 75 % šířky (plocha tvaru je přesně
-             75 %); mezi obrysem a světlem zůstane prázdný pruh. Číslice odpočítá 100 → 75 % (je to přímo jas obrazu).
+             1,2–3,0 s: obraz ztmavne zpět o S02.UBRAT a světlo se uvnitř obrysů stáhne na šířku TED = 1 − UBRAT (dnes na
+             polovinu, plocha tvaru je přesně polovina); mezi obrysem a světlem zůstane prázdná polovina. Číslice odpočítá
+             100 → 50 % (je to přímo jas obrazu, cíl z UBRAT); značka u popisku „teď“ je kužel zúžený také na TED.
      krok 2  světlo se do obrysů vrátí lampu po lampě zleva doprava (celé plátno za 2,8 s na 100 %), pak obrysy zmizí.
              Lampy nereagují na auta. Jas se nikde nemění rychleji než za 1 s.
    Zpět a skok adresou dají konečný stav kroku (zpět plynule za asi 1 s). */
@@ -20,7 +21,6 @@
   const LAMPY = [178, 492, 806, 1120, 1434, 1748];
   const HLAVA = 607, KUZEL_HORE = 15, KUZEL_Y = 818, KUZEL_DOLE = 128;   /* kužel: polovina šířky nahoře a u zábradlí */
   const OBRUBNIK = 915, STOPA_RX = 140, STOPA_RY = 64;                   /* stopa na vozovce: dolní půlelipsa od obrubníku */
-  const TED = 0.75;                                                      /* světlo teď: 75 % šířky = 75 % plochy */
   const PRUH = 0.5;                                                      /* o kolik ztmavne ulice mimo světlo teď (krytí černé) */
   const PLAN = [198, 205, 217];                                          /* --plan, studená bílá jen pro obrys „před minutou“ */
   const ROZSVIT = 1200, ROZESTUP = 320, STAH = 1800, NAVRAT = 1200;      /* ms: krok 1 návrat na 100 %, stažení; krok 2 po lampách */
@@ -29,7 +29,11 @@
   const gp = s.querySelector('.v4b-pas').getContext('2d'), go = s.querySelector('.v4b-obrys').getContext('2d');
   const vrstva = s.querySelector('.v4b-tma'), cisloEl = s.querySelector('.v4b-cislo b');
   const tma = S02.tma, provoz = S02.provoz, UBRAT = S02.UBRAT;
+  const TED = 1 - UBRAT;                                                  /* světlo teď: podíl šířky = podíl plochy (UBRAT 0,5 → polovina) */
   const hladce = Svetlo.hladce;
+  /* značka u popisku „teď“: stejný kužel jako „před minutou“ (střed 16, polovina šířky nahoře 3, dole 14), zúžený na TED */
+  const znacka = s.querySelector('.v4b-ted path');
+  if (znacka) { const h = (3 * TED).toFixed(2), d = (14 * TED).toFixed(2); znacka.setAttribute('d', `M${16 - h} 1 L${16 - d} 25 L${16 + +d} 25 L${16 + +h} 1 Z`); }
 
   /* plynulý přechod jedné hodnoty: od → cil za ms, začíná v t0 (zpoždění = t0 v budoucnu) */
   const nova = v => ({ od: v, cil: v, t0: 0, ms: 1 });
@@ -39,7 +43,7 @@
 
   const obrys = nova(0);                                                 /* krytí obrysů 0–1 */
   const kresba = nova(1);                                                /* jak daleko je obrys dotažený od svítidla dolů, 0–1 */
-  const pas = LAMPY.map(() => nova(0));                                  /* 0 = světlo vyplní obrys, 1 = staženo na 75 % */
+  const pas = LAMPY.map(() => nova(0));                                  /* 0 = světlo vyplní obrys, 1 = staženo na TED */
   const zbyva = LAMPY.map(() => nova(0));                                /* krok 2: ztmavení u každé lampy zvlášť (místo S02.tma) */
   let k = 0, faze2 = 0, aktivni = false, minTma = -1, minKlic = '', minN = -1;
   let zrcadlo = null, zrcadloDo = 0;
@@ -52,7 +56,7 @@
   }
 
   /* obrys při 100 % (bez horní hrany, ta by šla přes svítidlo) je jedna silueta bez vodorovných čar; kreslí se od svítidla
-     dolů, na obě strany zároveň: bok kužele, chodník a čtvrt stopy */
+     dolů, na obě strany zároveň: bok kužele, chodník a půlka dolního oblouku stopy */
   const STOPA_CTVRT = Math.PI * (3 * (STOPA_RX + STOPA_RY) - Math.sqrt((3 * STOPA_RX + STOPA_RY) * (STOPA_RX + 3 * STOPA_RY))) / 4;
   const BOK = Math.hypot(KUZEL_DOLE - KUZEL_HORE, KUZEL_Y - HLAVA) + Math.hypot(STOPA_RX - KUZEL_DOLE, OBRUBNIK - KUZEL_Y) + STOPA_CTVRT;
   function obrysy(q, u) {
@@ -71,7 +75,7 @@
     if (klic === minKlic) return;
     minKlic = klic;
     /* úbytek: v pásu každé lampy ztmavne všechno mimo světlo teď (pravidlo sudé–liché), tedy i chodník a vozovka za obrysem;
-       chybějící čtvrtina mezi obrysem a světlem je stejně tmavá jako okolí. Měkký okraj dává CSS. */
+       chybějící část (1 − TED) mezi obrysem a světlem je stejně tmavá jako okolí. Měkký okraj dává CSS. */
     gp.clearRect(0, 0, W, 1080);
     LAMPY.forEach((x, i) => {
       if (ps[i] < 0.002) return;
@@ -96,7 +100,7 @@
 
   function snimek(_, dt) {
     const t = performance.now();
-    if (faze2 && t >= faze2) {                                           /* krok 1, druhá fáze: světlo se stáhne na 75 % */
+    if (faze2 && t >= faze2) {                                           /* krok 1, druhá fáze: světlo se stáhne na TED */
       faze2 = 0;
       tma.nastav(UBRAT, STAH, true, 0);
       pas.forEach(p => jed(p, 1, STAH, 0, t));
@@ -163,7 +167,7 @@
   });
   s.addEventListener('vstup', e => {
     aktivni = true;
-    if (!e.detail.dopredu && k === 0) tma.nastav(UBRAT, 1, false, UBRAT);   /* skok adresou na #4: rovnou ztmaveno o čtvrtinu */
+    if (!e.detail.dopredu && k === 0) tma.nastav(UBRAT, 1, false, UBRAT);   /* skok adresou na #4: rovnou ztmaveno o UBRAT */
     else if (!tma.je) tma.nastav(UBRAT, 1, false, UBRAT);               /* přímo na snímek: rovnou ztmaveno */
     if (!provoz.auta.length || Math.abs(provoz.aut - S02.AUT_KONEC) > 60) provoz.naplnit(S02.AUT_KONEC);
     zrcadloDo = 0; s.classList.remove('na-02');                         /* na-02 nastavuje tento skript při návratu na 02 */
