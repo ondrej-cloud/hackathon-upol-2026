@@ -28,7 +28,9 @@
   const M = 56;                                                     /* okraj pomocných pláten pro záři */
   const PAS = 5 * SL, NPAS = Math.ceil((W + 2 * M) / PAS);           /* pole se odkrývá po pásech pěti nocí */
   const KRESLENI = 4.0, VLNA = 2.0, NABEH = 0.28;                    /* s */
-  const JAS = { 100: 0.33, 75: 0.195, 50: 0.1 };                     /* jas výkonu lampy; záře ho zhruba zdvojí: světlo, ne bílý panel */
+  const JAS = { 100: 0.55, 75: 0.37, 50: 0.21 };                     /* jas výkonu lampy; záře ho zhruba zdvojí. Cíl jako originál na
+                                                                        projektoru: naplno ~225, 75 % ~150, 50 % ~78 (luminance 0–255), naplno bez přepálení do bílé */
+  const ROZDIL = 2.6;                                                /* zesílení záblesku ztmavnutí (absolutně stejný záblesk jako dřív při 0,33/0,195/0,1 a 3,4) */
   const ZEM = 984, VYSKA = 112;                                      /* řada lamp pod polem */
 
   /* ---------- rozpisy ---------- */
@@ -68,7 +70,7 @@
         const h = OD + (y + 0.5) / PXH, kr = pokryti(i, h);
         if (kr <= 0) { sl[y] = 0; continue; }
         const p = JAS[uroven(i, h, 0)], q = JAS[uroven(i, h, 1)];
-        sl[y] = kr * (druh === 0 ? p : druh === 1 ? q : Math.max(0, p - q) * 3.4);
+        sl[y] = kr * (druh === 0 ? p : druh === 1 ? q : Math.max(0, p - q) * ROZDIL);
       }
       for (let px = 0; px < SL; px++) {
         const x = i * SL + px, vaha = VAHY[px] * noc;
@@ -173,8 +175,9 @@
       if (st.e <= 0.001) { Svetlo.lampa(g, l.pata, ZEM, VYSKA, 0, { bezSvetla: true }); return; }
       const klid = Math.max(0, Math.min(1, (tK - KRESLENI - 0.5) / 1.5));
       const dych = Svetlo.REDUKCE ? 1 : 1 + 0.045 * klid * Math.sin(cas * 1.25 - k * 0.42);
-      const jas = Math.min(1.3, st.e) * (l.prumer[0] * (1 - st.u) + l.prumer[1] * st.u + 0.35 * st.f) * dych;
-      Svetlo.lampa(g, l.pata, ZEM, VYSKA, Math.min(1, jas), { barva: mix(P, T, st.u).map(Math.round) });
+      const cela = tK < KRESLENI ? 0.35 * Math.exp(-(((l.x - X0 - hlava() * W) / 60) ** 2)) : 0;   /* lampa u čela kreslení naskočí s právě kreslenou nocí */
+      const jas = Math.min(1.3, st.e) * (l.prumer[0] * (1 - st.u) + l.prumer[1] * st.u + 0.35 * st.f + cela) * dych;
+      Svetlo.lampa(g, l.pata, ZEM, VYSKA, Math.min(1, jas), { barva: T });   /* lampa svítí vždy teple; plán a provoz u lamp nese jas */
     });
   }
 
@@ -205,7 +208,7 @@
     g.textBaseline = 'alphabetic'; g.fillText('západ slunce', xl, Y0 + yH(R.zap[LETO]) - 18);
     g.textBaseline = 'top'; g.fillText('východ slunce', xl, Y0 + yH(24 + R.vyp[LETO]) + 16);
     if (LETNI > 0) {
-      const sd = stav(LETNI * SL); g.globalAlpha = Math.min(1, sd.e) * 0.9; g.font = '500 20px ' + PISMO; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      const sd = stav(LETNI * SL); g.globalAlpha = Math.min(1, sd.e) * 0.9; g.font = '500 24px ' + PISMO; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       g.fillText('letní čas', X0 + LETNI * SL + 10, Y0 + yH(R.zap[LETNI]) - 14);
     }
     /* měsíce: čárky a čtyři názvy se objeví, až je kreslení mine */

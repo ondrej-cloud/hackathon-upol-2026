@@ -1,6 +1,8 @@
 /* 08b varianta C · Rok jako dlouhá expozice: světlo kreslí js/s08b-rok-c.js do plátna, tady je jen text kolem.
    Krok 0 plán města (studená bílá), krok 1 rozpis podle provozu (teplé světlo). Stav drží třída .rc-teple na sekci. */
 #s-rok-c h1 { position: relative; z-index: 1; }
+/* podtitul jako v originálu: klíč ke čtení obrazu, šedý (SPEC ř. 32) */
+#s-rok-c .pod { position: relative; z-index: 1; color: var(--text3); }
 
 /* číslo vpravo nahoře: úspora energie proti svícení naplno */
 /* sazba podle out/noc/sazba/SPEC.md: číslo 200 px řez 700, vpravo 150, horní hrana bloku y 82, popisek 30 px 14 px pod ním */
