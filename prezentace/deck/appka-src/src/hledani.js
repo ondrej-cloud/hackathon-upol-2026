@@ -49,7 +49,11 @@ export function pripojHledani(kontejner, app) {
       seznam.append(el('li', { role: 'option', id: 'ma-vysledek-' + i, 'aria-selected': 'false', 'data-i': i }, jm,
         el('span', { class: 'ap-seznam-vedlejsi', text: String(v.vedlejsi || '').split(' · ')[0] })));      /* vpravo jen druh ulice */
     });
-    if (!nalezene.length) seznam.append(el('li', { class: 'ap-seznam-prazdny', text: `Žádná ulice se nejmenuje „${text}“.` }));
+    if (!nalezene.length) {                                           /* prázdný výsledek: věta a rada, co zkusit; dlouhý dotaz se zkrátí */
+      const dotaz = [...text].length > 28 ? [...text].slice(0, 27).join('') + '…' : text;
+      seznam.append(el('li', { class: 'ap-seznam-prazdny' },
+        el('b', { text: `Žádná ulice se nejmenuje „${dotaz}“` }), el('span', { text: 'Stačí část jména, i bez háčků a čárek' })));
+    }
     otevri(true); oznac(nalezene.length ? 0 : -1);
   }
   function vyber(v) {
