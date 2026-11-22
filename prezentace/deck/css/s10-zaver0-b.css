@@ -6,6 +6,12 @@
 #s-zaver[data-zaver0="b"] .za-popisky { display: none; }
 #s-zaver[data-zaver0="b"] .zb-ulice { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #s-zaver[data-zaver0="b"] .zb-ulice canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+/* render ulice (režim gl, tým r9b): když se dohraje až na otevřeném závěru (F5 na #9), objeví se prolnutím, ne skokem */
+#s-zaver[data-zaver0="b"] .zb-gl { animation: zb-objev 500ms var(--ven) both; }
+@keyframes zb-objev { from { opacity: 0; } to { opacity: 1; } }
+#s-zaver[data-zaver0="b"] .zb-tisk { display: none; }
+@media print { #s-zaver[data-zaver0="b"] .zb-tisk { display: block; } #s-zaver[data-zaver0="b"] .zb-gl { display: none; } }
+@media (prefers-reduced-motion: reduce) { #s-zaver[data-zaver0="b"] .zb-gl { animation: none; } }
 #s-zaver[data-zaver0="b"] .zb-popisky { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
 #s-zaver[data-zaver0="b"] .zb-popisek {
   position: absolute; top: 800px; padding: 0 6px; box-sizing: border-box; text-align: center;
@@ -25,8 +31,9 @@
 /* krok 1: lampa „teď“ se přiblíží na místo titulní lampy (svítidlo 1313 × 268, výška 662 px), ostatní lampy zhasnou (skript),
    nadpis, popisky a věty zmizí hned; ulice zhasne až potom a lampu převezme titulní lampa (.za-titul) jako dnes.
    Počátek, posun a zvětšení nastaví skript (--zb-ox, --zb-oy, --zb-tx, --zb-ty, --zb-m). */
-#s-zaver[data-zaver0="b"] .zb-ulice { transform-origin: var(--zb-ox, 1680px) var(--zb-oy, 438px); transition: transform 900ms var(--ven); }
-#s-zaver[data-zaver0="b"][data-k="1"] .zb-ulice { transform: translate(var(--zb-tx, -367px), var(--zb-ty, -170px)) scale(var(--zb-m, 2.5267)); }
+#s-zaver[data-zaver0="b"]:not([data-zb="gl"]) .zb-ulice { transform-origin: var(--zb-ox, 1680px) var(--zb-oy, 438px); transition: transform 900ms var(--ven); }
+#s-zaver[data-zaver0="b"]:not([data-zb="gl"])[data-k="1"] .zb-ulice { transform: translate(var(--zb-tx, -367px), var(--zb-ty, -170px)) scale(var(--zb-m, 2.5267)); }
+/* režim gl (tým r9b): přiblížení i zalití kreslí skript přímo v obraze rendru, ulice se prolne s titulem stejně (750–1 250 ms) */
 /* ulice se prolne s titulní lampou rovnoměrně (750–1 250 ms), aby lampa mezi nimi neprobleskla do tmy (měřeno tools/noc-n9-opr-cas.mjs) */
 #s-zaver[data-zaver0="b"][data-k="1"] .za-graf { transition: opacity 500ms linear 750ms; }
 #s-zaver[data-zaver0="b"][data-k="1"] .za-graf h1,
