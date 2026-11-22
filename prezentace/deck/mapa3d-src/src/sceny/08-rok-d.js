@@ -3,7 +3,8 @@
    nejsou snímky města; tahle scéna patří jen sekci s-rok-d.
    - Kamera stojí nízko u Přírodovědecké fakulty a dívá se přes třídu 17. listopadu; řada lamp té ulice běží přes spodní pás
      obrazu pod polem roku. Ze snímku 5 (stadion) se sem přeletí, na snímek 7 (přínos) se odtud přeletí. Po příletu se kamera
-     jen nepatrně kývá (azimut ± 0,6°, sklon ± 0,2°, perioda asi půl minuty).
+     nejdřív za 1,5 s dotáhne přesně na POHLED (stejný záběr při každém vstupu), pak se jen nepatrně kývá (azimut ± 0,23°,
+     sklon ± 0,07°, perioda asi půl minuty).
    - Město ztlumí na asi 20 % vrstva .rd-stin v sekci (css/s08b-rok-d.css). Styl úseků se NEmění: jádro ho při odchodu vrací
      skokem na 1, což by při přechodu na snímek 7 problikl. Vrstva zhasne a rozsvítí se s textem snímku, tedy plynule.
    - Čas města jde s kurzorem dnešní noci (17:00 → 6:30, dál ne, ať město ráno nezhasne a večer neproblikne) a režim podle kroku:
@@ -17,9 +18,11 @@ import { usekUBodu } from '../data.js';
 const ULICE = '17. listopadu';
 const ROZTEC = 34;            /* shader ulic kreslí lampy po 34 m (kaluž tam, kde fract(délka / 34) = 0,5) */
 const OKNO = 420;             /* řada lamp ± tolik metrů od místa naproti fakultě (víc, než je v záběru: mimo obraz nic nestojí) */
-const VYSKA = 9, RAMENO = 2.4, OD_OSY = 8.5, KALUZ = 14;   /* metry: výška svítidla, rameno nad vozovku, pata od osy ulice, poloměr kaluže */
+const VYSKA = 9, RAMENO = 2.4, OD_OSY = 8.5, KALUZ = 24;   /* metry: výška svítidla, rameno nad vozovku, pata od osy ulice, poloměr kaluže
+                                                              (kaluž větší než skutečná, ať je výkon lampy čitelný i ze zadních řad) */
 const PRELET = 3.6;           /* s: přelet ze snímku města (mapa 5.5, přínos) */
-const KYV_AZ = 0.010, KYV_SK = 0.0035, KYV_W = 0.21;       /* nepatrný pohyb po příletu: amplituda (rad) a úhlová rychlost (rad/s) */
+const KYV_AZ = 0.004, KYV_SK = 0.0012, KYV_W = 0.21;       /* nepatrný pohyb po příletu: amplituda (rad) a úhlová rychlost (rad/s); řada lamp jde o ± 20 px */
+const USTAL = 1.5;            /* s: po přistání se kamera plynule dotáhne přesně na POHLED, teprve pak se kývá (záběr je pokaždé stejný) */
 const NOC_ZEM = 0.62;         /* jas zemí a budov (pod vrstvou .rd-stin) */
 const HODINA_DO = 30.5;       /* čas města jde s kurzorem nejdál do 6:30 */
 
@@ -48,7 +51,7 @@ function postav(ctx) {
   const lp = cisla('rokd_pohled');
   const V = lp && lp.length === 6 ? { x: lp[0], y: lp[1], vzd: lp[2], azim: lp[3], sklon: lp[4], posun: lp[5] } : POHLED;
   const KLID = adresa.get('klid') === '1' || REDUKCE;
-  if (adresa.get('rokd_ladit')) window.__rokdLadit = { rig, V, st: () => st };
+  if (adresa.get('rokd_ladit')) window.__rokdLadit = { rig, V, st: () => st, lampy: () => lampy.map((_, i) => naPlatno(i)) };
   const C = ctx.cil;
 
   const usek0 = usekUBodu(D.useky, ULICE, FAK[0], FAK[1]);
@@ -133,9 +136,11 @@ function postav(ctx) {
     const a = aJas.array;
     for (let i = 0; i < NL; i++) {
       const v = Math.max(0, jas[i]);
-      /* v je jas jako v poli (100 % → 1, 75 % → 0,67, 50 % → 0,38); kaluž a kužel lineárně, ať je 50 % ještě vidět jako světlo */
-      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.5 + 0.5 * v * v) * Math.min(1, v / 0.08) : 0;     /* hlava: 1 / 0,72 / 0,57 */
-      a[i * 2 + 1] = Math.min(1.3, v);                                                          /* kaluž a kužel: 1 / 0,67 / 0,38 */
+      /* v je jas jako v poli (100 % → 1, 75 % → 0,67, 50 % → 0,38); kaluž a kužel s dolní mezí, ať je 50 % ze sálu ještě
+         světlo, ne tečka (zhasnutá lampa zůstává tmavá) */
+      const zap = Math.min(1, v / 0.08);
+      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.5 + 0.5 * v * v) * zap : 0;                     /* hlava: 1 / 0,72 / 0,57 */
+      a[i * 2 + 1] = v > 0.004 ? Math.min(1.3, 0.25 + 0.75 * v) * zap : 0;                     /* kaluž a kužel: 1 / 0,75 / 0,54 */
     }
     aJas.needsUpdate = true;
   }
@@ -146,17 +151,21 @@ function postav(ctx) {
     const r = s._rokd;
     if (r) synchronizujCas(r);
 
-    /* kamera: po příletu jen nepatrné kývání kolem pohledu (začíná z nuly, žádné trhnutí) */
+    /* kamera: po příletu se za USTAL s plynule dotáhne přesně na pohled V (ať je záběr při prvním i opakovaném vstupu
+       a po dvojstisku stejný), pak jen nepatrné kývání kolem V (začíná z nuly, žádné trhnutí) */
     if (!rig.leti()) {
-      /* výchozí póza je ta, ve které přelet skončil (azimut jádro drží spojitě, může být V.azim + 2πn) */
-      if (st.kyv < 0) { st.kyv = 0; st.az0 = rig.cil.azim; st.sk0 = rig.cil.sklon; }
-      if (!KLID) {
-        st.kyv += dt;
-        const ro = Math.min(1, st.kyv / 6), rr = ro * ro * (3 - 2 * ro);   /* rozjezd kývání za 6 s */
-        rig.cil.azim = st.az0 + KYV_AZ * rr * Math.sin(KYV_W * st.kyv);
-        rig.cil.sklon = st.sk0 + KYV_SK * rr * Math.sin(KYV_W * 0.83 * st.kyv + 0.6);
+      if (st.kyv < 0) {
+        const c = rig.cil, n = Math.round((c.azim - V.azim) / (2 * Math.PI));   /* azimut jádro drží spojitě: V.azim + 2πn */
+        st.kyv = 0; st.az0 = V.azim + 2 * Math.PI * n; st.sk0 = V.sklon;
+        st.od = { x: c.x, y: c.y, azim: c.azim, sklon: c.sklon, posun: c.posun };
       }
-      rig.cil.vzd = V.vzd;   /* jádro po přeletu kameru ještě přibližuje (dojezd); řada lamp by sjela do zdroje dole */
+      st.kyv += dt;
+      const u = Math.min(1, st.kyv / USTAL), e = REDUKCE ? 1 : u * u * (3 - 2 * u), o = st.od, c = rig.cil;
+      const tk = Math.max(0, st.kyv - USTAL), ro = KLID ? 0 : Math.min(1, tk / 6), rr = ro * ro * (3 - 2 * ro);   /* rozjezd kývání za 6 s */
+      c.x = o.x + (V.x - o.x) * e; c.y = o.y + (V.y - o.y) * e; c.posun = o.posun + (V.posun - o.posun) * e;
+      c.azim = o.azim + (st.az0 - o.azim) * e + KYV_AZ * rr * Math.sin(KYV_W * tk);
+      c.sklon = o.sklon + (st.sk0 - o.sklon) * e + KYV_SK * rr * Math.sin(KYV_W * 0.83 * tk + 0.6);
+      c.vzd = V.vzd;   /* jádro po přeletu kameru ještě přibližuje (dojezd); řada lamp by sjela do zdroje dole */
     }
 
     /* lampy podle kurzoru (cíl ze skriptu snímku, dojíždí jako LED za zlomek vteřiny) */
@@ -240,7 +249,7 @@ function geometrieSvetla(THREE) {
   const poz = [], nor = [], uv = [], cast = [], idx = [];
   const ctverec = c => { const z = poz.length / 3; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { poz.push(0, 0, 0); nor.push(0, 1, 0); uv.push(a, b); cast.push(c); }); idx.push(z, z + 1, z + 2, z, z + 2, z + 3); };
   ctverec(0);
-  const SEG = 24, H = VYSKA - 0.22, R = 6.5, POSUN = 1.2;
+  const SEG = 24, H = VYSKA - 0.22, R = 9, POSUN = 1.2;   /* kužel širší než skutečný, ať je čitelný ze sálu */
   for (let k = 0; k < SEG; k++) {
     const a0 = k / SEG * Math.PI * 2, a1 = (k + 1) / SEG * Math.PI * 2, am = (a0 + a1) / 2, z = poz.length / 3;
     const n = (a) => { const x = Math.cos(a), y = R / H, w = Math.sin(a), l = Math.hypot(x, y, w); return [x / l, y / l, w / l]; };
@@ -319,9 +328,9 @@ void main() {
     float pohled = abs(dot(normalize(n), normalize(cameraPosition - w)));
     vI = aJas.y * pow(pohled, 1.3) * (0.15 + 0.85 * aUv.y);
     pv = viewMatrix * vec4(w, 1.0);
-  } else {                                             /* hlava: čtverec ke kameře, kousek před svítidlem, nejméně 12 px */
+  } else {                                             /* hlava: čtverec ke kameře, kousek před svítidlem, nejméně 24 px */
     pv = viewMatrix * vec4(hlava, 1.0);
-    pv.xy += aUv * max(3.2, 12.0 * uMpp * -pv.z);
+    pv.xy += aUv * max(6.4, 24.0 * uMpp * -pv.z);
     pv.z += 1.5;
     vI = aJas.x;
   }
@@ -338,7 +347,7 @@ void main() {
     float I = (exp(-r2 * 4.5) * 0.85 + exp(-r2 * 1.4) * 0.22) * (1.0 - smoothstep(0.8, 1.0, sqrt(r2)));
     c = mix(uTepla, uJadro, exp(-r2 * 10.0) * 0.6) * I;
   } else if (vCast < 1.5) {
-    c = uTepla * 0.5;
+    c = uTepla * 1.0;
   } else {
     float r = length(vUv);
     float I = (exp(-r * r * 110.0) * 2.2 + exp(-r * r * 16.0) * 0.5 + exp(-r * 4.0) * 0.2) * (1.0 - smoothstep(0.7, 1.0, r));
