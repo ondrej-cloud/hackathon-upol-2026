@@ -42,9 +42,9 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „Odkud to víme? Město má senzory, které počítají auta na 121 místech.“
 - **[mezerník]** „Na těchhle ulicích známe provoz přesně, hodinu po hodině.“
 - **[mezerník]** „Kde senzor není, dopočítá provoz umělá inteligence: model strojového učení, který jsme sami natrénovali.“
-- **[mezerník]** „A to je to nové: každá ulice dostane vlastní rozpis. Kde aut ubude brzy, lampy uberou dřív. Kde se jezdí do noci, svítí naplno déle.“
+- **[mezerník]** „A to je to nové: každá ulice dostane vlastní rozpis. Kde aut ubude brzy, lampy uberou dřív.“
 - **[mezerník]** „Tady sedíte. Na téhle ulici můžou lampy ubrat už v sedm večer, ne až v deset.“
-- **[mezerník]** „A před hokejem, kdy sem přijede pětkrát víc aut, se tu netlumí.“
+- **[mezerník]** „Špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, netlumí se tu.“
 
 ### 6 · 365 nocí · Ondra · asi 2:40
 
@@ -53,8 +53,8 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 
 ### 7 · Přínos · Ondra · asi 2:55
 
-- **[mezerník]** „Co město dostane: rozpis pro každou ulici. Nahraje ho do lamp, které už kupuje.“
-- **[mezerník]** „Odhadem dva a půl milionu korun ročně.“
+- **[mezerník]** „Co město dostane: rozpis pro každou ulici, do lamp, které už kupuje. Lampy pak svítí naplno tam, kde se opravdu jezdí.“
+- **[mezerník]** „Ušetří energii, odhadem dva a půl milionu korun ročně. A v noci je méně světelného smogu.“
 - **[mezerník]** „A začít se dá hned, na jedné ulici. Na 17. listopadu, před touhle budovou.“
 
 ### 8 · Data a AI · Honza · asi 3:25
@@ -75,7 +75,7 @@ Na posledním snímku už mezerník nic neudělá.
 |---|---|
 | Inovativnost | Mapa: „A to je to nové: každá ulice dostane vlastní rozpis.“ Úvod: „Senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „My jsme je seznámili.“ |
 | Zpracování | Závěr: „Není to jen nápad, aplikace běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
-| Využitelnost | Přínos: rozpis do lamp, které město už kupuje; 2,5 milionu korun ročně; začít se dá hned na jedné ulici. |
+| Využitelnost | Přínos: rozpis do lamp, které město už kupuje; tři výhody (světlo tam, kde se jezdí, úspora energie a 2,5 milionu korun ročně, méně světelného smogu); začít se dá hned na jedné ulici. |
 | Využití AI | Mapa: „model strojového učení, který jsme sami natrénovali“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
 | Prezentace | Světlo jako téma celé prezentace; závěr: „Celou dobu jsme svítili podle toho, co se dělo.“ |
 
