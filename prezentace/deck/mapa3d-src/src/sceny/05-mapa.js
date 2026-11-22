@@ -35,7 +35,7 @@ const HOKEJ_B = NOC && (window.Varianty && typeof window.Varianty.get === 'funct
   : /(?:^|,)\s*hokej:b\s*(?=,|$)/i.test(String(new URLSearchParams(location.search).get('var') || '')));
 if (window.Varianty && typeof window.Varianty.nabidni === 'function') window.Varianty.nabidni('hokej', NOC ? ['a', 'b'] : ['a']);
 /* Varianta rozpis:b (ráno 22. 11., tým m53; ?var=rozpis:b, výchozí a = chování výš): krok „Každá ulice svůj rozpis.“ (#5.3) přeletí
-   blíž ke čtvrti kolem třídy Kosmonautů, hodiny jednou proběhnou 17:00 → 21:00 a u šesti ulic stojí jejich rozpis (05-mapa-rozpis-b.js).
+   blíž ke čtvrti kolem třídy Kosmonautů, hodiny jednou proběhnou 17:00 → 21:00 a u sedmi ulic stojí jejich rozpis (05-mapa-rozpis-b.js).
    Jen s mapa_noc (bez ?mapa_noc=0), jen ve vnitřním stavu 4. */
 const ROZPIS_B = NOC && (window.Varianty && typeof window.Varianty.get === 'function'
   ? window.Varianty.get('rozpis') === 'b'
@@ -47,8 +47,8 @@ if (ROZPIS_B) {
     const el = document.querySelector('#s-mapa script.poznamky-data'), p = JSON.parse(el.textContent);
     const i = p.findIndex(x => /^\[mezerník\] „Díky tomu dostane každá ulice vlastní rozpis/.test(x));
     if (i >= 0) {
-      p[i] += ' (Na plátně: kamera sletí ke čtvrti kolem třídy Kosmonautů, hodiny jednou proběhnou 17:00 → 21:00. U šesti ulic běží jejich rozpis:'
-        + ' Tovární a Wittgensteinova uberou v 18:00, třída Kosmonautů ve 20:00, Nezvalova, Štursova a Kavaleristů svítí naplno. Ve 21:00 obraz stojí.)';
+      p[i] += ' (Na plátně: kamera sletí ke čtvrti kolem třídy Kosmonautů, hodiny jednou proběhnou 17:00 → 21:00. U sedmi ulic běží jejich rozpis:'
+        + ' Tovární a Wittgensteinova uberou v 18:00, 17. listopadu v 19:00, třída Kosmonautů ve 20:00, Nezvalova, Štursova a Kavaleristů svítí naplno. Ve 21:00 obraz stojí.)';
       el.textContent = JSON.stringify(p);
     }
   } catch (e) { /* poznámky jsou jen pro řečníka */ }

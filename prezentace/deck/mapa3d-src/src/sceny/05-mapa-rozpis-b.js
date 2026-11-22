@@ -3,7 +3,7 @@
    Co dělá:
    - kamera z přehledu (5.2) přeletí 3,8 s k jihovýchodní čtvrti kolem třídy Kosmonautů (pohled POZA níž, ?rozpis_poza=x,y,vzd,azim,sklon,posun);
    - hodiny stojí na 17:00, dokud kamera nedosedne, pak JEDNOU proběhnou 17:00 → 21:00 (8 s, rozjezd a dojezd) a zůstanou stát;
-   - u šesti ulic stojí rozpis: jméno, pod ním proužek 17–24 h kreslený světlem (100 % plně, 75 a 50 % slaběji jako na mapě: jas = výkon²),
+   - u sedmi ulic stojí rozpis: jméno, pod ním proužek 17–24 h kreslený světlem (100 % plně, 75 a 50 % slaběji jako na mapě: jas = výkon²),
      po proužku jede studená ryska času s hodinami; tenká linka vede k ulici. Když ryska přejde první snížení (z rozpisu P.rozpisProvoz
      té ulice, D.useky[i].prov), objeví se „ubírá v HH:00“ a ulice na mapě měkce zableskne a ztmavne. Kdo ve 21:00 svítí naplno,
      dostane na konci „naplno“;
@@ -11,7 +11,7 @@
      vyrovná stylem úseku (jas = (bez zpoždění / se zpožděním)²), aby ztmavnutí na mapě sedělo přesně na rysku a na čas v rozpisu;
    - skok adresou nebo omezený pohyb: rovnou konečný stav (21:00, rozpisy s časy).
    Výběr ulic (z dat, rozbor tools/noc-m53-data.mjs): pojmenované úseky v záběru, dvě uberou v 18:00 (Tovární, Wittgensteinova),
-   rušná třída Kosmonautů ve 20:00, tři klidné ulice svítí do půlnoci naplno (Nezvalova, Štursova, Kavaleristů).
+   třída 17. listopadu v 19:00, rušná třída Kosmonautů ve 20:00, tři klidné ulice svítí do půlnoci naplno (Nezvalova, Štursova, Kavaleristů).
    Ladění: ?rozpis_od=17&rozpis_do=21&rozpis_beh=8 (hodiny a délka běhu v s). */
 const ROZPIS_OD = 17, ROZPIS_DO = 21, ROZPIS_BEH = 8, PAUZA = 0.5, PAUZA_HNED = 0;
 const POZA = { x: 1140, y: -680, vzd: 2350, azim: 0.05, sklon: 0.66, posun: 0 };
@@ -19,6 +19,7 @@ const CVAK_T = 0.7, CVAK_SILA = 1.3;   /* záblesk ulice při ubrání: doba doz
 const PRUH_W = 240, PRUH_H0 = 17, PRUH_H1 = 24;
 /* ulice: jméno, bod v metrech (kotva linky = nejbližší úsek s tím jménem), umístění rozpisu vůči kotvě v px plochy */
 const ULICE = [
+  { jmeno: '17. listopadu', bod: [480, -425], dx: -60, dy: 120 },
   { jmeno: 'Wittgensteinova', bod: [700, -640], dx: -60, dy: -120, vlevo: true },
   { jmeno: 'Tovární', bod: [1250, -930], dx: -70, dy: 70, vlevo: true },
   { jmeno: 'tř. Kosmonautů', bod: [1330, -520], dx: -40, dy: 80, vlevo: true },
