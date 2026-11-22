@@ -1,0 +1,24 @@
+<!-- 08b · varianta D „365 nocí nad městem“: varianta C (rok jako dlouhá expozice, js/s08b-rok-c.js) položená nad ztlumenou 3D
+     kulisu města. Kamera stojí nízko u Přírodovědecké fakulty na třídě 17. listopadu, město je ztlumené asi na 20 % (vrstva
+     .rd-stin v této sekci, pod polem a pod texty ještě tmavší), pole roku leží nad ním. Místo řady 2D lamp pod polem svítí
+     skutečné lampy kulisy na 17. listopadu: jejich výkon řídí kurzor dnešní noci (scéna mapa3d-src/src/sceny/08-rok-d.js).
+     Vstup ze snímku 5 i odchod na snímek 7 jsou přelet kamery. Bez WebGL (třída mp-bez-3d) je to varianta C i s 2D lampami.
+     Krok 0 a krok 1 jako ve variantě C. Kreslí js/s08b-rok-d.js. Zapnutí: ?var=rok:d (přepínač js/00-varianty.js).
+     Ladění: ?rokd_anim=1 přehraje nástup i při skoku z adresy, ?rokd_hodina=21.5 zastaví kurzor,
+     ?rokd_pohled=x,y,vzd,azim,sklon,posun přepíše pohled kamery, ?rokd_stin=0 vypne zastínění. -->
+<section class="slajd" id="s-rok-d" data-varianta="rok:d" data-nazev="365 nocí" data-sal="50" data-kroky="1" data-mesto>
+  <div class="rd-stin" aria-hidden="true"></div>
+  <canvas class="platno rd-platno bez-vstupu" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <h1>365 nocí na jedné ulici.</h1>
+  <p class="pod">Jas je výkon lampy.</p>
+
+  <div class="rd-blok">
+    <p class="rd-cislo"><span class="rd-hodnota">−24</span><small>&nbsp;%</small></p>
+    <p class="rd-popis"><span class="rd-rezimy"><span class="rd-rezim rd-plan">plán města</span><span class="rd-rezim rd-provoz">podle provozu</span></span> · energie proti svícení naplno</p>
+  </div>
+
+  <p class="zdroj">městský senzor 17. listopadu, podzim 2026 · Plán rozvoje VO Olomouc 2021 · východy a západy slunce pro Olomouc · vlastní výpočet</p>
+
+  <script type="application/json" class="poznamky-data">["2:40 · 365 nocí na jedné ulici (krátce)", "[sál] 50 %", "„Celý rok na 17. listopadu, noc po noci. Plán města ubere 24 % energie.“", "Co je vidět: každý svislý proužek světla je jedna noc té lampy (jas je výkon lampy). Horní hrana je západ slunce, dolní východ; tvar dělá slunce. Za polem je ztlumené město, kamera stojí u fakulty na 17. listopadu; skutečné lampy té ulice dole se rozsvěcují s kreslením. Pak sjíždí po sloupci dneška kurzor (čárkovaná linka přes celý rok, 17:00 → 7:00 za 14 s): lampy na ulici svítí tak, jak dnešní pracovní noc svítí v té hodině, vlevo běží hodiny a výkon. Podle plánu lampy uberou ve 22:00.", "[mezerník] Přes rok přejde teplá vlna, studená linka plánu zůstane, co ztmavlo, krátce zazáří. Číslo doběhne na 39 %. Kurzor začne znovu v 17:00 a lampy uberou už v 19:00. „Podle provozu 39. Co ztmavlo, je ušetřená energie.“", "Víkendy jsou vidět jako tmavší proužky: jezdí méně aut, takže se tlumí dřív. Hodiny a lampy u řady ukazují pracovní den; dnešní sloupec je neděle, proto je v kroku 1 tmavší už od soumraku.", "Rozpis podle provozu je to, co dovolí pravidlo normy. Poslední slovo má projektant osvětlení. Platí jen, když město dovolí tlumit už od 19–20 h.", "Zdroje: městský senzor 17. listopadu (profil 550), typický pracovní den a víkend, podzim 2026 · Plán rozvoje VO Olomouc 2021, část A.2.2, Regulace 1 · východy a západy slunce pro Olomouc · vlastní výpočet (DATA.rok: 4 164 h svícení ročně, plán −24,0 %, provoz −39,4 %)."]</script>
+</section>
