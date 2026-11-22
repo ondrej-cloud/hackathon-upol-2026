@@ -56,7 +56,7 @@
     g.restore();
     if (bc > 0.5) {                                                   /* popisek, ať je jasné, který bod je Olomouc */
       g.save(); g.globalAlpha = hladce((bc - 0.5) / 0.4); g.fillStyle = rgba(JADRO, 1); g.font = '600 28px ' + (getComputedStyle(document.documentElement).getPropertyValue('--pismo') || 'sans-serif');
-      g.textBaseline = 'middle'; g.fillText('Olomouc', OL[0] + 22, OL[1] + 1); g.restore();
+      g.textBaseline = 'middle'; g.fillText('Olomouc', OL[0] + 16, OL[1] - 28); g.restore();   /* nad bodem, vpravo od něj leží bod jiného města */
     }
     const stav = t < T_A + 0.5 * T_AB ? 0 : t < T_A + T_AB + T_B + 0.5 * T_BC ? 1 : 2;
     if (stav !== minulyStav) { minulyStav = stav; stavy.forEach((e, i) => e.classList.toggle('je', i === stav)); }
