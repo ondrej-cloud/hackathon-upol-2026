@@ -1,0 +1,38 @@
+/* Varianta rozpis:b (tým m53, ?var=rozpis:b): rozpisy ulic v kroku mapy „Každá ulice svůj rozpis.“ (#5.3).
+   Prvky staví mapa3d-src/src/sceny/05-mapa-rozpis-b.js jen při rozpis:b; třída mp-rozpis-b je na #s-mapa jen v tom kroku.
+   Teplé světlo = provoz a náš rozpis (proužek, „ubírá v …“), studená bílá (--plan) = ryska času. Bez rámečků a karet. */
+#s-mapa .mp-rozpisy { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+#s-mapa .mp-rozpisy .mp-rb-cary { position: absolute; left: 0; top: 0; overflow: visible; opacity: 0; transition: opacity 700ms var(--ven) 300ms; }
+#s-mapa .mp-rozpisy.je .mp-rb-cary { opacity: 1; }
+#s-mapa .mp-rozpisy.hned .mp-rb-cary, #s-mapa .mp-rozpisy.hned .mp-rb { transition: none !important; }
+#s-mapa .mp-rb-cara { stroke: rgba(245, 245, 247, 0.85); stroke-width: 2; }
+
+#s-mapa .mp-rb {
+  position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 700ms var(--ven);
+  text-shadow: 0 1px 14px rgba(4, 7, 13, 1), 0 0 6px rgba(4, 7, 13, 0.95);
+}
+#s-mapa .mp-rozpisy.je .mp-rb { opacity: 1; }
+#s-mapa .mp-rb.vlevo { text-align: right; }
+#s-mapa .mp-rb-jmeno { display: block; font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -0.005em; color: var(--text); }
+/* proužek 17–24 h: úseky po hodinách, jas jako na mapě (výkon²); 100 % jasně teple, 75 a 50 % slaběji */
+#s-mapa .mp-rb-pruh { position: relative; display: block; width: 240px; height: 8px; margin: 12px 0 0; }
+#s-mapa .mp-rb.vlevo .mp-rb-pruh { margin-left: auto; }
+#s-mapa .mp-rb-pruh i { position: absolute; top: 0; height: 8px; border-radius: 4px; background: var(--svetlo); }
+#s-mapa .mp-rb-pruh i.plne { background: var(--svetlo-jadro); box-shadow: 0 0 10px rgba(255, 194, 122, 0.55); }
+/* ryska času: studená bílá, jede s hodinami */
+#s-mapa .mp-rb-ryska { position: absolute; left: -1px; top: -7px; width: 2px; height: 22px; border-radius: 1px; background: var(--plan); }
+/* čas prvního snížení (nebo „naplno“): objeví se, když ryska snížení přejde */
+#s-mapa .mp-rb-cas {
+  display: block; margin-top: 10px; font-size: 24px; line-height: 1; font-weight: 600; color: var(--svetlo); font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(6px); transition: opacity 500ms var(--ven), transform 500ms var(--ven);
+}
+#s-mapa .mp-rb-cas.naplno { color: var(--svetlo-jadro); }
+#s-mapa .mp-rb-cas.je { opacity: 1; transform: none; }
+#s-mapa .mp-rozpisy.hned .mp-rb-cas { transition: none; }
+/* v tomhle kroku bez podružných popisků (popisky osy, legenda měřeno/odhad); hodiny a režim zůstávají */
+#s-mapa.mp-noc.mp-rozpis-b .mp-ryska span, #s-mapa.mp-noc.mp-rozpis-b .mp-legenda { opacity: 0; transition: opacity 400ms var(--ven); }
+/* oprava m53: ani osa noci 17–7 h s tečkou (rozpisy mají vlastní rysku); hodiny zůstávají */
+#s-mapa.mp-noc.mp-rozpis-b .mp-osa, #s-mapa.mp-noc.mp-rozpis-b .mp-ryska, #s-mapa.mp-noc.mp-rozpis-b .mp-znacka::before { opacity: 0; transition: opacity 400ms var(--ven); }
+/* odchod ze snímku: rozpisy pryč hned jako ostatní texty mapy */
+#s-mapa.mp-noc.mp-pryc .mp-rozpisy { opacity: 0 !important; transition: opacity 140ms linear !important; }
+@media print { #s-mapa .mp-rozpisy { display: none; } }

@@ -6,6 +6,7 @@ import { vyberBezSenzoru, usekUBodu, mrizka } from '../data.js';
 import { vytvorOdecet, zaokrouhli, rozsah } from '../odecet.js';
 import { noc, zNoci, NOC_DELKA } from '../cas.js';
 import { postavHalu } from '../hala.js';
+import { postavRozpisB } from './05-mapa-rozpis-b.js';
 
 const NBSP = ' ';
 const cz = x => (window.cisloCz ? window.cisloCz(x) : String(Math.round(x)));
@@ -33,6 +34,25 @@ const HOKEJ_B = NOC && (window.Varianty && typeof window.Varianty.get === 'funct
   ? window.Varianty.get('hokej') === 'b'
   : /(?:^|,)\s*hokej:b\s*(?=,|$)/i.test(String(new URLSearchParams(location.search).get('var') || '')));
 if (window.Varianty && typeof window.Varianty.nabidni === 'function') window.Varianty.nabidni('hokej', NOC ? ['a', 'b'] : ['a']);
+/* Varianta rozpis:b (ráno 22. 11., tým m53; ?var=rozpis:b, výchozí a = chování výš): krok „Každá ulice svůj rozpis.“ (#5.3) přeletí
+   blíž ke čtvrti kolem třídy Kosmonautů, hodiny jednou proběhnou 17:00 → 21:00 a u sedmi ulic stojí jejich rozpis (05-mapa-rozpis-b.js).
+   Jen s mapa_noc (bez ?mapa_noc=0), jen ve vnitřním stavu 4. */
+const ROZPIS_B = NOC && (window.Varianty && typeof window.Varianty.get === 'function'
+  ? window.Varianty.get('rozpis') === 'b'
+  : /(?:^|,)\s*rozpis:b\s*(?=,|$)/i.test(String(new URLSearchParams(location.search).get('var') || '')));
+if (window.Varianty && typeof window.Varianty.nabidni === 'function') window.Varianty.nabidni('rozpis', NOC ? ['a', 'b'] : ['a']);
+/* rozpis:b: poznámky řečníka popisují běh hodin a rozpisy ulic (věta řečníka zůstává beze změny); jen při ?var=rozpis:b */
+if (ROZPIS_B) {
+  try {
+    const el = document.querySelector('#s-mapa script.poznamky-data'), p = JSON.parse(el.textContent);
+    const i = p.findIndex(x => /každá (?:ulice )?dostane vlastní rozpis|dostane každá ulice vlastní rozpis/.test(x));
+    if (i >= 0) {
+      p[i] += ' (Na plátně: kamera sletí ke čtvrti kolem třídy Kosmonautů, hodiny jednou proběhnou 17:00 → 21:00. U sedmi ulic běží jejich rozpis:'
+        + ' Tovární a Wittgensteinova uberou v 18:00, 17. listopadu v 19:00, třída Kosmonautů ve 20:00, Nezvalova, Štursova a Kavaleristů svítí naplno. Ve 21:00 obraz stojí.)';
+      el.textContent = JSON.stringify(p);
+    }
+  } catch (e) { /* poznámky jsou jen pro řečníka */ }
+}
 const HB_OD = 20.5, HB_DO = 22.75, HB_BEH = 5.6, HB_PAUZA = 0.35, HB_PAUZA_HNED = 1.2;   /* s: čekání po rozsvícení okolí, po skoku adresou */
 const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 /* px: štítek „5×“ výš než střed stadionu, ať neleží na hlavní silnici, která od stadionu vede doprava: u stadionu svítí naplno,
@@ -114,6 +134,10 @@ function postav(ctx) {
   try { hala = postavHalu(ctx); } catch (e) { console.warn('mapa: hala Zimního stadionu', e); hala = null; }
   const HALA_ROZSVIT = 1.2, HALA_ZHASNI = 0.6, HALA_DECH = 0.05, HALA_DECH_S = 4.2;   /* s; dýchání ±5 % s periodou 4,2 s */
 
+  /* ---------- rozpis:b: rozpisy ulic v kroku „Každá ulice svůj rozpis.“ (jen s ?var=rozpis:b) ---------- */
+  let RB = null;
+  if (ROZPIS_B) { try { RB = postavRozpisB(ctx); } catch (e) { console.warn('mapa: rozpis:b', e); RB = null; } }
+
   /* ---------- štítky v mapě ---------- */
   s.classList.toggle('mp-noc', NOC);
   const STITKY = [
@@ -163,17 +187,17 @@ function postav(ctx) {
      večer zápasu u stadionů najede 0,3 s před dosednutím.
      Ladění: ?let=0..1 zmrazí přelet z pózy předchozího kroku do pózy tohoto kroku v podílu u (např. #1.4?let=0.5),
              ?poza=x,y,vzd,azim,sklon,posun přepíše pózu záběru fakulta/stadion/bez (hledání záběru bez přestavby). */
-  const DOBA_LETU = 3.8, DOBA_PREHLEDU = 4.5, K_MISTUM = ['fakulta', 'bez', 'stadion'];
+  const DOBA_LETU = 3.8, DOBA_PREHLEDU = 4.5, K_MISTUM = ['fakulta', 'bez', 'stadion'].concat(RB ? ['rozpis'] : []);   /* rozpis:b: přelet ke čtvrti jako k místu (3,8 s) */
   const POZA = String(new URLSearchParams(location.search).get('poza') || '').split(',').map(Number);
   /* noc: záběr na hokej blíž a jen na Zimní stadion, ať je vidět hranice zóny naplno a ztlumené okolí */
   const POHLED_HOKEJ = { x: ZS[0] + 60, y: ZS[1] - 40, vzd: 1250, azim: -0.4, sklon: 0.62, posun: 330 };   /* 1250 m (dřív 1800): hala zimního stadionu je v záběru větší */
   /* hokej:b: širší záběr, stadion se zónou vlevo od středu a kolem něj dost města, které se během večera ztlumí */
   const POHLED_HOKEJ_B = { x: ZS[0] + 260, y: ZS[1] - 120, vzd: 2700, azim: -0.4, sklon: 0.7, posun: 330 };
   const pozaKroku = jm => (POZA.length === 6 && POZA.every(isFinite) && K_MISTUM.includes(jm)
-    ? { x: POZA[0], y: POZA[1], vzd: POZA[2], azim: POZA[3], sklon: POZA[4], posun: POZA[5] } : NOC && jm === 'stadion' ? (HOKEJ_B ? POHLED_HOKEJ_B : POHLED_HOKEJ) : POHLEDY[jm]);
+    ? { x: POZA[0], y: POZA[1], vzd: POZA[2], azim: POZA[3], sklon: POZA[4], posun: POZA[5] } : NOC && jm === 'stadion' ? (HOKEJ_B ? POHLED_HOKEJ_B : POHLED_HOKEJ) : RB && jm === 'rozpis' ? RB.poza : POHLEDY[jm]);
   /* pohled, který patří vnitřnímu stavu k (stejná logika jako v krok) */
   const pohledStavu = k => {
-    let p = k <= 2 ? 'k' + Math.max(0, k) : k <= 4 ? 'noc' : k === 5 ? 'fakulta' : k === 6 ? (POHLEDY.bez ? 'bez' : 'celek') : k === 7 ? 'stadion' : 'celek';
+    let p = k <= 2 ? 'k' + Math.max(0, k) : RB && k === 4 ? 'rozpis' : k <= 4 ? 'noc' : k === 5 ? 'fakulta' : k === 6 ? (POHLEDY.bez ? 'bez' : 'celek') : k === 7 ? 'stadion' : 'celek';
     const lp = ladeni('pohled'); if (lp && POHLEDY[lp]) p = lp;
     return p;
   };
@@ -201,6 +225,7 @@ function postav(ctx) {
     let pohled = 'k' + Math.min(k, 2), odc = null;
     if (k <= 2) { ctx.rezim(''); ctx.nastavCas(17, hned); }
     else if (k === 3) { ctx.rezim('plan'); ctx.nastavCas(17, true); ctx.nastavCas('beh'); pohled = 'noc'; }
+    else if (k === 4 && RB) { ctx.rezim('provoz'); ctx.nastavCas(17, true); pohled = 'rozpis'; }   /* rozpis:b: hodiny stojí na 17:00, rozběhne je RB po doletu */
     else if (k === 4) { ctx.rezim('provoz'); if (!hned) blikniZnacku(); ctx.nastavCas(17, true); ctx.nastavCas('beh'); pohled = 'noc'; }
     else if (k === 5) { ctx.rezim('provoz'); ctx.nastavCas(19.5, hned || NOC); pohled = 'fakulta'; odc = ODECET.fakulta; if (usekFakulta) vyber(usekFakulta.i); }   /* noc: čas hned (hodiny jsou při přeletu schované), ne pozpátku přes půlnoc */
     else if (k === 6) { ctx.rezim('provoz'); ctx.nastavCas(20.5, hned); pohled = POHLEDY.bez ? 'bez' : 'celek'; odc = ODECET.bez; if (usekBez) vyber(usekBez.i); }
@@ -254,6 +279,7 @@ function postav(ctx) {
     s.classList.toggle('mp-odecet-je', !!odc && !st.leti);
     s.classList.toggle('mp-hodiny-je', k >= 3 && !(NOC && k === 7 && !HOKEJ_B));   /* noc: hokej bez hodin, ať neodporují „Hodinu před hokejem“; hokej:b hodiny má (běží) */
     s.classList.toggle('mp-legenda1', k >= 1); s.classList.toggle('mp-legenda2', k >= 2);
+    if (RB) RB.krok(k, hned && !letLadeni);   /* rozpis:b: skok adresou = konečný stav, jiný krok rozpisy schová a vrátí styl ulic */
     if (byl !== k) skryjNajeti();
   }
 
@@ -275,6 +301,7 @@ function postav(ctx) {
     st.hala.cil = 0; st.hala.v = 0; st.hala.ceka = false; if (hala) { hala.svit(0); hala.ukaz(false); }   /* krabice budov sdílejí další snímky města */
     st.leti = false; st.cekaOdecet = undefined; s.classList.remove('mp-leti'); rychlaKulisa(false);
     if (st.hb) { st.hb = null; s.classList.remove('mp-hokej-b', 'mp-hokej-bezi'); }   /* hokej:b: běh večera končí s odchodem (návrat ho pustí znovu od 20:30) */
+    if (RB) RB.odchod();   /* rozpis:b: rozpisy pryč, styl ulic zpět (návrat pustí hodiny znovu od 17:00) */
     U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520);
     if (NOC) s.classList.add('mp-pryc');   /* texty zmizí hned, ať se neprolínají do dalšího snímku */
     const f = ctx.fakulta(); if (f) f.okna(0);
@@ -303,6 +330,7 @@ function postav(ctx) {
     }
     /* hokej:b: jakmile hodiny vyrazí (nebo rovnou stojí na konci), „Hodinu před hokejem“ zmizí, ať neodporuje hodinám (věta je v poznámkách) */
     if (HOKEJ_B) s.classList.toggle('mp-hokej-bezi', !!(hb && (hb.bezi || hb.hotovo)));
+    if (RB) RB.snimek(dt);   /* rozpis:b: běh hodin 17:00 → 21:00, rozpisy u ulic, záblesk při ubrání */
     /* noc: konec přeletu k místu (kamera opticky dosedla), teď naskočí nadpis, hodiny a odečet */
     if (st.leti && (!rig.leti() || rig.postup() >= 0.75 || rig.zbyva() <= 0.6)) {
       st.leti = false; s.classList.remove('mp-leti');

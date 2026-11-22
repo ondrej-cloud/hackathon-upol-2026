@@ -18,7 +18,7 @@
   const CILE = [
     '#s-titul .ti-veta',
     '#s-problem .p2-text h1', '#s-problem .p2-umi', '#s-problem .p2-kdy', '#s-problem .p2-konec',
-    '#s-vsimli h1', '#s-vsimli .v3-veta',
+    '#s-vsimli h1', '#s-vsimli .v3-veta', '#s-vsimli-b h1', '#s-vsimli-b .v4b-veta', '#s-vsimli-c h1', '#s-vsimli-c .v4c-veta',
     '#s-mapa .mp-nadpisy h1', '#s-mapa .mp-pod',
     '#s-rok h1', '#s-rok .ro-pod',
     '#s-rok-b h1', '#s-rok-b .rb-pod',
