@@ -32,6 +32,31 @@
 
   /* plocha, kterou popisek zabere: text s měkkým oválem (t) a sloupek (s); podle nich se popisky navzájem nepřekrývají */
   const ROH_QR = [120, 660, 790, 1080];                                  /* QR kód, výzva a adresa vlevo dole */
+  /* Zóny bez popisků: klidný roh s QR kódem, výzvou „Najděte si svou ulici.“ a adresou (jeden obdélník přes všechny tři,
+     doprava o 300 px, aby jméno ulice nepokračovalo za výzvou jako jeden řádek „Najděte si svou ulici. Foerstrova“) a pás
+     pod hodinami a čísly vpravo nahoře (o 120 px níž než poslední řádek; s BEZP.y0 = 600 tam dnes popisek nedosáhne,
+     je to pojistka pro jinou sazbu panelu). Měří se z prvků snímku jednou za sekundu (sazba
+     se může změnit); bez prvků platí pevné obdélníky. Popisek, který do zóny vjede s kamerou, začne hned mizet. */
+  const ZONY_PEVNE = [ROH_QR, [90, 640, 1020, 1080], [1150, 0, 1920, 400]];
+  let zony = ZONY_PEVNE, zonyOd = -1e9;
+  function zmerZony() {
+    const r0 = s.getBoundingClientRect();
+    if (!r0.width) return;
+    const k = 1920 / r0.width;
+    const box = sel => {
+      const e = s.querySelector(sel);
+      if (!e) return null;
+      let b;
+      if (e.tagName === 'IMG') b = e.getBoundingClientRect();
+      else { const r = document.createRange(); r.selectNodeContents(e); b = r.getBoundingClientRect(); }   /* jen skutečný text, ne celý řádek bloku */
+      return b.width && b.height ? [(b.left - r0.left) * k, (b.top - r0.top) * k, (b.right - r0.left) * k, (b.bottom - r0.top) * k] : null;
+    };
+    const spoj = (a, b) => (!a ? b : !b ? a : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
+    const roh = ['.za-qr', '.za-zkuste', '.za-adresa'].map(box).reduce(spoj, null);
+    const hod = box('.fi-k-vpravo');
+    zony = [ROH_QR, roh ? [roh[0] - 60, roh[1] - 60, roh[2] + 300, 1080] : ZONY_PEVNE[1], hod ? [hod[0] - 60, 0, 1920, hod[3] + 120] : ZONY_PEVNE[2]];
+  }
+  const vZone = pl => zony.some(z => kryje(pl.t, z) || kryje(pl.s, z));
   const sirkaTextu = k => Math.max(k.jmeno.length * 20, 470);            /* odhad: jméno 34 px, řádek s čísly 25 px */
   function plochy(p, vlevo, w) {
     const nahore = p[1] - SLOUPEK - 62, dole = nahore + 150;
@@ -151,7 +176,7 @@
       if (!p || p[0] < BEZP.x0 || p[0] > BEZP.x1 || p[1] < BEZP.y0 || p[1] > BEZP.y1) continue;
       const pl = plochy(p, p[0] > 1380, sirkaTextu(k));
       if (pl.t[0] < 40 || pl.t[2] > 1890) continue;
-      if (kryje(pl.t, ROH_QR) || kryje(pl.s, ROH_QR)) continue;                   /* roh s QR kódem, výzvou a adresou */
+      if (vZone(pl)) continue;                                                     /* roh s QR kódem, výzvou a adresou; pod hodinami */
       if (zive.some(L => kryje(pl.t, L.pl.t) || kryje(pl.t, L.pl.s) || kryje(pl.s, L.pl.t))) continue;
       let sk = Math.min(1, k.lamp / 60) * 0.45 + (p[1] - BEZP.y0) / (BEZP.y1 - BEZP.y0) * 0.25 + los() * 0.6;
       if (prvni && k.jmeno === '17. listopadu') sk += 5;                         /* první popisek: ulice, na které sedíme */
@@ -170,6 +195,7 @@
     if (!kand && !priprav()) return;
     if (!vrstva) postavVrstvu();
     hodiny += dt;
+    if (hodiny - zonyOd >= 1) { zonyOd = hodiny; zmerZony(); }
     const smi = info.faze === 'noc' && info.T >= 17.2 && info.T <= 30.2;        /* jen dokud lampy svítí (svítání začíná v 6:30) */
     let vp;
     try { vp = F.mesto.kamera(info.cas).vp; } catch (e) { return; }
@@ -181,6 +207,7 @@
       if ((mimo || !smi) && L.vek < DOBA - DOJEZD) L.vek = DOBA - DOJEZD;       /* ujíždí z plochy nebo svítá: začni mizet hned */
       if (L.vek >= DOBA) { L.e.remove(); zive.splice(i, 1); continue; }
       if (p) { L.px = p[0]; L.py = p[1]; L.pl = plochy(p, L.vlevo, L.w); L.e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + (p[1] - SLOUPEK).toFixed(1) + 'px)'; }
+      if (vZone(L.pl) && L.vek < DOBA - DOJEZD) L.vek = Math.max(L.vek, DOBA - DOJEZD);   /* kamera ho posunula k QR nebo pod hodiny: mizí */
       L.e.style.opacity = (hl(L.vek / NABEH) * (1 - hl((L.vek - (DOBA - DOJEZD)) / DOJEZD))).toFixed(3);
       prepis(L, info.T);
     }
