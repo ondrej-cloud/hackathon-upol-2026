@@ -173,7 +173,8 @@ export function pripojDetail(kontejner, app) {
     prvky.procKapacita = el('p', { class: 'ap-popisek de-proc-kapacita' });
     const proc = el('div', { class: 'de-proc' }, prvky.procNadpis, prvky.procNadpisTisk, prvky.procText, prvky.procKapacita);
 
-    return { sekce: el('section', { class: 'ap-sekce de-hlavni' }, prvky.odpoved, prvky.plan, pas, zdroj, hledat, veta, denEl), proc };
+    /* pořadí podle priorit: odpověď, odkud číslo je, pruhy a hned pod nimi věta; hledání až za nimi (na telefonu vidět bez posouvání) */
+    return { sekce: el('section', { class: 'ap-sekce de-hlavni' }, prvky.odpoved, prvky.plan, zdroj, pas, veta, denEl, hledat), proc };
   }
 
   /* odkud je číslo jednou větou: u měření i který senzor a jak daleko (ze seznamu nejbližších měření modelu) */

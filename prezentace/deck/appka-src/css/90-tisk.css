@@ -32,6 +32,10 @@
   #ap-detail .ap-panel-telo { display: block; overflow: visible; padding: 0; }
   #ap-detail .ap-panel-pata, #ap-detail .ap-ikona, #ap-detail .de-ryska-pas, #ap-detail .de-graf-sekce, #ap-detail .de-rozkliky,
   #ap-detail .de-senzory, #ap-detail .de-senzory-nadpis, #ap-detail .de-jistota-sekce:not(:has(.de-jistota)) { display: none !important; }
+  /* na papíře nic k mačkání: tlačítka (hledání ulice) a zavřené rozklikávací řádky by tam vypadaly nedodělaně */
+  #ap-detail button, #ap-detail .ap-tlacitko, #ap-detail details:not([open]) { display: none !important; }
+  #ap-detail details[open] > summary { list-style: none; font-weight: 600; color: #111; }
+  #ap-detail details[open] > summary::-webkit-details-marker, #ap-detail details[open] > summary::after { display: none; }
 
   /* hlavička a pata listu (jen na papíře) */
   #ap-detail .de-jen-tisk { display: block; }

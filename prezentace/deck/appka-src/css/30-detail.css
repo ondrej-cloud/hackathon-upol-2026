@@ -27,7 +27,7 @@
 .de-poznamka { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
 
 /* pruhy rozpisu: popisky ve sloupci 96 px, pruh od poledne do poledne; celé je to posuvník času */
-.de-pas { margin-top: 18px; }
+.de-pas { margin-top: 16px; }
 .de-rozpis {
   position: relative; display: grid; row-gap: 6px; padding: 4px 0 0; border-radius: var(--ap-r3);
   cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none;
@@ -70,8 +70,10 @@
 .de-vykon { font-weight: 700; color: var(--svetlo-jadro); white-space: nowrap; }
 .de-plan { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 15px; line-height: 1.3; color: var(--text2); font-variant-numeric: tabular-nums; }
 .de-plan > .ap-cara { color: var(--plan); }
-.de-hlavni > .de-zdroj { margin-top: 12px; }
-.de-hledat { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 18px; font-size: 16px; font-weight: 600; }
+.de-hlavni > .de-zdroj { margin-top: 10px; }
+.de-hledat { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 20px; font-size: 16px; font-weight: 600; }
+/* na počítači a tabletu je hledání nahoře vlevo; druhé velké tlačítko v panelu by soupeřilo s odpovědí */
+@media (min-width: 641px) and (min-height: 501px) { .de-hledat { display: none; } }
 .de-hledat > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .de-jak-sekce { padding-top: 0; }
 .de-jak > .de-proc { margin-top: 8px; }
@@ -150,35 +152,40 @@
   .de-tisk { display: none !important; }
   /* telefon: jméno, odpověď, pruhy, odkud to je a hledání; řádek pod jménem a pata (odkaz, CSV) se nenabízejí */
   /* pruhy přes celou šířku (pohodlný tah prstem), popisek nad každým; ryska času v každém pruhu zvlášť */
-  .de-detail { --de-popisky: 0px; }
-  .de-rozpis { row-gap: 4px; }
-  .de-pruh-radek { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
-  .de-pruh-radek + .de-pruh-radek { margin-top: 6px; }
+  /* popisky vlevo ve sloupci 112 px (o dva řádky níž by na střední zarážce nebyla vidět věta pod pruhy), pruhy 20 px pro prst */
+  .de-detail { --de-popisky: 112px; }
+  .de-rozpis { row-gap: 10px; }
+  .de-pruh-radek { grid-template-columns: var(--de-popisky) minmax(0, 1fr); }
   .de-ryska-pas { display: none; }
   .de-pruh { position: relative; }
   .de-pruh::before {
-    content: ""; position: absolute; z-index: 1; top: -6px; bottom: -6px; left: calc(var(--t, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px;
+    content: ""; position: absolute; z-index: 1; top: -4px; bottom: -4px; left: calc(var(--t, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px;
     background: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--noc) 70%, transparent); pointer-events: none;
   }
   .de-osa { margin-top: 4px; }
   .de-jak > summary { min-height: 48px; font-size: 17px; color: var(--text); }
   .de-jak .ap-popisek, .de-jak .de-cteni { font-size: 15px; }
   .de-hlavni { padding-top: 0; }
-  .de-pas { margin-top: 14px; }
-  .de-hlavni > .de-veta { margin-top: 16px; }
+  .de-pas { margin-top: 16px; }
+  .de-hlavni > .de-veta { margin-top: 12px; }
+  .de-hlavni > .de-zdroj { margin-top: 8px; }
+  .de-hledat { margin-top: 16px; }
+  .de-hlava { padding-bottom: 4px; }
   .de-popis, .de-pata { display: none !important; }
   .de-hlava > .ap-ikona { width: 44px; height: 44px; }        /* zavřít: dotykový cíl 44 px */
   .de-odpoved { font-size: 20px; }
   .de-plan, .de-zdroj { font-size: 16px; }
-  .de-pruh { height: 16px; }
+  .de-pruh { height: 20px; }
   .de-ryska-pas { height: 44px; }
   .de-osa > span { font-size: 13px; line-height: 15px; }
   .de-osa { height: 15px; }
+  /* na užším pruhu by se krajní poledne tlačilo k 18:00 a 6:00; noc stačí popsat třemi časy */
+  .de-osa > span:first-child, .de-osa > span:last-child { display: none; }
   .de-cislo { margin-top: 0; }
   .de-cislo-radek { display: flex; align-items: last baseline; column-gap: 10px; }
   .de-cislo-radek > .de-cislo { flex: none; }
   .de-cislo-radek > .de-jednotka { margin: 0; min-width: 0; line-height: 1.25; }
-  .de-pruh-nazev { font-size: 16px; }
+  .de-pruh-nazev { font-size: 15px; }
   .de-veta, .de-proc-text, .de-poznamka, .de-noc, .de-jistota { font-size: 16px; }
   .de-senzor-nazev { font-size: 15px; }
   .de-senzor-udaj { font-size: 13px; }

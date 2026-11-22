@@ -49,6 +49,8 @@
   .ma-list[data-zarazka="velka"]::after, .ma-list[data-zarazka="mala"]::after { display: none; }
   /* u vybrané ulice na střední zarážce ustoupí hledání detailu (na malé zarážce a po zavření detailu je zpátky) */
   #appka.ma-s-detailem .ma-list[data-zarazka="stredni"] > .ma-hledani { display: none; }
+  /* na velké zarážce je pole hledání nahoře v listu; tlačítko hledání v detailu by ho opakovalo */
+  .ma-list[data-zarazka="velka"] .de-hledat { display: none; }
 
   /* list: úchyt, řádek času (přehrát 52 px, čas 30 px, osa přes zbytek), hledání 44 px; pod nimi obsah */
   .ma-list > .ca-rada { display: flex; flex: none; height: 52px; margin: 0 16px 12px; gap: 12px; }

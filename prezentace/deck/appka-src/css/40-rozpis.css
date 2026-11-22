@@ -97,7 +97,7 @@
 .ro-konec { padding: 16px 16px 8px; text-wrap: pretty; }
 .ro-telo:not(.ro-uzky) .ro-konec { padding: 14px 20px 10px; }
 .ro-konec[hidden] { display: none; }
-.ro-pata.ro-uzky { padding-top: 10px; }
+.ro-pata.ro-uzky { padding-top: 10px; padding-left: 16px; padding-right: 16px; }
 
 @media (hover: hover) {
   .ro-polozka:hover { background: var(--ap-vypln3); transition-duration: 0ms; }

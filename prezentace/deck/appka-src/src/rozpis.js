@@ -166,7 +166,7 @@ export function pripojRozpis(kontejner, app) {
   function polozka(r) {
     return '<span class="ro-p-jmeno">' + esc(r.jmeno) + '</span>'
       + '<span class="ro-p-aut ' + (r.odhad ? 'ap-odhad' : 'ro-mereno') + '">' + esc(r.autText) + '</span>'
-      + '<span class="ro-p-pod">' + (r.tlumi ? 'od ' + esc(r.tlumiOdText) + ' · ' + esc(r.energieText) : esc(r.tlumiOdText)) + '</span>'
+      + '<span class="ro-p-pod">' + (r.tlumi ? 'od ' + esc(r.tlumiOdText) + ' · ' + esc(r.energieText) + ' energie' : esc(r.tlumiOdText)) + '</span>'
       + pruh(r.provoz, 'ro-p-pruh');
   }
   function radekHtml(r, i) {
@@ -205,7 +205,8 @@ export function pripojRozpis(kontejner, app) {
       const colgroup = el('colgroup', {}, ...sloupce.map(c => el('col', { class: 'ro-s-' + c.klic, style: c.sirka ? 'width:' + (c.klic === 'rozpis' && sirka < 740 ? 120 : c.sirka) + 'px' : null })));
       const tr = el('tr', {}, ...sloupce.map(c => {
         const th = el('th', { scope: 'col', class: c.c ? 'ap-c' : null, 'data-sloupec': c.klic });
-        if (c.typ) th.append(el('button', { type: 'button', text: c.nazev, title: c.popis || null, 'aria-description': c.popis || null, onclick: () => serad(c.klic) }));
+        if (c.typ) th.append(el('button', { type: 'button', text: c.html ? null : c.nazev, html: c.html || null, 'aria-label': c.html ? c.nazev : null,
+          title: c.popis || null, 'aria-description': c.popis || null, onclick: () => serad(c.klic) }));
         else th.textContent = c.nazev;
         return th;
       }));
@@ -291,7 +292,7 @@ export function pripojRozpis(kontejner, app) {
     prazdne.hidden = n > 0;
     if (!n) {
       prazdne.replaceChildren(el('span', { html: IKONY.lupa }).firstChild, el('strong', { text: 'Žádná ulice neodpovídá filtrům' }),
-        el('span', { text: hledani ? 'Hledáno „' + pole.value.trim() + '“' + (filtry.size ? ' s filtry' : '') + '.' : 'Zkuste méně filtrů.' }),
+        el('span', { text: hledani ? 'Hledáno „' + pole.value.trim() + '“' + (filtry.size ? ' s filtry' : '') : 'Zkuste méně filtrů' }),
         el('button', { class: 'ap-tlacitko', type: 'button', text: 'Zrušit filtry', onclick: zrusFiltry }));
     }
     mrizka.hidden = !n && uzky;
