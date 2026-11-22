@@ -34,7 +34,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 ### 4 · Všimli jste si? · Ondra · asi 1:22
 
 - **[mezerník]** „Všimli jste si?“ Chvíli ticho.
-- **[mezerník]** „Ubrali jsme vám totiž čtvrtinu světla.“
+- **[mezerník]** „Na plátně jsme vám totiž ubrali čtvrtinu světla.“
 - **[mezerník]** „Lampa to umí taky, jen neví kdy. A proto jí to řekneme my: podle toho, kolik aut ulicí opravdu jede.“
 
 ### 5 · Mapa · Ondra · asi 1:37
@@ -64,7 +64,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 
 ### 9 · Závěr · Honza · asi 3:50
 
-- **[mezerník]** „Celou dobu jsme svítili podle toho, co se dělo. A protože se tu teď něco děje, svítíme naplno.“
+- **[mezerník]** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy. A teď si to představte na všech 13 362 lampách ve městě.“
 - **[mezerník]** „A není to jen nápad, aplikace už běží. Naskenujte si kód a najděte si svou ulici. Tohle je Světlo na míru. Ptejte se.“
 
 Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
@@ -77,7 +77,7 @@ Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
 | Zpracování | Závěr: „A není to jen nápad, aplikace už běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
 | Využitelnost | Přínos: rozpis do lamp, které město už kupuje; tři výhody (světlo tam, kde se jezdí, úspora energie a 2,5 milionu korun ročně, méně světelného smogu); začít se dá hned na jedné ulici. |
 | Využití AI | Mapa: „soubor pěti regresních modelů“ a „prostorová křížová validace“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
-| Prezentace | Světlo jako téma celé prezentace; závěr: „Celou dobu jsme svítili podle toho, co se dělo.“ |
+| Prezentace | Světlo jako téma celé prezentace; závěr se vrací k hlavní větě: „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy.“ |
 
 Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (mapa a Data a AI), popis řešení (mapa), výstupy a ukázka (přínos, QR kód na závěru), využitelnost (přínos), způsob a míra využití AI (Data a AI).
 
@@ -90,15 +90,14 @@ Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (m
 
 ## Lístek pro toho, kdo ovládá světla
 
-1. **„Zhasněte, prosím“:** tma.
-2. **Na plátně se rozsvítí název „Světlo na míru“:** naplno.
-3. **Začne snímek s 375 miliony:** pomalu ubrat čtvrtinu, asi za 15 až 20 vteřin. Nikdo o tom nemluví.
-4. **Zazní „A odkud to víme?“ (mapa):** tma.
-5. **Zmizí mapa a přijde snímek „365 nocí na jedné ulici“:** na půl.
-6. **Zazní „svítíme naplno“:** naplno, a tak to zůstane na otázky.
+Světla v aule jdou jen zapnout a vypnout.
 
-Každý pokyn je navázaný na větu nebo obraz, ne na čas. Aspoň dvakrát projít přímo v aule.
+1. **„Zhasněte, prosím“:** zhasnout.
+2. **Na plátně se rozsvítí název „Světlo na míru“:** rozsvítit.
+3. **Zazní „A odkud to víme?“ (mapa):** zhasnout.
+4. **Zmizí mapa a přijde snímek „365 nocí na jedné ulici“:** rozsvítit.
+5. **Na závěrečné noční město** (po „Ptejte se“): zhasnout, pokud se tak domluvíte.
 
-Stejné úrovně ukazuje první stav závěru (ulice lamp „Světlo téhle prezentace“): tma, naplno, naplno, o čtvrtinu méně, tma, třikrát na půl, naplno. Bere je z atributu `data-sal` jednotlivých snímků.
+Každý pokyn je navázaný na větu nebo obraz, ne na čas. Aspoň jednou projít přímo v aule.
 
-**Když světla nejdou stmívat,** zůstanou čtyři pokyny: tma na začátek, rozsvítit na titul, tma na mapu, rozsvítit na snímek 365 nocí. Trik se čtvrtinou světla pak běží jen na plátně a první stav závěru vynechte (řekněte Ondrovi, vypne se).
+Čtvrtina světla na snímcích 3 a 4 se ubírá jen na plátně, světla v aule se při ní nemění.

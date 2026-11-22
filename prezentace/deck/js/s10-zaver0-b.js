@@ -85,7 +85,9 @@
     const vsechny = Array.from(document.querySelectorAll('.slajd:not([data-zaloha])'));
     let konec = vsechny.indexOf(s); if (konec < 0) konec = vsechny.length - 1;
     const hlavni = vsechny.slice(0, konec + 1);
-    urovne = hlavni.map(e => { const v = parseFloat(e.dataset.sal); return (isFinite(v) ? Math.max(0, Math.min(100, v)) : 50) / 100; });
+    /* data-ulice="plna" na závěru (22. 11., světla v aule jdou jen zapnout a vypnout): ulice není záznam světla v sále, všechny lampy svítí naplno */
+    const PLNA = s.dataset.ulice === 'plna';
+    urovne = hlavni.map(e => { const v = parseFloat(e.dataset.sal); return PLNA ? 1 : (isFinite(v) ? Math.max(0, Math.min(100, v)) : 50) / 100; });
     n = urovne.length;
     const w = (X1 - X0) / n;
     LX = urovne.map((_, i) => X0 + (i + 0.5) * w);

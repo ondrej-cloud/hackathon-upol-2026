@@ -9,3 +9,7 @@
 #s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"]) .za-titul canvas.za-cocka { opacity: 0 !important; }
 /* popisek „výkon lampy 100 %“ by ležel v kaluži světla vyrenderované lampy */
 #s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"]) p.za-vykon { opacity: 0 !important; }
+
+/* první stav závěru bez popisků snímků pod lampami (ulice už není záznam světla v sále, data-ulice="plna") */
+#s-zaver[data-ulice="plna"] .zb-popisky { display: none !important; }
+#s-zaver[data-ulice="plna"] .za-graf h1 { line-height: 1.04; }
