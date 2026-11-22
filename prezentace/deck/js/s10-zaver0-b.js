@@ -94,17 +94,15 @@
     if (s.dataset.ulice === 'ulice') {
       const H = 21, U = ((window.DATA || {}).ulice || []).filter(u => u.ulice && u.vykon_podle_provozu);
       const jmeno = u => String(u.ulice).replace(/^17 listopadu$/, '17. listopadu').replace(/^Tř /, 'tř. ');
-      const skupina = L => {
-        const videne = new Set(), ven = [];
-        U.filter(u => u.vykon_podle_provozu[H] === L).sort((a, b) => b.aut_za_den - a.aut_za_den).forEach(u => { if (!videne.has(u.ulice)) { videne.add(u.ulice); ven.push(u); } });
-        const f = ven.find(u => /17.? ?listopadu/.test(u.ulice));
-        return (f ? ven.filter(u => u !== f).slice(0, 2).concat(f) : ven.slice(0, 3)).map(u => ({ jmeno: jmeno(u), uroven: L }));
+      /* tři ulice po třech lampách (22. 11.): z každé úrovně ta s největším denním provozem, u 75 % 17. listopadu; zleva 50, 75, 100 % */
+      const cz = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+      const jedna = L => {
+        const v = U.filter(u => u.vykon_podle_provozu[H] === L).sort((a, b) => b.aut_za_den - a.aut_za_den);
+        const u = v.find(x => /17.? ?listopadu/.test(x.ulice)) || v[0];
+        return u ? { jmeno: jmeno(u), uroven: L, aut: cz(u.aut_za_hodinu[H]) } : null;
       };
-      const a100 = skupina(100), a75 = skupina(75), a50 = skupina(50);
-      if (a100.length === 3 && a75.length === 3 && a50.length === 3) {
-        a100.push(a100.shift());                                   /* nejrušnější ulice na 100 % až na konec, k ní se pak přiblíží */
-        ULICE = [0, 1, 2].flatMap(i => [a50[i], a75[i], a100[i]]);
-      }
+      const tri = [jedna(50), jedna(75), jedna(100)];
+      if (tri.every(Boolean)) ULICE = tri.flatMap(u => [u, u, u]);
     }
     urovne = ULICE ? ULICE.map(u => u.uroven / 100)
       : hlavni.map(e => { const v = parseFloat(e.dataset.sal); return PLNA || s.dataset.ulice === 'ulice' ? 1 : (isFinite(v) ? Math.max(0, Math.min(100, v)) : 50) / 100; });
@@ -116,12 +114,19 @@
     popisky = (ULICE || hlavni).map((e, i) => {
       const p = document.createElement('span');
       p.className = 'zb-popisek' + (!ULICE && e === s ? ' ted' : '') + (urovne[i] <= 0 ? ' tma' : '');
-      if (ULICE) { p.textContent = e.jmeno; const b = document.createElement('b'); b.textContent = e.uroven + '\u00a0%'; p.appendChild(document.createElement('br')); p.appendChild(b); }
+      if (ULICE) {                                                  /* jeden popisek na ulici, pod její prostřední lampou, přes tři lampy */
+        if (i % 3 === 1) {
+          p.classList.add('zb-ulice-popis');
+          p.textContent = e.jmeno; const b = document.createElement('b'); b.textContent = e.uroven + '\u00a0%'; p.appendChild(b);
+          const m = document.createElement('small'); m.textContent = e.aut + ' aut za hodinu'; p.appendChild(m);
+        } else p.hidden = true;
+      }
       else p.textContent = e === s ? 'teď' : (e.dataset.kratce || e.dataset.nazev || '');
-      p.style.left = (LX[i] - w / 2) + 'px'; p.style.width = w + 'px';
+      p.style.left = (LX[i] - w / 2 - (ULICE ? w : 0)) + 'px'; p.style.width = (ULICE ? 3 * w : w) + 'px';
       pop.appendChild(p);
       return p;
     });
+    if (ULICE) [3, 6].forEach(k => { const m = document.createElement('i'); m.className = 'zb-mezera'; m.style.left = (X0 + k * w) + 'px'; pop.appendChild(m); });   /* tma mezi ulicemi */
     graf.insertBefore(obal, graf.firstChild);
     graf.insertBefore(pop, obal.nextSibling);
     if (!VYNUT2D) zkusGL();

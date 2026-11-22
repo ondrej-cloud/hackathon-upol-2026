@@ -64,7 +64,7 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 
 ### 9 · Závěr · Honza · asi 3:50
 
-- **[mezerník]** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy. Tohle je devět ulic v devět večer a každá svítí podle svého provozu. A teď si to představte na všech 13 362 lampách ve městě.“
+- **[mezerník]** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy. Tohle jsou tři ulice v devět večer a každá svítí podle svého provozu. A teď si to představte na všech 13 362 lampách ve městě.“
 - **[mezerník]** „A není to jen nápad, aplikace už běží. Naskenujte si kód a najděte si svou ulici. Tohle je Světlo na míru. Ptejte se.“
 
 Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
