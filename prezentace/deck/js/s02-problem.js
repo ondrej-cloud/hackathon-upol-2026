@@ -4,7 +4,7 @@
    · krok 2: hodiny běží 17:00 → 22:00 (asi 4 s) a stojí. Aut za hodinu ubývá podle senzoru na 17. listopadu
    (DATA.ulice, pracovní den, mezi hodinami lineárně), auta na silnici řídnou, lampy zůstávají na 100 %:
    plán (Pravidla.rozpisPlan) ubírá až v hodině, kde hodiny zastaví.
-   Trik: od vstupu celý snímek lineárně tmavne (černá vrstva 0 → 0,25 za 16 s; scénář dává snímku asi 20 s, takže na
+   Trik: od vstupu celý snímek lineárně tmavne (černá vrstva 0 → 0,25 za 10 s; scénář dává snímku asi 20 s, takže na
    „Všimli jste si?“ je ztmaveno o celou čtvrtinu), snímek 03 na stejnou hodnotu navazuje.
    Krok 2: hodiny studeně a největší, aut za hodinu teple (skutečný provoz), lampy 100 % menší a studeně (výkon podle plánu),
    pointa „Plán ubere až teď.“ velká; vypnutí ?s3=0 (dřívější sazba, třída s3-hier se nepřidá).
@@ -673,7 +673,7 @@ void main() {
   const AUT_KONEC = Math.round(autV(H1));
 
   /* ---------- ztmavení celého snímku (sdílené se snímkem 03) ---------- */
-  const UBRAT = 0.25, POMALU = 16000;                                    /* 16 s: doběhne dřív, než snímek 3 skončí (asi 20 s) */
+  const UBRAT = 0.25, POMALU = 10000;                                    /* 10 s (22. 11., přání týmu; dřív 16 s): doběhne s rezervou, než snímek 3 skončí */
   const vynuceno = Svetlo.ladeni('ubrat');
   const tma = { od: 0, cil: 0, t0: 0, trvani: 1, plynule: false, je: false };
   function tmaHodnota(ted) {

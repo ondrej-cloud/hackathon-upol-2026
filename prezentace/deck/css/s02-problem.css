@@ -1,6 +1,6 @@
 /* 02 · problém: noční ulice z boku na celé ploše (plátno, lampy od y = 600 dolů), věta nahoře vlevo ve tmě nad ulicí.
    Krok 2: obří hodiny plánu ve studené bílé, vedle nich aut za hodinu a výkon lamp.
-   .p2-tma je černá vrstva nad celým snímkem; průhlednost řídí js/s02-problem.js (0 → 0,25 za 16 s, lineárně). */
+   .p2-tma je černá vrstva nad celým snímkem; průhlednost řídí js/s02-problem.js (0 → 0,25 za 10 s, lineárně). */
 #s-problem { padding: 0; }
 /* při odchodu zůstane snímek pod nastupujícím celý vidět, dokud se snímek 03 (stejná ulice) úplně nerozsvítí */
 #s-problem.odchazi { transition: opacity 0s linear 720ms, visibility 0s linear 720ms; }
