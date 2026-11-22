@@ -44,6 +44,9 @@
    nadpisu, ne poznámky. Konec textu zůstává nad svítidly (y < 560). */
 #s-problem.s3-hier .p2-aut { color: var(--svetlo); }
 #s-problem.s3-hier .p2-lampy .p2-cislo { font-size: 84px; color: var(--plan); }
+/* řádek stojí na účaří čísel: menší číslo by stáhlo popisek „lampy“ o 40 px níž než „aut za hodinu“; o tolik ho zvednout
+   (10 px + 40 px, naměřeno v Chrome s Inter), aby horní okraje popisků lícovaly */
+#s-problem.s3-hier .p2-lampy .p2-popis { margin-bottom: 50px; }
 #s-problem.s3-hier .p2-konec { font-size: 84px; letter-spacing: -0.036em; margin-top: 34px; }
 #s-problem.hned .p2-konec { transition: none; }
 
