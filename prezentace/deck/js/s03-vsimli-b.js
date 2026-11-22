@@ -21,7 +21,7 @@
   const HLAVA = 607, KUZEL_HORE = 15, KUZEL_Y = 818, KUZEL_DOLE = 128;   /* kužel: polovina šířky nahoře a u zábradlí */
   const OBRUBNIK = 915, STOPA_RX = 140, STOPA_RY = 64;                   /* stopa na vozovce: dolní půlelipsa od obrubníku */
   const TED = 0.75;                                                      /* světlo teď: 75 % šířky = 75 % plochy */
-  const PRUH = 0.84;                                                     /* jak tmavý je prázdný pruh (krytí černé) */
+  const PRUH = 0.5;                                                      /* o kolik ztmavne ulice mimo světlo teď (krytí černé) */
   const PLAN = [198, 205, 217];                                          /* --plan, studená bílá jen pro obrys „před minutou“ */
   const ROZSVIT = 1200, ROZESTUP = 320, STAH = 1800, NAVRAT = 1200;      /* ms: krok 1 návrat na 100 %, stažení; krok 2 po lampách */
 
@@ -44,29 +44,24 @@
   let k = 0, faze2 = 0, aktivni = false, minTma = -1, minKlic = '', minN = -1;
   let zrcadlo = null, zrcadloDo = 0;
 
-  /* plocha světla jedné lampy (kužel a stopa na vozovce); sirka 1 = 100 %, TED = teď */
-  function kuzel(q, x, sirka) {
-    q.moveTo(x - KUZEL_HORE * sirka, HLAVA); q.lineTo(x - KUZEL_DOLE * sirka, KUZEL_Y);
+  /* plocha světla jedné lampy jako jeden tvar: kužel v mlze, sloupec přes chodník a stopa na vozovce; sirka 1 = 100 %, TED = teď */
+  function tvar(q, x, sirka) {
+    q.moveTo(x - KUZEL_HORE * sirka, HLAVA); q.lineTo(x - KUZEL_DOLE * sirka, KUZEL_Y); q.lineTo(x - STOPA_RX * sirka, OBRUBNIK);
+    q.ellipse(x, OBRUBNIK, STOPA_RX * sirka, STOPA_RY, 0, Math.PI, 0, true);
     q.lineTo(x + KUZEL_DOLE * sirka, KUZEL_Y); q.lineTo(x + KUZEL_HORE * sirka, HLAVA); q.closePath();
   }
-  function stopa(q, x, sirka) {
-    q.moveTo(x + STOPA_RX * sirka, OBRUBNIK);
-    q.ellipse(x, OBRUBNIK, STOPA_RX * sirka, STOPA_RY, 0, 0, Math.PI); q.closePath();
-  }
 
-  /* obrys při 100 % (kužel bez horní hrany, ta by šla přes svítidlo; stopa jen oblouk) se kreslí od svítidla dolů, na obě strany zároveň: polovina kužele (bok + půl základny) a čtvrt stopy */
-  const KUZEL_PUL = Math.hypot(KUZEL_DOLE - KUZEL_HORE, KUZEL_Y - HLAVA) + KUZEL_DOLE;
+  /* obrys při 100 % (bez horní hrany, ta by šla přes svítidlo) je jedna silueta bez vodorovných čar; kreslí se od svítidla
+     dolů, na obě strany zároveň: bok kužele, chodník a čtvrt stopy */
   const STOPA_CTVRT = Math.PI * (3 * (STOPA_RX + STOPA_RY) - Math.sqrt((3 * STOPA_RX + STOPA_RY) * (STOPA_RX + 3 * STOPA_RY))) / 4;
+  const BOK = Math.hypot(KUZEL_DOLE - KUZEL_HORE, KUZEL_Y - HLAVA) + Math.hypot(STOPA_RX - KUZEL_DOLE, OBRUBNIK - KUZEL_Y) + STOPA_CTVRT;
   function obrysy(q, u) {
     q.beginPath();
-    LAMPY.forEach(x => [-1, 1].forEach(d => { q.moveTo(x + d * KUZEL_HORE, HLAVA); q.lineTo(x + d * KUZEL_DOLE, KUZEL_Y); q.lineTo(x, KUZEL_Y); }));
-    q.setLineDash(u >= 1 ? [] : [u * KUZEL_PUL, 2 * KUZEL_PUL]); q.stroke();
-    q.beginPath();
-    LAMPY.forEach(x => {
-      q.moveTo(x + STOPA_RX, OBRUBNIK); q.ellipse(x, OBRUBNIK, STOPA_RX, STOPA_RY, 0, 0, Math.PI / 2);
-      q.moveTo(x - STOPA_RX, OBRUBNIK); q.ellipse(x, OBRUBNIK, STOPA_RX, STOPA_RY, 0, Math.PI, Math.PI / 2, true);
-    });
-    q.setLineDash(u >= 1 ? [] : [u * STOPA_CTVRT, 2 * STOPA_CTVRT]); q.stroke();
+    LAMPY.forEach(x => [-1, 1].forEach(d => {
+      q.moveTo(x + d * KUZEL_HORE, HLAVA); q.lineTo(x + d * KUZEL_DOLE, KUZEL_Y); q.lineTo(x + d * STOPA_RX, OBRUBNIK);
+      q.ellipse(x, OBRUBNIK, STOPA_RX, STOPA_RY, 0, d > 0 ? 0 : Math.PI, Math.PI / 2, d < 0);
+    }));
+    q.setLineDash(u >= 1 ? [] : [u * BOK, 2 * BOK]); q.stroke();
     q.setLineDash([]);
   }
 
@@ -75,18 +70,16 @@
     const klic = [ob, kr, ...ps, ...zb].map(v => Math.round(v * 2000)).join(',');
     if (klic === minKlic) return;
     minKlic = klic;
-    /* prázdný pruh: obrys při 100 % minus světlo teď (pravidlo sudé–liché), měkký okraj dává CSS */
+    /* úbytek: v pásu každé lampy ztmavne všechno mimo světlo teď (pravidlo sudé–liché), tedy i chodník a vozovka za obrysem;
+       chybějící čtvrtina mezi obrysem a světlem je stejně tmavá jako okolí. Měkký okraj dává CSS. */
     gp.clearRect(0, 0, W, 1080);
-    gp.beginPath();
-    let pruh = false;
     LAMPY.forEach((x, i) => {
       if (ps[i] < 0.002) return;
-      pruh = true;
       const uvnitr = 1 - (1 - TED) * ps[i];
-      kuzel(gp, x, 1); kuzel(gp, x, uvnitr);
-      stopa(gp, x, 1); stopa(gp, x, uvnitr);
+      const l = i ? (LAMPY[i - 1] + x) / 2 : 0, r = i < LAMPY.length - 1 ? (x + LAMPY[i + 1]) / 2 : W;
+      gp.beginPath(); gp.rect(l, HLAVA, r - l, 1080 - HLAVA); tvar(gp, x, uvnitr);
+      gp.fillStyle = `rgba(0,0,0,${(PRUH * ps[i]).toFixed(4)})`; gp.fill('evenodd');
     });
-    if (pruh) { gp.fillStyle = `rgba(0,0,0,${PRUH})`; gp.fill('evenodd'); }
     go.clearRect(0, 0, W, 1080);
     /* krok 2: světlo se vrací lampu po lampě; mezi lampami plynule */
     if (zb.some(v => v > 0.0005)) {
@@ -95,8 +88,8 @@
       go.fillStyle = gr; go.fillRect(0, 0, W, 1080);
     }
     if (ob > 0.002 && kr > 0.002) {
-      go.strokeStyle = `rgba(${PLAN.join(',')},${(0.78 * ob).toFixed(3)})`;
-      go.lineWidth = 2; go.lineJoin = 'round'; go.lineCap = 'butt';
+      go.strokeStyle = `rgba(${PLAN.join(',')},${(0.5 * ob).toFixed(3)})`;
+      go.lineWidth = 1.5; go.lineJoin = 'round'; go.lineCap = 'butt';
       obrysy(go, kr);
     }
   }
@@ -125,6 +118,7 @@
     const nove = e.detail.k, zpet = nove < k, t = performance.now();
     const ihned = !!e.detail.hned || Svetlo.REDUKCE;
     faze2 = 0;
+    s.classList.toggle('zpet', zpet && !ihned);                          /* zpět: popisky bez zpoždění (css) */
     if (nove === 0) {
       if (ihned) {
         hned(obrys, 0); pas.forEach(p => hned(p, 0)); zbyva.forEach(p => hned(p, 0));

@@ -9,7 +9,7 @@
 
 #s-vsimli-b .v4b-platno, #s-vsimli-b .v4b-pas, #s-vsimli-b .v4b-obrys { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 #s-vsimli-b .v4b-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
-#s-vsimli-b .v4b-pas { z-index: 21; filter: blur(3px); }                 /* okraj pruhu je měkký jako okraj světla */
+#s-vsimli-b .v4b-pas { z-index: 21; filter: blur(6px); }                 /* okraj úbytku je měkký jako okraj světla */
 #s-vsimli-b .v4b-obrys { z-index: 22; }
 
 /* věta stojí ve tmě nad řadou lamp, stejně jako v originálu */
@@ -41,6 +41,7 @@
 #s-vsimli-b .v4b-ted path { fill: var(--svetlo); }
 #s-vsimli-b[data-k="1"] .v4b-pred { opacity: 1; transition: opacity 700ms var(--ven) 600ms; }
 #s-vsimli-b[data-k="1"] .v4b-ted { opacity: 1; transition: opacity 700ms var(--ven) 1700ms; }
+#s-vsimli-b.zpet[data-k="1"] .v4b-pred, #s-vsimli-b.zpet[data-k="1"] .v4b-ted { transition-delay: 0ms; }   /* zpět z kroku 2: hned */
 
 #s-vsimli-b.hned .v4b-cislo, #s-vsimli-b.hned .v4b-popisky > span { transition: none; }      /* skok adresou: rovnou konečný stav */
 @media (prefers-reduced-motion: reduce) { #s-vsimli-b .v4b-cislo, #s-vsimli-b .v4b-popisky > span { transition: none !important; } }
