@@ -30,7 +30,7 @@
   const M = 56;                                                     /* okraj pomocných pláten pro záři */
   const PAS = 5 * SL, NPAS = Math.ceil((W + 2 * M) / PAS);           /* pole se odkrývá po pásech pěti nocí */
   const KRESLENI = 4.0, VLNA = 2.0, NABEH = 0.28;                    /* s */
-  const JAS = { 100: 0.55, 75: 0.37, 50: 0.21 };                     /* jas výkonu lampy ve špičce tahu; záře ho zhruba zdvojí */
+  const JAS = { 100: 0.52, 75: 0.35, 50: 0.2 };                      /* jas výkonu lampy ve špičce tahu (poměr jako originál); záře ho zhruba zdvojí */
   /* profil jednoho sloupce (4 px): asi 2 px světla a 2 px tmy, okraje tahu měkké, ať se při zmenšení na projektoru nedělá moaré */
   const TAH = [0.04, 0.9, 1, 0.16];
   const ROZDIL = 2.2;                                                /* zesílení záblesku ztmavnutí */
@@ -187,7 +187,7 @@
       const pole = cil ? poleProvoz : polePlan; if (!pole) return;
       g.globalAlpha = 1; g.drawImage(pole, X0 - M, Y0 - M);
       if (cil && obrys) g.drawImage(obrys, X0 - M, Y0 - M);
-      g.globalAlpha = Svetlo.REDUKCE ? 0 : 0.06 * (0.5 - 0.5 * Math.cos(cas * 1.1)); if (g.globalAlpha > 0.002) g.drawImage(pole, X0 - M, Y0 - M);
+      g.globalAlpha = Svetlo.REDUKCE ? 0 : 0.04 * (0.5 - 0.5 * Math.cos(cas * 1.1)); if (g.globalAlpha > 0.002) g.drawImage(pole, X0 - M, Y0 - M);
       g.globalAlpha = 1; return;
     }
     const cast = (img, a, sx, sw) => { if (img && a > 0.003) { g.globalAlpha = Math.min(1, a); g.drawImage(img, sx, 0, sw, H + 2 * M, X0 - M + sx, Y0 - M, sw, H + 2 * M); } };
