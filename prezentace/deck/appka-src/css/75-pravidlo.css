@@ -33,7 +33,7 @@
 /* ryska pod kolejnicí přesně pod středem palce při výchozí hodnotě */
 .pr-osa-vychozi { left: calc(var(--palec) / 2 + var(--vychozi) * (100% - var(--palec))); transform: translateX(-50%); }
 .pr-osa-vychozi::before { content: ""; position: absolute; left: 50%; top: -4px; width: 1px; height: 4px; margin-left: -0.5px; background: var(--text3); }
-.pr-posuvnik-popis { margin-top: 4px; }
+.pr-posuvnik-popis { margin-top: 8px; }   /* 8 px pod krajními hodnotami osy, ať se věta nelepí na „0 %“ a „40 %“ */
 /* zaměření klávesnicí: kroužek kolem palce (jako macOS), ne rámeček přes popisky nad a pod posuvníkem */
 .pr-draha .ap-posuvnik:focus-visible { outline: none; }
 .pr-draha .ap-posuvnik:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--plocha), 0 0 0 4px var(--plan); }

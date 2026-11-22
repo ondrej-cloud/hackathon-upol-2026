@@ -17,14 +17,14 @@ const NBSP = F.NBSP;
 /* popisky pohledu (věty o provozu a rozpisu jsou z modelu) */
 const T = {
   nadpis: 'Celé město',
-  uvod: 'Kde v' + NBSP + 'noci opadne provoz, dovolují data ubrat dřív; na klidných ulicích se nic nemění.',
+  uvod: 'Kde v' + NBSP + 'noci opadne provoz, dovolují data ubrat dřív; na klidných ulicích se nic nemění',
   zKm: 'ulic s' + NBSP + 'rozpisem',
   netlumi: 'netlumí se nikdy: i' + NBSP + 've špičce nízká intenzita',
   tlumi: 'podle provozu se aspoň hodinu ubírá',
   lisi: 'rozpis se liší od plánu města',
   tlumiLisi: 'podle provozu se aspoň hodinu ubírá a' + NBSP + 'rozpis se liší od plánu města',
   intenzita: 'intenzita ve špičce',
-  odhadKm: km => 'Na ' + km + ' ulic je počet aut odhad modelu, ne měření; rozpad podle zdroje je níž.',
+  odhadKm: km => 'Na ' + km + ' ulic je počet aut odhad modelu, ne měření; rozpad podle zdroje je níž',
   noc: 'Noc ve městě',
   dny: { pracovni: 'pracovní den', vikend: 'víkend', zapas: 'večer zápasu' },
   nocZaver: 'Letošní provoz dovoluje ubrat dřív než plán města',
@@ -68,6 +68,11 @@ function cisloSJednotkou(cil, text, navic) {
   cil.replaceChildren(i < 0 ? text : text.slice(0, i), ...(jednotka ? [el('span', { class: 'ap-jednotka', text: jednotka })] : []));
 }
 /* popisek ve dvou délkách: v úzkém kontejneru se ukáže krátký (jako přepínač režimu na telefonu) */
+/* jména dálnic v závorce přicházejí po úsecích („D35, D35 D46, D46“): každá se ukáže jednou, zbytek věty beze změny */
+const dalniceJednou = t => String(t || '').replace(/\(([^)]*)\)/, (cela, v) => {
+  const j = v.split(/[,\s]+/).filter(Boolean);
+  return j.every(x => /^D\d+$/.test(x)) ? '(' + [...new Set(j)].join(', ') + ')' : cela;
+});
 const dvojiPopisek = (dlouhy, kratky) => [el('span', { class: 'me-dlouhe', text: dlouhy }), el('span', { class: 'me-kratke', 'aria-hidden': 'true', text: kratky })];
 
 export function pripojPohledMesto(kontejner, app) {
@@ -413,7 +418,7 @@ export function pripojPohledMesto(kontejner, app) {
     cisloSJednotkou(kmCislo, m.kmSRozpisemText, T.kmSRozpisem);
     text(kmPopis, pocty.texty.km + ' · ' + pocty.texty.ulic);
     zdrojRadky.forEach(z => { text(z.hodnota, F.km(m.zdrojKm[z.i])); z.dil.style.flexGrow = m.zdrojKm[z.i]; });
-    text(dalnice, pocty.texty.dalnice);
+    text(dalnice, dalniceJednou(pocty.texty.dalnice));
     kresliGraf(); kresliTabulku();
     hodnotaPosuvniku = null;
   }

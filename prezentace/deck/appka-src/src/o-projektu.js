@@ -103,7 +103,7 @@ export function pripojOProjektu(kontejner, app, volby = {}) {
   /* ---------- čemu věřit ---------- */
   function postavVerit() {
     const s = sekce('op-verit-nadpis', 'Čemu věřit');
-    s.appendChild(el('p', 'op-klicova', vlnka('Odhady v mapě jsou výstup modelu, ne měření. U každé ulice je napsáno, odkud číslo je.')));
+    s.appendChild(el('p', 'op-klicova', vlnka('Odhady v mapě jsou výstup modelu, ne měření. U každé ulice je napsáno, odkud číslo pochází.')));
     /* stejné značky jako u čísla v detailu ulice: plná čára měření, přerušovaná odhad */
     const legenda = el('ul', 'op-legenda');
     [['ap-cara ap-teple', 'změřeno senzorem města nebo sčítáním ŘSD'],

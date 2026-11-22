@@ -136,6 +136,8 @@
 /* úzký kontejner (telefon, úzký panel): menší mezery; mezera mřížky čísel 12 px, posun sloupců tabulky 4 a 8 px */
 @container me (max-width: 420px) {
   .me-trojice { column-gap: 12px; }
+  /* legenda intenzity: nadpis na vlastním řádku, tři hodnoty pod ním v jedné řadě (nic se neláme uprostřed) */
+  .me-legenda > span:first-child { flex-basis: 100%; }
   .me-odecet, .me-odecet-hodnoty { gap: 12px; }
   .me-tabulka tr > :nth-child(2) { padding-left: 4px; }
   .me-tabulka tr > :nth-child(3) { padding-left: 8px; }

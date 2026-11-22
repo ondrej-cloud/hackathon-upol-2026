@@ -246,6 +246,8 @@
   content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--ap-cil)); height: max(100%, var(--ap-cil)); transform: translate(-50%, -50%);
 }
 .ap-sloupek > .ap-ikona::after { display: none; }
+/* sloupek ořezává přetékání (zaoblené rohy): zaměření klávesnicí kreslit dovnitř, jinak by ho nebylo vidět */
+.ap-sloupek > .ap-ikona:focus-visible { outline-offset: -3px; }
 
 /* ikony: drobná vložená SVG s viewBox 0 0 24 24, jedna tloušťka čáry; .ap-plna = plný tvar (trojúhelník přehrát) */
 :where(.ap-tlacitko, .ap-ikona, .ap-prepinac, .ap-hledani, .ap-prouzek, .ap-prazdne) svg {
@@ -504,6 +506,9 @@
   .ap-sloupek > .ap-ikona { width: 44px; height: 44px; }
   .ap-prepinac > button { height: 32px; font-size: 13px; padding: 0 10px; }
   .ap-prepinac.ap-maly > button { height: 28px; font-size: 13px; }
+  /* segment zůstane štíhlý, ale prst trefí pruh 44 px vysoký (neviditelný cíl nad a pod segmentem) */
+  .ap-prepinac > button { position: relative; }
+  .ap-prepinac > button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ap-cil); transform: translateY(-50%); }
   .ap-pole { font-size: 17px; border-radius: 12px; }
   .ap-pole.ap-male { font-size: 16px; }
   .ap-hledani > svg { left: 13px; width: 18px; height: 18px; margin-top: -9px; }
@@ -512,6 +517,7 @@
   .ap-klavesa { display: none; }
   .ap-seznam > li { min-height: 44px; padding: 11px 12px; font-size: 17px; align-items: center; }
   .ap-seznam-vedlejsi { font-size: 13px; }
+  .ap-seznam-prazdny { padding: 12px; font-size: 15px; line-height: 1.35; }
   .ap-zaskrtni { min-height: 44px; font-size: 16px; gap: 12px; }
   .ap-zaskrtni input[type="checkbox"]:not(.ap-spinac) { width: 20px; height: 20px; border-radius: 5px; }
   .ap-zaskrtni input[type="checkbox"]:not(.ap-spinac)::before { width: 5px; height: 10px; border-width: 0 2px 2px 0; }
@@ -565,5 +571,10 @@
   }
   .ap-vyjizdi-vpravo:not(.je-otevreny), .ap-vyjizdi-vlevo:not(.je-otevreny), .ap-vyjizdi-dole:not(.je-otevreny) { transform: none; }
   .ap-tlacitko:active, .ap-ikona:active { transform: none; }
+  .ap-hledani > .ap-ikona:active { transform: translateY(-50%); }
+  .ap-zaskrtni input[type="checkbox"]:not(.ap-spinac)::before, .ap-uchop::before, .ap-seznam > li, .ap-zaskrtni, .ap-pole,
+  .ap-prepinac > button, .ap-tabulka tbody td { transition-duration: 0.01ms !important; }
+  .ap-posuvnik::-webkit-slider-thumb { transition: none; }
+  .ap-posuvnik:active::-webkit-slider-thumb, .ap-posuvnik:hover::-webkit-slider-thumb { transform: none; }
   .ap-kostra { animation: none; }
 }

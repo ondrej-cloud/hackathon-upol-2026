@@ -47,10 +47,24 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
 /* dokud se mapa hýbe (třídu dává mapa.js), sklo nad ní se nerozmazává: je jen o něco hustší, aby text zůstal čitelný.
    Rozmazání mapy pod panely v každém snímku je na integrované grafice dražší než mapa sama; v klidu se sklo vrátí. */
-#appka.ma-v-pohybu :is(.ap-panel:not(.ap-plny), .ap-plovouci, .ap-sloupek, .ap-list, .ap-bublina, .ma-legenda, .ap-hledani.ap-plovouci .ap-pole) {
+#appka.ma-v-pohybu :is(.ap-panel:not(.ap-plny, .ma-vysledky), .ap-plovouci, .ap-sloupek, .ap-list, .ap-bublina, .ma-legenda, .ap-hledani.ap-plovouci .ap-pole) {
   -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(8, 11, 18, 0.92);
 }
 #appka.ma-v-pohybu .ap-hledani.ap-plovouci { background: none; }
+
+/* hledání: seznam výsledků na počítači je plný; sklo by pod textem prosvítalo předvolbami a jasnou mapou (na telefonu leží v listu) */
+@media (min-width: 641px) and (min-height: 501px) {
+  .ap-panel.ma-vysledky { background-color: var(--plocha); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* prázdný výsledek: věta a pod ní rada, dlouhý text se zalomí, nic nepřeteče */
+.ma-vysledky .ap-seznam-prazdny { display: grid; gap: 2px; cursor: default; overflow-wrap: anywhere; }
+.ma-vysledky .ap-seznam-prazdny > b { font-weight: 500; color: var(--text2); }
+.ma-vysledky .ap-seznam > li[role="option"] > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+/* počítač: prázdný výsledek na jeden řádek jako dřív, aby nesahal přes předvolby; rada zůstává jen na telefonu */
+@media (min-width: 641px) and (min-height: 501px) {
+  .ma-vysledky .ap-seznam-prazdny > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ma-vysledky .ap-seznam-prazdny > span { display: none; }
+}
 
 /* velká obrazovka (projektor): štítky a bubliny o osminu větší, stejně jako vrstva rozhraní v css/15-okno.css */
 @media (min-width: 1800px) and (min-height: 900px) { .ma-stitky, .ma-bublina { zoom: 1.125; } }

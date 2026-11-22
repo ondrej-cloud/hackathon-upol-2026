@@ -30,7 +30,10 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--noc); color: var(--text); overflow: hidden; }
-body { font-family: var(--pismo); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+/* telefon: Safari po otočení nezvětšuje písmo samo a okno se při tažení listu nebo mapy nehoupe ani neobnovuje stažením dolů */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overscroll-behavior: none; }
+body { font-family: var(--pismo); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-variant-numeric: tabular-nums; }
 button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }   /* schované je schované, i když mu styl části dává display */
 /* písmo od 20 px výš (velká čísla, nadpisy, čas) bere řez pro velké velikosti */
