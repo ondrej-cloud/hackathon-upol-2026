@@ -98,6 +98,13 @@
       t.nodeValue = v.slice(0, v.length - n) + ws;
     });
   }
+  /* zlom nadpisu: h1 má text-wrap: balance, a když z dvouřádkového nadpisu ubyde tečka, vyváží se jinak. „Sedm zdrojů dat. Jeden model“
+     ve sloupci 760 px (data-ai:c) by se zlomil „Sedm zdrojů / dat. Jeden model“; obyčejné zalamování nechá zlom mezi větami jako dřív */
+  try {
+    const st = document.createElement('style'); st.id = 'tecky-zlom';
+    st.textContent = '#s-data-ai-c h1.dc-nadpis { text-wrap: wrap; }';
+    document.head.appendChild(st);
+  } catch (e) { /* bez stylu jen jiný zlom */ }
   try {
     CILE.forEach(c => {
       const sel = typeof c === 'string' ? c : c.sel, pred = typeof c === 'string' ? null : c.pred;
