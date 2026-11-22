@@ -16,8 +16,8 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „Jedno auto.“
 - **[mezerník]** „V téhle ulici leží v silnici senzor města. To auto právě spočítal. Ve tři ráno jich tudy projede třicet za hodinu.“
 - **[mezerník]** „Ve tři odpoledne přes tisíc.“
-- **[mezerník]** „Lampa neví, kolik aut pod ní jede. Svítí podle hodin.“
-- **[mezerník]** „My jsme ty dva seznámili.“
+- **[mezerník]** „Senzor v silnici a lampa nad ní o sobě vůbec nevědí. Senzor počítá auta, lampa svítí podle hodin.“
+- **[mezerník]** „My jsme je seznámili.“
 
 ### 2 · Titul · Honza · asi 0:48
 
@@ -73,7 +73,7 @@ Na posledním snímku už mezerník nic neudělá.
 
 | Kritérium | Věta, která ho pokrývá |
 |---|---|
-| Inovativnost | Mapa: „To je na tom nové: neřídí ho hodiny, ale změřený provoz.“ Úvod: „Lampa neví, kolik aut pod ní jede.“ |
+| Inovativnost | Mapa: „To je na tom nové: neřídí ho hodiny, ale změřený provoz.“ Úvod: „Senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „My jsme je seznámili.“ |
 | Zpracování | Závěr: „Není to jen nápad, aplikace běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
 | Využitelnost | Přínos: rozpis do lamp, které město už kupuje; 2,5 milionu korun ročně; začít se dá hned na jedné ulici. |
 | Využití AI | Mapa: „model strojového učení, který jsme sami natrénovali“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
