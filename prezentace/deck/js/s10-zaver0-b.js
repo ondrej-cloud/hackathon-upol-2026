@@ -20,7 +20,7 @@
    Režim „2d“ (záloha, když chybí WebGL2 nebo data rendru, nebo ?zb=2d): kreslená ulice z první noci (Svetlo.lampa, kužel,
    kaluž), jen s jasnějším převodem úrovní.
    Ladění: ?ulice9=2.4 zastaví příchod v čase 2,4 s od vstupu; ?ulice9k1=0.6 zastaví přechod do kroku 1 v čase 0,6 s
-   (jen obraz ulice, CSS přechody běží dál); ?zb=2d vynutí zálohu; ?zbzalit=0.5 zeslabí zalití plátna po mezerníku (0 = bez něj). V konzoli window.zbInfo() vrátí režim a úrovně. */
+   (jen obraz ulice, CSS přechody běží dál); ?zb=2d vynutí zálohu; ?zbzalit=1 vrátí plné zalití plátna po mezerníku z prvního zásahu (výchozí 0,4; 0 = bez něj). V konzoli window.zbInfo() vrátí režim a úrovně. */
 (function () {
   'use strict';
   const s = document.getElementById('s-zaver');
@@ -46,7 +46,7 @@
   const X0 = 150, X1 = 1770;                                   /* stejný rozsah jako dnešní graf: popisky na stejných místech */
   const par = new URLSearchParams(location.search);
   const lad = S.ladeni('ulice9'), ladK1 = S.ladeni('ulice9k1');
-  const ZALIT_K1 = typeof S.ladeni('zbzalit') === 'number' ? Math.max(0, S.ladeni('zbzalit')) : 1;   /* ?zbzalit=0.5 = slabší zalití po mezerníku */
+  const ZALIT_K1 = typeof S.ladeni('zbzalit') === 'number' ? Math.max(0, S.ladeni('zbzalit')) : 0.4;   /* ?zbzalit=1 = plné zalití z prvního zásahu (bylo jako probliknutí), 0 = bez něj */
   const VYNUT2D = (par.get('zb') || '').toLowerCase() === '2d';
   const ted = () => performance.now() / 1000;
   const graf = s.querySelector('.za-graf');
@@ -125,7 +125,7 @@ uniform float u_lv[20];      /* váha lampy m (lineární) na indexu m + 4 */
 uniform float u_j[16];       /* úsek rendru pro buňku c na indexu c + 1 */
 uniform float u_n;
 uniform vec4 u_geo;          /* X0, rozestup na plátně, K (zmenšení), OY */
-uniform vec4 u_zoom;         /* ox, oy, zvětšení, - */
+uniform vec4 u_zoom;         /* ox, oy, zvětšení, zeslabení široké záře směrem k nadpisu (1 = plně) */
 uniform vec2 u_tr;
 uniform float u_cas, u_chveni;
 uniform vec4 u_zal;          /* hx, hy, síla jádra, poloměr jádra */
@@ -188,7 +188,8 @@ void main() {
   /* jádro: rozptyl v mlze kolem jasného svítidla ubývá zhruba se čtvercem vzdálenosti (dlouhý slabý chvost, žádná koule);
      široká záře: slabé světlo rozlité podél ulice, nízká a široká, střed mezi svítidlem a zemí */
   vec2 d = (q - u_zal.xy) * vec2(1.0, 1.15), e = (q - u_zal.xy - vec2(0.0, u_zal2.z)) * vec2(1.0, 1.0 / u_zal2.w);
-  c += u_barva * (u_zal.z / (1.0 + dot(d, d) / (u_zal.w * u_zal.w)) + u_zal2.x * exp(-dot(e, e) / (2.0 * u_zal2.y * u_zal2.y)));
+  float kNadpisu = mix(1.0, smoothstep(700.0, 1500.0, q.x), u_zoom.w);   /* široká záře nesahá pod nadpis vlevo nahoře */
+  c += u_barva * (u_zal.z / (1.0 + dot(d, d) / (u_zal.w * u_zal.w)) + kNadpisu * u_zal2.x * exp(-dot(e, e) / (2.0 * u_zal2.y * u_zal2.y)));
   o = vec4(ton(c), 1.0);
 }`;
 
@@ -297,22 +298,24 @@ void main() {
     /* záře „teď“: po rozžhavení se rozlije (jádro + široká záře do pravé části plátna) */
     const z = S.hladce((t - tTed() - 0.25) / ZALIT);
     /* krok 0: jádro kolem svítidla a záře rozlitá podél ulice (střed mezi svítidlem a zemí, nízká a široká) */
-    let jadro = 0.38 * z, rj = 24 + 8 * z, siroka = 0.016 * z, rs = 150 + 230 * z, dy = 110 * K / 0.5733, pomer = 0.45;
-    let zoom = 1, tx = 0, ty = 0, rjNavic = 0;
+    /* r9b oprava: širší a silnější záře, ať světlo „teď“ opravdu zalije pravou část plátna (pravá horní část luma kolem 35) */
+    let jadro = 0.38 * z, rj = 24 + 8 * z, siroka = 0.034 * z, rs = 320 + 380 * z, dy = 110 * K / 0.5733, pomer = 0.45 + 0.27 * z;
+    let zoom = 1, tx = 0, ty = 0, rjNavic = 0, kn = 1;
     if (k1) {
       /* zalití plátna: světlo „teď“ se rozzáří (0,5 s) a jeho rozptyl v mlze přeroste přes celé plátno; nejjasnější je pořád
          u svítidla a k levému dolnímu rohu slábne (žádný plochý závoj). Pak pomalu dolů; .za-graf se prolne s titulem (750–1 250 ms) */
-      const nah = S.hladce(tk / 0.45), dol = S.hladce((tk - 0.45) / 0.6);
-      siroka = Math.max(siroka, 0.016) + (0.05 * nah * ZALIT_K1) * (1 - 0.85 * dol);
-      rs = rs + (1100 - rs) * nah;
+      const nah = S.hladce(tk / 0.45), dol = S.hladce((tk - 0.45) / 1.0);
+      kn = 1 - nah;
+      siroka = (siroka + (0.006 + 0.02 * ZALIT_K1 - siroka) * nah) * (1 - 0.6 * dol);   /* plynule z kroku 0, pak ustoupí (žádný plochý závoj) */
+      rs = rs + (850 - rs) * nah;
       pomer = pomer + (0.85 - pomer) * nah; dy = dy * (1 - nah);
-      jadro = jadro + 0.9 * nah * ZALIT_K1 * (1 - 0.85 * dol); rjNavic = 300 * nah * (1 - 0.6 * dol);
+      jadro = jadro + 0.9 * nah * ZALIT_K1 * (1 - 0.85 * dol); rjNavic = 150 * nah * (1 - 0.6 * dol);
       /* přiblížení: lampa „teď“ dojede na místo titulní lampy (svítidlo 1311 × 268, výška 662) */
       const u = 1 - Math.pow(1 - Math.min(1, tk / 0.9), 3);
       const Z = TL.v / (K * VYSKA_S), cilX = TL.x - 269 * TL.v / 668, cilY = TL.zem - TL.v;
       zoom = 1 + (Z - 1) * u; tx = (cilX - hlava.x) * u; ty = (cilY - hlava.y) * u;
     }
-    return { lv, jadro, rj, rjNavic, siroka, rs, dy, pomer, zoom, tx, ty };
+    return { lv, jadro, rj, rjNavic, siroka, rs, dy, pomer, zoom, tx, ty, kn };
   }
   function kresliGL(t, tk) {
     const st = stavGL(t, tk);
@@ -321,12 +324,12 @@ void main() {
     gl.useProgram(prog.p);
     gl.uniform1fv(uni.u_lv, st.lv);
     gl.uniform1f(uni.u_lod, lod);
-    gl.uniform4f(uni.u_zoom, hlava.x, hlava.y, st.zoom, 0);
+    gl.uniform4f(uni.u_zoom, hlava.x, hlava.y, st.zoom, st.kn);
     gl.uniform2f(uni.u_tr, st.tx, st.ty);
     gl.uniform1f(uni.u_cas, S.REDUKCE ? 0 : ted() % 1000);
     gl.uniform1f(uni.u_chveni, S.REDUKCE || tisk ? 0 : 0.85);
     const hx = hlava.x + st.tx, hy = hlava.y + st.ty;          /* svítidlo „teď“ na plátně (po přiblížení) */
-    gl.uniform4f(uni.u_zal, hx, hy, st.jadro, st.rj * st.zoom + st.rjNavic);
+    gl.uniform4f(uni.u_zal, hx, hy, st.jadro, st.rj * Math.sqrt(st.zoom) + st.rjNavic);   /* r9b oprava: rozptyl při přiblížení neroste s obrazem (jinak záblesk) */
     gl.uniform4f(uni.u_zal2, st.siroka, st.rs, st.dy * st.zoom, st.pomer);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
