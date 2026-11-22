@@ -25,7 +25,7 @@
 
   /* ---------- čas ---------- */
   const OD = 17, DO = 31;                                           /* svítí se 17:00 → 7:00 (hodiny po půlnoci + 24) */
-  const CEKANI0 = 0.9, NOC0 = 5, NOC1 = 5, NOC = 8, PAUZA = 1, CISLO_PO = 0.25;   /* s */
+  const CEKANI0 = 0.9, NOC0 = 3, NOC1 = 5, NOC = 8, PAUZA = 1, CISLO_PO = 0.25;   /* s */
   const STOJI = 21;                                                 /* konečný stav kroku 1: vlevo 100 %, vpravo 75 % */
   const RAMPA = 0.16;                                               /* podíl noci na rozjezd a stejně na dojezd */
   const lad = (() => { const v = Svetlo.ladeni('roke_hodina'); if (typeof v !== 'number') return null; const h = v < 12 ? v + 24 : v; return Math.max(OD, Math.min(DO, h)); })();
