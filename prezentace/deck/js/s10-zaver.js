@@ -7,6 +7,10 @@
   const s = document.getElementById('s-zaver');
   if (!s || !window.Svetlo) return;
   const S = window.Svetlo;
+  /* varianta prvního stavu (noc 22. 11.): a = tenhle graf, b = ulice lamp (kreslí js/s10-zaver0-b.js, graf se tu nekreslí) */
+  const zAdresy = ((new URLSearchParams(location.search).get('var') || '').match(/(?:^|,)zaver0:([a-z])/i) || [])[1];
+  const VAR0 = String((window.Varianty && Varianty.get('zaver0')) || zAdresy || 'a').toLowerCase();
+  if (VAR0 === 'c') s.dataset.zaver0 = 'c';                     /* c = graf září místo plochy (css/s10-zaver0-c.css) */
   const X0 = 150, X1 = 1770, Y0 = 760, VYSKA = 400;            /* pás grafu: šířka, základna a výška pro 100 % */
   const g = s.querySelector('.za-platno').getContext('2d');
   const popisky = s.querySelector('.za-popisky'), cislo = s.querySelector('.za-cislo');
@@ -36,7 +40,31 @@
     return ur[i];
   }
   /* jedna vrstva pásu: záře, výplň (čím výš, tím jasnější) a světelná hrana */
+  /* varianta c: týž obrys kreslený září místo plochy. Čára světla (jasná, kde sál svítil víc), kolem ní rozptýlené světlo
+     a pod ní jen slabý svit dolů; popisky větší (css/s10-zaver0-c.css). */
+  function vrstvaC(ur) {
+    const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080;
+    const gc = cv.getContext('2d'), blur = typeof gc.filter === 'string';
+    const svit = gc.createLinearGradient(0, Y0 - VYSKA, 0, Y0);
+    svit.addColorStop(0, S.rgba(JADRO_C, 0.16)); svit.addColorStop(0.25, S.rgba(S.TEPLA, 0.07)); svit.addColorStop(1, S.rgba(S.TEPLA, 0));
+    const hrana = gc.createLinearGradient(0, Y0 - VYSKA, 0, Y0);
+    hrana.addColorStop(0, S.rgba(JADRO_C, 1)); hrana.addColorStop(0.5, S.rgba(S.TEPLA, 0.75)); hrana.addColorStop(1, S.rgba(S.TEPLA, 0.1));
+    gc.globalCompositeOperation = 'lighter';
+    if (blur) gc.filter = 'blur(30px)';
+    cesta(gc, ur); gc.closePath(); gc.fillStyle = svit; gc.fill();                 /* slabý svit pod čarou */
+    gc.strokeStyle = hrana; gc.lineJoin = 'round'; gc.lineCap = 'round';
+    [[blur ? 'blur(28px)' : 'none', 30, 0.5], [blur ? 'blur(10px)' : 'none', 12, 0.65], [blur ? 'blur(3px)' : 'none', 6, 0.8], ['none', 3.2, 1]].forEach(([f, lw, al]) => {
+      if (blur) gc.filter = f;
+      cesta(gc, ur); gc.lineWidth = lw; gc.globalAlpha = al; gc.stroke();
+    });
+    if (blur) gc.filter = 'none';
+    gc.globalAlpha = 1;
+    return cv;
+  }
+  const JADRO_C = S.JADRO;
+
   function vrstva(ur) {
+    if (VAR0 === 'c') return vrstvaC(ur);
     const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080;
     const gc = cv.getContext('2d');
     const vypln = gc.createLinearGradient(0, Y0 - VYSKA, 0, Y0);
@@ -148,8 +176,9 @@
   }
 
   function snimek(dt) {
-    sestav(); nakresliLampu();
-    kresliGraf(ladGraf !== null ? ladGraf : ted() - tGraf);
+    if (VAR0 !== 'b') sestav();
+    nakresliLampu();
+    if (VAR0 !== 'b') kresliGraf(ladGraf !== null ? ladGraf : ted() - tGraf);
     const tl = ladLampa !== null ? ladLampa : ted() - tLampa;
     jas = k >= 1 ? jasLampy(tl) : S.plynule(jas, 0, dt, 9);
     const j = jas.toFixed(4), c = String(Math.round(jas * 100));
@@ -171,5 +200,9 @@
     minule = ''; snimek(0);
   });
   s.addEventListener('tisk', () => { k = 0; tGraf = -1e3; minule = ''; snimek(0); });
+  if (VAR0 === 'c') addEventListener('load', () => {             /* c: vrstvy září předkreslit v klidu, ať vstup nezaškobrtne */
+    const predem = () => { try { sestav(); } catch (e) { console.warn('zaver0:c předkreslení', e); } };
+    if (window.requestIdleCallback) requestIdleCallback(predem, { timeout: 5000 }); else setTimeout(predem, 1500);
+  });
   S.smycka(s, (t, dt) => snimek(dt));
 })();

@@ -1,0 +1,10 @@
+/* 10 · závěr, první stav, varianta zaver0:c „graf jako světlo“: týž graf jako dnes, kreslený září (vrstvaC v js/s10-zaver.js),
+   popisky čitelnější. Platí jen s data-zaver0="c" na sekci (nastaví js/s10-zaver.js při ?var=zaver0:c).
+   Sazba podle out/noc/sazba/SPEC.md: popisky v grafu 26 px, věty 44 px. */
+#s-zaver[data-zaver0="c"] .za-osa { background: var(--linka); }
+#s-zaver[data-zaver0="c"] .za-popisek { top: 784px; padding: 0; white-space: nowrap; font-size: 26px; line-height: 1.2; font-weight: 500; color: var(--text); }
+#s-zaver[data-zaver0="c"] .za-popisek.je { opacity: 0.78; }
+#s-zaver[data-zaver0="c"] .za-popisek.ted.je { opacity: 1; }
+#s-zaver[data-zaver0="c"] .za-popisek.ted { font-size: 30px; font-weight: 700; color: var(--svetlo-jadro); }
+#s-zaver[data-zaver0="c"] .za-veta { top: 892px; font-size: 44px; }
+#s-zaver[data-zaver0="c"] .za-vize { top: 952px; font-size: 44px; }
