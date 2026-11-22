@@ -1,6 +1,6 @@
 # Světlo na míru · scénář (devátá verze)
 
-Stav 22. 11. 2026 v 7:49. Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad délky podle počtu slov je 4:25 až 4:55, tedy těsně; nahlas to zatím nikdo nezměřil.
+Stav 22. 11. 2026 v 7:49. Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 30 stisků mezerníku. Odhad délky podle počtu slov je 4:25 až 4:55, tedy těsně; nahlas to zatím nikdo nezměřil.
 
 **Jedna věta:** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy.“
 
@@ -43,7 +43,6 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“
 - **[mezerník]** „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“
 - **[mezerník]** „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“
-- **[mezerník]** „Tady sedíte.“
 - **[mezerník]** „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“
 
 ### 6 · 365 nocí · Ondra · asi 2:40
@@ -85,7 +84,7 @@ Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (m
 
 - Mezerník nebo šipka vpravo jde dál, šipka vlevo zpět. Držení klávesy neposouvá.
 - Klávesa N ukáže poznámky řečníka, F celou obrazovku.
-- Záložní snímky na otázky jsou hned za závěrem, jde se na ně mezerníkem; klávesa Z skočí na první, End na poslední. V pořadí: Bezpečnost, Úspora krok za krokem, Výpočet úspory, Co už existuje, Zdroje, Zkouška naslepo, Jak je model složený, Jak trénování probíhalo, Proč ne neuronová síť, Hokej u stadionu, Jedna ulice za 24 hodin, Důkaz.
+- Záložní snímky na otázky jsou hned za závěrem, jde se na ně mezerníkem; klávesa Z skočí na první, End na poslední. V pořadí: Bezpečnost, Úspora krok za krokem, Výpočet úspory, Co už existuje, Zdroje, Zdroje čísel, Zkouška naslepo, Jak je model složený, Jak trénování probíhalo, Proč ne neuronová síť, Hokej u stadionu, Jedna ulice za 24 hodin, Důkaz.
 - Odpovědi na otázky a zdroje čísel: `NA-DOTAZY.md`.
 
 ## Lístek pro toho, kdo ovládá světla

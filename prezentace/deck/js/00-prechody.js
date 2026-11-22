@@ -4,7 +4,8 @@
    rozsvěcí od 260 ms, světlo má vrchol mezi tím.
      4 → 5  svetlomety  ulice → mapa: světlomety auta přejedou po silnici zleva doprava
      5 → 6  lampy       mapa → ulice: šest lamp ulice se rozsvítí jedna po druhé přesně tam, kde pak stojí
-     6 → 7  vzlet       ulice → město: světla lamp se odlepí, stoupají a rozostří se do světel města
+     6 → 7  (bez kresby) ulice → město: kamera 3D města odletí od 17. listopadu nad město (mapa3d-src/src/sceny/09-prinos-b.js
+                        čte window.__odesel, který se tu nastavuje)
      8 → 9  stopa       město → závěrečná ulice: světelná stopa se rozběhne po silnici od středu na obě strany
    Vypnutí: ?prechody=0. Ladění: ?prechod=lampy&prechod_u=0.4 nakreslí stojící snímek přechodu přes právě otevřený snímek.
    Při omezeném pohybu se nekreslí nic. */
@@ -26,14 +27,6 @@
     p.addColorStop(0, rgba(JADRO, 0.55 * sila)); p.addColorStop(0.3, rgba(TEPLA, 0.16 * sila)); p.addColorStop(1, rgba(TEPLA, 0));
     g.fillStyle = p; g.beginPath(); g.arc(0, 0, delka, 0, 6.2832); g.fill(); g.restore();
   }
-  /* rozostřené světlo: plochý kotouč s měkkým okrajem */
-  function kotouc(g, x, y, r, a) {
-    if (a <= 0.002 || r <= 1) return;
-    const p = g.createRadialGradient(x, y, 0, x, y, r);
-    p.addColorStop(0, rgba(JADRO, 0.55 * a)); p.addColorStop(0.72, rgba(TEPLA, 0.5 * a)); p.addColorStop(0.9, rgba(TEPLA, 0.62 * a)); p.addColorStop(1, rgba(TEPLA, 0));
-    g.fillStyle = p; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
-  }
-
   const KRESBY = {
     /* 4 → 5: auto odjede po silnici, za ním zůstane noční město */
     svetlomety(g, u) {
@@ -59,16 +52,6 @@
         g.fillStyle = rgba([255, 255, 250], b); g.beginPath(); g.ellipse(x, LAMPY_Y, 30, 6, 0, 0, 6.2832); g.fill();
       });
     },
-    /* 6 → 7: světla lamp se odlepí od svítidel, stoupají, rozostří se a stanou se světly města pod kamerou */
-    vzlet(g, u) {
-      const e = hladce(u), a = obalka(u, 0.3);
-      LAMPY_X.forEach((x, i) => {
-        const fi = i * 2.399;                                               /* pevný rozptyl, ať přechod vypadá pokaždé stejně */
-        kotouc(g, x + 70 * Math.sin(fi) * e, LAMPY_Y - (430 + 90 * Math.cos(fi)) * e, 26 + 170 * e, 0.5 * a);
-        kotouc(g, x + 157 + 110 * Math.cos(fi * 1.7) * e, LAMPY_Y + 40 - (250 + 120 * Math.sin(fi * 1.3)) * e, 14 + 100 * e, 0.3 * a);
-        kotouc(g, x - 120 + 60 * Math.sin(fi * 2.3) * e, LAMPY_Y + 250 - (620 + 80 * Math.cos(fi * 0.7)) * e, 10 + 72 * e, 0.24 * a);
-      });
-    },
     /* 8 → 9: po silnici závěrečné ulice se od středu na obě strany rozběhne světelná stopa */
     stopa(g, u) {
       const e = hladce(u), a = obalka(u, 0.32), y = 742;
@@ -88,7 +71,6 @@
   const PRECHODY = [
     [/^s-mapa$/, /^s-vsimli$/, 'svetlomety', 1200],
     [/^s-rok/, /^s-mapa$/, 'lampy', 1250],
-    [/^s-prinos/, /^s-rok/, 'vzlet', 1250],
     [/^s-zaver$/, /^s-data-ai/, 'stopa', 1150],
   ];
 
@@ -112,7 +94,7 @@
 
     let odesel = null, beh = 0;
     document.querySelectorAll('.slajd').forEach(s => {
-      s.addEventListener('odchod', () => { odesel = { id: s.id, t: performance.now() }; });
+      s.addEventListener('odchod', () => { odesel = window.__odesel = { id: s.id, t: performance.now() }; });
       s.addEventListener('vstup', e => {
         if (!(e.detail && e.detail.dopredu) || !odesel || performance.now() - odesel.t > 500) return;
         const p = PRECHODY.find(([kam, odkud]) => kam.test(s.id) && odkud.test(odesel.id));

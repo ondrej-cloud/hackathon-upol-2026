@@ -33,6 +33,7 @@ const POHLED0 = { x: 420, y: 900, vzd: 7000, azim: -0.42, sklon: 0.84, posun: -3
 const POHLED1 = { x: 900, y: -200, vzd: 6600, azim: -0.55, sklon: 0.8, posun: -620 };
 const POHLED2 = { x: 955, y: -218, vzd: 340, azim: -1.62, sklon: 0.3, posun: -40 };
 const PRELET = 4.2, POSUN1 = 3.2;
+const ODLET_S = 3.8, ODLET_PLAN = 2.4;                 /* příchod z ulice: odlet nad město [s], o kolik později začne noc podle plánu [s] */
 
 let m = null;
 export default {
@@ -197,11 +198,15 @@ function postav(ctx) {
   function vstup({ dopredu, hned }) {
     if (dopredu && st.k === 0 && !REDUKCE) {
       /* příchod dopředu: studeně plán města (všechny ulice uberou naráz ve 22:00), pak se přelije náš rozpis */
-      st.f0 = 'plan'; st.t0 = 0; st.nh = 17;
+      /* příchod ze snímku s ulicí (365 nocí): kamera startuje nízko nad 17. listopadu a odletí nad město (jako konec úvodu);
+         plán města se rozběhne, až je město skoro celé vidět. js/00-prechody.js si pamatuje, který snímek právě odešel. */
+      const pred = window.__odesel, zUlice = !!(hned && pred && /^s-rok/.test(pred.id) && performance.now() - pred.t < 800);
+      st.f0 = 'plan'; st.t0 = zUlice ? -ODLET_PLAN : 0; st.nh = 17;
       ctx.rezim('plan');
       sty.W = -VLNA_SIRKA; sty.vlna = -1; sty.zmena = true;
       ctx.nastavCas(17, true);
-      if (hned) { ctx.letDo(V0vys, 0); ctx.letDo(V0, 8); }   /* ze tmy kamera pomalu klesá; z jiného snímku města přeletí (krok) */
+      if (zUlice) { ctx.letDo({ ...V0, x: 955, y: -218, vzd: 520, sklon: 0.5, posun: 0 }, 0); ctx.letDo(V0, ODLET_S); }
+      else if (hned) { ctx.letDo(V0vys, 0); ctx.letDo(V0, 8); }   /* ze tmy kamera pomalu klesá; z jiného snímku města přeletí (krok) */
     }
   }
 

@@ -1,0 +1,4 @@
+/* 22. 11. (přání týmu): drobné řádky se zdroji se na hlavních snímcích neukazují, ruší. Všechny jsou na záložním snímku
+   „Zdroje čísel“ (slajdy/93b-zdroje-cisel.html) hned za snímkem Zdroje. Záložní snímky si své zdroje nechávají.
+   Poznámka u závěrečného města („polohy ilustrační“) není zdroj, zůstává. */
+.slajd:not([data-zaloha]) .zdroj, #s-uvod .uv-zdroj { display: none !important; }
