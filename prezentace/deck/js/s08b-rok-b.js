@@ -30,7 +30,7 @@
   /* přechod ve dvou fázích: (1) vlna zleva doprava přebarví rok ze studené na teplou, jas zatím drží plán;
      (2) všechno, co proti plánu ztmavne, naráz krátce teple zazáří a pohasne na novou úroveň, číslo přitom doběhne na −39 */
   const VLNA = 1.2, NABEH = 0.7, F2 = VLNA + NABEH;                 /* fáze 1: 1,9 s */
-  const ZAZAR = 0.3, ZHAS = 1.0, ZAR_PLUS = 0.14;                   /* fáze 2: náběh záře 0,3 s, pohasnutí 1,0 s; záře čistě teplá, o 0,14 jasu nad plán (ne bílá) */
+  const ZAZAR = 0.3, ZHAS = 1.0, ZAR_PLUS = 0.06;                   /* fáze 2: náběh záře 0,3 s, pohasnutí 1,0 s; záře čistě teplá, o 0,06 jasu nad plán (ne bílá) */
   const TRVANI = F2 + ZAZAR + ZHAS;
 
   /* ---------- rozpisy a noci ---------- */
