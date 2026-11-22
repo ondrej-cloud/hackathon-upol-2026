@@ -153,16 +153,18 @@
   function kresli(t) {
     const j = jasy(t), z = zaliti(t);
     const otisk = j.map(x => x.toFixed(3)).join(',') + '|' + z.toFixed(3);
-    popisky.forEach((p, i) => p.classList.toggle('je', t >= T0 + i * KROK - 0.1 || (i === n - 1 && t >= tTed() - 0.1)));
+    popisky.forEach((p, i) => p.classList.toggle('je', i === n - 1 ? t >= tTed() - 0.05 : t >= T0 + i * KROK - 0.1));
     s.classList.toggle('zb-veta', t >= VETA);
     s.classList.toggle('zb-vize', t >= tTed() + VIZE_PO);
     if (otisk === minule) return;
     minule = otisk;
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
     if (z > 0) {                                                                               /* světlo „teď“ zalije plátno */
-      const lx = LX[n - 1], r = 260 + 2100 * z, a = 0.62 * Math.min(1, 1.6 * z) - 0.16 * S.hladce((z - 0.5) / 0.5);
+      /* vlna dojde přes celé plátno (nejsilnější v polovině), pak se usadí jako záře kolem lampy „teď“ */
+      const lx = LX[n - 1], r = 300 + 2300 * z, a = 0.85 * Math.min(1, 1.8 * z) - 0.5 * S.hladce((z - 0.4) / 0.6);
       const gr = g.createRadialGradient(lx, LY, 0, lx, LY, r);
-      gr.addColorStop(0, rgba(JADRO, 0.55 * a)); gr.addColorStop(0.18, rgba(TEPLA, 0.30 * a)); gr.addColorStop(0.5, rgba(TEPLA, 0.11 * a)); gr.addColorStop(1, rgba(TEPLA, 0));
+      gr.addColorStop(0, rgba(JADRO, 0.6 * a)); gr.addColorStop(0.1, rgba(TEPLA, 0.32 * a)); gr.addColorStop(0.32, rgba(TEPLA, 0.1 * a));
+      gr.addColorStop(0.65, rgba(TEPLA, 0.03 * a)); gr.addColorStop(1, rgba(TEPLA, 0));
       g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, 0, W, H);
     }
     g.globalCompositeOperation = 'lighter';
