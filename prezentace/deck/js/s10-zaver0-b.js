@@ -24,7 +24,7 @@
     const pz = s.querySelector('script.poznamky-data');
     if (pz) {
       const p = JSON.parse(pz.textContent);
-      p[2] = 'Ulice se rozsvěcuje sama: jedna lampa za každý snímek, svítí, jak svítil sál. Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme vám to předváděli na světlech v tomhle sále. Svítili jsme podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední lampa, teď, se rozsvítí naplno, pokyn pro světla: naplno. Pak druhá věta: „Teď si to představte na 13 362 lampách.“ Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.';
+      p[2] = 'Ulice se rozsvěcuje sama: jedna lampa za každý snímek, svítí, jak svítil sál. Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední lampa, teď, se rozsvítí naplno, pokyn pro světla: naplno. Pak se na plátně objeví věta „Teď si to představte na 13 362 lampách.“ (ve scénáři KOSTRA.md není, nahlas jen volitelně, když zbývá čas). Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.';
       p[3] = String(p[3]).replace('Graf zhasne, vrátí se lampa z titulu', 'Ostatní lampy zhasnou, lampa „teď“ se přiblíží a stane se lampou z titulu');
       pz.textContent = JSON.stringify(p);
     }
