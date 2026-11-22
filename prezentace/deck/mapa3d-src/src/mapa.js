@@ -95,8 +95,9 @@ import s09 from './sceny/09-prinos.js';
 import s09b from './sceny/09-prinos-b.js';
 import s09dac from './sceny/09-data-ai-c.js';   /* varianta data-ai:c (sekce s-data-ai-c) */
 import s08rd from './sceny/08-rok-d.js';       /* varianta rok:d (sekce s-rok-d) */
+import s08rf from './sceny/08-rok-f.js';       /* varianta rok:f (sekce s-rok-f) */
 
-const SCENY = [['05-mapa', s05], ['06-hokej', s06], ['07-naslepo', s07], ['09-prinos', s09], ['09-prinos-b', s09b], ['09-data-ai-c', s09dac], ['08-rok-d', s08rd]];
+const SCENY = [['05-mapa', s05], ['06-hokej', s06], ['07-naslepo', s07], ['09-prinos', s09], ['09-prinos-b', s09b], ['09-data-ai-c', s09dac], ['08-rok-d', s08rd], ['08-rok-f', s08rf]];
 const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
 const NOC_PRF = new URLSearchParams(location.search).get('mapa_noc') !== '0';   /* noc 22. 11.: model fakulty z dálky jako krabice */
 const PRF_DALEKO = 2100;                                                         /* m od kamery k cíli, od kdy je model „daleko“ */
