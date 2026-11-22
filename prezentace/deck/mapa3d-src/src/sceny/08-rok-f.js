@@ -47,7 +47,7 @@ function postav(ctx) {
   const lp = cisla('rokf_pohled');
   const V = lp && lp.length === 6 ? { x: lp[0], y: lp[1], vzd: lp[2], azim: lp[3], sklon: lp[4], posun: lp[5] } : POHLED;
   const KLID = true;                               /* kamera po dosednutí stojí */
-  if (adresa.get('rokf_ladit')) window.__rokfLadit = { rig, V, st: () => st, lampy: () => lampy.map((_, i) => naPlatno(i)), svet: () => lampy.map(l => [Math.round(l.x), Math.round(l.y)]), fak: FAK };
+  if (adresa.get('rokf_ladit')) window.__rokfLadit = { rig, V, st: () => st, lampy: () => lampy.map((_, i) => naPlatno(i)), svet: () => lampy.map(l => [Math.round(l.x), Math.round(l.y)]), fak: FAK, jas: () => [stozary.visible, stozary.parent && stozary.parent.name, +jas[0].toFixed(3), +aJas.array[1].toFixed(3)] };
   const C = ctx.cil;
 
   const usek0 = usekUBodu(D.useky, ULICE, FAK[0], FAK[1]);
@@ -85,7 +85,7 @@ function postav(ctx) {
   const jas = new Float32Array(Math.max(1, NL));   /* zobrazený jas lampy (0–1,3), dojíždí k cíli ze skriptu snímku */
   const v3 = new THREE.Vector3();
   s._rokf3d = NL > 0;
-  s._rokfLeti = () => rig.leti();                              /* skript snímku pak nekreslí 2D řadu lamp */
+  s._rokfLeti = () => rig.leti() && rig.postup() < NADPIS;     /* noc kroku 0 začne s nadpisem (88 % přeletu) */
 
   /* ---------- stav ---------- */
   const st = { k: 0, kyv: -1, h: -1, az0: 0, sk0: 0 };
@@ -98,7 +98,32 @@ function postav(ctx) {
     if (hned || REDUKCE) { U.uNoc.value = C.noc; U.uVelikost.value = 0; U.uSenzorLM.value = 0; U.uPlan.value = C.plan; U.uProvoz.value = C.provoz; }
   }
 
+  /* odchod na snímek 7: lampy nezmizí naráz, ale za ODLET_ZHAS s zhasnou, zatímco kamera už stoupá (jádro skupinu scény
+     při odchodu schová, proto se lampy na tu chvíli přesunou do kořene scény a pak se vrátí) */
+  const ODLET_ZHAS = 1.1;
+  let zhas = 0;
+  function vratLampy() {
+    if (zhas) { cancelAnimationFrame(zhas); zhas = 0; }
+    if (stozary.parent !== skupina) { skupina.add(stozary); skupina.add(svetlo); }
+  }
+  const skupina = stozary.parent;
+  function zhasniLampy() {
+    const koren = skupina && skupina.parent;
+    if (!koren || !NL || REDUKCE || !stozary.visible) { stozary.visible = svetlo.visible = false; return; }
+    koren.add(stozary); koren.add(svetlo);
+    const j0 = Array.from(jas), t0 = performance.now();
+    const tik = () => {
+      const u = Math.min(1, (performance.now() - t0) / 1000 / ODLET_ZHAS), e = 1 - u * u * (3 - 2 * u);
+      for (let i = 0; i < NL; i++) jas[i] = j0[i] * e;
+      pisJas();
+      if (u < 1) { zhas = requestAnimationFrame(tik); return; }
+      zhas = 0; stozary.visible = svetlo.visible = false; skupina.add(stozary); skupina.add(svetlo);
+    };
+    zhas = requestAnimationFrame(tik);
+  }
+
   function vstup({ hned }) {
+    vratLampy();
     ctx.letDo(V, hned ? 0 : PRELET);
     rig.nastavUnos(0);
     s.classList.toggle('rf-let', !hned && !REDUKCE);   /* nadpis a hodiny až od NADPIS přeletu */
@@ -114,7 +139,7 @@ function postav(ctx) {
 
   function odchod() {
     s.classList.remove('rf-let');
-    stozary.visible = svetlo.visible = false;
+    vratLampy(); zhasniLampy();
     st.kyv = -1;
   }
 
@@ -139,8 +164,8 @@ function postav(ctx) {
       /* v je jas jako v poli (100 % → 1, 75 % → 0,67, 50 % → 0,38); kaluž a kužel s dolní mezí, ať je 50 % ze sálu ještě
          světlo, ne tečka (zhasnutá lampa zůstává tmavá) */
       const zap = Math.min(1, v / 0.08);
-      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.5 + 0.5 * v * v) * zap : 0;                     /* hlava: 1 / 0,72 / 0,57 */
-      a[i * 2 + 1] = v > 0.004 ? Math.min(1.3, 0.25 + 0.75 * v) * zap : 0;                     /* kaluž a kužel: 1 / 0,75 / 0,54 */
+      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.3 + 0.7 * v * v) * zap : 0;                      /* hlava: 1 / 0,61 / 0,40 */
+      a[i * 2 + 1] = v > 0.004 ? Math.min(1.3, 0.08 + 0.92 * Math.pow(v, 1.5)) * zap : 0;     /* kaluž a kužel: 1 / 0,58 / 0,30 (100 a 75 % čitelně jinak) */
     }
     aJas.needsUpdate = true;
   }

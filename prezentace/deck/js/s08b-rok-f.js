@@ -30,7 +30,7 @@
 
   /* ---------- čas ---------- */
   const OD_N = 17, DO_N = 31, STOJI = 21;                           /* noc 17:00 → 7:00, konečný stav kroku 1 ve 21:00 */
-  const NOC0 = 6, NOC1 = 6.5, START = 0.35, CISLO_PO = 0.3, PROVOZ_PO = 5, PAUZA1 = 0.9;   /* s */
+  const NOC0 = 4.5, NOC1 = 6.5, START = 0.1, CISLO_PO = 0.3, PROVOZ_PO = 5, PAUZA1 = 0.9;   /* s */
   const RAMPA = 0.16;
   const lad = (() => { const v = Svetlo.ladeni('rokf_hodina'); if (typeof v !== 'number') return null; const h = v < 12 ? v + 24 : v; return Math.max(OD_N, Math.min(DO_N, h)); })();
   function prubeh(u) {                                              /* rozjezd, stálá rychlost, dojezd (jako rok:e) */
@@ -150,8 +150,8 @@
   const provozJe = () => k === 1 && (stoji || t >= PROVOZ_PO);
   const flare = tc => tc <= 0 ? 0 : tc < 0.12 ? 1.45 * tc / 0.12 : 1 + 0.45 * Math.exp(-(tc - 0.12) / 0.3);
   /* odkrytí roku plánu (krok 0) a roku provozu (krok 1, jen vpravo od čáry) v místě xc pole */
-  const ePlan = xc => (k === 1 || stoji) ? 1e3 : ceka ? 0 : flare(t - NOC0 * Math.max(0, Math.min(1, xc / W)));
-  const eProvoz = xc => k !== 1 ? 0 : stoji ? 1e3 : ceka ? 0 : flare(t - NOC1 * Math.max(0, Math.min(1, (xc - XS) / (W - XS))));
+  const ePlan = xc => (k === 1 || stoji) ? 1 : ceka ? 0 : flare(t - NOC0 * Math.max(0, Math.min(1, xc / W)));
+  const eProvoz = xc => k !== 1 ? 0 : stoji ? 1 : ceka ? 0 : flare(t - NOC1 * Math.max(0, Math.min(1, (xc - XS) / (W - XS))));
   const vykonV = (px, hh) => (k === 1 && px >= STRED ? PROVOZ_H : PLAN_H)[index(hh)];
   /* jas 3D lampy na x plátna (stejné měřítko jako pole: 100 % → 1, 75 % → 0,67, 50 % → 0,38) */
   const jasLampy = px => Math.pow(vykonV(px, h) / 100, 1.4);
@@ -238,7 +238,7 @@
   function kresli(dt) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, 1920, 1080);
-    kresliPole(); kresliKurzor(dt); kresliLampy(dt); kresliPopisky();
+    kresliPole(); kresliKurzor(dt); kresliLampy(dt);   /* popisky roku (osy, měsíce, slunce) vypnuté: kresliPopisky() */
   }
 
   function snimek(_, dt) {
@@ -267,8 +267,13 @@
     h = hodina();
     if (stoji) hned(); else text();
   });
+  /* noc běží jen při příchodu stiskem z předchozího snímku (mapa); skok adresou (#6) nebo z jiného snímku = konečný stav */
+  let odesel = null;
+  document.querySelectorAll('.slajd').forEach(x => x.addEventListener('odchod', () => { odesel = x; }));
+  const zPredchoziho = () => { const v = Array.from(document.querySelectorAll('.slajd')), i = v.indexOf(s); return i > 0 && odesel === v[i - 1]; };
   s.addEventListener('vstup', e => {
-    if (e.detail && e.detail.dopredu && !Svetlo.REDUKCE && lad === null) {
+    const zMapy = zPredchoziho(); odesel = null;
+    if (e.detail && e.detail.dopredu && zMapy && !Svetlo.REDUKCE && lad === null) {
       stoji = false; ceka = true; tc = 0; t = 0; kurA = 0;
       s.classList.add('rf-let');                                     /* nadpis až kolem 88 % přeletu (třídu sundá scéna 08-rok-f) */
     } else { stoji = true; ceka = false; s.classList.remove('rf-let'); }
