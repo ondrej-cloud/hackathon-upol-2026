@@ -19,6 +19,16 @@
   if (window.Varianty && Varianty.nabidni) Varianty.nabidni('zaver0', ['b', 'c']);
   if (VAR0 !== 'b') return;
   s.dataset.zaver0 = 'b';
+  /* poznámky řečníka: u b ulice místo grafu (deck.js čte poznámky z DOM až při zobrazení; varianta a se nemění) */
+  try {
+    const pz = s.querySelector('script.poznamky-data');
+    if (pz) {
+      const p = JSON.parse(pz.textContent);
+      p[2] = 'Ulice se rozsvěcuje sama: jedna lampa za každý snímek, svítí, jak svítil sál. Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme vám to předváděli na světlech v tomhle sále. Svítili jsme podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední lampa, teď, se rozsvítí naplno, pokyn pro světla: naplno. Pak druhá věta: „Teď si to představte na 13 362 lampách.“ Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.';
+      p[3] = String(p[3]).replace('Graf zhasne, vrátí se lampa z titulu', 'Ostatní lampy zhasnou, lampa „teď“ se přiblíží a stane se lampou z titulu');
+      pz.textContent = JSON.stringify(p);
+    }
+  } catch (e) { console.warn('zaver0:b poznámky', e); }
 
   const S = window.Svetlo, { TEPLA, JADRO, rgba } = S;
   const W = 1920, H = 1080;
@@ -59,6 +69,11 @@
     svetlo = platno(W, H); svetlo.className = 'zb-svetlo';
     const obal = document.createElement('div'); obal.className = 'zb-ulice'; obal.setAttribute('aria-hidden', 'true');
     obal.append(zaklad, svetlo);
+    /* krok 1: lampa „teď“ se přiblíží na místo titulní lampy (js/s10-zaver.js: stožár 1580, zem 930, výška 662 px) */
+    const TV = 662, TLX = 1580 - 269 * TV / 668, TLY = 930 - TV;
+    obal.style.setProperty('--zb-ox', LX[n - 1].toFixed(1) + 'px'); obal.style.setProperty('--zb-oy', LY.toFixed(1) + 'px');
+    obal.style.setProperty('--zb-tx', (TLX - LX[n - 1]).toFixed(1) + 'px'); obal.style.setProperty('--zb-ty', (TLY - LY).toFixed(1) + 'px');
+    obal.style.setProperty('--zb-m', (TV / VYSKA).toFixed(4));
     const pop = document.createElement('div'); pop.className = 'zb-popisky'; pop.setAttribute('aria-hidden', 'true');
     popisky = hlavni.map((e, i) => {
       const p = document.createElement('span');
@@ -78,7 +93,7 @@
   /* obloha, chodník, silnice a zhasnuté lampy (jako ve 2D podobě ulice na snímku 3) */
   function kresliZaklad(gz) {
     const nebe = gz.createLinearGradient(0, 0, 0, ZEM);
-    nebe.addColorStop(0, '#030509'); nebe.addColorStop(0.55, '#05080f'); nebe.addColorStop(1, '#0a0f1b');
+    nebe.addColorStop(0, '#040406'); nebe.addColorStop(0.55, '#07070a'); nebe.addColorStop(1, '#0b0b0d');   /* neutrální, ať zalití světlem nedělá přechod z modré do hnědé */
     gz.fillStyle = nebe; gz.fillRect(0, 0, W, ZEM);
     gz.fillStyle = '#080b13'; gz.fillRect(0, ZEM, W, SILNICE[0] - ZEM);
     const asfalt = gz.createLinearGradient(0, SILNICE[0], 0, SILNICE[1]);
@@ -97,10 +112,7 @@
     q.globalCompositeOperation = 'lighter';
     elipsa(q, SX, SY + 120, 300, [[0, rgba(TEPLA, 0.075)], [0.45, rgba(TEPLA, 0.028)], [1, rgba(TEPLA, 0)]], 1, 0.75);   /* opar */
     const k = platno(SW, SH), kq = k.getContext('2d');
-    const gr = kq.createLinearGradient(0, SY, 0, zem);
-    gr.addColorStop(0, rgba(JADRO, 0.52)); gr.addColorStop(0.16, rgba(TEPLA, 0.28)); gr.addColorStop(0.6, rgba(TEPLA, 0.12)); gr.addColorStop(1, rgba(TEPLA, 0.08));
-    kq.fillStyle = gr; kq.beginPath();
-    kq.moveTo(SX - 11, SY); kq.lineTo(SX + 11, SY); kq.lineTo(SX + 0.44 * VYSKA, zem); kq.lineTo(SX - 0.44 * VYSKA, zem); kq.closePath(); kq.fill();
+    S.kuzel(kq, SX, SY, 0.88 * VYSKA, VYSKA, 1, TEPLA);                                       /* týž kužel jako ulice ve 2D (Svetlo.kuzel) */
     if (typeof q.filter === 'string') { q.filter = 'blur(10px)'; q.drawImage(k, 0, 0); q.filter = 'none'; } else q.drawImage(k, 0, 0);
     elipsa(q, SX, zem + 6, 0.9 * VYSKA, [[0, rgba(JADRO, 0.58)], [0.4, rgba(TEPLA, 0.25)], [1, rgba(TEPLA, 0)]], 1, 0.12);   /* kaluž */
     const obr = q.createLinearGradient(SX - 180, 0, SX + 180, 0);
@@ -150,36 +162,50 @@
     return S.hladce((t - tTed() - 0.12) / ZALIT);
   }
 
-  function kresli(t) {
-    const j = jasy(t), z = zaliti(t);
-    const otisk = j.map(x => x.toFixed(3)).join(',') + '|' + z.toFixed(3);
-    popisky.forEach((p, i) => p.classList.toggle('je', i === n - 1 ? t >= tTed() - 0.05 : t >= T0 + i * KROK - 0.1));
+  /* pr = průběh přechodu do kroku 1 (0–1): ostatní lampy a zalití zhasnou, „teď“ ubere na 50 % jako titulní lampa na začátku */
+  function kresli(t, pr) {
+    pr = pr || 0;
+    const zh = 1 - S.hladce(pr / 0.55), tf = S.mezi(1, 0.5, S.hladce(pr));
+    const j = jasy(t).map((a, i) => a * (i === n - 1 ? tf : zh)), z = zaliti(t);
+    const otisk = j.map(x => x.toFixed(3)).join(',') + '|' + z.toFixed(3) + '|' + zh.toFixed(3);
+    popisky.forEach((p, i) => p.classList.toggle('je', i === n - 1 ? t >= tTed() - 0.05 : t >= T0 + i * KROK + 0.25));
     s.classList.toggle('zb-veta', t >= VETA);
     s.classList.toggle('zb-vize', t >= tTed() + VIZE_PO);
     if (otisk === minule) return;
     minule = otisk;
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
-    if (z > 0) {                                                                               /* světlo „teď“ zalije plátno */
-      /* vlna dojde přes celé plátno (nejsilnější v polovině), pak se usadí jako záře kolem lampy „teď“ */
-      const lx = LX[n - 1], r = 300 + 2300 * z, a = 0.85 * Math.min(1, 1.8 * z) - 0.5 * S.hladce((z - 0.4) / 0.6);
+    if (z > 0 && zh > 0.002) {                                                                 /* světlo „teď“ zalije plátno */
+      /* vlna se rozlije kolem lampy „teď“ (do 1 200 px, nejsilnější v polovině), pak se usadí jako záře kolem ní */
+      const lx = LX[n - 1], r = 300 + 900 * z, a = zh * (0.85 * Math.min(1, 1.8 * z) - 0.5 * S.hladce((z - 0.4) / 0.6));
       const gr = g.createRadialGradient(lx, LY, 0, lx, LY, r);
       gr.addColorStop(0, rgba(JADRO, 0.6 * a)); gr.addColorStop(0.1, rgba(TEPLA, 0.32 * a)); gr.addColorStop(0.32, rgba(TEPLA, 0.1 * a));
       gr.addColorStop(0.65, rgba(TEPLA, 0.03 * a)); gr.addColorStop(1, rgba(TEPLA, 0));
-      g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(lx - r, LY - r, 2 * r, 2 * r);
     }
+    /* jas lampy nelineárně (38 % je vidět slaběji než 50 %), „teď“ druhým průchodem zřetelně víc */
+    const videt = a => Math.pow(Math.min(1, a), 1.6);
+    const lampy = spr => j.forEach((a, i) => {
+      if (a <= 0.002) return;
+      const b = videt(a); g.globalAlpha = b; g.drawImage(spr, LX[i] - SX, LY - SY);
+      if (i === n - 1) { g.globalAlpha = 0.6 * b; g.drawImage(spr, LX[i] - SX, LY - SY); }
+    });
     g.globalCompositeOperation = 'lighter';
-    j.forEach((a, i) => { if (a > 0.002) { g.globalAlpha = Math.min(1, a); g.drawImage(sprSvetlo, LX[i] - SX, LY - SY); } });
+    lampy(sprSvetlo);
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.drawImage(vrstvaStozaru(), 0, LY - 30, W, VYSKA + 50, 0, LY - 30, W, VYSKA + 50);
     g.globalCompositeOperation = 'lighter';
-    j.forEach((a, i) => { if (a > 0.002) { g.globalAlpha = Math.min(1, a); g.drawImage(sprCocka, LX[i] - SX, LY - SY); } });
-    if (z > 0) { g.globalAlpha = 1; S.zar(g, LX[n - 1], LY, 120 + 260 * z, 0.5 * z); }         /* jádro „teď“ přezáří */
+    lampy(sprCocka);
+    if (z > 0) { g.globalAlpha = 1; S.zar(g, LX[n - 1], LY, 120 + 260 * z, 0.5 * z * tf); }   /* jádro „teď“ přezáří */
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 
+  /* přechod do kroku 1: tK1 = začátek (stisk mezerníku), -1e3 = hned konečný stav (skok, návrat, F5) */
+  let tK1 = -1e3, kMinule = 0, tisk = false;
+  const PRECHOD = 0.9;
+  const prubehK1 = () => (tisk || +s.dataset.k < 1) ? 0 : Math.min(1, Math.max(0, (ted() - tK1) / PRECHOD));
   function snimek() {
     priprav();
-    kresli(lad !== null ? lad : ted() - tVstup);
+    kresli(lad !== null ? lad : ted() - tVstup, prubehK1());
   }
 
   /* předkreslit ulici v klidu po načtení, ať vstup na závěr nezaškobrtne (bez toho +100 ms na prvním snímku) */
@@ -189,9 +215,16 @@
   s.addEventListener('vstup', e => {
     const anim = e.detail.dopredu && !S.REDUKCE && +s.dataset.k === 0;
     tVstup = anim ? ted() : -1e3;
+    tK1 = -1e3; kMinule = +s.dataset.k || 0; tisk = false;
     minule = ''; snimek();
   });
-  s.addEventListener('krok', () => { if (pripraveno) snimek(); });
-  s.addEventListener('tisk', () => { tVstup = -1e3; minule = ''; snimek(); });
-  S.smycka(s, () => { if (+s.dataset.k === 0) snimek(); });            /* v kroku 1 ulice jen zhasíná s .za-graf (CSS) */
+  s.addEventListener('krok', e => {
+    const k = e.detail.k;
+    tK1 = (k >= 1 && kMinule < 1 && !e.detail.hned && !S.REDUKCE) ? ted() : -1e3;
+    kMinule = k; tisk = false;
+    if (pripraveno) snimek();
+  });
+  s.addEventListener('tisk', () => { tVstup = -1e3; tisk = true; minule = ''; snimek(); });
+  /* v kroku 1 se kreslí jen během přechodu (ostatní lampy zhasínají), přiblížení a zhasnutí řídí CSS */
+  S.smycka(s, () => { if (+s.dataset.k === 0 || prubehK1() < 1) snimek(); });
 })();
