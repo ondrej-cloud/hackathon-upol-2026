@@ -80,13 +80,13 @@
     for (let n = 1; n < j; n++) g.lineTo(z.body[n][0], z.body[n][1]);
     g.lineTo(a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d);
     g.strokeStyle = S.rgba(S.TEPLA, 1); g.lineCap = 'round'; g.lineJoin = 'round';
-    [[7, 0.07], [2, 0.42]].forEach(([w, al]) => { g.lineWidth = w; g.globalAlpha = al * t * (0.35 + 0.65 * z.sila); g.stroke(); });
+    [[7, 0.07], [2.5, 0.42]].forEach(([w, al]) => { g.lineWidth = w; g.globalAlpha = al * t * (0.55 + 0.45 * z.sila); g.stroke(); });
     g.globalAlpha = 1;
   }
 
   function lampa(z, a) {                                        /* lampa zdroje: malá záře a jasné jádro, velikost i jas podle z.sila */
     S.zar(g, LX, z.y, 12 + 30 * z.sila, (0.22 + 0.7 * z.sila) * a);
-    g.fillStyle = S.rgba(S.JADRO, a * (0.45 + 0.55 * z.sila)); g.beginPath(); g.arc(LX, z.y, 2.2 + 2.6 * z.sila, 0, 6.2832); g.fill();
+    g.fillStyle = S.rgba(S.JADRO, a * (0.45 + 0.55 * z.sila)); g.beginPath(); g.arc(LX, z.y, 3.2 + 2.6 * z.sila, 0, 6.2832); g.fill();
   }
 
   function kresli() {

@@ -1,6 +1,11 @@
 /* 09 · data a AI, varianta b (malá): sedm zdrojů v jednom sloupci, vpravo od každého jeho lampa a vedení do řádku „model provozu“
    (kreslí js/s09-data-ai-b.js). Krok 1: vedení zhasne a na jeho místě je velké 74 z 84 se dvěma řádky. Řádky zdrojů po 84 px od y 300. */
 #s-data-ai-b h1 { z-index: 2; }
+/* nadtitulek „Využití AI“ v kroku 1 (povinná část): css/00-sazba.css .sz-nad, hodnoty i tady pro případ, že společná sazba chybí */
+#s-data-ai-b .dab-nad {
+  position: absolute; left: var(--okraj-x); top: 44px; margin: 0; z-index: 2;
+  font-size: 25px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo);
+}
 
 #s-data-ai-b .dab-scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: opacity 600ms var(--ven) 250ms; }
 #s-data-ai-b[data-k="1"] .dab-scena { opacity: 0; transition-duration: 380ms; transition-delay: 0ms; }
@@ -41,4 +46,9 @@
 
 #s-data-ai-b.hned .dab-scena { transition: none; }
 @media (prefers-reduced-motion: reduce) { #s-data-ai-b .dab-scena { transition: none !important; } }
-@media print { #s-data-ai-b .dab-scena { display: none; } }
+/* tisk: krok 1 vlevo, seznam zdrojů vpravo od x 1100 (bez plátna a řádku modelu, ať se nic nepřekrývá) */
+@media print {
+  #s-data-ai-b .dab-scena { display: block; opacity: 1 !important; }
+  #s-data-ai-b .dab-platno, #s-data-ai-b .dab-model { display: none; }
+  #s-data-ai-b .dab-zdroj { opacity: 1 !important; left: 1100px; }
+}
