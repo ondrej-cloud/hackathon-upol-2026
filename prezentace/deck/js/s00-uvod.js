@@ -99,7 +99,8 @@
     misto: s.querySelector('.uv-misto'), hodiny: s.querySelector('.uv-hodiny'), poc: s.querySelector('.uv-pocitadlo'),
     cislo: s.querySelector('.uv-cislo'), vykon: s.querySelector('.uv-vykon'), zdroj: s.querySelector('.uv-zdroj'),
   };
-  el.zdroj.textContent = `Senzor 17. listopadu, pracovní den, podzim 2026`;
+  /* zdroj podle KOSTRA.md („typický pracovní den, podzim 2026“); ?uvodpuv=1 vrátí původní text i to, že je vidět jen v kroku 4 */
+  el.zdroj.textContent = PUV ? `Senzor na 17. listopadu u fakulty, typický pracovní den, podzim 2026` : `Senzor 17. listopadu, typický pracovní den, podzim 2026`;
   /* výkon lampy: „100 %“ = svítí podle hodin (kroky 6 a 7); děj E: úroveň pro provoz ve 3:00 z DATA (vykon_podle_provozu[3]) */
   const VYK_PROVOZ = U.vykon_podle_provozu[3];
   const op = (e, a) => { const v = cl(a).toFixed(3); if (e.style.opacity !== v) e.style.opacity = v; };
@@ -120,7 +121,7 @@
     else if (k === 6) { pa = PUV ? 1 - (t - T.noc_trvani) / 1.0 : 1; n = h >= T.noc[1] - 1e-6 ? AUT[3] : autV(h); }   /* 30 aut zůstane vedle 100 % (pointa) */
     else if (k === 7 && !PUV) pa = DEJ_E ? 1 - (t - E7.drz) / 0.4 : 1 - t / 0.35;   /* odchází spolu s výkonem lampy */
     op(el.poc, pa); txt(el.cislo, cz(Math.round(n)));
-    op(el.zdroj, k === 4 ? NABEH4(t) : k === 5 ? 1 : k === 6 ? 1 - t / 0.5 : 0);   /* na začátku kroku 6 zdroj dozní za 0,5 s, ne skokem */
+    op(el.zdroj, k === 4 ? NABEH4(t) : k === 5 ? (PUV ? 0 : 1) : k === 6 && !PUV ? 1 - t / 0.5 : 0);   /* na začátku kroku 6 zdroj dozní za 0,5 s, ne skokem */
     /* 100 % vedle svítidla nejbližší lampy. Plátno: lampa je v obraze pořád, údaj drží celý krok 6.
        Video: kamera k lampě teprve stoupá, údaj se objeví až v posledních 0,7 s děje a při odjezdu v kroku 7 rychle zmizí.
        Děj E: v kroku 7 kamera ještě stojí, výkon spolu s ulicí ubere na úroveň pro 30 aut za hodinu a zmizí, až kamera stoupá. */
