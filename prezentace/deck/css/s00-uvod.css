@@ -16,7 +16,7 @@
   font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: right; min-width: 320px; color: var(--plan); }   /* hodiny = studená bílá (deck/ZADANI.md) */
 
 /* počítadlo vlevo nahoře: popisek končí kolem y 545, nad bílým kruhem senzoru (horní okraj kruhu ve videu y ≈ 600) */
-#s-uvod .uv-pocitadlo { left: 240px; top: 240px; }
+#s-uvod .uv-pocitadlo { left: 240px; top: 240px; text-shadow: 0 0 18px rgba(0,0,0,.7); }   /* popisek čitelný i přes světlý sloup lampy a pás střechy */
 #s-uvod .uv-cislo { margin: 0; font-size: 220px; font-weight: 700; letter-spacing: -0.035em; line-height: 1;
   font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 #s-uvod .uv-jednotka { margin: 14px 0 0 6px; font-size: 64px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; }

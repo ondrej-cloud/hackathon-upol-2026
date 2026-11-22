@@ -120,7 +120,7 @@
     else if (k === 6) { pa = PUV ? 1 - (t - T.noc_trvani) / 1.0 : 1; n = h >= T.noc[1] - 1e-6 ? AUT[3] : autV(h); }   /* 30 aut zůstane vedle 100 % (pointa) */
     else if (k === 7 && !PUV) pa = DEJ_E ? 1 - (t - E7.drz) / 0.4 : 1 - t / 0.35;   /* odchází spolu s výkonem lampy */
     op(el.poc, pa); txt(el.cislo, cz(Math.round(n)));
-    op(el.zdroj, k === 4 ? NABEH4(t) : k === 5 ? 1 : 0);
+    op(el.zdroj, k === 4 ? NABEH4(t) : k === 5 ? 1 : k === 6 ? 1 - t / 0.5 : 0);   /* na začátku kroku 6 zdroj dozní za 0,5 s, ne skokem */
     /* 100 % vedle svítidla nejbližší lampy. Plátno: lampa je v obraze pořád, údaj drží celý krok 6.
        Video: kamera k lampě teprve stoupá, údaj se objeví až v posledních 0,7 s děje a při odjezdu v kroku 7 rychle zmizí.
        Děj E: v kroku 7 kamera ještě stojí, výkon spolu s ulicí ubere na úroveň pro 30 aut za hodinu a zmizí, až kamera stoupá. */
