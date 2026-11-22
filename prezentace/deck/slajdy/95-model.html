@@ -1,0 +1,15 @@
+<!-- 95 · záloha: z čeho je model složený (KONTEXT.md, část 5; model/23_v7_test.py). -->
+<section class="slajd" id="s-z-model" data-nazev="Jak je model složený" data-zaloha data-sal="100" data-bez-prubehu>
+  <p class="nad">Na dotaz</p>
+  <h1>Jak je model složený</h1>
+  <ul class="zl-radky huste">
+    <li><span class="zl-klic">Pět metod</span><span class="zl-veta">průměr pěti metod strojového učení, každá má stejnou váhu, pětinu</span></li>
+    <li><span class="zl-klic">Dvě lineární</span><span class="zl-veta">lasso a&nbsp;Huberova regrese: jeden vzorec přes asi 50 vstupů; lasso zbytečné vstupy samo vyřadí</span></li>
+    <li><span class="zl-klic">Tři stromové</span><span class="zl-veta">náhodný les, extra trees a&nbsp;gradient boosting: stovky rozhodovacích stromů</span></li>
+    <li><span class="zl-klic">Váhy vstupů</span><span class="zl-veta">nenastavujeme ručně, každá metoda si je spočítá z&nbsp;měření na 121 místech</span></li>
+    <li><span class="zl-klic">Na co dá nejvíc</span><span class="zl-veta">odhad z&nbsp;modelu naučeného ve 24 městech, simulace cest po síti, napojení na hlavní silnici, role ulice v&nbsp;síti</span></li>
+    <li><span class="zl-klic slabe">Co odhaduje</span><span class="zl-veta">počet aut za den; hodiny pak rozloží typický průběh dne na podobných ulicích</span></li>
+    <li><span class="zl-klic">Zkouška</span><span class="zl-veta">každé místo odhadl model, který ho neviděl, ani nic do 300&nbsp;m: 74 z&nbsp;84 ulic správně</span></li>
+  </ul>
+  <script type="application/json" class="poznamky-data">["záloha · jak je model složený", "Pět metod: lasso, Huberova regrese, náhodný les (400 stromů), extra trees (400 stromů), gradient boosting (300 stromů). Výsledek je prostý průměr jejich odhadů, učí se na logaritmu počtu aut za den.", "Vstupy (asi 50): role ulice v síti z OpenStreetMap, simulace cest po síti, okolí (obyvatelé, obchody, parkoviště, MHD), starší vrstva intenzit, odhad modelu naučeného ve 14 českých městech, Torontu a 9 britských městech.", "Pořadí důležitosti vstupů je z náhodného lesa (analyzy/v4.txt). Přesná čísla důležitosti pro poslední verzi modelu nemáme spočítaná."]</script>
+</section>
