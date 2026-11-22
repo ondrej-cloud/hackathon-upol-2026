@@ -167,7 +167,7 @@
   function posunKurzor(dt) {
     if (kurCeka === 'kresleni' && tK >= KRESLENI + KUR_START) { kurCeka = ''; kurH = KUR_OD; kurPauza = 0; }
     if (kurCeka === 'vlna' && tV >= VLNA + NABEH + KUR_PO_VLNE) { kurCeka = ''; kurH = KUR_OD; kurPauza = 0; }
-    if (kurCeka) { kurA = Math.max(0, kurA - dt / 0.35); return; }
+    if (kurCeka) { kurA = Math.max(0, kurA - dt / 0.35); kurK = Math.max(0, kurK - dt / 0.35); return; }   /* hodiny zhasnou s linkou, lampy přejdou na průměr noci */
     kurK = Math.min(1, kurK + dt / 0.8);
     if (typeof STOP === 'number') { kurH = STOP; kurA = Math.min(1, kurA + dt / 0.5); return; }   /* ladění: kurzor stojí */
     if (kurPauza > 0) {                                              /* konec noci: linka zhasne, pak začne znovu v 17:00 */
@@ -207,16 +207,18 @@
   /* kurzor dnešní noci: tenká studená linka hodiny přes celé pole a na sloupci dneška krátký jasný tah (jas = výkon v té hodině) */
   function kresliKurzor() {
     if (kurA <= 0.01) return;
-    const y = Math.round(Y0 + yH(kurH)) + 0.5, xd = X0 + KS * SL + SL / 2, u = stav(KS * SL).u;
+    const y = Math.round(Y0 + yH(kurH)), xd = X0 + KS * SL + SL / 2, u = stav(KS * SL).u;
     g.globalCompositeOperation = 'lighter';
-    /* čárkovaně, ať se nesplete s plnými linkami plánu v kroku 1 */
-    g.strokeStyle = Svetlo.rgba(P, 0.4 * kurA); g.lineWidth = 1; g.setLineDash([6, 6]);
+    /* čárkovaně, ať se nesplete s plnými linkami plánu v kroku 1; 2 px, aby ji projektor neztratil */
+    g.strokeStyle = Svetlo.rgba(P, 0.6 * kurA); g.lineWidth = 2; g.setLineDash([10, 8]);
     g.beginPath(); g.moveTo(X0, y); g.lineTo(X0 + W, y); g.stroke(); g.setLineDash([]);
-    g.fillStyle = Svetlo.rgba(P, 0.6 * kurA); g.fillRect(X0 - 14, y - 0.5, 10, 1); g.fillRect(X0 + W + 4, y - 0.5, 10, 1);
+    g.fillStyle = Svetlo.rgba(P, 0.7 * kurA); g.fillRect(X0 - 14, y - 1, 10, 2); g.fillRect(X0 + W + 4, y - 1, 10, 2);
     const v = lampaV(KS, kurH, u);
-    Svetlo.zar(g, xd, y, 26, 0.6 * kurA * (0.35 + 0.65 * v), T);
-    g.fillStyle = Svetlo.rgba(J, kurA * (0.6 + 0.4 * v)); g.fillRect(xd - 7, y - 1.5, 14, 3);
+    Svetlo.zar(g, xd, y, 40, 0.6 * kurA * (0.35 + 0.65 * v), T);
+    /* tmavý podklad pod bodem: v jasném pásu 100 % se jinak bílý bod ztratí mezi bílými tahy */
     g.globalCompositeOperation = 'source-over';
+    g.fillStyle = 'rgba(5,6,9,' + (0.75 * kurA).toFixed(3) + ')'; g.fillRect(xd - 14, y - 6, 28, 12);
+    g.fillStyle = Svetlo.rgba(T, kurA * (0.75 + 0.25 * v)); g.fillRect(xd - 10, y - 2, 20, 4);
   }
 
   function kresliLampy() {
