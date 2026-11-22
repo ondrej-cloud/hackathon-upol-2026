@@ -1,0 +1,28 @@
+/* 05a · mapa, krok 3 „Z počtu aut výkon lampy.“: tři řádky příkladu na 17. listopadu (čas, auta za hodinu, výkon lampy
+   a pruh světla, jehož délka i jas odpovídá výkonu). Leží vlevo přes ztmavenou mapu. */
+#s-mapa .mp-pravidlo { position: absolute; left: var(--okraj-x); top: 300px; width: 1240px; pointer-events: none; z-index: 6; }
+#s-mapa .mp-pravidlo::before { content: ""; position: absolute; left: -260px; top: -150px; width: 1900px; height: 900px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(4, 7, 13, 0.9), rgba(4, 7, 13, 0.72) 55%, rgba(4, 7, 13, 0)); }
+#s-mapa .mpr-nad { margin: 0 0 34px; font-size: 30px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--svetlo); }
+#s-mapa .mpr-radky { margin: 0; padding: 0; list-style: none; }
+#s-mapa .mpr-radky li { display: grid; grid-template-columns: 200px 520px 230px 1fr; align-items: center; column-gap: 20px; padding: 22px 0 24px;
+  border-top: 1px solid var(--linka2); opacity: 0; transform: translateY(14px); transition: opacity 520ms var(--ven), transform 520ms var(--ven); }
+#s-mapa .mpr-radky li:last-child { border-bottom: 1px solid var(--linka2); }
+#s-mapa .mp-pravidlo.je .mpr-radky li { opacity: 1; transform: none; }
+#s-mapa .mp-pravidlo.je .mpr-radky li:nth-child(1) { transition-delay: 350ms; }
+#s-mapa .mp-pravidlo.je .mpr-radky li:nth-child(2) { transition-delay: 1150ms; }
+#s-mapa .mp-pravidlo.je .mpr-radky li:nth-child(3) { transition-delay: 1950ms; }
+#s-mapa .mpr-cas { font-size: 54px; font-weight: 600; letter-spacing: -0.01em; color: var(--plan); font-variant-numeric: tabular-nums; }
+#s-mapa .mpr-aut { font-size: 32px; color: var(--text3); white-space: nowrap; }
+#s-mapa .mpr-aut b { margin-right: 10px; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+#s-mapa .mpr-vykon { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: var(--svetlo-jadro); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* pruh světla: délka a jas podle výkonu (--v = 1 | 0.75 | 0.5 nastaví skript) */
+#s-mapa .mpr-svetlo { display: block; height: 16px; border-radius: 8px; width: calc(230px * var(--v, 1)); margin-left: 14px;
+  background: linear-gradient(90deg, var(--svetlo-jadro), var(--svetlo)); opacity: calc(0.3 + 0.7 * var(--v, 1)); }
+#s-mapa .mpr-hranice { margin: 30px 0 0; font-size: 30px; line-height: 1.35; color: var(--text2, var(--text)); opacity: 0; transition: opacity 600ms var(--ven); }
+#s-mapa .mp-pravidlo.je .mpr-hranice { opacity: 1; transition-delay: 2750ms; }
+#s-mapa .mpr-hranice b { color: var(--svetlo); font-weight: 700; }
+#s-mapa .mpr-hranice span { color: var(--text3); }
+.hned #s-mapa .mpr-radky li, #s-mapa.hned .mpr-radky li, #s-mapa.hned .mpr-hranice { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-mapa .mpr-radky li, #s-mapa .mpr-hranice { transition: none !important; } }
+@media print { #s-mapa .mp-pravidlo { display: none; } }

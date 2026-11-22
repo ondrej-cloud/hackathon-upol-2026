@@ -10,7 +10,7 @@
      Síla efektů: ?bloom=0..2, ?mlha=0..2, ?ao=0..1, ?expozice=0.5..2 (1 = výchozí). Pomocné pohledy: ?ukaz=ao|lm|bloom|hloubka (místo obrazu ukáže ray-tracing AO, mapu světla, jen záři, hloubku).
      ?klid=1 (kamera nepluje, snímky jsou přesně opakovatelné), ?let=0..1 (zmrazí přelet na dané části cesty z pohledu předchozího kroku, např. #1.4?let=0.5).
      Model fakulty (modely/prf.glb) je přibalený přímo v js/s05-mapa.js a jede i z file://. Okna se v něm rozsvítí při dosednutí kamery na kroku „Tady sedíte.“. -->
-<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="4" data-sal="0" data-mesto>
+<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="5" data-sal="0" data-mesto>
   <div class="mp-scena bez-vstupu" data-interaktivni aria-hidden="true"></div>
   <div class="mp-zastin bez-vstupu" aria-hidden="true"></div>
   <div class="mp-stitky bez-vstupu" aria-hidden="true"></div>
@@ -19,8 +19,21 @@
     <h1 data-jen-krok="0,1">Senzory měří.</h1>
     <p class="pod mp-pod" data-jen-krok="0,1"><span class="mp-pocet">121</span> měřených míst</p>
     <h1 data-jen-krok="2">Kde senzor není, dopočítá to náš model AI.</h1>
-    <h1 data-jen-krok="3">Každá ulice svůj rozpis.</h1>
-    <h1 data-jen-krok="4">Večer hokeje se tu netlumí.</h1>
+    <h1 data-jen-krok="3">Z počtu aut výkon lampy.</h1>
+    <h1 data-jen-krok="4">Každá ulice svůj rozpis.</h1>
+    <h1 data-jen-krok="5">Večer hokeje se tu netlumí.</h1>
+  </div>
+
+  <!-- krok 3: jak se z počtu aut stane výkon lampy, příklad na 17. listopadu. Čísla doplní js/s05a-pravidlo.js z DATA.ulice (profil 550)
+       a z window.Pravidla; hodnoty v HTML jsou jen pro případ, že skript neběží. -->
+  <div class="mp-pravidlo bez-vstupu bez-posunu" data-jen-krok="3">
+    <p class="mpr-nad">17.&nbsp;listopadu · podle normy pro osvětlení</p>
+    <ul class="mpr-radky">
+      <li data-h="17"><span class="mpr-cas">17:00</span><span class="mpr-aut"><b>851</b> aut za hodinu</span><span class="mpr-vykon">100&nbsp;%</span><i class="mpr-svetlo"></i></li>
+      <li data-h="19"><span class="mpr-cas">19:00</span><span class="mpr-aut"><b>550</b> aut za hodinu</span><span class="mpr-vykon">75&nbsp;%</span><i class="mpr-svetlo"></i></li>
+      <li data-h="22"><span class="mpr-cas">22:00</span><span class="mpr-aut"><b>152</b> aut za hodinu</span><span class="mpr-vykon">50&nbsp;%</span><i class="mpr-svetlo"></i></li>
+    </ul>
+    <p class="mpr-hranice">Hranice téhle ulice: <b class="mpr-h1">675</b> a <b class="mpr-h2">225</b> aut za hodinu <span>(45&nbsp;% a&nbsp;15&nbsp;% kapacity, s&nbsp;rezervou 20&nbsp;%)</span></p>
   </div>
 
   <div class="mp-odecet bez-vstupu" data-interaktivni aria-live="polite"></div>
@@ -34,5 +47,5 @@
   <p class="mp-legenda bez-vstupu"><span class="mp-leg mp-leg-ostra"><i></i>měřeno</span><span class="mp-leg mp-leg-mekka"><i></i>odhad</span></p>
   <p class="zdroj">senzorická síť města Olomouce · sčítání ŘSD 2025 · vlastní model · mapa © přispěvatelé OpenStreetMap</p>
 
-  <script type="application/json" class="poznamky-data">["1:37 · mapa · Ondra", "„A odkud to víme? Město má senzory, které počítají auta na 121 místech.“", "[mezerník] „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“", "[mezerník] „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“", "[mezerník] „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“", "[mezerník] „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“"]</script>
+  <script type="application/json" class="poznamky-data">["1:37 · mapa · Ondra", "„A odkud to víme? Město má senzory, které počítají auta na 121 místech.“", "[mezerník] „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“", "[mezerník] „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“", "[mezerník] „A jak z toho nastavíme lampu? Podle normy pro osvětlení. V pět odpoledne tudy jede 851 aut za hodinu, a tak lampy svítí naplno. V sedm už jen 550, a smí ubrat na 75 %. V deset 152, a stačí polovina.“", "[mezerník] „Tohle pravidlo použijeme na každou ulici zvlášť, a to je na tom nové: každá dostane vlastní rozpis.“", "[mezerník] „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“"]</script>
 </section>

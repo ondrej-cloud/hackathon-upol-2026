@@ -1,6 +1,6 @@
 # Světlo na míru · scénář (devátá verze)
 
-Stav 22. 11. 2026 v 7:49. Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 30 stisků mezerníku. Odhad délky podle počtu slov je 4:25 až 4:55, tedy těsně; nahlas to zatím nikdo nezměřil.
+Stav 22. 11. 2026 v 7:49. Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad délky podle počtu slov je 4:25 až 4:55, tedy těsně; nahlas to zatím nikdo nezměřil.
 
 **Jedna věta:** „Olomouc kupuje lampy, které umí tlumit. My jim řekneme, kdy.“
 
@@ -42,13 +42,14 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „A odkud to víme? Město má senzory, které počítají auta na 121 místech.“
 - **[mezerník]** „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“
 - **[mezerník]** „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“
-- **[mezerník]** „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“
+- **[mezerník]** „A jak z toho nastavíme lampu? Podle normy pro osvětlení. V pět odpoledne tudy jede 851 aut za hodinu, a tak lampy svítí naplno. V sedm už jen 550, a smí ubrat na 75 %. V deset 152, a stačí polovina.“
+- **[mezerník]** „Tohle pravidlo použijeme na každou ulici zvlášť, a to je na tom nové: každá dostane vlastní rozpis.“
 - **[mezerník]** „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“
 
 ### 6 · 365 nocí · Ondra · asi 2:40
 
-- **[mezerník]** „Je to stejná ulice, jen celý rok. Podle plánu města lampy uberou v deset večer, a ušetří tak 24 % energie.“
-- **[mezerník]** „Podle provozu ale uberou už v sedm, a ušetří 39 %.“ (číslo naskočí asi 5 s po stisku)
+- **[mezerník]** „A za celý rok? Podle plánu města ušetří tahle ulice 24 % energie.“
+- **[mezerník]** „Podle provozu 39 %.“ (číslo naskočí asi 5 s po stisku)
 
 ### 7 · Přínos · Ondra · asi 2:55
 
@@ -72,7 +73,7 @@ Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
 
 | Kritérium | Věta, která ho pokrývá |
 |---|---|
-| Inovativnost | Mapa: „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové.“ Úvod: „…senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „A tak jsme je seznámili.“ |
+| Inovativnost | Mapa: „Tohle pravidlo použijeme na každou ulici zvlášť, a to je na tom nové.“ Úvod: „…senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „A tak jsme je seznámili.“ |
 | Zpracování | Závěr: „A není to jen nápad, aplikace už běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
 | Využitelnost | Přínos: rozpis do lamp, které město už kupuje; tři výhody (světlo tam, kde se jezdí, úspora energie a 2,5 milionu korun ročně, méně světelného smogu); začít se dá hned na jedné ulici. |
 | Využití AI | Mapa: „soubor pěti regresních modelů“ a „prostorová křížová validace“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
