@@ -20,7 +20,7 @@
    Režim „2d“ (záloha, když chybí WebGL2 nebo data rendru, nebo ?zb=2d): kreslená ulice z první noci (Svetlo.lampa, kužel,
    kaluž), jen s jasnějším převodem úrovní.
    Ladění: ?ulice9=2.4 zastaví příchod v čase 2,4 s od vstupu; ?ulice9k1=0.6 zastaví přechod do kroku 1 v čase 0,6 s
-   (jen obraz ulice, CSS přechody běží dál); ?zb=2d vynutí zálohu. V konzoli window.zbInfo() vrátí režim a úrovně. */
+   (jen obraz ulice, CSS přechody běží dál); ?zb=2d vynutí zálohu; ?zbzalit=0.5 zeslabí zalití plátna po mezerníku (0 = bez něj). V konzoli window.zbInfo() vrátí režim a úrovně. */
 (function () {
   'use strict';
   const s = document.getElementById('s-zaver');
@@ -46,6 +46,7 @@
   const X0 = 150, X1 = 1770;                                   /* stejný rozsah jako dnešní graf: popisky na stejných místech */
   const par = new URLSearchParams(location.search);
   const lad = S.ladeni('ulice9'), ladK1 = S.ladeni('ulice9k1');
+  const ZALIT_K1 = typeof S.ladeni('zbzalit') === 'number' ? Math.max(0, S.ladeni('zbzalit')) : 1;   /* ?zbzalit=0.5 = slabší zalití po mezerníku */
   const VYNUT2D = (par.get('zb') || '').toLowerCase() === '2d';
   const ted = () => performance.now() / 1000;
   const graf = s.querySelector('.za-graf');
@@ -302,10 +303,10 @@ void main() {
       /* zalití plátna: světlo „teď“ se rozzáří (0,5 s) a jeho rozptyl v mlze přeroste přes celé plátno; nejjasnější je pořád
          u svítidla a k levému dolnímu rohu slábne (žádný plochý závoj). Pak pomalu dolů; .za-graf se prolne s titulem (750–1 250 ms) */
       const nah = S.hladce(tk / 0.45), dol = S.hladce((tk - 0.45) / 0.6);
-      siroka = Math.max(siroka, 0.016) + (0.05 * nah) * (1 - 0.85 * dol);
+      siroka = Math.max(siroka, 0.016) + (0.05 * nah * ZALIT_K1) * (1 - 0.85 * dol);
       rs = rs + (1100 - rs) * nah;
       pomer = pomer + (0.85 - pomer) * nah; dy = dy * (1 - nah);
-      jadro = jadro + 0.9 * nah * (1 - 0.85 * dol); rjNavic = 300 * nah * (1 - 0.6 * dol);
+      jadro = jadro + 0.9 * nah * ZALIT_K1 * (1 - 0.85 * dol); rjNavic = 300 * nah * (1 - 0.6 * dol);
       /* přiblížení: lampa „teď“ dojede na místo titulní lampy (svítidlo 1311 × 268, výška 662) */
       const u = 1 - Math.pow(1 - Math.min(1, tk / 0.9), 3);
       const Z = TL.v / (K * VYSKA_S), cilX = TL.x - 269 * TL.v / 668, cilY = TL.zem - TL.v;
@@ -482,7 +483,19 @@ void main() {
     kMinule = k; tisk = false;
     if (pripraveno) snimek();
   });
-  s.addEventListener('tisk', () => { tVstup = -1e3; tisk = true; minule = ''; snimek(); });
+  s.addEventListener('tisk', () => {
+    priprav();
+    if (rezim !== 'gl' && !g) { priprav2D(); obal.textContent = ''; obal.append(zaklad, svetlo); }   /* render ještě není: tisk kreslenou */
+    tVstup = -1e3; tisk = true; minule = ''; snimek();
+    /* tisk: obraz WebGL se do PDF spolehlivě nedostane, proto jeho kopie do obyčejného plátna hned po vykreslení */
+    if (rezim === 'gl') {
+      try {
+        let k = obal.querySelector('.zb-tisk');
+        if (!k) { k = platno(W, H); k.className = 'zb-tisk'; obal.appendChild(k); }
+        const q = k.getContext('2d'); q.clearRect(0, 0, W, H); q.drawImage(glPlatno, 0, 0);
+      } catch (e) { console.warn('zaver0:b tisk', e); }
+    }
+  });
   /* krok 0: gl kreslí každý snímek (chvění mlhy), 2d jen při změně; krok 1 jen během přechodu */
   S.smycka(s, () => { const tk = tk1(); if (+s.dataset.k === 0 || (tk >= 0 && tk < (rezim === 'gl' ? PRECHOD : 0.9))) snimek(); });
   window.zbInfo = () => ({ rezim: rezim || '2d', chyba: glChyba, textur: texHotovo, urovne: urovne.slice(), useky: J.slice(), K: +K.toFixed(4) });
