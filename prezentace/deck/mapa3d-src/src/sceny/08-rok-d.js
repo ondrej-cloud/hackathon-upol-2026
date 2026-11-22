@@ -133,8 +133,9 @@ function postav(ctx) {
     const a = aJas.array;
     for (let i = 0; i < NL; i++) {
       const v = Math.max(0, jas[i]);
-      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.45 + 0.55 * v * v) * Math.min(1, v / 0.08) : 0;   /* hlava: 100 % → 1, 75 % → 0,7, 50 % → 0,53 */
-      a[i * 2 + 1] = Math.pow(v, 1.5);                                                          /* kaluž a kužel */
+      /* v je jas jako v poli (100 % → 1, 75 % → 0,67, 50 % → 0,38); kaluž a kužel lineárně, ať je 50 % ještě vidět jako světlo */
+      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.5 + 0.5 * v * v) * Math.min(1, v / 0.08) : 0;     /* hlava: 1 / 0,72 / 0,57 */
+      a[i * 2 + 1] = Math.min(1.3, v);                                                          /* kaluž a kužel: 1 / 0,67 / 0,38 */
     }
     aJas.needsUpdate = true;
   }
