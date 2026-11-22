@@ -30,6 +30,8 @@
 /* s komponentou „číslo jako světlo“ (js/s08c-cislo-svetlo.js): prosté číslo schovat, kontejner jen rychle odkrýt, nástup dělá komponenta */
 #s-prinos-b .pb-castka.pb-s-cs > p { display: none; }
 #s-prinos-b .pb-castka.pb-s-cs, #s-prinos-b .pb-castka.pb-s-cs.je { transition: opacity 150ms linear; }
+/* mezera mezi „2,5“ a „milionu“ (komponenta dává 0,08 em, ze zadních řad to splývalo v „2,5milionu“); soubor komponenty beze změny */
+#s-prinos-b .cs-koren .cs-jednotka { margin-left: 0.22em; }
 #s-prinos-b .pb-cislo { text-shadow: 0 2px 40px rgba(4, 7, 13, 0.85); }
 #s-prinos-b .pb-popis { text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
 

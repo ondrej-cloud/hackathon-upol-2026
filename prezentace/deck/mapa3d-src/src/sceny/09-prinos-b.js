@@ -92,7 +92,7 @@ function postav(ctx) {
     ctx.styl.nastav(i, o1);
   };
   function pisStyl() { for (let i = 0; i < N; i++) pis(i); }
-  function zapniCvak(i) { if (cvak[i] <= 0) cvakajici.push(i); cvak[i] = 1; s.__pbCvaku = (s.__pbCvaku || 0) + 1; }   /* počítadlo jen pro kontrolu */
+  function zapniCvak(i) { if (cvak[i] <= 0) cvakajici.push(i); cvak[i] = 1; }
   function zrusCvaky() { for (const i of cvakajici) cvak[i] = 0; cvakajici.length = 0; }
   /* noc se posunula z hodiny a na b (souvisle, 17 … 31): cvaknou úseky, které v tom úseku času ubraly */
   function cvakni(a, b, r) {
