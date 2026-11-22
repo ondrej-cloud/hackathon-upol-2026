@@ -10,7 +10,7 @@ Stav 22. 11. 2026 ráno. Snímky se staví podle tabulky níže; pravidla pro n�
 
 **Sál je ulice.** Světlo v aule dělá celou prezentaci to, co navrhujeme pro lampy: svítí podle toho, co se zrovna děje. Na konci to porotě řekneme nahlas.
 
-## Scénář: krátká verze na 5 minut (osmá verze, 22. 11. v 7:40)
+## Scénář: krátká verze na 5 minut (osmá verze, 22. 11. v 7:35)
 
 Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 stisků mezerníku. Odhad podle počtu slov a délky animací je 3:50 až 4:20; nahlas to zatím nikdo nezměřil. Mluví Honza (úvod), Ondra (střed), Dan (technická část).
 
@@ -26,7 +26,7 @@ Limit je **5 minut**, potom 1–2 otázky. Hlavní část má 9 snímků a 31 st
 | 3:10 | 8 | 09 data a AI (podoba c, na mapě) | 1 | na půl | „Sedm zdrojů dat, jeden model.“ · „Model jsme natrénovali sami a vyzkoušeli naslepo: u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód psal Claude podle našeho zadání, rozhodnutí jsou naše.“ |
 | 3:30 | 9 | 10 závěr (podoba b, ulice lamp) | 1 | naplno | „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ · „Tohle je Světlo na míru. Ptejte se.“ |
 
-**Co se změnilo 22. 11. ráno (Danův noční push, sloučeno v 7:30):** věty v tabulce platí dál, mění se jen obraz.
+**Co se změnilo 22. 11. ráno (Danův noční push, sloučeno v 7:32):** věty v tabulce platí dál, mění se jen obraz.
 - Snímky 6 až 9 mají nové podoby. 365 nocí: rok jako pás světla, dole řada lamp, která svítí podle hodin. Přínos: nejdřív plán města (všechno ubere naráz ve 22:00), pak rozpis podle provozu; číslo 2,5 svítí jako lampa. Data a AI: zdroje se rozsvěcují přímo na mapě Olomouce, po stisku 84 ulic zkoušky naslepo a číslo 74 z 84. Závěr: místo grafu ulice lamp, jedna lampa za každý snímek, zhasnutá tam, kde byla v sále tma.
 - **Ovládání:** na posledním snímku už mezerník nikam nevede (dřív přeskočil na záložní snímky). Záložní snímky otevře klávesa **Z** (první) nebo **End** (poslední). Držení klávesy neposouvá, každý krok chce nový stisk.
 - Ztmavení o čtvrtinu na snímku s 375 miliony trvá na plátně 16 vteřin (dřív 35).
