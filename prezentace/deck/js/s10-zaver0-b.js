@@ -36,8 +36,9 @@
     if (pz) {
       const p = JSON.parse(pz.textContent);
       /* sloučení 2. kola: popis ulice z r9b, citace přesně podle KOSTRY a věta o 13 362 lampách jako volitelná (oprava celku 72bf231) */
-      p[2] = 'Ulice se rozsvěcuje sama: jedna lampa za každý snímek, svítí, jak svítil sál (je to táž ulice jako na snímku 375 milionů, spočítaná sledováním paprsků). Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední lampa, teď, se rozsvítí naplno, pokyn pro světla: naplno. Pak se na plátně objeví věta „Teď si to představte na 13 362 lampách.“ (ve scénáři KOSTRA.md není, nahlas jen volitelně, když zbývá čas). Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.';
-      p[3] = String(p[3]).replace('Graf zhasne, vrátí se lampa z titulu, nejdřív na půl, pak naplno.', 'Světlo lampy teď zalije plátno, ostatní lampy zhasnou a ze světla vyjde lampa z titulu, rovnou naplno, a název.');
+      /* krátké poznámky (jen věty a stisky, 22. 11.) se nepřepisují; platí jen pro dřívější dlouhý popis grafu */
+      if (String(p[2]).startsWith('Graf se kreslí')) p[2] = 'Ulice se rozsvěcuje sama: jedna lampa za každý snímek, svítí, jak svítil sál (je to táž ulice jako na snímku 375 milionů, spočítaná sledováním paprsků). Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední lampa, teď, se rozsvítí naplno, pokyn pro světla: naplno. Pak se na plátně objeví věta „Teď si to představte na 13 362 lampách.“ (ve scénáři KOSTRA.md není, nahlas jen volitelně, když zbývá čas). Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.';
+      if (String(p[3] || '').indexOf('Graf zhasne') >= 0) p[3] = String(p[3]).replace('Graf zhasne, vrátí se lampa z titulu, nejdřív na půl, pak naplno.', 'Světlo lampy teď zalije plátno, ostatní lampy zhasnou a ze světla vyjde lampa z titulu, rovnou naplno, a název.');
       pz.textContent = JSON.stringify(p);
     }
   } catch (e) { console.warn('zaver0:b poznámky', e); }
