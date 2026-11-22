@@ -3,11 +3,13 @@
    oranžovou a teplé světlo (--svetlo) do teple bílé (--svetlo-jadro). Žádné rozmazání, zvětšení ani částice.
    Ostrost dělá skutečný text (HTML), světlo kolem něj kreslí WebGL do plátna POD textem: záře znaků ve čtyřech šířkách
    (jako titul po zaostření), filmová křivka na jasu, plátno průhledné s předem násobenou alfou, takže město pod ním zůstane
-   vidět (svítí do něj, nezakryje ho). Bez WebGL (nebo ?cs_gl=0) zůstane prostý text, znaky se rozsvítí jen barvou.
+   vidět (svítí do něj, nezakryje ho). Bez WebGL (nebo ?cs_gl=0) zůstane prostý text bez nástupu (při odchodu jen
+   zprůhlední). ?cs_gl=1 vynutí zálohu WebGL1 s 8bitovými cíli (ladění).
    Rozhraní:
      const c = CisloSvetlo.vytvor(kontejner, { cislo: '2,5', jednotka: 'milionu korun ročně.', podtitul: 'odhad úspory…' });
      c.vstup()     rozsvícení od začátku (CisloSvetlo.TRVANI s), pak stojí a nic nekreslí
-     c.odchod()    rychlé zhasnutí (0,32 s), barva při tom sklouzne zpátky do oranžové
+     c.odchod()    rychlé zhasnutí (0,32 s), barva při tom sklouzne zpátky do oranžové; další volání během zhasínání nic nedělá
+     c.priprav()   rozvrh a maska předem (volat, když už je sekce vidět, např. při vstupu na snímek v kroku 0)
      c.nastav(u)   pevný stav průběhu rozsvícení, u = 0 až 1 (zastaví běžící pohyb)
      c.znic()      odstraní obsah z kontejneru, uvolní WebGL
      c.el          kořen komponenty (div.cs-koren) pro umístění
@@ -17,6 +19,7 @@
   if (window.CisloSvetlo) return;
   const REDUKCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const BEZ_GL = /[?&]cs_gl=0(&|$)/.test(location.search);
+  const JEN_GL1 = /[?&]cs_gl=1(&|$)/.test(location.search);           /* ladění: vynutí zálohu WebGL1 s 8bitovými cíli */
   const cl = v => (v < 0 ? 0 : v > 1 ? 1 : v);
   const sm = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 
@@ -72,7 +75,7 @@ void main() {
   function zalozGL(platno) {
     const o = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false };
     let g = null, v2 = false;
-    try { g = platno.getContext('webgl2', o); v2 = !!g; if (!g) g = platno.getContext('webgl', o) || platno.getContext('experimental-webgl', o); } catch (e) { g = null; }
+    try { g = JEN_GL1 ? null : platno.getContext('webgl2', o); v2 = !!g; if (!g) g = platno.getContext('webgl', o) || platno.getContext('experimental-webgl', o); } catch (e) { g = null; }
     if (!g) return null;
     const sh = (typ, src) => { const s = g.createShader(typ); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
     const prog = fs => {
@@ -154,6 +157,7 @@ void main() {
 
     /* rozvrh: polohy znaků z DOM (v px plochy), maska písma na skryté plátno stejným písmem na stejná místa */
     let R = null;                                                    /* { w, h, k, x[], stred[], idx Int16Array, lutData } */
+    const pozadano = new Set();                                      /* písma, o jejichž načtení už rozvrh požádal */
     function rozvrh() {
       const fsC = parseFloat(getComputedStyle(cislo).fontSize) || 360;
       const pad = Math.round(0.55 * fsC);
@@ -179,14 +183,26 @@ void main() {
         idx[px] = i;
       }
       R = { w, h, k, pad, poloha, idx, lut: new Uint8Array(w * 4) };
+      /* plátno na písmo nečeká: když písmo ještě není načtené (komponenta vznikla ve skryté sekci), maska by byla ze
+         záložního písma a kolem čísla by zůstali duchové. Požádat o načtení a po něm rozvrh a masku přepočítat. */
+      if (G && document.fonts && document.fonts.check && document.fonts.load) {
+        const podle = new Map();
+        zn.forEach(z => podle.set(z.font, (podle.get(z.font) || '') + z.ch));
+        podle.forEach((text, f) => {
+          let ok = true; try { ok = document.fonts.check(f, text); } catch (e) {}
+          if (!ok && !pozadano.has(f)) { pozadano.add(f); document.fonts.load(f, text).then(poPismu, () => {}); }
+        });
+      }
       if (G) {
         const m = document.createElement('canvas'); m.width = w; m.height = h;
         const g2 = m.getContext('2d'); g2.fillStyle = '#fff'; g2.textBaseline = 'alphabetic';
         /* číslice v DOM mají stejnou šířku (tabular-nums), plátno kreslí proporční: znak se vystředí do své šířky v DOM */
         zn.forEach(z => { g2.font = z.font; const d = (z.adv * k - g2.measureText(z.ch).width) / 2; g2.fillText(z.ch, (z.x0 + pad) * k + d, (base + pad) * k); });
-        platno.width = w; platno.height = h;
+        if (platno.width !== w) platno.width = w;
+        if (platno.height !== h) platno.height = h;
         const g = G.g;
-        if (!pripravCile(G, w, h)) { vypniGL(); return; }
+        const stejne = G.cile && G.cile.a.w === w && G.cile.a.h === h;   /* stejná velikost: cíle znovu nealokovat */
+        if (!stejne && !pripravCile(G, w, h)) { vypniGL(); return; }
         if (G.maska) g.deleteTexture(G.maska);
         G.maska = textura(G, w, h, g.LINEAR);
         g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -216,6 +232,12 @@ void main() {
     let minulePod = -1, prazdno = true;
     function kresli(t, f) {
       if (!R) rozvrh();
+      if (pod) { const o = Math.round(sm(TRVANI - 1.0, TRVANI - 0.2, t) * f * 1000) / 1000; if (o !== minulePod) { pod.style.opacity = o; minulePod = o; } }
+      if (!G) {                                                       /* bez WebGL prostý text: žádné žhavení, barva z CSS */
+        const o = (t > 0 ? cl(f) : 0).toFixed(3);                    /* objeví se hned, při odchodu jen zprůhlední */
+        znaky.forEach((sp, i) => { if (minule[i] !== o) { sp.style.opacity = o; sp.style.color = ''; minule[i] = o; } });
+        return;
+      }
       const svetla = znaky.map((sp, i) => {
         const p = R ? (t - (ZACATEK + PRUCHOD * R.poloha[i])) / ZHAVENI : t / TRVANI;
         const [o, z, tau] = znak(p, f);
@@ -224,7 +246,6 @@ void main() {
         if (klic !== minule[i]) { sp.style.opacity = o.toFixed(3); if (o > 0) sp.style.color = `rgb(${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])})`; minule[i] = klic; }
         return [rgb[0] / 255 * z / 1.4, rgb[1] / 255 * z / 1.4, rgb[2] / 255 * z / 1.4, Math.min(1, z)];
       });
-      if (pod) { const o = Math.round(sm(TRVANI - 1.0, TRVANI - 0.2, t) * f * 1000) / 1000; if (o !== minulePod) { pod.style.opacity = o; minulePod = o; } }
       if (!G || !R || !G.cile) return;
       const g = G.g, C = G.cile, L = R.lut;
       let nic = true;
@@ -275,11 +296,12 @@ void main() {
     }
     const zastav = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
     function vstup() {
-      zastav(); rozvrh();
+      zastav(); if (!R) rozvrh();                                     /* rozvrh platí, dokud se nezmění velikost nebo písmo */
       if (REDUKCE) { rezim = 'stoji'; tStav = TRVANI; kresli(TRVANI, 1); return; }
       rezim = 'vstup'; t0 = ted(); tStav = 0; kresli(0, 1); raf = requestAnimationFrame(smycka);
     }
     function odchod() {
+      if (rezim === 'odchod') return;                                 /* už zhasíná: druhé volání (dvojstisk zpět) nesmí rozsvítit */
       const f = rezim === 'zhasnuto' ? 0 : 1;
       zastav();
       if (REDUKCE || f === 0) { rezim = 'zhasnuto'; kresli(tStav, 0); return; }
@@ -292,15 +314,23 @@ void main() {
     const znovu = () => { clearTimeout(casovac); casovac = setTimeout(() => { R = null; if (rezim === 'stoji') kresli(tStav, 1); }, 120); };
     window.addEventListener('resize', znovu);
     let zivy = true;
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (zivy) { R = null; znovu(); } });   /* maska ze záložního písma neplatí */
+    /* maska ze záložního písma neplatí. ready se ve skryté sekci vyřídí hned (nic se nenačítá), proto i loadingdone
+       a žádost o načtení v rozvrh() */
+    function poPismu() { if (zivy) { R = null; znovu(); } }
+    if (document.fonts) {
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', poPismu);
+      if (document.fonts.ready) document.fonts.ready.then(poPismu);
+    }
 
     function znic() {
       zivy = false; zastav(); clearTimeout(casovac); window.removeEventListener('resize', znovu);
+      if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', poPismu);
       vypniGL();
       if (koren.parentNode) koren.parentNode.removeChild(koren);
     }
     kresli(0, 0); rezim = 'zhasnuto';
-    return { vstup, odchod, nastav, znic, el: koren, gl: () => (G ? (G.v2 ? 'webgl2 ' : 'webgl1 ') + G.typ : 'zadne') };
+    const priprav = () => { if (!R) rozvrh(); };                      /* rozvrh předem (sekce už viditelná), ať vstup() nezasekne */
+    return { vstup, odchod, nastav, znic, priprav, el: koren, gl: () => (G ? (G.v2 ? 'webgl2 ' : 'webgl1 ') + G.typ : 'zadne') };
   }
 
   window.CisloSvetlo = { vytvor, TRVANI };
