@@ -85,7 +85,7 @@ Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (m
 
 - Mezerník nebo šipka vpravo jde dál, šipka vlevo zpět. Držení klávesy neposouvá.
 - Klávesa N ukáže poznámky řečníka, F celou obrazovku.
-- Záložní snímky na otázky jsou hned za závěrem, jde se na ně mezerníkem; klávesa Z skočí na první, End na poslední. V pořadí: Bezpečnost, Úspora krok za krokem, Výpočet úspory, Co už existuje, Zdroje, Zkouška naslepo, Jak je model složený, Proč ne neuronová síť, Hokej u stadionu, Jedna ulice za 24 hodin, Důkaz.
+- Záložní snímky na otázky jsou hned za závěrem, jde se na ně mezerníkem; klávesa Z skočí na první, End na poslední. V pořadí: Bezpečnost, Úspora krok za krokem, Výpočet úspory, Co už existuje, Zdroje, Zkouška naslepo, Jak je model složený, Jak trénování probíhalo, Proč ne neuronová síť, Hokej u stadionu, Jedna ulice za 24 hodin, Důkaz.
 - Odpovědi na otázky a zdroje čísel: `NA-DOTAZY.md`.
 
 ## Lístek pro toho, kdo ovládá světla
