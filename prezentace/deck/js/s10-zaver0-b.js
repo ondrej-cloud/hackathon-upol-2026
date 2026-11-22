@@ -99,7 +99,7 @@
       const jedna = L => {
         const v = U.filter(u => u.vykon_podle_provozu[H] === L).sort((a, b) => b.aut_za_den - a.aut_za_den);
         const u = v.find(x => /17.? ?listopadu/.test(x.ulice)) || v[0];
-        return u ? { jmeno: jmeno(u), uroven: L, aut: cz(u.aut_za_hodinu[H]) } : null;
+        return u ? { jmeno: jmeno(u), uroven: L, aut: cz(u.aut_za_hodinu[H]), spicka: cz(Math.max.apply(null, u.aut_za_hodinu)) } : null;
       };
       const tri = [jedna(50), jedna(75), jedna(100)];
       if (tri.every(Boolean)) ULICE = tri.flatMap(u => [u, u, u]);
@@ -118,7 +118,7 @@
         if (i % 3 === 1) {
           p.classList.add('zb-ulice-popis');
           p.textContent = e.jmeno; const b = document.createElement('b'); b.textContent = e.uroven + '\u00a0%'; p.appendChild(b);
-          const m = document.createElement('small'); m.textContent = e.aut + ' aut za hodinu'; p.appendChild(m);
+          const m = document.createElement('small'); m.textContent = e.aut + ' aut za hodinu · ve špičce ' + e.spicka; p.appendChild(m);   /* špička vysvětluje, proč ulice svítí na svůj výkon: výkon je vůči plné úrovni té ulice */
         } else p.hidden = true;
       }
       else p.textContent = e === s ? 'teď' : (e.dataset.kratce || e.dataset.nazev || '');
