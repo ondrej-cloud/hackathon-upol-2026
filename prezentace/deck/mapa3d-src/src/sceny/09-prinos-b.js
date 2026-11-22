@@ -208,7 +208,17 @@ function postav(ctx) {
     minCas = -1; minVykon = -2; st.px = st.py = -1e4;
   }
 
-  function vstup({ dopredu, hned }) {
+  function vstup({ dopredu, hned, odkud }) {
+    if (dopredu && st.k === 0 && !REDUKCE && odkud === 's-rok-f') {
+      /* příchod z varianty rok:f (skutečná ulice ve 3D): kamera vystoupá jedním plynulým pohybem z pózy, ve které stál snímek 6,
+         do celku kroku 0 (krok výše už let spustil, tady se jen zpomalí na ODLET_S); plán města se rozběhne, až je město vidět */
+      st.f0 = 'plan'; st.t0 = -ODLET_PLAN; st.nh = 17;
+      ctx.rezim('plan');
+      sty.W = -VLNA_SIRKA; sty.vlna = -1; sty.zmena = true;
+      ctx.nastavCas(17, true);
+      ctx.letDo(V0, ODLET_S);
+      return;
+    }
     let pr = s.previousElementSibling;
     while (pr && !(pr.classList && pr.classList.contains('slajd'))) pr = pr.previousElementSibling;
     const zPredchoziho = SMYCKA0 || (!!pr && odesel === pr);   /* ?opakovani=1: jako dřív při každém příchodu vpřed */

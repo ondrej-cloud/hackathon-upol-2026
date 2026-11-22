@@ -23,7 +23,7 @@ const zakladJas = t => (t < 2.5 ? 0.14 + 0.02 * t : t < 3.5 ? 0.68 : 0.95);
 const PRUH_W = 240, PRUH_H0 = 17, PRUH_H1 = 24;
 /* ulice: jméno, bod v metrech (kotva linky = nejbližší úsek s tím jménem), umístění rozpisu vůči kotvě v px plochy */
 const ULICE = [
-  { jmeno: '17. listopadu', bod: [480, -425], dx: -60, dy: 120 },
+  { jmeno: '17. listopadu', bod: [480, -425], dx: -40, dy: 120, vlevo: true },
   { jmeno: 'Wittgensteinova', bod: [700, -640], dx: -60, dy: -120, vlevo: true },
   { jmeno: 'Tovární', bod: [1250, -930], dx: -70, dy: 70, vlevo: true },
   { jmeno: 'tř. Kosmonautů', bod: [1330, -520], dx: -40, dy: 80, vlevo: true },

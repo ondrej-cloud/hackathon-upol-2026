@@ -1,0 +1,81 @@
+/* 08b varianta F · Jedna ulice ve městě: rok kreslí js/s08b-rok-f.js do plátna, pod ním je 3D kulisa města (sekce má data-mesto,
+   scéna mapa3d-src/src/sceny/08-rok-f.js), tady je text kolem. Rozvržení shora dolů: nadpis a hodiny (y 84–220), rok z tahů světla
+   (y 268–548, měsíce pod ním), řada skutečných lamp s fakultou (asi y 600–790), štítky výkonu a čísla úspory pod silnicí
+   v tmavém popředí (y 806–1000), zdroj. Svislá osa a dělicí čára je střed plátna (x 960): v kroku 0 je plán na středu, v kroku 1 se plán
+   přisune vlevo k čáře a vpravo přibude provoz (jako rok:e). Stav drží třídy na sekci: rf-let (kamera ještě letí, nadpis
+   schovaný), rf-dve (krok 1), rf-cislo-plan-je a rf-cislo-provoz-je (čísla), rf-cas-skok (hodiny přeskakují na 21:00). */
+#s-rok-f { padding: 0; }
+#s-rok-f .rf-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* zastínění města: nahoře pod rokem tma, u řady lamp a fakulty slabé, v popředí pod čísly zase tmavší. Vrstva je součást sekce,
+   takže zhasíná a rozsvěcí se s textem (žádný skok jasu města). Bez WebGL má sekce své tmavé pozadí. */
+#s-rok-f .rf-stin {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1300px 380px at 960px 410px, rgba(4, 7, 13, 0.75), rgba(4, 7, 13, 0) 100%),
+    linear-gradient(to bottom, rgba(4, 7, 13, 0.82) 0, rgba(4, 7, 13, 0.8) 560px, rgba(4, 7, 13, 0.35) 640px,
+      rgba(4, 7, 13, 0.18) 760px, rgba(4, 7, 13, 0.55) 860px, rgba(4, 7, 13, 0.85) 1080px);
+}
+#s-rok-f.mp-bez-3d .rf-stin { display: none; }
+/* během přeletu město neztlumit (žádná tma mezi mapou a ulicí); ztlumí se s dosednutím, zároveň s nadpisem */
+#s-rok-f .rf-stin { transition: opacity 1200ms var(--ven); }
+#s-rok-f.rf-let .rf-stin { opacity: 0; transition: none; }
+
+/* nadpis, podtitul a hodiny naskočí, až kamera skoro dosedne (třídu rf-let sundá scéna kolem 88 % přeletu) */
+#s-rok-f .rf-text { transition: opacity 700ms var(--ven); }
+#s-rok-f.rf-let:not(.mp-bez-3d) .rf-text { opacity: 0; transition: none; }
+#s-rok-f .rf-pod { position: absolute; left: var(--sz-x, 150px); top: 186px; margin: 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap; }
+#s-rok-f .rf-cas { position: absolute; right: var(--sz-x, 150px); top: 96px; font-size: 128px; line-height: 0.95; letter-spacing: -0.025em; text-align: right; }
+#s-rok-f.rf-cas-skok .rf-cas { opacity: 0; transition: opacity 300ms var(--ven); }
+
+/* čísla úspory pod silnicí v popředí: skupina číslo + „energie za rok“ vedle něj na účaří, horní hrana y 858.
+   Plán v kroku 0 na středu, v kroku 1 vlevo od čáry a menší; provoz vpravo od čáry */
+#s-rok-f .rf-skup {
+  position: absolute; left: 960px; top: 858px; display: flex; align-items: baseline; gap: 22px; white-space: nowrap;
+  opacity: 0; transition: opacity 500ms var(--ven), transform 900ms var(--plynule);
+}
+#s-rok-f .rf-cislo { font-size: 160px; line-height: 0.9; }
+#s-rok-f .rf-cislo-plan { color: var(--plan); }
+#s-rok-f .rf-cislo-provoz { color: var(--svetlo); }
+#s-rok-f .rf-popis { margin: 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); }
+#s-rok-f .rf-skup-plan { transform: translateX(-50%); transform-origin: 100% 100%; }
+#s-rok-f .rf-skup-provoz { left: 1000px; transform: translateY(14px); }
+#s-rok-f.rf-cislo-plan-je .rf-skup-plan { opacity: 1; transition: opacity 1100ms var(--ven), transform 900ms var(--plynule); }
+#s-rok-f.rf-cislo-provoz-je .rf-skup-provoz { opacity: 1; transform: none; transition: opacity 1100ms var(--ven), transform 1100ms var(--ven); }
+#s-rok-f.rf-dve .rf-skup-plan { transform: translateX(calc(-100% - 40px)) scale(0.8); }   /* popisek 30 × 0,8 = 24 px */
+
+/* štítky: režim a výkon lamp právě teď, nad čísly (40 px od dělicí čáry jako rok:e) */
+#s-rok-f .rf-stitek {
+  position: absolute; left: 960px; top: 806px; margin: 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: 0.005em; white-space: nowrap;
+  opacity: 0; transition: opacity 500ms var(--ven), transform 900ms var(--plynule);
+}
+#s-rok-f.rf-noc .rf-stitek-plan { opacity: 1; transition: opacity 700ms var(--ven), transform 900ms var(--plynule); }
+#s-rok-f .rf-stitek-plan { color: var(--plan); transform: translateX(-50%); }
+#s-rok-f .rf-stitek-provoz { left: 1000px; color: var(--svetlo); }
+#s-rok-f.rf-dve .rf-stitek-plan { transform: translateX(calc(-100% - 40px)); }
+#s-rok-f.rf-dve .rf-stitek-provoz { opacity: 1; transition: opacity 800ms var(--ven) 500ms; }
+#s-rok-f .rf-vykon { display: inline-grid; justify-items: start; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+#s-rok-f .rf-vykon::before { content: '100\00a0%'; visibility: hidden; grid-area: 1 / 1; }
+#s-rok-f .rf-vykon > span { grid-area: 1 / 1; }
+#s-rok-f .rf-vykon > span.rf-zmena { animation: rf-zmena 600ms var(--ven) both; }
+@keyframes rf-zmena { from { opacity: 0.15; } to { opacity: 1; } }
+
+/* dělicí čára: tenká svislá přes celé plátno (nad zdrojem končí), naroste shora */
+#s-rok-f .rf-deleni { position: absolute; left: 958px; top: 0; width: 4px; height: 1080px; pointer-events: none; opacity: 0; transform: scaleY(0); transform-origin: 50% 0;
+  transition: opacity 400ms var(--ven), transform 0s linear 400ms; }
+#s-rok-f.rf-dve .rf-deleni { opacity: 1; transform: none; transition: opacity 300ms var(--ven), transform 900ms var(--plynule); }
+#s-rok-f .rf-deleni i {
+  position: absolute; left: 0; top: 0; width: 4px; height: 100%;
+  background: linear-gradient(90deg, rgba(3, 5, 9, 0.5) 0 1px, rgba(245, 245, 247, 0.9) 1px 3px, rgba(3, 5, 9, 0.5) 3px 4px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 240px, #000 270px, #000 980px, transparent 1006px);
+          mask-image: linear-gradient(to bottom, transparent 0, transparent 240px, #000 270px, #000 980px, transparent 1006px);
+}
+
+/* skok a přepnutí bez pohybu (třídu rf-bez dává skript na jeden snímek), omezený pohyb, tisk: rovnou konečný stav */
+#s-rok-f.hned .rf-skup, #s-rok-f.hned .rf-stin, #s-rok-f.hned .rf-stitek, #s-rok-f.hned .rf-deleni, #s-rok-f.hned .rf-text,
+#s-rok-f.rf-bez .rf-skup, #s-rok-f.rf-bez .rf-stitek, #s-rok-f.rf-bez .rf-deleni { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #s-rok-f .rf-skup, #s-rok-f .rf-stitek, #s-rok-f .rf-deleni, #s-rok-f .rf-text { transition: none !important; }
+  #s-rok-f .rf-vykon > span.rf-zmena { animation: none; }
+}
+@media print { #s-rok-f .rf-skup, #s-rok-f .rf-stitek, #s-rok-f .rf-deleni { transition: none !important; } }

@@ -1,9 +1,10 @@
 /* 03 · všimli jste si · varianta c „Křivka poslední minuty“ (?var=vsimli:c). Ulice, provoz a ztmavení jsou sdílené se snímkem 02
    (window.S02.kresli, S02.provoz, S02.tma) přesně jako v originálu js/s03-vsimli.js: navázání ze snímku 02 i návrat na něj bez skoku.
    Nad ulicí kreslí světlo křivku poslední minuty (plátno .v4c-krivka): vodorovně čas od „před minutou“ (x 380) po „teď“ (x 1400),
-   svisle úroveň světla (100 % na y 170, 75 % na y 270). Pokles trvá 16 s z té minuty, stejně jako ztmavení během snímku 02
-   (S02.POMALU), a končí 8 s před „teď“ (snímek 02 trvá asi 20 s, pak chvíle ticha na otázce).
-   Krok 1: pero jede zleva; během rovné části se ulice vrátí na plný jas (1 s), s klesající částí ztmavne zpět na 75 % (1 s).
+   svisle úroveň světla (100 % na y 96, měřítko 280 px na celé světlo, takže 50 % při S02.UBRAT = 0,5 leží na y 236, nad větou).
+   Hloubka poklesu, číslo u bodu i duchové jdou z S02.UBRAT, délka poklesu z S02.POMALU (teď 10 s z té minuty, stejně jako
+   ztmavení během snímku 02); pokles začíná 24 s před „teď“ (snímek 02 trvá asi 20 s, pak chvíle ticha na otázce).
+   Krok 1: pero jede zleva; během rovné části se ulice vrátí na plný jas (1 s), s klesající částí ztmavne zpět o S02.UBRAT (1 s).
    Krok 2: obraz se za 2,8 s vrátí na 100 % a bod vystoupá s ním; pak čárkovaná budoucnost na 100 % a tři možné poklesy, které se
    jemně ukážou a zmizí. Ladění: ?krivka_u=0.5 (krok 1 zastavený v polovině kreslení), ?krivka_t=5000 (krok 2 zastavený v čase ms). */
 (function () {
@@ -15,26 +16,29 @@
   const kc = s.querySelector('.v4c-krivka'), kg = kc.getContext('2d');
   const vrstva = s.querySelector('.v4c-tma');
   const elPred = s.querySelector('.v4c-pred'), elTed = s.querySelector('.v4c-ted');
-  const el100 = s.querySelector('.v4c-c100'), el75 = s.querySelector('.v4c-c75');
+  const el100 = s.querySelector('.v4c-c100'), elDole = s.querySelector('.v4c-cdole');
   const tma = S02.tma, provoz = S02.provoz, UBRAT = S02.UBRAT;
+  const POMALU = typeof S02.POMALU === 'number' ? S02.POMALU : 10000;
+  const ZBYVA = Math.round((1 - UBRAT) * 100);                          /* úroveň po ztmavení v % (teď 50) */
   const ladU = Svetlo.ladeni('krivka_u'), ladT = Svetlo.ladeni('krivka_t');
 
   /* ---------- rozvrh křivky ---------- */
-  const XL = 380, XT = 1400, XF = 1790, Y100 = 170, Y75 = 270;
+  const XL = 380, XT = 1400, XF = 1790, Y100 = 96, MERITKO = 280;       /* MERITKO: px na celé světlo (100 % → 0 %) */
+  const YDOLE = Y100 + UBRAT * MERITKO;                                  /* úroveň po ztmavení (50 % na y 236) */
   const PX_S = (XT - XL) / 60;                                           /* 17 px na vteřinu */
-  const XA = XT - 24 * PX_S, XB = XT - 8 * PX_S;                         /* pokles 24 s až 8 s před „teď“ (16 s) */
+  const XA = XT - 24 * PX_S, XB = Math.min(XT - 1, XA + POMALU / 1000 * PX_S);   /* pokles od 24 s před „teď“, trvá S02.POMALU (10 s) */
   const DX = 2.8 * PX_S, XR = XT + DX;                                   /* krok 2: návrat na 100 % trvá 2,8 s */
-  const yZ = L => Y100 + (1 - L) / 0.25 * (Y75 - Y100);
+  const yZ = L => Y100 + (1 - L) * MERITKO;
   /* rampa 0 → 1 se zaoblenými rohy (lineární pokles, jak obraz opravdu tmavl, jen bez ostrých zlomů) */
   const ROH = 0.1;
   const rampa = u => u <= -ROH ? 0 : u >= 1 + ROH ? 1 : u < ROH ? (u + ROH) * (u + ROH) / (4 * ROH)
     : u > 1 - ROH ? 1 - (1 + ROH - u) * (1 + ROH - u) / (4 * ROH) : u;
-  const urovenX = x => 1 - 0.25 * rampa((x - XA) / (XB - XA));
+  const urovenX = x => 1 - UBRAT * rampa((x - XA) / (XB - XA));
   const BODY = [];
   for (let x = XL; x <= XT; x += 3) BODY.push([x, yZ(urovenX(x))]);
 
   /* časy pera v kroku 1 (ms): chvíle na větu, rovná část, pokles, dojezd k bodu */
-  const ZAC = 300, TA = 1000, TB = 1000, TC = 320, KONEC = ZAC + TA + TB + TC;
+  const ZAC = 300, TA = 1000, TB = 1000, TC = 420, KONEC = ZAC + TA + TB + TC;
   function peroX(t) {
     if (t <= ZAC) return XL;
     t -= ZAC; if (t < TA) return XL + (XA - XL) * (t / TA);
@@ -42,7 +46,7 @@
     t -= TB; if (t < TC) { const u = t / TC; return XB + (XT - XB) * (1 - (1 - u) * (1 - u)); }
     return XT;
   }
-  /* ztmavení ulice podle pera: nejdřív z d0 na plný jas (s rovnou částí), pak s klesající částí zpět na čtvrtinu */
+  /* ztmavení ulice podle pera: nejdřív z d0 na plný jas (s rovnou částí), pak s klesající částí zpět o S02.UBRAT */
   function tmaPera(t, d0) {
     const sklon = 1 - urovenX(peroX(t));
     if (t <= ZAC) return Math.max(d0, sklon);
@@ -55,7 +59,12 @@
   const DUCH_SIRKA = 90;
 
   /* ---------- stav ---------- */
-  let k = 0, t1 = null, d0 = UBRAT, ridi = false, t2 = null, minTma = -1, minTed = -1, minTedY = -1, bodY = Y75;
+  let k = 0, t1 = null, d0 = UBRAT, ridi = false, t2 = null, minTma = -1, minTed = -1, minTedY = -1, bodY = YDOLE;
+
+  /* číslo u bodu a popis plátna podle S02.UBRAT (HTML má výchozí 50 %), číslo svisle na úrovni bodu */
+  elDole.firstChild.nodeValue = String(ZBYVA);
+  elDole.style.top = (YDOLE - 44).toFixed(1) + 'px';
+  kc.setAttribute('aria-label', `Křivka světla za poslední minutu: 100 procent, pak pokles na ${ZBYVA} procent`);
   const ted = () => performance.now();
   const trida = (el, jm, ano) => { if (el.classList.contains(jm) !== ano) el.classList.toggle(jm, ano); };
 
@@ -112,13 +121,13 @@
     const vzestup = k === 2 && pero >= XT, t = casKrok2(now), rp = [];
     if (vzestup) {
       const v = Math.max(0, Math.min(1, t / T_VZESTUP));
-      for (let i = 1; i <= 24; i++) { const u = v * i / 24; rp.push([XT + DX * u, yZ(0.75 + 0.25 * hladce(u))]); }
+      for (let i = 1; i <= 24; i++) { const u = v * i / 24; rp.push([XT + DX * u, yZ(1 - UBRAT + UBRAT * hladce(u))]); }
     }
     const cela = pts.concat(rp), kon = cela[cela.length - 1];
 
-    /* čtvrtina: plocha mezi úrovní 100 % a křivkou, jemně vyplněná světlem */
+    /* ubrané světlo: plocha mezi úrovní 100 % a křivkou, jemně vyplněná světlem */
     if (kon[0] > XA - 30) {
-      const pl = kg.createLinearGradient(0, Y100, 0, Y75);
+      const pl = kg.createLinearGradient(0, Y100, 0, YDOLE);
       pl.addColorStop(0, rgba(TEPLA, 0.10)); pl.addColorStop(1, rgba(TEPLA, 0.34));
       kg.fillStyle = pl; kg.beginPath(); kg.moveTo(XA - 30, Y100);
       cela.forEach(([x, y]) => { if (x >= XA - 30) kg.lineTo(x, y); });
@@ -147,7 +156,7 @@
         const a = hladce(td / 700) * (1 - hladce((td - 1300) / 1000));
         if (a <= 0.004) return;
         const dp = [];
-        for (let x = d.x - 12; x <= XF; x += 3) dp.push([x, yZ(1 - 0.25 * rampa((x - d.x) / DUCH_SIRKA))]);
+        for (let x = d.x - 12; x <= XF; x += 3) dp.push([x, yZ(1 - UBRAT * rampa((x - d.x) / DUCH_SIRKA))]);
         kg.fillStyle = dohasni(TEPLA, 0.12 * a); kg.beginPath(); kg.moveTo(d.x - 12, Y100);
         dp.forEach(([x, y]) => kg.lineTo(x, y)); kg.lineTo(XF, Y100); kg.closePath(); kg.fill();
         cara(dp, [[8, dohasni(TEPLA, 0.12 * a)], [2.4, dohasni(JADRO, 0.76 * a)]]);
@@ -166,19 +175,19 @@
     trida(elPred, 'je', krok1 && t >= ZAC - 200);
     trida(el100, 'je', krok1 && t >= ZAC - 200);
     trida(elTed, 'je', krok1 && dojel);
-    trida(el75, 'je', krok1 && dojel);
-    trida(el75, 'pryc', k === 2);
+    trida(elDole, 'je', krok1 && dojel);
+    trida(elDole, 'pryc', k === 2);
     /* „teď“ visí pod bodem a jde s ním (v kroku 2 doprava a nahoru na 100 %) */
     /* (při vzestupu uhne doprava od stoupající čáry, aby ji nekřížil) */
     const v = k === 2 && typeof bx === 'number' ? Math.max(0, Math.min(1, (bx - XT) / DX)) : 0;
-    const x = (k === 2 && typeof bx === 'number' ? bx : XT) + 40 * hladce((v - 0.25) / 0.35), y = (k === 2 && typeof by === 'number' ? by : Y75) + 26;
+    const x = (k === 2 && typeof bx === 'number' ? bx : XT) + 40 * hladce((v - 0.25) / 0.35), y = (k === 2 && typeof by === 'number' ? by : YDOLE) + 26;
     if (Math.abs(x - minTed) + Math.abs(y - minTedY) > 0.2) { elTed.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(-50%)`; minTed = x; minTedY = y; }
   }
 
   /* ---------- smyčka ---------- */
   function snimek(_, dt) {
     const now = ted();
-    if (ridi && t1 !== null && now - t1 >= KONEC) predejTma(now, UBRAT, 1);  /* pero dojelo: obraz stojí na 75 % */
+    if (ridi && t1 !== null && now - t1 >= KONEC) predejTma(now, UBRAT, 1);  /* pero dojelo: obraz stojí na 50 % (1 − UBRAT) */
     const v = tmaTed(now);
     if (Math.abs(v - minTma) > 0.00005) { vrstva.style.opacity = v.toFixed(4); minTma = v; }
     provoz.tik(Svetlo.REDUKCE ? 0 : (dt || 0), S02.AUT_KONEC);
@@ -193,7 +202,7 @@
     const nove = e.detail.k, zpet = nove < k, hned = !!e.detail.hned || Svetlo.REDUKCE, now = ted();
     if (nove === 0) {
       t1 = null; t2 = null;
-      if (ridi) predejTma(now, UBRAT, 1000);                             /* zpět uprostřed kreslení: plynule zpět na 75 % */
+      if (ridi) predejTma(now, UBRAT, 1000);                             /* zpět uprostřed kreslení: plynule zpět na 50 % */
       else if (!hned && zpet && tma.hodnota(now) < UBRAT - 0.003) tma.nastav(UBRAT, 1000, true);
     }
     if (nove === 1) {
@@ -201,7 +210,7 @@
       if (hned) {
         predejTma(now, UBRAT, 1); t1 = null;
         if (tma.hodnota(now) < UBRAT - 0.003) tma.nastav(UBRAT, 1, false, UBRAT);
-      } else if (zpet) {                                                  /* z kroku 2: křivka hned celá, obraz plynule zpět na 75 % */
+      } else if (zpet) {                                                  /* z kroku 2: křivka hned celá, obraz plynule zpět na 50 % */
         predejTma(now, UBRAT, 1000); t1 = null;
         tma.nastav(UBRAT, 1000, true);
       } else {                                                            /* zepředu: pero kreslí a řídí jas ulice */
@@ -232,7 +241,7 @@
   });
   s.addEventListener('odchod', () => {
     zrcadloDo = 0;
-    if (ridi) predejTma(ted(), UBRAT, 1);                                /* odchod uprostřed kreslení: obraz zůstane na 75 % */
+    if (ridi) predejTma(ted(), UBRAT, 1);                                /* odchod uprostřed kreslení: obraz zůstane na 50 % */
     t1 = null;
   });
   /* návrat na snímek 02 v kroku 0: prolnutí bez tmy jako u originálu (třídy na-02 a z-03, viz css/s03-vsimli-c.css a js/s02-problem.js) */

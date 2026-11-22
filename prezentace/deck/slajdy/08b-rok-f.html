@@ -1,0 +1,29 @@
+<!-- 08b · varianta F „Jedna ulice ve městě“: snímek 6 jako skutečná třída 17. listopadu ve 3D kulise města (scéna
+     mapa3d-src/src/sceny/08-rok-f.js, vychází z varianty D). Kamera sem přiletí jedním přeletem z mapy (hokej, #5.5), nadpis naskočí
+     kolem 88 % přeletu. Nad ulicí se kreslí rok z tahů světla (365 nocí, jas = výkon lampy, jako rok:d), skutečné lampy pod ním
+     svítí podle hodin vpravo nahoře. Texty, čísla a průběh kroků jako rok:e:
+     Krok 0: po dosednutí jedna noc 17:00 → 7:00 (6 s), všechny lampy podle plánu města, studený rok, pak studené −24 %. Obraz stojí.
+     Krok 1: tenká svislá čára rozdělí plátno: vlevo plán města, vpravo podle provozu. Noc ještě jednou od 17:00: vpravo se ubere
+     už v 19:00, vlevo ve 22:00, vpravo se kreslí teplý (tmavší) rok; asi 5 s po stisku teplé −39 %. Pak obraz stojí ve 21:00.
+     Odchod na snímek 7: kamera vystoupá nad město (09-prinos-b.js, příchod ze s-rok-f). Kreslí js/s08b-rok-f.js.
+     Zapnutí: ?var=rok:f (přepínač js/00-varianty.js). Ladění: ?rokf_hodina=21.5 zastaví hodiny, ?rokf_pohled=… póza kamery. -->
+<section class="slajd" id="s-rok-f" data-varianta="rok:f" data-nazev="365 nocí" data-kroky="1" data-sal="50" data-mesto>
+  <div class="rf-stin bez-vstupu" aria-hidden="true"></div>
+  <canvas class="rf-platno bez-vstupu" width="1920" height="1080" role="img" aria-label="Rok na ulici 17. listopadu z tahů světla a pod ním skutečné lampy: vlevo podle plánu města, vpravo podle provozu"></canvas>
+
+  <h1 class="sz-nadpis sz-nad-mestem rf-text bez-vstupu">365 nocí na jedné ulici</h1>
+  <p class="rf-pod sz-nad-mestem rf-text bez-vstupu">17.&nbsp;listopadu, před touhle budovou</p>
+  <p class="sz-hodiny rf-cas sz-nad-mestem rf-text bez-vstupu" aria-hidden="true">17:00</p>
+
+  <div class="rf-deleni bez-vstupu" aria-hidden="true"><i></i></div>
+
+  <div class="rf-skup rf-skup-plan bez-vstupu"><p class="sz-cislo rf-cislo rf-cislo-plan sz-nad-mestem"><span class="rf-hodnota"></span><small>&nbsp;%</small></p><p class="rf-popis sz-nad-mestem">energie za&nbsp;rok</p></div>
+  <div class="rf-skup rf-skup-provoz bez-vstupu"><p class="sz-cislo rf-cislo rf-cislo-provoz sz-nad-mestem"><span class="rf-hodnota"></span><small>&nbsp;%</small></p><p class="rf-popis sz-nad-mestem">energie za&nbsp;rok</p></div>
+
+  <p class="rf-stitek rf-stitek-plan sz-nad-mestem bez-vstupu">plán města · <b class="rf-vykon"><span>100&nbsp;%</span></b></p>
+  <p class="rf-stitek rf-stitek-provoz sz-nad-mestem bez-vstupu">podle provozu · <b class="rf-vykon"><span>100&nbsp;%</span></b></p>
+
+  <p class="zdroj sz-zdroj">městský senzor 17. listopadu, podzim 2026 · Plán rozvoje VO Olomouc 2021 · východy a západy slunce pro Olomouc · vlastní výpočet</p>
+
+  <script type="application/json" class="poznamky-data">["2:40 · 365 nocí · Ondra", "„A za celý rok? Podle plánu města ušetří tahle ulice 24 % energie.“", "[mezerník] „Podle provozu 39 %.“ (číslo naskočí asi 5 s po stisku)"]</script>
+</section>

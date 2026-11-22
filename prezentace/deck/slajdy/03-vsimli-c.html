@@ -1,24 +1,25 @@
 <!-- 03 · všimli jste si · varianta c „Křivka poslední minuty“ (?var=vsimli:c). Stejná ulice jako na snímku 02 (window.S02.kresli),
      plátno navazuje na 02 bez skoku jasu (sdílené S02.tma a S02.provoz, mechanismus převzatý z originálu 03-vsimli.html).
      Nad ulicí kreslí světlo křivku poslední minuty: vodorovně čas (před minutou → teď), svisle úroveň světla.
-     Krok 1: čára se zleva nakreslí (asi 2,3 s); během rovné části se ulice vrátí na plný jas, s klesající částí ztmavne zpět na 75 %.
+     Krok 1: čára se zleva nakreslí (asi 2,7 s); během rovné části se ulice vrátí na plný jas, s klesající částí ztmavne zpět
+     na 50 % (hloubka poklesu a číslo podle S02.UBRAT, délka poklesu na křivce podle S02.POMALU, viz js/s03-vsimli-c.js).
      Krok 2: obraz se za 2,8 s vrátí na 100 %, bod vystoupá na 100 %, čára pokračuje čárkovaně do budoucnosti; tři možné poklesy
      se ukážou a zmizí (lampa neví, kdy ubrat). Ladění: ?krivka_u=0.6 zastaví kreslení kroku 1 na 60 % (snímky obrazovky). -->
-<section class="slajd" id="s-vsimli-c" data-varianta="vsimli:c" data-nazev="Všimli jste si?" data-kroky="2" data-sal="75" data-prechod="plynule">
+<section class="slajd" id="s-vsimli-c" data-varianta="vsimli:c" data-nazev="Všimli jste si?" data-kroky="2" data-sal="100" data-prechod="plynule">
   <canvas class="v3-platno v4c-ulice bez-vstupu" width="1920" height="1080" role="img" aria-label="Stejná noční ulice s řadou lamp"></canvas>
   <div class="v4c-tma bez-vstupu" aria-hidden="true"></div>
-  <canvas class="v4c-krivka bez-vstupu" width="1920" height="440" role="img" aria-label="Křivka světla za poslední minutu: sto procent, pak pokles na sedmdesát pět procent"></canvas>
+  <canvas class="v4c-krivka bez-vstupu" width="1920" height="440" role="img" aria-label="Křivka světla za poslední minutu: sto procent, pak pokles na padesát procent"></canvas>
 
   <p class="v4c-popis v4c-pred bez-vstupu" aria-hidden="true">před minutou</p>
   <p class="v4c-popis v4c-ted bez-vstupu" aria-hidden="true">teď</p>
   <p class="v4c-cislo v4c-c100 bez-vstupu" aria-hidden="true">100<small>&nbsp;%</small></p>
-  <p class="v4c-cislo v4c-c75 bez-vstupu" aria-hidden="true">75<small>&nbsp;%</small></p>
+  <p class="v4c-cislo v4c-cdole bez-vstupu" aria-hidden="true">50<small>&nbsp;%</small></p>
 
   <div class="v4c-stred">
     <h1 class="v4c-otazka" data-jen-krok="0">Všimli jste si?</h1>
-    <p class="v4c-veta" data-jen-krok="1">Ubrali jsme<br>čtvrtinu světla.</p>
+    <p class="v4c-veta" data-jen-krok="1">Ubrali jsme<br>polovinu světla.</p>
     <p class="v4c-veta" data-jen-krok="2">Lampa to umí taky.<br><span class="teple">Jen neví kdy.</span></p>
   </div>
 
-  <script type="application/json" class="poznamky-data">["1:22 · všimli jste si · Ondra", "„Všimli jste si?“ Chvíli ticho.", "[mezerník] „Ubrali jsme vám totiž čtvrtinu světla.“", "[mezerník] „Lampa to umí taky, jen neví kdy. A proto jí to řekneme my: podle toho, kolik aut ulicí opravdu jede.“"]</script>
+  <script type="application/json" class="poznamky-data">["1:22 · všimli jste si · Ondra", "„Všimli jste si?“ Chvíli ticho.", "[mezerník] „Na plátně jsme vám totiž ubrali polovinu světla.“", "[mezerník] „Lampa to umí taky, jen neví kdy. A proto jí to řekneme my: podle toho, kolik aut ulicí opravdu jede.“"]</script>
 </section>
