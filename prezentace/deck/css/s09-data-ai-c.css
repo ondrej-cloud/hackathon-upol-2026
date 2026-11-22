@@ -62,4 +62,6 @@
 #s-data-ai-c.mp-bez-3d h1, #s-data-ai-c.mp-bez-3d .dc-zdroje, #s-data-ai-c.mp-bez-3d .dc-naslepo { text-shadow: none; }
 /* tisk = konečný stav kroku 1 (scéna tisk()): sloupec zdrojů stojí na stejném místě jako zkouška naslepo, proto pryč */
 @media print { #s-data-ai-c .dc-zdroje { display: none !important; } }
+/* v tisku kulisa města není (css/s05-mapa.css), legenda mapy by visela nad prázdnem; stejně jako bez WebGL */
+@media print { #s-data-ai-c .dc-legenda { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { #s-data-ai-c .dc-zdroj, #s-data-ai-c .dc-zdroje { transition: none; } }
