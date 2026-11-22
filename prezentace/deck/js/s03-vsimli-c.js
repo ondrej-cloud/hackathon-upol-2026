@@ -129,7 +129,7 @@
       kg.setLineDash([]);
     }
     /* křivka: tenké jádro světla s úzkou září */
-    cara(cela, [[15, rgba(TEPLA, 0.045)], [6, rgba(TEPLA, 0.17)], [2.6, rgba(JADRO, 0.95)]]);
+    cara(cela, [[15, rgba(TEPLA, 0.045)], [6, rgba(TEPLA, 0.17)], [3, rgba(JADRO, 0.95)]]);
 
     const bx = kon[0], by = kon[1], sila = pero >= XT ? 1 : 0.45, r = pero >= XT ? 7 : 4.5;
     if (vzestup) {
@@ -171,7 +171,7 @@
     /* „teď“ visí pod bodem a jde s ním (v kroku 2 doprava a nahoru na 100 %) */
     /* (při vzestupu uhne doprava od stoupající čáry, aby ji nekřížil) */
     const v = k === 2 && typeof bx === 'number' ? Math.max(0, Math.min(1, (bx - XT) / DX)) : 0;
-    const x = (k === 2 && typeof bx === 'number' ? bx : XT) + 40 * Math.min(1, 3 * v), y = (k === 2 && typeof by === 'number' ? by : Y75) + 26;
+    const x = (k === 2 && typeof bx === 'number' ? bx : XT) + 40 * hladce((v - 0.25) / 0.35), y = (k === 2 && typeof by === 'number' ? by : Y75) + 26;
     if (Math.abs(x - minTed) + Math.abs(y - minTedY) > 0.2) { elTed.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(-50%)`; minTed = x; minTedY = y; }
   }
 

@@ -45,7 +45,7 @@
 #s-vsimli-c .v4c-c100 { right: 1570px; top: 126px; }                    /* pravý okraj x = 350, střed číslic na úrovni 100 % */
 #s-vsimli-c .v4c-c75 { left: 1446px; top: 220px; }                      /* vpravo od bodu, na úrovni 75 % */
 #s-vsimli-c .v4c-popis.je, #s-vsimli-c .v4c-cislo.je { opacity: 1; }
-#s-vsimli-c .v4c-cislo.pryc { opacity: 0; transition: opacity 900ms var(--plynule); }
+#s-vsimli-c .v4c-cislo.pryc { opacity: 0; transition: opacity 450ms var(--plynule); }   /* krok 2: 75 % zmizí dřív, než k němu dojede popisek „teď“ */
 
 #s-vsimli-c.hned .v4c-krivka, #s-vsimli-c.hned .v4c-popis, #s-vsimli-c.hned .v4c-cislo { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-vsimli-c .v4c-krivka, #s-vsimli-c .v4c-popis, #s-vsimli-c .v4c-cislo { transition: none !important; } }
