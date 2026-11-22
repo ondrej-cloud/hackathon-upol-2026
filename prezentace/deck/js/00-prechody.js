@@ -70,7 +70,7 @@
   /* příchozí snímek, odcházející snímek, kresba, trvání v ms */
   const PRECHODY = [
     [/^s-mapa$/, /^s-vsimli$/, 'svetlomety', 1200],
-    [/^s-rok/, /^s-mapa$/, 'lampy', 1250],
+    [/^s-rok(?!-f$)/, /^s-mapa$/, 'lampy', 1250],   /* rok:f (s-rok-f) má místo kresby přelet 3D kamery */
     [/^s-zaver$/, /^s-data-ai/, 'stopa', 1150],
   ];
 
