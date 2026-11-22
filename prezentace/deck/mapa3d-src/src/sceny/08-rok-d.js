@@ -1,0 +1,344 @@
+/* Scéna varianty rok:d (sekce s-rok-d, snímek 6 „365 nocí“ nad městem). Texty, pole roku a kurzor: slajdy/08b-rok-d.html
+   a js/s08b-rok-d.js (kopie varianty c). Rozhraní scén a ctx: hlavička src/mapa.js. Originál snímku 6 (s-rok) ani varianty b, c
+   nejsou snímky města; tahle scéna patří jen sekci s-rok-d.
+   - Kamera stojí nízko u Přírodovědecké fakulty a dívá se přes třídu 17. listopadu; řada lamp té ulice běží přes spodní pás
+     obrazu pod polem roku. Ze snímku 5 (stadion) se sem přeletí, na snímek 7 (přínos) se odtud přeletí. Po příletu se kamera
+     jen nepatrně kývá (azimut ± 0,6°, sklon ± 0,2°, perioda asi půl minuty).
+   - Město ztlumí na asi 20 % vrstva .rd-stin v sekci (css/s08b-rok-d.css). Styl úseků se NEmění: jádro ho při odchodu vrací
+     skokem na 1, což by při přechodu na snímek 7 problikl. Vrstva zhasne a rozsvítí se s textem snímku, tedy plynule.
+   - Čas města jde s kurzorem dnešní noci (17:00 → 6:30, dál ne, ať město ráno nezhasne a večer neproblikne) a režim podle kroku:
+     k0 plán města (všechny ulice uberou ve 22:00), k1 podle provozu. Ztlumené město tak ubírá ve stejnou hodinu jako kurzor.
+   - Lampy na 17. listopadu jsou skutečné 3D lampy (stožár, kaluž, kužel, hlava; kód z 09-prinos.js). Jejich jas počítá skript
+     snímku (sekce._rokd.jasLampy(px)) stejně jako u 2D lamp varianty c: rozsvítí se, když je mine kreslení roku, svítí průměrem
+     noci, a jakmile jede kurzor, svítí přesně tak, jak dnešní pracovní noc svítí v jeho hodině (100 / 75 / 50 %, před západem tma).
+   Ladění: ?rokd_pohled=x,y,vzd,azim,sklon,posun (pohled kamery, oddělovač i _), ?klid=1 (bez kývání). */
+import { usekUBodu } from '../data.js';
+
+const ULICE = '17. listopadu';
+const ROZTEC = 34;            /* shader ulic kreslí lampy po 34 m (kaluž tam, kde fract(délka / 34) = 0,5) */
+const OKNO = 420;             /* řada lamp ± tolik metrů od místa naproti fakultě (víc, než je v záběru: mimo obraz nic nestojí) */
+const VYSKA = 9, RAMENO = 2.4, OD_OSY = 8.5, KALUZ = 14;   /* metry: výška svítidla, rameno nad vozovku, pata od osy ulice, poloměr kaluže */
+const PRELET = 3.6;           /* s: přelet ze snímku města (mapa 5.5, přínos) */
+const KYV_AZ = 0.010, KYV_SK = 0.0035, KYV_W = 0.21;       /* nepatrný pohyb po příletu: amplituda (rad) a úhlová rychlost (rad/s) */
+const NOC_ZEM = 0.62;         /* jas zemí a budov (pod vrstvou .rd-stin) */
+const HODINA_DO = 30.5;       /* čas města jde s kurzorem nejdál do 6:30 */
+
+/* pohled: x, y v metrech (x východ, y sever), azim 0 = kamera na jihu */
+/* kamera asi 90 m nad zemí východně od ulice, dívá se přes 17. listopadu k fakultě; řada lamp leží ve spodním pásu (y 910–970),
+   blok fakulty vlevo dole, posun 420 px dává řadu pod pole roku */
+const POHLED = { x: -244, y: 797, vzd: 1832, azim: 0.87, sklon: 0.05, posun: 420 };
+
+let m = null;
+export default {
+  sekce: 's-rok-d',
+  vytvor(ctx) { m = postav(ctx); },
+  krok(ctx, k, hned) { m.krok(k, hned); },
+  vstup(ctx, o) { m.vstup(o); },
+  snimek(ctx, dt) { m.snimek(dt); },
+  odchod() { m.odchod(); },
+  tisk() { m.krok(0, true); m.vstup({ hned: true }); },
+};
+
+function postav(ctx) {
+  const { THREE, U, D, Sv, rig, kamera, MISTA } = ctx;
+  const REDUKCE = Sv.REDUKCE, s = ctx.sekce;
+  const FAK = MISTA.fakulta, SEN = MISTA.senzor;
+  const adresa = new URLSearchParams(location.search);
+  const cisla = n => { const v = adresa.get(n); const a = v ? v.split(/[,_]/).map(Number) : null; return a && a.every(Number.isFinite) ? a : null; };
+  const lp = cisla('rokd_pohled');
+  const V = lp && lp.length === 6 ? { x: lp[0], y: lp[1], vzd: lp[2], azim: lp[3], sklon: lp[4], posun: lp[5] } : POHLED;
+  const KLID = adresa.get('klid') === '1' || REDUKCE;
+  const C = ctx.cil;
+
+  const usek0 = usekUBodu(D.useky, ULICE, FAK[0], FAK[1]);
+  const jm = usek0 ? usek0.jm : 0;
+
+  /* ---------- řada lamp na 17. listopadu ---------- */
+  const lampy = rozmisti();
+  const NL = lampy.length;
+  const gStoz = geometrieStozaru(THREE), gSvet = geometrieSvetla(THREE);
+  const iGeo = (g) => { const ig = new THREE.InstancedBufferGeometry(); for (const k in g.attributes) ig.setAttribute(k, g.attributes[k]); if (g.index) ig.setIndex(g.index); ig.instanceCount = NL; return ig; };
+  const igStoz = iGeo(gStoz), igSvet = iGeo(gSvet);
+  const aLampa = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, NL) * 4), 4);
+  const aJas = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, NL) * 2), 2);
+  aJas.setUsage(THREE.DynamicDrawUsage);
+  lampy.forEach((l, i) => { aLampa.array.set([l.x, -l.y, Math.atan2(-l.ay, l.ax), 0], i * 4); });
+  igStoz.setAttribute('aLampa', aLampa); igStoz.setAttribute('aJas', aJas);
+  igSvet.setAttribute('aLampa', aLampa); igSvet.setAttribute('aJas', aJas);
+  const c3 = a => new THREE.Vector3(a[0] / 255, a[1] / 255, a[2] / 255);
+  const uni = {
+    uMpp: U.uMpp, uTepla: { value: c3(Sv.TEPLA) }, uJadro: { value: c3(Sv.JADRO) },
+    uTma: { value: c3(Sv.PLAN).multiplyScalar(0.075) },
+  };
+  const DEF = `const float VYSKA = ${VYSKA.toFixed(2)}; const float RAMENO = ${RAMENO.toFixed(2)}; const float KALUZ = ${KALUZ.toFixed(2)};\n`;
+  const stozary = new THREE.Mesh(igStoz, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: DEF + STOZAR_V, fragmentShader: DEF + STOZAR_F }));
+  const svetlo = new THREE.Mesh(igSvet, new THREE.ShaderMaterial({
+    uniforms: uni, vertexShader: DEF + SVETLO_V, fragmentShader: SVETLO_F,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  }));
+  stozary.frustumCulled = svetlo.frustumCulled = false;
+  svetlo.renderOrder = 4;
+  /* shadery přeložit hned, ať se přelet nezasekne, když se lampy poprvé ukážou */
+  try { const zk = new THREE.Scene(); zk.add(stozary, svetlo); ctx.renderer.compile(zk, kamera); } catch (e) { /* přeloží se při prvním kreslení */ }
+  stozary.visible = svetlo.visible = false;
+  ctx.pridej(stozary); ctx.pridej(svetlo);
+  const jas = new Float32Array(Math.max(1, NL));   /* zobrazený jas lampy (0–1,3), dojíždí k cíli ze skriptu snímku */
+  const v3 = new THREE.Vector3();
+  s._rokd3d = NL > 0;                              /* skript snímku pak nekreslí 2D řadu lamp */
+
+  /* ---------- stav ---------- */
+  const st = { k: 0, kyv: -1, h: -1 };
+
+  function krok(k, hned) {
+    st.k = k;
+    ctx.rezim(k >= 1 ? 'provoz' : 'plan');
+    C.noc = NOC_ZEM; C.velikost = 0; C.senzorLM = 0; C.ud = 0;
+    if (hned || REDUKCE) { U.uNoc.value = C.noc; U.uVelikost.value = 0; U.uSenzorLM.value = 0; U.uPlan.value = C.plan; U.uProvoz.value = C.provoz; }
+  }
+
+  function vstup({ hned }) {
+    ctx.letDo(V, hned ? 0 : PRELET);
+    rig.nastavUnos(0);
+    st.kyv = -1;
+    stozary.visible = svetlo.visible = NL > 0;
+    const r = s._rokd;
+    for (let i = 0; i < NL; i++) jas[i] = 0;
+    if (r && hned) { for (let i = 0; i < NL; i++) jas[i] = r.jasLampy(naPlatno(i).x); }
+    st.h = -1;
+    if (r) synchronizujCas(r);
+    pisJas();
+  }
+
+  function odchod() {
+    stozary.visible = svetlo.visible = false;
+    st.kyv = -1;
+  }
+
+  function naPlatno(i) {
+    const l = lampy[i];
+    v3.set(l.x, VYSKA, -l.y).project(kamera);
+    return { x: (v3.x + 1) * 960, y: (1 - v3.y) * 540 };
+  }
+
+  function synchronizujCas(r) {
+    const h0 = r.kurK > 0.01 ? Math.min(HODINA_DO, Math.max(17, r.hodina)) : 17;
+    const h = Math.round(h0 * 60) / 60;              /* po minutách: nastavCas jen při změně */
+    if (h === st.h) return;
+    st.h = h;
+    ctx.nastavCas(h >= 24 ? h - 24 : h, true);
+  }
+
+  function pisJas() {
+    const a = aJas.array;
+    for (let i = 0; i < NL; i++) {
+      const v = Math.max(0, jas[i]);
+      a[i * 2] = v > 0.004 ? Math.min(1.25, 0.45 + 0.55 * v * v) * Math.min(1, v / 0.08) : 0;   /* hlava: 100 % → 1, 75 % → 0,7, 50 % → 0,53 */
+      a[i * 2 + 1] = Math.pow(v, 1.5);                                                          /* kaluž a kužel */
+    }
+    aJas.needsUpdate = true;
+  }
+
+  /* ---------- smyčka ---------- */
+  function snimek(dt) {
+    dt = Math.max(0, dt);
+    const r = s._rokd;
+    if (r) synchronizujCas(r);
+
+    /* kamera: po příletu jen nepatrné kývání kolem pohledu (začíná z nuly, žádné trhnutí) */
+    if (!rig.leti()) {
+      if (st.kyv < 0) st.kyv = 0;
+      if (!KLID) {
+        st.kyv += dt;
+        const ro = Math.min(1, st.kyv / 6), rr = ro * ro * (3 - 2 * ro);   /* rozjezd kývání za 6 s */
+        rig.cil.azim = V.azim + KYV_AZ * rr * Math.sin(KYV_W * st.kyv);
+        rig.cil.sklon = V.sklon + KYV_SK * rr * Math.sin(KYV_W * 0.83 * st.kyv + 0.6);
+      }
+    }
+
+    /* lampy podle kurzoru (cíl ze skriptu snímku, dojíždí jako LED za zlomek vteřiny) */
+    if (stozary.visible) {
+      const f = REDUKCE ? 1 : 1 - Math.exp(-11 * dt);
+      for (let i = 0; i < NL; i++) {
+        const cil = r ? r.jasLampy(naPlatno(i).x) : 1;
+        jas[i] += (cil - jas[i]) * f;
+      }
+      pisJas();
+    }
+  }
+
+  /* ---------- rozmístění lamp: na úsecích ulice, kde shader kreslí lampy, na straně fakulty ---------- */
+  function rozmisti() {
+    if (!usek0) return [];
+    let near = null, nd = Infinity;
+    const b0 = usek0.body;
+    for (let k = 2; k < b0.length; k += 2) {
+      const x0 = b0[k - 2], y0 = b0[k - 1], dx = b0[k] - x0, dy = b0[k + 1] - y0, l2 = dx * dx + dy * dy;
+      const f = l2 > 0 ? Math.max(0, Math.min(1, ((FAK[0] - x0) * dx + (FAK[1] - y0) * dy) / l2)) : 0;
+      const x = x0 + f * dx, y = y0 + f * dy, d = Math.hypot(FAK[0] - x, FAK[1] - y);
+      if (d < nd) { nd = d; near = [x, y]; }
+    }
+    if (!near) return [];
+    const ks = Math.hypot(SEN[0] - near[0], SEN[1] - near[1]) || 1, sx = (SEN[0] - near[0]) / ks, sy = (SEN[1] - near[1]) / ks;
+    const L = [];
+    D.useky.forEach(u => {
+      if (u.jm !== jm) return;
+      const b = u.body;
+      let ujeto = 0;
+      for (let k = 2; k < b.length; k += 2) {
+        const x0 = b[k - 2], y0 = b[k - 1], dx = b[k] - x0, dy = b[k + 1] - y0, l = Math.hypot(dx, dy);
+        if (l <= 1e-3) continue;
+        for (let d = Math.ceil((ujeto - ROZTEC / 2) / ROZTEC) * ROZTEC + ROZTEC / 2; d < ujeto + l; d += ROZTEC) {
+          const x = x0 + dx * (d - ujeto) / l, y = y0 + dy * (d - ujeto) / l;
+          if (Math.hypot(x - near[0], y - near[1]) > OKNO) continue;
+          let nx = -dy / l, ny = dx / l;
+          if ((FAK[0] - x) * nx + (FAK[1] - y) * ny < 0) { nx = -nx; ny = -ny; }
+          L.push({ x: x + nx * OD_OSY, y: y + ny * OD_OSY, ax: -nx, ay: -ny, podel: (x - near[0]) * sx + (y - near[1]) * sy });
+        }
+        ujeto += l;
+      }
+    });
+    return L.sort((a, b) => b.podel - a.podel);
+  }
+
+  return { krok, vstup, odchod, snimek };
+}
+
+/* ---------- geometrie ---------- */
+/* stožár, rameno a hlava svítidla v místních souřadnicích lampy: pata v počátku, rameno míří po +x.
+   aOsa = bod na ose válce (shader podle vzdálenosti rozšíří stožár, ať je vidět i z dálky), aTyp 0 stožár, 1 rameno, 2 hlava */
+function geometrieStozaru(THREE) {
+  const casti = [
+    [new THREE.CylinderGeometry(1, 1, VYSKA, 8, 1, true).translate(0, VYSKA / 2, 0), 0],
+    [new THREE.CylinderGeometry(1, 1, RAMENO, 6, 1, true).rotateZ(-Math.PI / 2).translate(RAMENO / 2, VYSKA, 0), 1],
+    [new THREE.BoxGeometry(1.1, 0.24, 0.46).translate(RAMENO - 0.3, VYSKA - 0.06, 0), 2],
+  ].map(([g, t]) => [g.toNonIndexed(), t]);
+  let n = 0; casti.forEach(([g]) => { n += g.attributes.position.count; });
+  const poz = new Float32Array(n * 3), nor = new Float32Array(n * 3), osa = new Float32Array(n * 3), typ = new Float32Array(n);
+  let v = 0;
+  casti.forEach(([g, t]) => {
+    const p = g.attributes.position.array, q = g.attributes.normal.array, c = g.attributes.position.count;
+    for (let i = 0; i < c; i++, v++) {
+      for (let j = 0; j < 3; j++) { poz[v * 3 + j] = p[i * 3 + j]; nor[v * 3 + j] = q[i * 3 + j]; osa[v * 3 + j] = t < 2 ? p[i * 3 + j] - q[i * 3 + j] : p[i * 3 + j]; }
+      typ[v] = t;
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(poz, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('aOsa', new THREE.BufferAttribute(osa, 3));
+  g.setAttribute('aTyp', new THREE.BufferAttribute(typ, 1));
+  return g;
+}
+
+/* světlo jedné lampy: kaluž na zemi (čtverec), kužel od hlavy k zemi (24 trojúhelníků), záře hlavy (čtverec ke kameře).
+   aCast 0 kaluž, 1 kužel, 2 hlava; aUv u čtverců −1…1, u kužele (obvod, 1 u hlavy … 0 u země) */
+function geometrieSvetla(THREE) {
+  const poz = [], nor = [], uv = [], cast = [], idx = [];
+  const ctverec = c => { const z = poz.length / 3; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { poz.push(0, 0, 0); nor.push(0, 1, 0); uv.push(a, b); cast.push(c); }); idx.push(z, z + 1, z + 2, z, z + 2, z + 3); };
+  ctverec(0);
+  const SEG = 24, H = VYSKA - 0.22, R = 6.5, POSUN = 1.2;
+  for (let k = 0; k < SEG; k++) {
+    const a0 = k / SEG * Math.PI * 2, a1 = (k + 1) / SEG * Math.PI * 2, am = (a0 + a1) / 2, z = poz.length / 3;
+    const n = (a) => { const x = Math.cos(a), y = R / H, w = Math.sin(a), l = Math.hypot(x, y, w); return [x / l, y / l, w / l]; };
+    poz.push(0, 0, 0); nor.push(...n(am)); uv.push(am / Math.PI / 2, 1); cast.push(1);
+    poz.push(POSUN + R * Math.cos(a0), -H, R * Math.sin(a0)); nor.push(...n(a0)); uv.push(a0 / Math.PI / 2, 0); cast.push(1);
+    poz.push(POSUN + R * Math.cos(a1), -H, R * Math.sin(a1)); nor.push(...n(a1)); uv.push(a1 / Math.PI / 2, 0); cast.push(1);
+    idx.push(z, z + 1, z + 2);
+  }
+  ctverec(2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(poz), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3));
+  g.setAttribute('aUv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+  g.setAttribute('aCast', new THREE.BufferAttribute(new Float32Array(cast), 1));
+  g.setIndex(idx);
+  return g;
+}
+
+/* ---------- shadery ---------- */
+const OTOC = /* glsl */`
+attribute vec4 aLampa;                 /* pata x, z ve světě, úhel ramene, — */
+attribute vec2 aJas;                   /* jas hlavy, jas kužele a kaluže (0–1, už podle výkonu) */
+mat2 otoc() { float c = cos(aLampa.z), s = sin(aLampa.z); return mat2(c, s, -s, c); }
+`;
+const STOZAR_V = OTOC + /* glsl */`
+attribute vec3 aOsa;
+attribute float aTyp;
+uniform float uMpp;
+varying vec3 vN;
+varying float vY, vTyp, vJ;
+void main() {
+  mat2 R = otoc();
+  vec3 p = position, o = aOsa, n = normal;
+  p.xz = R * p.xz; o.xz = R * o.xz; n.xz = R * n.xz;
+  vec3 pata = vec3(aLampa.x, 0.0, aLampa.y), w;
+  if (aTyp < 1.5) {
+    vec3 osa = pata + o;
+    float r = max(aTyp < 0.5 ? 0.16 : 0.09, (aTyp < 0.5 ? 0.7 : 0.45) * uMpp * distance(cameraPosition, osa));
+    w = osa + n * r;
+  } else w = pata + p;
+  vN = n; vY = w.y; vTyp = aTyp; vJ = aJas.y;
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+}`;
+const STOZAR_F = /* glsl */`
+uniform vec3 uTepla, uJadro, uTma;
+varying vec3 vN;
+varying float vY, vTyp, vJ;
+void main() {
+  vec3 n = normalize(vN);
+  vec3 c = uTma * (0.85 + 0.4 * max(0.0, n.y));
+  float svetlo = exp(-max(0.0, VYSKA - vY) / 1.3) * 0.5 + exp(-vY / 1.2) * 0.4;   /* pod hlavou a u kaluže */
+  c += uTepla * vJ * svetlo;
+  if (vTyp > 1.5 && n.y < -0.5) c = mix(c, uJadro, 0.2 + 0.8 * vJ);              /* čočka svítidla */
+  gl_FragColor = vec4(c, 1.0);
+}`;
+const SVETLO_V = OTOC + /* glsl */`
+attribute vec2 aUv;
+attribute float aCast;
+uniform float uMpp;
+varying vec2 vUv;
+varying float vCast, vI;
+void main() {
+  mat2 R = otoc();
+  vec2 hxz = aLampa.xy + R * vec2(RAMENO - 0.3, 0.0);
+  vec3 hlava = vec3(hxz.x, VYSKA - 0.22, hxz.y);
+  vUv = aUv; vCast = aCast;
+  vec4 pv;
+  if (aCast < 0.5) {                                   /* kaluž: na zemi pod hlavou, protažená podél ulice */
+    vec2 k = aLampa.xy + R * vec2(RAMENO + 0.9 + aUv.x * KALUZ, aUv.y * KALUZ * 1.35);
+    pv = viewMatrix * vec4(k.x, 0.25, k.y, 1.0);
+    vI = aJas.y;
+  } else if (aCast < 1.5) {                            /* kužel: světlo v ovzduší, nejsilnější tam, kde se díváme skrz */
+    vec3 p = position, n = normal;
+    p.xz = R * p.xz; n.xz = R * n.xz;
+    vec3 w = hlava + p;
+    float pohled = abs(dot(normalize(n), normalize(cameraPosition - w)));
+    vI = aJas.y * pow(pohled, 1.3) * (0.15 + 0.85 * aUv.y);
+    pv = viewMatrix * vec4(w, 1.0);
+  } else {                                             /* hlava: čtverec ke kameře, kousek před svítidlem, nejméně 12 px */
+    pv = viewMatrix * vec4(hlava, 1.0);
+    pv.xy += aUv * max(3.2, 12.0 * uMpp * -pv.z);
+    pv.z += 1.5;
+    vI = aJas.x;
+  }
+  gl_Position = projectionMatrix * pv;
+}`;
+const SVETLO_F = /* glsl */`
+uniform vec3 uTepla, uJadro;
+varying vec2 vUv;
+varying float vCast, vI;
+void main() {
+  vec3 c;
+  if (vCast < 0.5) {
+    float r2 = dot(vUv, vUv);
+    float I = (exp(-r2 * 4.5) * 0.85 + exp(-r2 * 1.4) * 0.22) * (1.0 - smoothstep(0.8, 1.0, sqrt(r2)));
+    c = mix(uTepla, uJadro, exp(-r2 * 10.0) * 0.6) * I;
+  } else if (vCast < 1.5) {
+    c = uTepla * 0.5;
+  } else {
+    float r = length(vUv);
+    float I = (exp(-r * r * 110.0) * 2.2 + exp(-r * r * 16.0) * 0.5 + exp(-r * 4.0) * 0.2) * (1.0 - smoothstep(0.7, 1.0, r));
+    c = mix(uTepla, uJadro, clamp(exp(-r * r * 30.0) * 1.4, 0.0, 1.0)) * I;
+  }
+  gl_FragColor = vec4(c * vI, 1.0);
+}`;
