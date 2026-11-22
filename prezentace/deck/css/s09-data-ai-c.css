@@ -12,6 +12,9 @@
     linear-gradient(to top, rgba(4, 7, 13, 0.92) 0, rgba(4, 7, 13, 0.55) 90px, rgba(4, 7, 13, 0) 210px);
 }
 #s-data-ai-c h1, #s-data-ai-c .dc-zdroje, #s-data-ai-c .dc-naslepo { position: relative; text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
+/* sazba: nadtitulek x 150, y 44 nad nadpisem (jen krok 1, dnešní „Využití AI“); nadpis kvůli němu neposkočí */
+#s-data-ai-c .dc-nad { position: absolute; left: var(--okraj-x); top: 44px; margin: 0; line-height: 30px; text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
+#s-data-ai-c.mp-bez-3d .dc-nad { text-shadow: none; }
 #s-data-ai-c h1 { max-width: 760px; line-height: 1.06; letter-spacing: -0.025em; }   /* sazba: nadpis 76 px / 700, x 150, y 84 */
 
 /* sloupec zdrojů: jedno jméno na řádek, číslo drobně pod ním */
@@ -57,5 +60,6 @@
 #s-data-ai-c.mp-bez-3d .dc-zdroj { opacity: 1; transform: none; }
 #s-data-ai-c.mp-bez-3d .dc-zastin, #s-data-ai-c.mp-bez-3d .dc-legenda { display: none; }
 #s-data-ai-c.mp-bez-3d h1, #s-data-ai-c.mp-bez-3d .dc-zdroje, #s-data-ai-c.mp-bez-3d .dc-naslepo { text-shadow: none; }
-@media print { #s-data-ai-c .dc-zdroj { opacity: 1 !important; transform: none !important; } }
+/* tisk = konečný stav kroku 1 (scéna tisk()): sloupec zdrojů stojí na stejném místě jako zkouška naslepo, proto pryč */
+@media print { #s-data-ai-c .dc-zdroje { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { #s-data-ai-c .dc-zdroj, #s-data-ai-c .dc-zdroje { transition: none; } }

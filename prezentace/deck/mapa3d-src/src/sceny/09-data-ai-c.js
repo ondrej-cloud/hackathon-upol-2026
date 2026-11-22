@@ -1,6 +1,6 @@
 /* Scéna snímku 09, varianta C (s-data-ai-c): zdroje dat jako vrstvy skutečné Olomouce, pak zkouška naslepo na téže mapě.
    Kamera jednou přejede na celé město (stejný záběr jako záložní Zkouška naslepo) a stojí, jen nepatrně pluje.
-   Krok 0, bez stisku (asi 7 s): město zhasne do tmy a jedna po druhé se rozsvítí vrstvy tam, kde opravdu jsou:
+   Krok 0, bez stisku (asi 8 s): město zhasne do tmy a jedna po druhé se rozsvítí vrstvy tam, kde opravdu jsou:
      OpenStreetMap = síť všech ulic, slabě a všude stejně (jen geometrie, bez dat);
      sčítání ŘSD 2025 = úseky se zdrojem 3 (hlavní tahy), jas podle sečteného provozu;
      senzory města = 84 bodů (M.senzory typ senzor) a jejich měřené ulice (zdroj 1);
@@ -19,8 +19,10 @@ const DOSAH = 350;                    /* úseky téže ulice do 350 m od senzoru
 const POHLED = { x: 420, y: -800, vzd: 9400, azim: 0.55, sklon: 0.7, posun: -425 }, UNOS = -0.0025, LET = 3.0;
 const NOC = 0.55;                     /* jas zemí a budov: město tmavší, ať vyniknou vrstvy */
 
-/* krok 0: začátky vrstev v s od vstupu (vlna od středu trvá u každé vrstvy VLNA0 s, náběh jednoho úseku NABEH s) */
-const V = { osm: 0.5, rsd: 1.6, senzory: 2.6, semafory: 3.5, plan: 4.3, mikro: 4.7, operator: 5.1, model: 5.6 };
+/* krok 0: začátky vrstev v s od vstupu (vlna od středu trvá u každé vrstvy VLNA0 s, náběh jednoho úseku NABEH s);
+   první vrstva začne až po doletu kamery na celé město (LET 3 s, OSM 1,5 s náběhu vlny dobíhá s koncem letu) */
+const V = { osm: 1.5, rsd: 2.5, senzory: 3.4, semafory: 4.2, plan: 4.9, mikro: 5.2, operator: 5.5, model: 5.9 };
+const SEN_TLUM = 0.55;                /* když přibývají semafory, body senzorů na chvíli ustoupí, ať je nová vrstva poznat */
 const VLNA0 = { osm: 0.7, rsd: 0.6, senzory: 0.5, semafory: 0.4, model: 1.2 }, NABEH = { osm: 0.8, rsd: 0.7, senzory: 0.6, model: 0.9 };
 const TMA = 0.8, KONEC0 = V.model + VLNA0.model + NABEH.model + 0.2;
 const OSM_JAS = 0.17;                 /* síť všech ulic: stejný slabý jas (násobek nuly třídy viz zaklad) */
@@ -168,21 +170,21 @@ function postav(ctx) {
   gb.setAttribute('aBod', new THREE.InstancedBufferAttribute(aBod, 4));
   gb.instanceCount = nb;
   const uniB = {
-    uSen: { value: -99 }, uSem: { value: -99 }, uDozni: { value: 1 }, uSila: { value: 1 }, uPomer: { value: ctx.renderer.getPixelRatio() },
+    uSen: { value: -99 }, uSem: { value: -99 }, uDozni: { value: 1 }, uSila: { value: 1 }, uSenTlum: { value: 1 }, uPomer: { value: ctx.renderer.getPixelRatio() },
     uVlnaSen: { value: VLNA0.senzory }, uVlnaSem: { value: VLNA0.semafory }, uTepla: U.uTepla, uJadro: U.uJadro,
   };
   const matB = new THREE.ShaderMaterial({
     uniforms: uniB, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
       attribute vec4 aBod;                   /* x, z, druh (0 senzor města, 1 semafor), vzdálenost od středu 0–1 */
-      uniform float uSen, uSem, uDozni, uSila, uVlnaSen, uVlnaSem;
+      uniform float uSen, uSem, uDozni, uSila, uVlnaSen, uVlnaSem, uSenTlum;
       varying vec2 vUv;
       varying float vA, vZ;
       void main() {
         float u = aBod.z < 0.5 ? uSen - aBod.w * uVlnaSen : uSem - aBod.w * uVlnaSem;   /* s od rozsvícení tohoto bodu */
         float a = smoothstep(0.0, 0.35, u);
         float z = exp(-pow((u - 0.14) / 0.14, 2.0));                  /* krátké cvaknutí při rozsvícení */
-        vA = a * uDozni * uSila * (aBod.z < 0.5 ? 1.0 : 0.8);
+        vA = a * uDozni * uSila * (aBod.z < 0.5 ? uSenTlum : 0.8);
         vZ = z * uSila;
         float r = (aBod.z < 0.5 ? 18.0 : 15.0) * (1.0 + 0.4 * z);      /* poloměr čtverce v px */
         vec4 c = projectionMatrix * viewMatrix * vec4(aBod.x, 2.0, aBod.y, 1.0);
@@ -352,6 +354,7 @@ function postav(ctx) {
     }
     uniB.uSen.value = T - V.senzory; uniB.uSem.value = T - V.semafory;
     uniB.uDozni.value = mix(1, BODY_DOZNI, hladce((T - V.model - 0.3) / 1.4));
+    uniB.uSenTlum.value = 1 - SEN_TLUM * hladce((T - V.semafory) / 0.3) * (1 - hladce((T - V.model) / 0.8));
     uniB.uSila.value = 1;
     uni.uSila.value = 0;
     sloupec(T, false);
@@ -361,7 +364,7 @@ function postav(ctx) {
   function prolni0(T) {
     const e = hladce(T / NAVRAT);
     for (let j = 0; j < N; j++) { o.jas = mix(od[j], model[j], e); ctx.styl.nastav(j, o); }
-    uniB.uSen.value = uniB.uSem.value = 99; uniB.uDozni.value = BODY_DOZNI; uniB.uSila.value = e;
+    uniB.uSen.value = uniB.uSem.value = 99; uniB.uDozni.value = BODY_DOZNI; uniB.uSenTlum.value = 1; uniB.uSila.value = e;
     uni.uSila.value = 1 - e;
     sloupec(0, true);
     if (T >= NAVRAT) st.hotovo = true;
