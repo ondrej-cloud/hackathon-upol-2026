@@ -33,7 +33,7 @@
   const JAS = { 100: 0.55, 75: 0.37, 50: 0.21 };                     /* jas výkonu lampy ve špičce tahu; záře ho zhruba zdvojí */
   /* profil jednoho sloupce (4 px): asi 2 px světla a 2 px tmy, okraje tahu měkké, ať se při zmenšení na projektoru nedělá moaré */
   const TAH = [0.04, 0.9, 1, 0.16];
-  const ROZDIL = 2.6;                                                /* zesílení záblesku ztmavnutí */
+  const ROZDIL = 2.2;                                                /* zesílení záblesku ztmavnutí */
   const ZEM = 984, VYSKA = 112;                                      /* řada lamp pod polem */
   const KUR_OD = 17, KUR_DO = 31, KUR_RYCHLOST = 1.0;                /* kurzor 17:00 → 7:00, hodina za vteřinu (14 s) */
   const KUR_PAUZA = 1.1, KUR_START = 0.9, KUR_PO_VLNE = 0.35;        /* s: pauza na konci noci, prodleva po kreslení a po vlně */
@@ -94,7 +94,7 @@
     });
     let c, cg;
     u.push(() => { og.putImageData(img, 0, 0); c = document.createElement('canvas'); c.width = W + 2 * M; c.height = H + 2 * M; cg = c.getContext('2d'); cg.drawImage(ostre, M, M); cg.globalCompositeOperation = 'lighter'; });
-    [[4, 0.3], [14, 0.24], [44, 0.3]].forEach(([r, a]) => u.push(() => { cg.filter = 'blur(' + r + 'px)'; cg.globalAlpha = a; cg.drawImage(ostre, M, M); cg.filter = 'none'; cg.globalAlpha = 1; }));
+    [[4, 0.3], [14, 0.2], [44, 0.2]].forEach(([r, a]) => u.push(() => { cg.filter = 'blur(' + r + 'px)'; cg.globalAlpha = a; cg.drawImage(ostre, M, M); cg.filter = 'none'; cg.globalAlpha = 1; }));
     u.push(() => hotovo(c));
     return u;
   }
@@ -208,11 +208,13 @@
     if (kurA <= 0.01) return;
     const y = Math.round(Y0 + yH(kurH)) + 0.5, xd = X0 + KS * SL + SL / 2, u = stav(KS * SL).u;
     g.globalCompositeOperation = 'lighter';
-    g.fillStyle = Svetlo.rgba(P, 0.26 * kurA); g.fillRect(X0, y - 0.5, W, 1);
-    g.fillStyle = Svetlo.rgba(P, 0.5 * kurA); g.fillRect(X0 - 14, y - 0.5, 10, 1); g.fillRect(X0 + W + 4, y - 0.5, 10, 1);
+    /* čárkovaně, ať se nesplete s plnými linkami plánu v kroku 1 */
+    g.strokeStyle = Svetlo.rgba(P, 0.4 * kurA); g.lineWidth = 1; g.setLineDash([6, 6]);
+    g.beginPath(); g.moveTo(X0, y); g.lineTo(X0 + W, y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = Svetlo.rgba(P, 0.6 * kurA); g.fillRect(X0 - 14, y - 0.5, 10, 1); g.fillRect(X0 + W + 4, y - 0.5, 10, 1);
     const v = lampaV(KS, kurH, u);
-    Svetlo.zar(g, xd, y, 22, 0.5 * kurA * (0.35 + 0.65 * v), T);
-    g.fillStyle = Svetlo.rgba(J, kurA * (0.55 + 0.45 * v)); g.fillRect(xd - 6, y - 1.5, 12, 3);
+    Svetlo.zar(g, xd, y, 26, 0.6 * kurA * (0.35 + 0.65 * v), T);
+    g.fillStyle = Svetlo.rgba(J, kurA * (0.6 + 0.4 * v)); g.fillRect(xd - 7, y - 1.5, 14, 3);
     g.globalCompositeOperation = 'source-over';
   }
 
