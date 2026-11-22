@@ -18,9 +18,11 @@
 (function () {
   'use strict';
   /* ráno: sem se zapíše, které varianty jsou výchozí (a = dnešní podoba) */
-  const VYCHOZI = Object.freeze({ rok: 'a', prinos: 'a', 'data-ai': 'a', zaver0: 'a' });
-  /* varianty, které nejsou sekce: id sekce → jméno, které na ní přepíná klávesa V */
+  const VYCHOZI = Object.freeze({ rok: 'a', prinos: 'a', 'data-ai': 'a', zaver0: 'a', hokej: 'a' });
+  /* varianty, které nejsou sekce: id sekce → jméno, které na ní přepíná klávesa V; na mapě v kroku 5 (hokej, #5.5) přepíná V
+     hokej (tým RH, varianta hokej:b čte scéna mapa3d-src/src/sceny/05-mapa.js), v ostatních krocích mapy dál sazbu */
   const NESEKCNI = { 's-zaver': 'zaver0', 's-mapa': 'sazba' };
+  const NESEKCNI_KROK = { 's-mapa': { 5: 'hokej' } };
 
   const dotaz = new URLSearchParams(location.search);
   const zadano = {};
@@ -82,6 +84,8 @@
     if (s.dataset.variantaJmeno) return s.dataset.variantaJmeno;
     const j = s.id.replace(/^s-/, '');
     if (nabidka[j] && nabidka[j].length > 1) return j;
+    const nk = (NESEKCNI_KROK[s.id] || {})[s.dataset.k || 0];
+    if (nk && pismena(nk).length > 1) return nk;
     const n = NESEKCNI[s.id];
     return n && pismena(n).length > 1 ? n : null;
   };
@@ -97,7 +101,7 @@
   const ukaz = text => { stitek.textContent = text; stitek.classList.add('je'); clearTimeout(casStitku); casStitku = setTimeout(() => stitek.classList.remove('je'), 2000); };
   const ukazPro = s => {
     const j = jmenoSekce(s);
-    if (j) ukaz(`varianta ${Varianty.get(j).toUpperCase()}` + (j === 'zaver0' ? ' · zaver0' : ''));
+    if (j) ukaz(`varianta ${Varianty.get(j).toUpperCase()}` + (j === 'zaver0' || j === 'hokej' ? ' · ' + j : ''));
   };
 
   addEventListener('keydown', e => {
