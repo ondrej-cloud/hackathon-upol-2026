@@ -7,6 +7,9 @@
   const s = document.getElementById('s-zaver');
   if (!s || !window.Svetlo) return;
   const S = window.Svetlo;
+  /* varianta prvního stavu (noc 22. 11.): a = tenhle graf, b = ulice lamp (kreslí js/s10-zaver0-b.js, graf se tu nekreslí) */
+  const zAdresy = ((new URLSearchParams(location.search).get('var') || '').match(/(?:^|,)zaver0:([a-z])/i) || [])[1];
+  const VAR0 = String((window.Varianty && Varianty.get('zaver0')) || zAdresy || 'a').toLowerCase();
   const X0 = 150, X1 = 1770, Y0 = 760, VYSKA = 400;            /* pás grafu: šířka, základna a výška pro 100 % */
   const g = s.querySelector('.za-platno').getContext('2d');
   const popisky = s.querySelector('.za-popisky'), cislo = s.querySelector('.za-cislo');
@@ -148,8 +151,9 @@
   }
 
   function snimek(dt) {
-    sestav(); nakresliLampu();
-    kresliGraf(ladGraf !== null ? ladGraf : ted() - tGraf);
+    if (VAR0 !== 'b') sestav();
+    nakresliLampu();
+    if (VAR0 !== 'b') kresliGraf(ladGraf !== null ? ladGraf : ted() - tGraf);
     const tl = ladLampa !== null ? ladLampa : ted() - tLampa;
     jas = k >= 1 ? jasLampy(tl) : S.plynule(jas, 0, dt, 9);
     const j = jas.toFixed(4), c = String(Math.round(jas * 100));

@@ -1,0 +1,25 @@
+/* 10 · závěr, první stav, varianta zaver0:b „prezentace jako ulice“ (js/s10-zaver0-b.js). Platí jen s data-zaver0="b" na sekci,
+   které nastaví skript, když je zvolená varianta b. Ulice je uvnitř .za-graf, takže v kroku 1 zhasne s ní jako dnes graf.
+   Sazba podle out/noc/sazba/SPEC.md: nadpis 76 px na y 84 (beze změny), popisky 24 px šedě, věty 40 px. */
+#s-zaver[data-zaver0="b"] .za-osa,
+#s-zaver[data-zaver0="b"] .za-platno,
+#s-zaver[data-zaver0="b"] .za-popisky { display: none; }
+#s-zaver[data-zaver0="b"] .zb-ulice { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#s-zaver[data-zaver0="b"] .zb-ulice canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#s-zaver[data-zaver0="b"] .zb-popisky { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
+#s-zaver[data-zaver0="b"] .zb-popisek {
+  position: absolute; top: 800px; padding: 0 6px; box-sizing: border-box; text-align: center;
+  font-size: 24px; line-height: 1.2; font-weight: 400; color: var(--text3); text-wrap: balance;
+  opacity: 0; transition: opacity 600ms var(--ven);
+}
+#s-zaver[data-zaver0="b"] .zb-popisek.je { opacity: 1; }
+#s-zaver[data-zaver0="b"] .zb-popisek.tma.je { opacity: 0.72; }                 /* lampa, která tehdy nesvítila */
+#s-zaver[data-zaver0="b"] .zb-popisek.ted { top: 797px; font-size: 28px; font-weight: 700; color: var(--svetlo-jadro); }
+/* věty: 40 px podle sazby; první přijde s rozsvěcováním lamp, druhá až po zalití plátna (časy řídí skript) */
+#s-zaver[data-zaver0="b"] .za-veta { top: 892px; font-size: 40px; }
+#s-zaver[data-zaver0="b"] .za-vize { top: 946px; font-size: 40px; transition-delay: 0ms; }
+#s-zaver[data-zaver0="b"].zb-veta .za-veta,
+#s-zaver[data-zaver0="b"].zb-vize .za-vize { opacity: 1; transform: none; }
+#s-zaver[data-zaver0="b"].bez-prechodu .zb-popisek { transition: none; }
+@media (prefers-reduced-motion: reduce) { #s-zaver[data-zaver0="b"] .zb-popisek { transition: none !important; } }
+@media print { #s-zaver[data-zaver0="b"] .zb-popisek { opacity: 1; } }
