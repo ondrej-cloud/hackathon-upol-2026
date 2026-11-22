@@ -89,8 +89,9 @@ import s05 from './sceny/05-mapa.js';
 import s06 from './sceny/06-hokej.js';
 import s07 from './sceny/07-naslepo.js';
 import s09 from './sceny/09-prinos.js';
+import s09b from './sceny/09-prinos-b.js';
 
-const SCENY = [['05-mapa', s05], ['06-hokej', s06], ['07-naslepo', s07], ['09-prinos', s09]];
+const SCENY = [['05-mapa', s05], ['06-hokej', s06], ['07-naslepo', s07], ['09-prinos', s09], ['09-prinos-b', s09b]];
 const VYCHOZI = { noc: 1, velikost: 18, senzorLM: 0, ud: 0 };
 
 (function () {

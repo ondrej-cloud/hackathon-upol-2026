@@ -1,0 +1,63 @@
+/* 08c · přínos, varianta B (prinos:b): snímek města (data-mesto), scéna mapa3d-src/src/sceny/09-prinos-b.js. Sazba podle css/00-sazba.css.
+   Teplé = lampy a náš rozpis, studená bílá = plán města a hodiny. Žádné rámečky ani podložky: čitelnost dělá ztlumené město pod textem. */
+#s-prinos-b { padding: 0; -webkit-user-select: none; user-select: none; }
+
+/* noc zesílená pod nadpisem (vlevo nahoře), pod hodinami (vpravo nahoře) a pod řádkem se zdrojem */
+#s-prinos-b .pb-zastin {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1500px 560px at 0 0, rgba(4, 7, 13, 0.94), rgba(4, 7, 13, 0.62) 48%, rgba(4, 7, 13, 0) 100%),
+    radial-gradient(820px 420px at 100% 0, rgba(4, 7, 13, 0.8), rgba(4, 7, 13, 0) 100%),
+    linear-gradient(to top, rgba(4, 7, 13, 0.9) 0, rgba(4, 7, 13, 0.5) 110px, rgba(4, 7, 13, 0) 260px);
+}
+/* krok 1: tma jen tam, kde stojí číslo; zbytek města je vidět, jak ztmavne na rozpis */
+#s-prinos-b .pb-zastin1 {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 500ms var(--ven);
+  background: radial-gradient(1250px 520px at 640px 470px, rgba(4, 7, 13, 0.82), rgba(4, 7, 13, 0.5) 55%, rgba(4, 7, 13, 0) 100%);
+}
+#s-prinos-b[data-k="1"] .pb-zastin1 { opacity: 1; transition: opacity 900ms var(--ven); }
+
+/* texty: polohy dává sazba (nadpis x 150, y 84 ve všech krocích); starý text rychle zhasne, nový se rozsvítí o chvilku později */
+#s-prinos-b .pb-texty { position: absolute; inset: 0; pointer-events: none; }
+#s-prinos-b .pb-texty > [data-jen-krok] { transform: translateY(10px); transition: opacity 280ms var(--ven), transform 280ms var(--ven); }
+#s-prinos-b .pb-texty > .je { transform: none; transition: opacity 800ms var(--ven) 260ms, transform 800ms var(--ven) 260ms; }
+#s-prinos-b .pb-texty > .pb-pod2.je { transition-delay: 1500ms; }    /* druhá věta řečníka */
+#s-prinos-b[data-k="1"] .pb-texty > .sz-nad.je { transition-delay: 0ms; }
+
+/* krok 1: obří ověřená částka; nastoupí světlem (průhlednost), bez rozmazání a bez zvětšení */
+#s-prinos-b .pb-castka { position: absolute; left: var(--sz-x, 150px); top: 300px; width: 1640px; pointer-events: none; transform: none; transition: opacity 300ms var(--ven); }
+#s-prinos-b .pb-castka.je { transition: opacity 1100ms var(--ven) 380ms; }
+#s-prinos-b .pb-cislo { text-shadow: 0 2px 40px rgba(4, 7, 13, 0.85); }
+#s-prinos-b .pb-popis { text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
+
+/* velké studené hodiny vpravo nahoře (kroky 0 a 2), nad nimi režim: studeně plán města, teple podle provozu */
+#s-prinos-b .pb-hodiny { position: absolute; right: var(--sz-x, 150px); top: 96px; width: 600px; text-align: right; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ven); }
+#s-prinos-b[data-k="0"] .pb-hodiny, #s-prinos-b[data-k="2"] .pb-hodiny { opacity: 1; transition: opacity 900ms var(--ven) 300ms; }
+#s-prinos-b .pb-rezim { position: relative; height: 32px; text-shadow: 0 2px 24px rgba(4, 7, 13, 0.9); }
+#s-prinos-b .pb-rezim span { position: absolute; right: 4px; top: 0; white-space: nowrap; opacity: 0; transition: opacity 700ms var(--ven); }
+#s-prinos-b .pb-rezim-plan { color: var(--plan); }
+#s-prinos-b .pb-rezim-provoz { color: var(--svetlo); }
+#s-prinos-b[data-rezim="plan"] .pb-rezim-plan, #s-prinos-b[data-rezim="provoz"] .pb-rezim-provoz { opacity: 1; }
+#s-prinos-b .pb-hodiny .pb-cas { margin-top: 4px; font-size: 128px; line-height: 0.95; letter-spacing: -0.025em; }
+
+/* krok 2: štítek nad hlavou lampy (polohu píše scéna): jméno ulice a teple úroveň výkonu té lampy */
+#s-prinos-b .pb-znacka { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+#s-prinos-b .pb-znacka-in { position: absolute; left: -26px; bottom: 34px; text-align: left; white-space: nowrap; opacity: 0; transition: opacity 300ms var(--ven); }
+#s-prinos-b.pb-ulice-je .pb-znacka-in { opacity: 1; transition: opacity 700ms var(--ven); }
+#s-prinos-b .pb-ulice { text-shadow: 0 2px 24px rgba(4, 7, 13, 0.9); }
+#s-prinos-b .pb-vykon {
+  margin: 2px 0 0; font-size: 84px; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  color: var(--svetlo); text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9);
+}
+
+/* bez WebGL: jen text na tmavém pozadí */
+#s-prinos-b.mp-bez-3d .pb-zastin, #s-prinos-b.mp-bez-3d .pb-zastin1, #s-prinos-b.mp-bez-3d .pb-hodiny, #s-prinos-b.mp-bez-3d .pb-znacka { display: none; }
+
+@media print {
+  #s-prinos-b { background: var(--stranka) !important; }
+  #s-prinos-b .pb-h0, #s-prinos-b .pb-h2, #s-prinos-b .pb-pod2, #s-prinos-b .pb-hodiny, #s-prinos-b .pb-znacka,
+  #s-prinos-b .pb-zastin, #s-prinos-b .pb-zastin1, #s-prinos-b .pb-zdroj:not(.pb-zdroj1) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #s-prinos-b .pb-texty > *, #s-prinos-b .pb-castka, #s-prinos-b .pb-hodiny, #s-prinos-b .pb-rezim span, #s-prinos-b .pb-znacka-in, #s-prinos-b .pb-zastin1 { transition: none !important; }
+}
