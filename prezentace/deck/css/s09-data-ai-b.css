@@ -1,6 +1,11 @@
 /* 09 · data a AI, varianta b (malá): sedm zdrojů v jednom sloupci, vpravo od každého jeho lampa a vedení do řádku „model provozu“
    (kreslí js/s09-data-ai-b.js). Krok 1: vedení zhasne a na jeho místě je velké 74 z 84 se dvěma řádky. Řádky zdrojů po 84 px od y 300. */
 #s-data-ai-b h1 { z-index: 2; }
+/* kolo 4: při vstupu dopředu nadpis naskočí až po zmizení odcházejícího snímku (css/00-tema.css: odchod 380 ms, příchod od 260 ms),
+   ať se na stejném místě nepřekryje s nadpisem přínosu. Stejná animace s .vstup i bez ní, takže ji deck.js nepřeruší. */
+#s-data-ai-b.kresli > h1, #s-data-ai-b.kresli > h1.vstup { animation: dab-nadpis-k4 560ms var(--ven) 400ms both; }
+@keyframes dab-nadpis-k4 { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #s-data-ai-b.kresli > h1 { animation: none; } }
 /* nadtitulek „Využití AI“ v kroku 1 (povinná část): css/00-sazba.css .sz-nad, hodnoty i tady pro případ, že společná sazba chybí */
 #s-data-ai-b .dab-nad {
   position: absolute; left: var(--okraj-x); top: 44px; margin: 0; z-index: 2;

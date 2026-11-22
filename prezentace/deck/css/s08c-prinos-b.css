@@ -23,6 +23,9 @@
 #s-prinos-b .pb-texty > .je { transform: none; transition: opacity 800ms var(--ven) 260ms, transform 800ms var(--ven) 260ms; }
 #s-prinos-b .pb-texty > .pb-pod2.je { transition-delay: 1500ms; }    /* druhá věta řečníka */
 #s-prinos-b[data-k="1"] .pb-texty > .sz-nad.je { transition-delay: 0ms; }
+/* kolo 4: při odchodu texty zhasnou za 160 ms (snímek sám 380 ms), ať se nadpis „Zkusme to na jedné ulici.“ nepřekryje s nadpisem
+   dalšího snímku i v sestavě s jeho dnešní podobou (příchod začíná v 260 ms, css/00-tema.css) */
+#s-prinos-b.odchazi .pb-texty, #s-prinos-b.odchazi .pb-castka { opacity: 0; transition: opacity 160ms var(--ven); }
 
 /* krok 1: obří ověřená částka; nastoupí světlem (průhlednost), bez rozmazání a bez zvětšení */
 #s-prinos-b .pb-castka { position: absolute; left: var(--sz-x, 150px); top: 300px; width: 1640px; pointer-events: none; transform: none; transition: opacity 300ms var(--ven); }

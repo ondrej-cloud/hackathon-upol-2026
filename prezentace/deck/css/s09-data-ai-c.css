@@ -16,6 +16,10 @@
 #s-data-ai-c .dc-nad { position: absolute; left: var(--okraj-x); top: 44px; margin: 0; line-height: 30px; text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
 #s-data-ai-c.mp-bez-3d .dc-nad { text-shadow: none; }
 #s-data-ai-c h1 { max-width: 760px; line-height: 1.06; letter-spacing: -0.025em; }   /* sazba: nadpis 76 px / 700, x 150, y 84 */
+/* kolo 4: při vstupu dopředu nadpis naskočí až po zmizení odcházejícího snímku (css/00-tema.css: odchod 380 ms, příchod od 260 ms;
+   dřív se v 330–430 ms po stisku překryly dva nadpisy na stejném místě). Stejná animace s .vstup i bez ní, takže ji deck.js nepřeruší. */
+#s-data-ai-c.kresli > h1, #s-data-ai-c.kresli > h1.vstup { animation: dc-nadpis-c 560ms var(--ven) 400ms both; }
+@keyframes dc-nadpis-c { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* sloupec zdrojů: jedno jméno na řádek, číslo drobně pod ním */
 #s-data-ai-c .dc-zdroje {
@@ -66,4 +70,4 @@
 @media print { #s-data-ai-c .dc-zdroje { display: none !important; } }
 /* v tisku kulisa města není (css/s05-mapa.css), legenda mapy by visela nad prázdnem; stejně jako bez WebGL */
 @media print { #s-data-ai-c .dc-legenda { display: none !important; } }
-@media (prefers-reduced-motion: reduce) { #s-data-ai-c .dc-zdroj, #s-data-ai-c .dc-zdroje, #s-data-ai-c .dc-hodnota { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #s-data-ai-c .dc-zdroj, #s-data-ai-c .dc-zdroje, #s-data-ai-c .dc-hodnota { transition: none; } #s-data-ai-c.kresli > h1 { animation: none; } }
