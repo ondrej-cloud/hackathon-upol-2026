@@ -3,6 +3,9 @@
    k0 · plán a rozpis: po příchodu svítí studeně plán města, noc běží od 17:00 a ve 22:00 uberou všechny ulice naráz (krátce cvaknou).
         Po PLAN_T se od fakulty přelije teplý rozpis podle provozu a noc jde znovu od 17:00 tempem, které jde sledovat (S_HOD0 s na hodinu);
         každá ulice, která právě ubere, krátce cvakne hranou světla (styl úseku: jas na okamžik výš, pak doběhne na novou úroveň).
+        Rozpis proběhne JEDNOU a zastaví se v HODINA1 (23:00, stejná hodina jako krok 1, takže stisk na 7.1 neudělá skok času ani jasu);
+        pak obraz stojí, jen kamera nepatrně krouží. Návrat z 7.1 šipkou a skok adresou #7 dají rovnou tenhle konečný stav.
+        ?opakovani=1 vrátí dřívější smyčku (noc 17:00–7:00 dokola, DRZ0 s stojí v 7:00; návrat a skok začnou od 17:00).
         Velké studené hodiny vpravo nahoře, nad nimi režim (plán města / podle provozu).
    k1 · číslo: čas stojí ve 23:00; město se rozsvítí naplno (100 %, režim '') a po T_USPORA ztmavne přesně na rozpis podle provozu.
         To ztmavnutí je úspora; číslo stojí nad městem, ne nad černou.
@@ -19,12 +22,13 @@ const VYSKA = 9, RAMENO = 2.4, OD_OSY = 8.5, KALUZ = 14;   /* metry: výška sv�
 const PLAN_T = 3.4;                                   /* k0: jak dlouho po příchodu svítí plán města */
 const PLAN_START = 0.3, PLAN_S_HOD = 0.5, PLAN_DO = 22.25;   /* k0 plán: noc od 17:00 po 0,3 s, 0,5 s na hodinu, stojí ve 22:15 */
 const VLNA_T = 2.2, VLNA_SIRKA = 900;                 /* přelití teplého rozpisu: doba a šířka čela (m) */
-const S_HOD0 = 1.2, DRZ0 = 1.6;                       /* k0 rozpis: sekund na hodinu, kolik sekund noc stojí v 7:00 před další */
+const S_HOD0 = 1.2, DRZ0 = 1.6;                       /* k0 rozpis: sekund na hodinu; DRZ0 jen se smyčkou ?opakovani=1: kolik s noc stojí v 7:00 */
 const CVAK_T = 0.42, CVAK_SILA = 1.5;                 /* cvaknutí ulice, která ubere: doba doznění (s), o kolik jas na okamžik vyskočí */
 const T_LAMPY = 1.0, T_LAMPA = 0.05;                  /* k2: kdy se při přeletu rozsvítí první lampa a o kolik později každá další (s) */
 const T_NOC = 1.2, S_HOD = 0.73, KONEC_NOCI = 2;      /* k2: kdy se rozběhne noc, sekund na hodinu, kde noc zůstane stát */
 const ZPOZDENI_LAMPY = 0.05;                          /* k2: lampy přepínají jedna po druhé od senzoru, 3 minuty na lampu */
 const T_CAS1 = 0.9, T_USPORA = 2.3, HODINA1 = 23;     /* k1: kdy skočí čas (město už svítí naplno), kdy ztmavne na rozpis, v kolik */
+const KONEC0 = HODINA1 < 17 ? HODINA1 + 24 : HODINA1;  /* k0: rozpis jde jednou od 17:00 do téže hodiny jako krok 1 (souvisle 17 … 31) a stojí */
 const KOTVA = 1;                                      /* k2: štítek visí nad hlavou této lampy (0 = nejblíž senzoru) */
 const JAS_MESTO = [1, 0.78, 0.2], JAS_ULICE = [1, 0.78, 1.2], NOC_ZEM = [1, 0.55, 0.55], SENZORY = [0, 0, 0];   /* po krocích */
 
@@ -34,6 +38,11 @@ const POHLED1 = { x: 900, y: -200, vzd: 6600, azim: -0.55, sklon: 0.8, posun: -6
 const POHLED2 = { x: 955, y: -218, vzd: 340, azim: -1.62, sklon: 0.3, posun: -40 };
 const PRELET = 4.2, POSUN1 = 3.2;
 const ODLET_S = 3.8, ODLET_PLAN = 2.4;                 /* příchod z ulice: odlet nad město [s], o kolik později začne noc podle plánu [s] */
+
+/* který snímek naposledy odešel (zachytávání 'odchod' na dokumentu, platí i bez js/00-prechody.js a ?prechody=0):
+   plán → rozpis se přehraje jen při příchodu vpřed z předchozího snímku; skok adresou #7 (načtení stránky, odjinud) dá konečný stav */
+let odesel = null;
+if (typeof document !== 'undefined') document.addEventListener('odchod', e => { odesel = e.target; }, true);
 
 let m = null;
 export default {
@@ -57,6 +66,7 @@ function postav(ctx) {
   const V0 = pohled(cisla('pn_pohled0'), POHLED0), V1 = POHLED1, V2 = pohled(cisla('pn_pohled'), POHLED2);
   const V0vys = { ...V0, vzd: V0.vzd * 1.3, sklon: V0.sklon + 0.12 };
   const ph = cisla('pn_hodina'), pevna = ph ? ph[0] : null;
+  const SMYCKA0 = adresa.get('opakovani') === '1';   /* dřívější podoba kroku 0: rozpis dokola (stejný parametr jako opakování kláves v deck.js) */
 
   /* ---------- HTML: velké hodiny (k0 a k2 vpravo nahoře), štítek u lamp (k2) ---------- */
   const casEl = $('.pb-hodiny .pb-cas'), znacka = $('.pb-znacka'), vykonEl = $('.pb-znacka .pb-vykon');
@@ -167,8 +177,11 @@ function postav(ctx) {
 
     /* režim a čas */
     if (k === 0) {
-      st.f0 = 'provoz'; st.t0 = 0; st.nh = 17;
-      ctx.rezim('provoz'); ctx.nastavCas(17, true);
+      /* návrat z 7.1 a skok adresou: rovnou konec, rozpis na konečné hodině (příchod dopředu to hned potom ve vstup přepíše
+         na plán města → rozpis); se smyčkou ?opakovani=1 jako dřív od 17:00 */
+      st.f0 = 'provoz';
+      if (SMYCKA0) { st.t0 = 0; st.nh = 17; } else { st.t0 = (KONEC0 - 17) * S_HOD0; st.nh = KONEC0; }
+      ctx.rezim('provoz'); ctx.nastavCas(st.nh % 24, true);
     } else if (k === 1) {
       st.t1 = 0; st.f1 = 0;
       ctx.rezim(REDUKCE ? 'provoz' : '');                 /* plný svit; po T_USPORA ztmavne na rozpis */
@@ -196,7 +209,10 @@ function postav(ctx) {
   }
 
   function vstup({ dopredu, hned }) {
-    if (dopredu && st.k === 0 && !REDUKCE) {
+    let pr = s.previousElementSibling;
+    while (pr && !(pr.classList && pr.classList.contains('slajd'))) pr = pr.previousElementSibling;
+    const zPredchoziho = SMYCKA0 || (!!pr && odesel === pr);   /* ?opakovani=1: jako dřív při každém příchodu vpřed */
+    if (dopredu && st.k === 0 && !REDUKCE && zPredchoziho) {
       /* příchod dopředu: studeně plán města (všechny ulice uberou naráz ve 22:00), pak se přelije náš rozpis */
       /* příchod ze snímku s ulicí (365 nocí): kamera startuje nízko nad 17. listopadu a odletí nad město (jako konec úvodu);
          plán města se rozběhne, až je město skoro celé vidět. js/00-prechody.js si pamatuje, který snímek právě odešel. */
@@ -237,17 +253,18 @@ function postav(ctx) {
     st.tk += dt;
     const red = REDUKCE;
 
-    /* k0: plán města (noc do 22:15, ve 22:00 všichni naráz) → náš rozpis (noc od 17:00 dokola, každá ulice svou hodinu) */
+    /* k0: plán města (noc do 22:15, ve 22:00 všichni naráz) → náš rozpis (noc od 17:00 jednou do KONEC0, každá ulice svou hodinu;
+       tam čas stojí). ?opakovani=1: rozpis dokola 17:00–7:00 jako dřív */
     if (st.k === 0) {
       st.t0 += dt;
       if (st.f0 === 'plan') {
         nocNa(Math.min(PLAN_DO, 17 + Math.max(0, st.t0 - PLAN_START) / PLAN_S_HOD), 'plan');
         if (st.t0 >= PLAN_T) { st.f0 = 'provoz'; st.t0 = 0; st.nh = 17; ctx.rezim('provoz'); sty.vlna = 0; ctx.nastavCas(17, true); }
-      } else {
+      } else if (SMYCKA0) {
         const L = 14 * S_HOD0 + DRZ0;
         if (st.t0 >= L) { st.t0 -= L; st.nh = 17; }
         nocNa(st.t0 < 14 * S_HOD0 ? 17 + st.t0 / S_HOD0 : 31, 'provoz');
-      }
+      } else if (st.nh < KONEC0) nocNa(Math.min(KONEC0, 17 + st.t0 / S_HOD0), 'provoz');
     }
     /* k1: plný svit, pak (čas už stojí ve 23:00) ztmavnutí přesně na rozpis podle provozu */
     if (st.k === 1 && !red) {
