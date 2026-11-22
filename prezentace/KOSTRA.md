@@ -13,11 +13,11 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - Na černém plátně: „Zhasněte, prosím.“
 - **[mezerník]** „Jsou tři ráno. Stojíte na třídě 17. listopadu, před touhle budovou.“
 - **[mezerník]** „Tahle budova. Tahle ulice.“
-- **[mezerník]** „Jedno auto.“
-- **[mezerník]** „V téhle ulici leží v silnici senzor města. To auto právě spočítal. Ve tři ráno jich tudy projede třicet za hodinu.“
-- **[mezerník]** „Ve tři odpoledne přes tisíc.“
-- **[mezerník]** „Senzor v silnici a lampa nad ní o sobě vůbec nevědí. Senzor počítá auta, lampa svítí podle hodin.“
-- **[mezerník]** „My jsme je seznámili.“
+- **[mezerník]** „A jedno auto.“
+- **[mezerník]** „V téhle ulici leží v silnici senzor města a to auto právě spočítal. Ve tři ráno jich tudy projede třicet za hodinu.“
+- **[mezerník]** „Ve tři odpoledne ale přes tisíc.“
+- **[mezerník]** „Jenže senzor v silnici a lampa nad ní o sobě vůbec nevědí. Senzor počítá auta, lampa svítí podle hodin.“
+- **[mezerník]** „A tak jsme je seznámili.“
 
 ### 2 · Titul · Honza · asi 0:48
 
@@ -28,44 +28,44 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 ### 3 · 375 milionů · Dan · asi 1:02
 
 - **[mezerník]** „Olomouc dává 375 milionů korun do nových lamp.“
-- **[mezerník]** „Umí tlumit: když je ulice prázdná, nemusí svítit naplno.“
-- **[mezerník]** „Jenže kdy ubrat, to dnes určuje pevný čas. Aut ubývá od pěti, lampy svítí naplno do deseti.“
+- **[mezerník]** „Ty lampy umí tlumit. Když je ulice prázdná, nemusí svítit naplno.“
+- **[mezerník]** „Jenže o tom, kdy uberou, dnes rozhoduje pevný čas. Aut ubývá už od pěti, ale lampy svítí naplno až do deseti.“
 
 ### 4 · Všimli jste si? · Ondra · asi 1:22
 
 - **[mezerník]** „Všimli jste si?“ Chvíli ticho.
-- **[mezerník]** „Ubrali jsme čtvrtinu světla.“
-- **[mezerník]** „Lampa to umí taky. Jen neví kdy. My jí to řekneme: podle toho, kolik aut ulicí opravdu jede.“
+- **[mezerník]** „Ubrali jsme vám totiž čtvrtinu světla.“
+- **[mezerník]** „Lampa to umí taky, jen neví kdy. A proto jí to řekneme my: podle toho, kolik aut ulicí opravdu jede.“
 
 ### 5 · Mapa · Ondra · asi 1:37
 
-- **[mezerník]** „Odkud to víme? Město má senzory, které počítají auta na 121 místech.“
-- **[mezerník]** „Na těchhle ulicích známe provoz přesně, hodinu po hodině.“
-- **[mezerník]** „Kde senzor není, dopočítá provoz umělá inteligence: model strojového učení, který jsme sami natrénovali.“
-- **[mezerník]** „A to je to nové: každá ulice dostane vlastní rozpis. Kde aut ubude brzy, lampy uberou dřív.“
+- **[mezerník]** „A odkud to víme? Město má senzory, které počítají auta na 121 místech.“
+- **[mezerník]** „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“
+- **[mezerník]** „A kde senzor není, tam provoz dopočítá umělá inteligence: model strojového učení, který jsme sami natrénovali.“
+- **[mezerník]** „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“
 - **[mezerník]** „Tady sedíte.“
-- **[mezerník]** „Špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, netlumí se tu.“
+- **[mezerník]** „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“
 
 ### 6 · 365 nocí · Ondra · asi 2:40
 
-- **[mezerník]** „Stejná ulice, celý rok. Podle plánu města lampy uberou v deset večer a ušetří 24 % energie.“
-- **[mezerník]** „Podle provozu uberou už v sedm. A ušetří 39 %.“ (číslo naskočí asi 5 s po stisku)
+- **[mezerník]** „Je to stejná ulice, jen celý rok. Podle plánu města lampy uberou v deset večer, a ušetří tak 24 % energie.“
+- **[mezerník]** „Podle provozu ale uberou už v sedm, a ušetří 39 %.“ (číslo naskočí asi 5 s po stisku)
 
 ### 7 · Přínos · Ondra · asi 2:55
 
-- **[mezerník]** „Co město dostane: rozpis pro každou ulici, do lamp, které už kupuje. Lampy pak svítí naplno tam, kde se opravdu jezdí.“
-- **[mezerník]** „Ušetří energii, odhadem dva a půl milionu korun ročně. A v noci je méně světelného smogu.“
-- **[mezerník]** „A začít se dá hned, na jedné ulici. Na 17. listopadu, před touhle budovou.“
+- **[mezerník]** „A co město dostane? Rozpis pro každou ulici, který nahraje do lamp, které už kupuje. Lampy pak svítí naplno tam, kde se opravdu jezdí.“
+- **[mezerník]** „Ušetří tím energii, odhadem dva a půl milionu korun ročně, a v noci je navíc méně světelného smogu.“
+- **[mezerník]** „A začít se dá hned, na jedné ulici: na 17. listopadu, před touhle budovou.“
 
 ### 8 · Data a AI · Honza · asi 3:25
 
-- **[mezerník]** „Sedm zdrojů dat, od městských senzorů po data operátora. A jeden model umělé inteligence, který jsme natrénovali sami.“
-- **[mezerník]** „Ověřili jsme ho naslepo: u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód s námi psal Claude, rozhodnutí jsou naše.“
+- **[mezerník]** „Vychází to ze sedmi zdrojů dat, od městských senzorů po data operátora, a z jednoho modelu umělé inteligence, který jsme natrénovali sami.“
+- **[mezerník]** „Ověřili jsme ho naslepo a u 74 z 84 ulic poznal, jestli je rušná, nebo klidná. Kód s námi psal Claude, ale rozhodnutí jsou naše.“
 
 ### 9 · Závěr · Honza · asi 3:50
 
-- **[mezerník]** „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“
-- **[mezerník]** „A není to jen nápad, aplikace běží: naskenujte si kód a najděte si svou ulici. Tohle je Světlo na míru. Ptejte se.“
+- **[mezerník]** „Celou dobu jsme svítili podle toho, co se dělo. A protože se tu teď něco děje, svítíme naplno.“
+- **[mezerník]** „A není to jen nápad, aplikace už běží. Naskenujte si kód a najděte si svou ulici. Tohle je Světlo na míru. Ptejte se.“
 
 Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
 
@@ -73,8 +73,8 @@ Další mezerník už vede na záložní snímky, ty jsou jen na otázky.
 
 | Kritérium | Věta, která ho pokrývá |
 |---|---|
-| Inovativnost | Mapa: „A to je to nové: každá ulice dostane vlastní rozpis.“ Úvod: „Senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „My jsme je seznámili.“ |
-| Zpracování | Závěr: „Není to jen nápad, aplikace běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
+| Inovativnost | Mapa: „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové.“ Úvod: „…senzor v silnici a lampa nad ní o sobě vůbec nevědí.“ a „A tak jsme je seznámili.“ |
+| Zpracování | Závěr: „A není to jen nápad, aplikace už běží.“ Data a AI: zkouška naslepo, 74 z 84 ulic. |
 | Využitelnost | Přínos: rozpis do lamp, které město už kupuje; tři výhody (světlo tam, kde se jezdí, úspora energie a 2,5 milionu korun ročně, méně světelného smogu); začít se dá hned na jedné ulici. |
 | Využití AI | Mapa: „model strojového učení, který jsme sami natrénovali“. Data a AI: natrénovali jsme ho sami, ověřili naslepo, kód psal Claude. |
 | Prezentace | Světlo jako téma celé prezentace; závěr: „Celou dobu jsme svítili podle toho, co se dělo.“ |
