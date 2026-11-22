@@ -51,6 +51,8 @@
 #s-problem.hned .p2-konec { transition: none; }
 
 .p2-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
+/* 22. 11. (revize): text a hodiny leží nad ztmavovací vrstvou jako na snímku 4, tmavne jen ulice; při 50 % by popisky ze zadních řad nešly přečíst */
+#s-problem .p2-text, #s-problem .p2-hodiny { z-index: 25; }
 
 /* tisk: ulice bez ztmavení a s větou kroků 0–1; hodiny kroku 2 by se přes ni překrývaly (base.css v tisku odkryje všechny kroky) */
 @media print {
