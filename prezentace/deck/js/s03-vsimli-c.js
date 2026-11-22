@@ -119,13 +119,13 @@
     /* čtvrtina: plocha mezi úrovní 100 % a křivkou, jemně vyplněná světlem */
     if (kon[0] > XA - 30) {
       const pl = kg.createLinearGradient(0, Y100, 0, Y75);
-      pl.addColorStop(0, rgba(TEPLA, 0.07)); pl.addColorStop(1, rgba(TEPLA, 0.25));
+      pl.addColorStop(0, rgba(TEPLA, 0.10)); pl.addColorStop(1, rgba(TEPLA, 0.34));
       kg.fillStyle = pl; kg.beginPath(); kg.moveTo(XA - 30, Y100);
       cela.forEach(([x, y]) => { if (x >= XA - 30) kg.lineTo(x, y); });
       kg.lineTo(kon[0], Y100); kg.closePath(); kg.fill();
       /* úroveň 100 % pokračuje tence čárkovaně studenou bílou až k bodu */
       kg.setLineDash([7, 11]); kg.lineDashOffset = 0;
-      cara([[XA - 30, Y100], [kon[0], Y100]], [[1.6, rgba(PLAN, 0.62)]]);
+      cara([[XA - 30, Y100], [kon[0], Y100]], [[2, rgba(PLAN, 0.8)]]);
       kg.setLineDash([]);
     }
     /* křivka: tenké jádro světla s úzkou září */
@@ -148,9 +148,9 @@
         if (a <= 0.004) return;
         const dp = [];
         for (let x = d.x - 12; x <= XF; x += 3) dp.push([x, yZ(1 - 0.25 * rampa((x - d.x) / DUCH_SIRKA))]);
-        kg.fillStyle = dohasni(TEPLA, 0.06 * a); kg.beginPath(); kg.moveTo(d.x - 12, Y100);
+        kg.fillStyle = dohasni(TEPLA, 0.12 * a); kg.beginPath(); kg.moveTo(d.x - 12, Y100);
         dp.forEach(([x, y]) => kg.lineTo(x, y)); kg.lineTo(XF, Y100); kg.closePath(); kg.fill();
-        cara(dp, [[7, dohasni(TEPLA, 0.06 * a)], [2, dohasni(JADRO, 0.38 * a)]]);
+        cara(dp, [[8, dohasni(TEPLA, 0.12 * a)], [2.4, dohasni(JADRO, 0.76 * a)]]);
       });
     }
     bod(bx, by, sila, r);
