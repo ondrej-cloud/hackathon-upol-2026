@@ -115,6 +115,7 @@ export default {
     const U = {
       uOn: { value: 0 },          // prolnutí
       uHL: { value: 0 },          // svit světlometů (0..1)
+      uPaint: { value: 0 },       // S1: světlejší lak (0 = tmavá šeď, 1 = světlá stříbrná), ať je auto zblízka čitelné
       uSpill: { value: 0 },       // zesílení odlesku na mokré vozovce, když světla míří do objektivu
       uCarPos: { value: new THREE.Vector3() },
       uCarF: { value: new THREE.Vector3(F[0], 0, F[1]) },
@@ -129,14 +130,14 @@ export default {
         void main(){ vL = position; vNL = normal; vPart = aPart; vGlass = aGlass; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
           gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `${head}${CAR_LENS_GLSL}
-        uniform float uOn; uniform float uHL;
+        uniform float uOn; uniform float uHL; uniform float uPaint;
         varying vec3 vW; varying vec3 vN; varying vec3 vL; varying vec3 vNL; varying float vPart; varying float vGlass;
         void main(){
           if (vPart > 1.5) { gl_FragColor = vec4(applyFog(vec3(0.0012), vW), 1.0); return; }
           vec3 n = normalize(vN); vec3 V = normalize(uCamPos - vW);
           vec3 nl = normalize(vNL);
           // matný „modelový“ lak: tmavá chladná šeď; měkký tmavší pás skel; podběhy kol tmavší
-          vec3 paint = vec3(0.085, 0.090, 0.102);
+          vec3 paint = mix(vec3(0.085, 0.090, 0.102), vec3(0.34, 0.35, 0.37), uPaint);
           float glass = vGlass;
           float well = carWell(vL, nl);
           vec3 alb = mix(paint, vec3(0.010, 0.012, 0.016), glass);
@@ -265,9 +266,9 @@ export default {
         U.uOn.value = on; U.uCarPos.value.set(x, 0, z);
         const night = 1 - smooth(0.25, 0.7, p.daylight ?? 0);
         const hl = on * (0.25 + 0.75 * night);
-        U.uHL.value = hl;
+        U.uHL.value = hl; U.uPaint.value = Math.min(1, Math.max(0, p.heroCarPaint ?? 0));
         // skutečné světlomety pro povrchové shadery (carLight v glsl.js): bod mezi světlomety, směr jízdy, svit
-        G.uCarA.value.set(x + F[0] * HL_Z, HL_Y, z + F[1] * HL_Z, on * night);
+        G.uCarA.value.set(x + F[0] * HL_Z, HL_Y, z + F[1] * HL_Z, on * night * (p.heroCarBeam ?? 1));   // p.heroCarBeam: režie může ztlumit světlo světlometů na vozovce (S1, krok 4)
         G.uCarB.value.set(F[0], 0, F[1], 0);
         // úhel a vzdálenost ke kameře (od středu mezi světlomety)
         const cp = (p.cam && p.cam.pos) || [0, 0, 0];

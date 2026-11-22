@@ -13,6 +13,10 @@ export const REZ = true;      // zadání 2, část C: kamera dojede ke skutečn
 // u U Reálky odpadá (i s dlouhou závěrkou byla rozmazaná). Skutečný senzor profilu 550 leží o 400 m dál; říkají to poznámky řečníka.
 // false = část C podle zadání 2 (jízda ke skutečnému senzoru; zmrazený zdroj je ve src_C).
 export const U_FAKULTY = true;
+// Varianta S1 „zemní světlo“ (22. 11. ráno): vozovka zůstává celá (řez zrušen, p.cut = 0). Dva senzory pod kulatou zátkou studeného
+// asfaltu; v kroku 4 kamera klesne na makro k bližšímu senzoru, zátka zprůhlední jako mléčné sklo a senzor pod ní měkce svítí
+// (p.sReveal, kreslí faculty-set.js), pak kamera poodjede do širšího nízkého záběru (CAM.rez5) a auto ve 4,4 s přejede senzor.
+export const S1 = true;
 export const AKCE = [0, 1.0, 3.0, 5.0, REZ ? (U_FAKULTY ? 6.0 : 8.0) : 3.5, 8.0, 6.0, 9.0];      // děj kroku k [s]
 export const DOJEZD = [0, 0.0, 14.0, 6.0, 8.0, 6.0, 8.0, 4.0];   // klidný dojezd [s]
 export const START = (() => { const s = [0, 0]; for (let k = 2; k <= 8; k++) s[k] = s[k - 1] + AKCE[k - 1] + DOJEZD[k - 1]; return s; })();   // START[k] = začátek kroku k, START[8] = konec
@@ -52,7 +56,8 @@ const CAM = {
   // řez: jáma u 476,0–481,0 × v −4,35…−0,85 (celý západní pruh), hloubka 1,05 m; severní stěna u = 481,0 je rovina řezu, senzor v ní uprostřed (v −2,6)
   prijezd: { pos: W3(SM.u - 4.4, SM.v, 0.42), cil: W3(SM.u, SM.v, 0.0), fov: 40 },      // konec jízdy: nízko nad asfaltem v ose pruhu, 4,4 m před senzorem
   rez:    { pos: W3(SM.u - 2.5, SM.v, -0.22), cil: W3(SM.u, SM.v, -0.05), fov: 40 },    // V ŘEZU: 0,3 m pod vozovkou, 2,5 m od stěny, pohled mírně vzhůru; hrana vozovky ve 42 % výšky obrazu, senzor na ní uprostřed
-  rez5:   { pos: W3(SM.u - 6.6, SM.v - 3.0, 1.15), cil: W3(SM.u + 1.0, SM.v + 1.0, 0.55), fov: 40 },      // nízko u západního obrubníku, pohled podél ulice: řez s kruhem dole, ulice a obloha nahoře (den v kroku 5 je nejjasnější místo úvodu)
+  makro:  { pos: W3(SM.u - 0.84, SM.v - 0.36, 0.40), cil: W3(SM.u + 2.6, SM.v + 1.10, -0.30), fov: 40 },   // S1: 0,9 m od senzoru, 0,31 m nad vozovkou, mírně dolů; senzor kousek pod středem obrazu
+  rez5:   { pos: W3(SM.u - 6.6, SM.v - (S1 ? 3.7 : 3.0), S1 ? 1.30 : 1.15), cil: W3(SM.u + 1.0, SM.v + 1.0, 0.55), fov: 40 },      // nízko u západního obrubníku, pohled podél ulice: řez s kruhem dole, ulice a obloha nahoře (den v kroku 5 je nejjasnější místo úvodu)
   lampaS: { pos: W3(462.7, -5.39, 9.7), cil: W3(469.1, 2.21, 10.1), fov: 36 },      // 10 m od hlavy nejbližší lampy (stožár u 469,1; v 4,5), stejný úhel jako dřív u fakulty
   mesto: { pos: [-1700, 2400, 120], cil: [700, 0, 60], fov: 34 },            // město od západu, strmý pohled shora (bez tmavého pásu na obzoru); fakulta je v horní třetině
   mesto2: { pos: [-1730, 2440, 120], cil: [700, 0, 60], fov: 34 },
@@ -163,19 +168,28 @@ function jizda(a, od) {
 // KROK 4 (U_FAKULTY) – BEZ JÍZDY: kamera se od obrubníku jedním klidným pohybem přesune nízko nad vozovku do osy pruhu, 4,4 m před
 // senzor, a pohled se plynule stočí z fakulty na vozovku (otáčí se SMĚR pohledu, ne cíl: žádné trhnutí na konci). Vozovka se před
 // kamerou otevře, kamera klesne do řezu, auto přejede senzor a kameru, výstup šikmo nad řez.
-export const SESTUP = { T: 2.3, otevri: [1.7, 2.9], dolu: [2.5, 3.6], ven: [4.9, 5.9] };
+export const SESTUP = { T: 1.8, ven: [3.0, 4.3] };     // S1: sestup na makro 0–1,8 s, odjezd do širšího záběru 3,2–4,3 s
 const smerK = (p, c) => { const dx = c[0] - p[0], dy = c[1] - p[1], dz = c[2] - p[2]; return [Math.atan2(dx, dz), Math.atan2(dy, Math.hypot(dx, dz))]; };   // azimut, sklon
-function sestup(a, od) {
-  const s = S5(a / SESTUP.T), E = CAM.prijezd;
-  let pos = mix3(od.pos, E.pos, s); pos[1] = lerp(od.pos[1], E.pos[1], S5(clamp(a / SESTUP.T, 0, 1) ** 0.85));
-  const [a0, s0] = smerK(od.pos, od.cil), [a1, s1] = smerK(E.pos, E.cil);
+// prolnutí dvou záběrů: poloha lineárně (výška vlastní křivkou), SMĚR pohledu úhlově (žádné trhnutí cíle), vzdálenost cíle lineárně
+function prolni(c0, c1, s, sy = s) {
+  const pos = mix3(c0.pos, c1.pos, s); pos[1] = lerp(c0.pos[1], c1.pos[1], sy);
+  const [a0, s0] = smerK(c0.pos, c0.cil), [a1, s1] = smerK(c1.pos, c1.cil);
   let da = a1 - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
-  const az = a0 + da * s, sk = s0 + (s1 - s0) * s, d = 4.4;
-  let cil = [pos[0] + Math.sin(az) * Math.cos(sk) * d, pos[1] + Math.sin(sk) * d, pos[2] + Math.cos(az) * Math.cos(sk) * d];
-  const dolu = H((a - SESTUP.dolu[0]) / (SESTUP.dolu[1] - SESTUP.dolu[0])), ven = S5((a - SESTUP.ven[0]) / (SESTUP.ven[1] - SESTUP.ven[0]));
-  pos = mix3(pos, CAM.rez.pos, dolu); cil = mix3(cil, CAM.rez.cil, dolu);
-  pos = mix3(pos, CAM.rez5.pos, ven); cil = mix3(cil, CAM.rez5.cil, ven);
-  return { pos, cil, fov: 40 };
+  const az = a0 + da * s, sk = s0 + (s1 - s0) * s;
+  const d0 = Math.hypot(c0.cil[0] - c0.pos[0], c0.cil[1] - c0.pos[1], c0.cil[2] - c0.pos[2]), d1 = Math.hypot(c1.cil[0] - c1.pos[0], c1.cil[1] - c1.pos[1], c1.cil[2] - c1.pos[2]);
+  const d = lerp(d0, d1, s);
+  return { pos, cil: [pos[0] + Math.sin(az) * Math.cos(sk) * d, pos[1] + Math.sin(sk) * d, pos[2] + Math.cos(az) * Math.cos(sk) * d] };
+}
+function sestup(a, od) {
+  const M = CAM.makro;
+  // během odhalení (1,5–3,4 s) se kamera nepatrně přisouvá (4 cm), ať obraz žije; náběh i doběh hladký
+  const cr = 0.04 * H((a - 1.4) / 2.0), dh = [M.cil[0] - M.pos[0], 0, M.cil[2] - M.pos[2]], Lh = Math.hypot(dh[0], dh[2]);
+  const Mc = { pos: [M.pos[0] + dh[0] / Lh * cr, M.pos[1] - 0.012 * H((a - 1.4) / 2.0), M.pos[2] + dh[2] / Lh * cr], cil: [M.cil[0] + dh[0] / Lh * cr, M.cil[1], M.cil[2] + dh[2] / Lh * cr] };
+  const s = S5(a / SESTUP.T), sy = S5(clamp(a / SESTUP.T, 0, 1) ** 0.8);
+  let c = prolni(od, Mc, s, sy);
+  const ven = S5((a - SESTUP.ven[0]) / (SESTUP.ven[1] - SESTUP.ven[0]));
+  if (ven > 0) c = prolni(c, CAM.rez5, ven, S5(clamp((a - SESTUP.ven[0]) / (SESTUP.ven[1] - SESTUP.ven[0]), 0, 1) ** 0.9));
+  return { pos: c.pos, cil: c.cil, fov: 40 };
 }
 
 // ---------- rychlost pohybu aut (integrál = trafficClock) ----------
@@ -214,19 +228,21 @@ export function direct(t) {
   const tau = a + q;                                             // čas od stisku včetně dojezdu (auto po průjezdu jede dál, nezamrzne)
   if (k === 3) { p.heroCarU = STAGE.car.uPass + STAGE.car.speed * (STAGE.car.tPass - tau); p.heroCarOn = H(a / 1.2) * (1 - H((tau - 7.0) / 1.5)); p.heroCarV = STAGE.car.v; p.heroCarDir = -1; }
   if (REZ && k === 4) {                                          // druhé auto: z dálky od severu, přejede senzor a mine kameru
-    const c2 = STAGE.car2; p.heroCarU = c2.uPass + c2.speed * (c2.tPass - tau); p.heroCarV = c2.v; p.heroCarDir = -1; p.heroCarGlare = 0.5;
+    const c2 = STAGE.car2; p.heroCarU = c2.uPass + c2.speed * (c2.tPass - tau); p.heroCarV = c2.v; p.heroCarDir = -1; p.heroCarGlare = S1 ? 0.06 : 0.5; p.heroCarBeam = S1 ? 0.4 : 1; p.heroCarPaint = S1 ? 1 : 0;   // S1: kamera je nízko v ose pruhu (ne v řezu) → oslnění ztlumit víc, jas nesmí skočit
     p.heroCarOn = U_FAKULTY ? H(a / 1.2) * (1 - H((tau - 9.0) / 1.5)) : H((a - 2.4) / 1.2) * (1 - H((tau - 11.0) / 1.5));
   }
 
   // --- krok 4: bílý kruh na asfaltu (znázornění počítání); slabá stopa zůstane, při návratu do noci zmizí ---
   if (REZ) {
     const tP = STAGE.car2.tPass, x = tau - tP;                   // okamžik přejezdu senzoru
-    const OT = U_FAKULTY ? SESTUP.otevri : JIZDA.otevri;
-    p.cut = k === 4 ? H((a - OT[0]) / (OT[1] - OT[0])) : k === 5 ? 1 : k === 6 ? 1 - H((a - 1.4) / 1.3) : 0;                   // řez se otevře po dojezdu kamery, zavře se při návratu do noci
+    const OT = U_FAKULTY ? [1.7, 2.9] : JIZDA.otevri;
+    p.cut = S1 ? 0 : k === 4 ? H((a - OT[0]) / (OT[1] - OT[0])) : k === 5 ? 1 : k === 6 ? 1 - H((a - 1.4) / 1.3) : 0;                   // S1: řez zrušen, vozovka je celá
+    p.sReveal = S1 && k === 4 ? H((a - 1.6) / 0.6) * (1 - H((a - 2.95) / 0.55)) : 0;      // S1: zátka zprůhlední jako mléčné sklo, senzor pod ní měkce svítí, pak zase zmatní
     p.pulse = k === 4 && x > 0 ? H(x / 0.10) * Math.exp(-Math.max(0, x - 0.10) / 0.55) : 0;                     // jeden bílý pulz senzoru (rychlý náběh, klidné doznění)
-    p.flow = k === 4 ? 0.22 * p.cut : k === 5 ? Math.max(0.22, H((p.simHour - 4.6) / 2.6)) : k === 6 ? Math.max(0.22 * p.cut, 1 - H((a - 0.5) / 1.6)) : 0;   // slabý klidový svit: senzor je v otevřeném řezu vidět i bez auta                       // ve dne se pulzy slijí do klidného svitu
+    p.flow = k === 4 ? (S1 ? 0.22 * H((x - 0.7) / 1.6) : 0.22 * p.cut) : k === 5 ? Math.max(0.22, H((p.simHour - 4.6) / 2.6)) : k === 6 ? Math.max(0.22 * p.cut, 1 - H((a - 0.5) / 1.6)) : 0;   // slabý klidový svit: senzor je v otevřeném řezu vidět i bez auta                       // ve dne se pulzy slijí do klidného svitu
     p.ring = k === 4 ? clamp(x / 2.3, 0, 1) : k > 4 ? 1 : 0;
-    p.ringMark = k === 4 ? H((x - 0.4) / 1.2) : k === 5 ? 1 : k === 6 ? 1 - H(a / 1.5) : 0;
+    p.ringMark = S1 ? 0 : k === 4 ? H((x - 0.4) / 1.2) : k === 5 ? 1 : k === 6 ? 1 - H(a / 1.5) : 0;   // S1: trvalá stopa je tenký kroužek přímo na zátce (p.senRing), ne velký kruh
+    p.senRing = S1 ? (k === 4 ? H((a - 2.95) / 0.8) : k === 5 ? 1 : k === 6 ? 1 - H((a - 3.5) / 2.0) : 0) : 0;   // S1: klidový kroužek zátky, z širokého záběru viditelný
     p.ringPos = [STAGE.ring[0], STAGE.ring[2]];
   } else {
     p.ring = k === 4 ? clamp((a - 1.2) / 2.3, 0, 1) : k > 4 ? 1 : 0;
@@ -242,10 +258,13 @@ export function direct(t) {
   p.event = 0;
 
   // --- post: mělká hloubka ostrosti („model na stole“), klidná expozice ---
-  const dRing = Math.hypot(c.pos[0] - STAGE.ring[0], c.pos[1], c.pos[2] - STAGE.ring[2]);
+  const dRing = Math.hypot(c.pos[0] - STAGE.ring[0], c.pos[1] - (S1 ? 0.09 : 0), c.pos[2] - STAGE.ring[2]);   // S1: ostří na horní plochu zátky (makro 0,95 m)
   const dLamp = Math.hypot(c.pos[0] - STAGE.lamp[0], c.pos[1] - STAGE.lamp[1], c.pos[2] - STAGE.lamp[2]);
   if (k <= 3) { p.focusDist = 46; p.aperture = 0.22; }
-  else if (REZ && k === 4) { const w = U_FAKULTY ? H((a - 0.8) / 1.4) : H((a - 3.4) / 1.4); p.focusDist = lerp(46, dRing, w); p.aperture = lerp(0.22, 0.16, w); }   // u řezu ostře na senzor, vrstvy musí být čitelné
+  else if (S1 && k === 4) { const w = H((a - 0.5) / 1.2), sir = H((a - 3.2) / 0.6); p.focusDist = lerp(lerp(46, dRing, w), 2.0 * dRing, sir); p.aperture = lerp(lerp(0.22, 0.16, w), 0.05, sir); }   // S1: mělká hloubka ostrosti jen v makru; od odjezdu (3,8 s) ostrý široký záběr
+  else if (S1 && k === 5) { p.focusDist = 2.0 * dRing; p.aperture = 0.05; }
+  else if (S1 && k === 6) { const u = H((a - 3.0) / 3.0); p.focusDist = lerp(2.0 * dRing, dLamp, u); p.aperture = lerp(0.05, 0.13, u); }
+  else if (REZ && k === 4) { const w = S1 ? H((a - 0.5) / 1.2) : U_FAKULTY ? H((a - 0.8) / 1.4) : H((a - 3.4) / 1.4); p.focusDist = lerp(46, dRing, w); p.aperture = lerp(0.22, 0.16, w); }   // u řezu ostře na senzor, vrstvy musí být čitelné
   else if (REZ && k === 5) { p.focusDist = dRing; p.aperture = 0.16; }
   else if (k === 4) { p.focusDist = lerp(46, dRing, H(a / 2.0)); p.aperture = lerp(0.22, 0.32, H(a / 2.0)); }
   else if (k === 5) { p.focusDist = dRing; p.aperture = 0.32; }
