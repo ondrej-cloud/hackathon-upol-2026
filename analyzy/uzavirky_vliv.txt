@@ -1,4 +1,3 @@
-/Users/novotny/Documents/hackathon-upol-2026/model/06_uzavirky.py:69: RuntimeWarning: divide by zero encountered in scalar divide
   tydny_s=a, tydny_bez=b, zmena=100 * (va / vb - 1)))
 událostí: 2740 | typy: {'Accident': 1101, 'Closure': 852, 'Roadworks': 787}
 ve městě (do 4,5 km od centra): 1520 | uzavírek a prací na silnici (unikátních): 704 | z toho úplných uzavírek: 101
