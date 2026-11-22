@@ -151,7 +151,7 @@
   const STUPNE = [100, 75, 50].map(v => ({ v, text: v + ' %', y: [stredPasu(N - 1, 0, v), stredPasu(N - 1, 1, v)], a: 0 }));
 
   /* ---------- stav ---------- */
-  const anim = Svetlo.ladeni('rokc_anim') === 1, STOP = Svetlo.ladeni('rokc_hodina');
+  const anim = Svetlo.ladeni('rokc_anim') === 1, STOP = typeof Svetlo.ladeni('rokc_hodina') === 'number' ? Svetlo.ladeni('rokc_hodina') : Svetlo.REDUKCE ? 21.5 : null;   /* omezený pohyb: kurzor stojí v 21:30 */
   let tK = 1e3, tV = 1e3, cil = 0, odkud = 0, cas = 0, zobrazeno = '', dtTed = 0;
   /* kurzor: kurH hodina (17–31), kurA viditelnost linky, kurK podíl, kterým kurzor řídí lampy, kurCeka čeká na konec kreslení / vlny */
   let kurH = KUR_OD, kurA = 0, kurK = 0, kurPauza = 0, kurCeka = 'kresleni';
