@@ -150,15 +150,17 @@
 #s-mapa.mp-noc.mp-pryc .mp-nadpisy, #s-mapa.mp-noc.mp-pryc .mp-stitky, #s-mapa.mp-noc.mp-pryc .mp-odecet,
 #s-mapa.mp-noc.mp-pryc .mp-cas, #s-mapa.mp-noc.mp-pryc .mp-legenda, #s-mapa.mp-noc.mp-pryc .zdroj { opacity: 0 !important; transition: opacity 140ms linear !important; }
 /* hokej: „5× víc aut“ ukotvené vpravo od Zimního stadionu */
-.mp-stitek.mp-hokej { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 18px; white-space: nowrap; isolation: isolate; }
-.mp-stitek.mp-hokej::before {   /* měkká tma pod číslem, aby silnice nevedla přes text (žádný rámeček) */
-  content: ''; position: absolute; left: -110px; right: -110px; top: -70px; bottom: -70px; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(4, 7, 13, 0.86), rgba(4, 7, 13, 0.6) 55%, rgba(4, 7, 13, 0));
+#s-mapa.mp-noc .mp-stitek.mp-hokej { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 18px; white-space: nowrap; isolation: isolate; }
+#s-mapa.mp-noc .mp-stitek.mp-hokej::before {   /* měkká tma jen pod textem, aby silnice nevedla přes text (žádný rámeček); štítek stojí za hranou zóny */
+  content: ''; position: absolute; left: -40px; right: -40px; top: -30px; bottom: -30px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(4, 7, 13, 0.6), rgba(4, 7, 13, 0.42) 60%, rgba(4, 7, 13, 0));
 }
-.mp-hokej .mp-h-pred { grid-column: 1 / 3; font-size: 30px; font-weight: 600; color: var(--text); }
-.mp-hokej b { font-size: 150px; line-height: 0.92; font-weight: 700; letter-spacing: -0.04em; color: var(--svetlo-jadro); }
-.mp-hokej .mp-h-vic { font-size: 40px; font-weight: 600; color: var(--text); }
-.mp-hokej .mp-h-pod { grid-column: 1 / 3; margin-top: 10px; font-size: 24px; font-weight: 500; color: var(--svetlo); }
+#s-mapa.mp-noc .mp-hokej .mp-h-pred { grid-column: 1 / 3; font-size: 30px; font-weight: 600; color: var(--text); }
+#s-mapa.mp-noc .mp-hokej b { font-size: 150px; line-height: 0.92; font-weight: 700; letter-spacing: -0.04em; color: var(--svetlo-jadro); }
+#s-mapa.mp-noc .mp-hokej .mp-h-vic { font-size: 40px; font-weight: 600; color: var(--text); }
+#s-mapa.mp-noc .mp-hokej .mp-h-pod { grid-column: 1 / 3; margin-top: 10px; font-size: 24px; font-weight: 500; color: var(--svetlo); }
+/* vstup na mapu: kulisa města se prolne za 450 ms bez čekání (třídu mp-rychle dává jen scéna mapy, jen když platí mp-noc) */
+.kulisa.je.mp-rychle { transition: opacity 450ms var(--ven) 0ms; }
 
 @media (prefers-reduced-motion: reduce) {
   #s-mapa .mp-scena, .mp-odecet, .mp-cas, .mp-stitek, .mp-leg, .mp-zastin::after, .mp-rezim span, .kulisa, .kulisa .mp-platno { transition: none; }

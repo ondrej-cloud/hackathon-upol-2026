@@ -363,7 +363,11 @@ const PRF_DALEKO = 2100;                                                        
         /* z dálky (přehled města) model nesvítí vlastním světlem a splyne s tmavými krabicemi okolo */
         if (fakulta.blizko) { const bz = Math.max(0, Math.min(1, (3500 - rig.ted.vzd) / 2000)); fakulta.blizko(bz * bz * (3 - 2 * bz)); }
         /* noc 22. 11. (vypne ?mapa_noc=0): z dálky je model černý zubatý tvar, proto tam místo něj krabice jako okolo */
-        if (NOC_PRF && fakulta.daleko) { const vzd = rig.ted.vzd; if (vzd > PRF_DALEKO + 150) fakulta.daleko(true); else if (vzd < PRF_DALEKO - 150) fakulta.daleko(false); }
+        /* jen na snímku mapy (s-mapa); jinde (přínos, záložní snímky) zůstává model vždy jako dřív */
+        if (NOC_PRF && fakulta.daleko) {
+          const vzd = rig.ted.vzd, naMape = !!(aktivni && aktivni.sekce && aktivni.sekce.id === 's-mapa');
+          if (!naMape) fakulta.daleko(false); else if (vzd > PRF_DALEKO + 150) fakulta.daleko(true); else if (vzd < PRF_DALEKO - 150) fakulta.daleko(false);
+        }
       }
       /* kamera, vinětace kolem cíle */
       rig.krok(dt);

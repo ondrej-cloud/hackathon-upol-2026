@@ -19,7 +19,9 @@ const KROKY = [0, 1, 2, 4, 5, 7];
    - v kroku „Tady sedíte.“ zmizí podružné popisky (osa dole, režim, legenda, štítek senzor), čísla zůstávají;
    - vstup na mapu: senzory se začnou rozsvěcet o 0,45 s dřív. Model fakulty z dálky viz mapa.js. */
 const NOC = new URLSearchParams(location.search).get('mapa_noc') !== '0';
-const HOKEJ_OD = 17, HOKEJ_DO = 21.75, HOKEJ_ODJEZD = 21, HOKEJ_S_NA_H = 1.4, HOKEJ_DRZ0 = 1.2, HOKEJ_DRZ1 = 3, HOKEJ_ZONA_M = 360;   /* zóna naplno: menší než dřívějších 520 m, ať je vidět ztlumené okolí */
+/* hokej (opravy po prověrce): bez hodin a bez běžícího večera, čas stojí na 20:30 jako dřív (během zápasu, zbytek města už tlumí
+   podle rozpisu). Kamera přiletí blíž k Zimnímu stadionu, okolí se po doletu rozsvítí naplno, „5×“ stojí za hranou zóny. */
+const HOKEJ_HODINA = 20.5, HOKEJ_ZONA_M = 360;   /* zóna naplno: menší než dřívějších 520 m, ať je vidět ztlumené okolí */
 
 let m = null;
 export default {
@@ -104,9 +106,9 @@ function postav(ctx) {
 
   /* ---------- stav ---------- */
   const st = {
-    k: 0, pohled: null, vybrany: -1, vybranyKlik: false, najety: -1, udZpozdeni: 0, udPristani: false, pevnaHodina: ladeni('hodina'), minulaN: null,
+    k: 0, pohled: null, vybrany: -1, vybranyKlik: false, najety: -1, udZpozdeni: 0, udPristani: false, udRampa: -1, pevnaHodina: ladeni('hodina'), minulaN: null,
     okna: { v: 0, cil: 0, ceka: false },      /* okna fakulty: 0 tma, 1 rozsvícená; ceka = rozsvítit, až přelet projde 92 % */
-    hokej: null, leti: false, cekaOdecet: undefined,   /* noc: běh večera zápasu, přelet k místu, odečet čekající na dolet */
+    leti: false, cekaOdecet: undefined,   /* noc: přelet k místu, odečet čekající na dolet */
   };
   const C = ctx.cil;
 
@@ -117,8 +119,10 @@ function postav(ctx) {
              ?poza=x,y,vzd,azim,sklon,posun přepíše pózu záběru fakulta/stadion/bez (hledání záběru bez přestavby). */
   const DOBA_LETU = 3.8, DOBA_PREHLEDU = 4.5, K_MISTUM = ['fakulta', 'bez', 'stadion'];
   const POZA = String(new URLSearchParams(location.search).get('poza') || '').split(',').map(Number);
+  /* noc: záběr na hokej blíž a jen na Zimní stadion, ať je vidět hranice zóny naplno a ztlumené okolí */
+  const POHLED_HOKEJ = { x: ZS[0] + 60, y: ZS[1] - 40, vzd: 1800, azim: -0.4, sklon: 0.62, posun: 330 };
   const pozaKroku = jm => (POZA.length === 6 && POZA.every(isFinite) && K_MISTUM.includes(jm)
-    ? { x: POZA[0], y: POZA[1], vzd: POZA[2], azim: POZA[3], sklon: POZA[4], posun: POZA[5] } : POHLEDY[jm]);
+    ? { x: POZA[0], y: POZA[1], vzd: POZA[2], azim: POZA[3], sklon: POZA[4], posun: POZA[5] } : NOC && jm === 'stadion' ? POHLED_HOKEJ : POHLEDY[jm]);
   /* pohled, který patří vnitřnímu stavu k (stejná logika jako v krok) */
   const pohledStavu = k => {
     let p = k <= 2 ? 'k' + Math.max(0, k) : k <= 4 ? 'noc' : k === 5 ? 'fakulta' : k === 6 ? (POHLEDY.bez ? 'bez' : 'celek') : k === 7 ? 'stadion' : 'celek';
@@ -126,8 +130,6 @@ function postav(ctx) {
     return p;
   };
 
-  /* noc: večer zápasu (jen krok 7, ne při pevné hodině z adresy) */
-  function zacniHokej() { if (NOC && st.k === 7 && st.pevnaHodina === null) st.hokej = { t: 0 }; }
   function blikniZnacku() { znackaEl.classList.add('skok'); setTimeout(() => znackaEl.classList.remove('skok'), 60); }
   const zvyrazneni = (v, i) => { const u = D.useky[i]; if (u) v.set(i, u.jm, u.cx, -u.cy); else v.set(-1, -1, 0, 0); };
   function vyber(i, klik) { st.vybrany = i; st.vybranyKlik = !!klik; zvyrazneni(U.uVyber.value, i); }
@@ -137,12 +139,13 @@ function postav(ctx) {
     const k = KROKY[krokSnimku] !== undefined ? KROKY[krokSnimku] : krokSnimku;
     const byl = st.k; st.k = k;
     hned = hned || REDUKCE;
+    rychlaKulisa(NOC);
     /* odhalení ulic: měřené od kroku 1, odhad od kroku 2; světlo se šíří od senzorů */
     ctx.ulice(k >= 1, k >= 2, hned);
     C.noc = k === 0 ? 0.3 : 1;
     C.velikost = k === 0 ? 46 : k <= 2 ? 24 : 18;
     C.senzorLM = k === 0 ? 1 : 0;
-    C.ud = 0; st.udZpozdeni = 0; st.udPristani = false;
+    C.ud = 0; st.udZpozdeni = 0; st.udPristani = false; st.udRampa = -1;
     /* ladění ?let=u: z pózy předchozího kroku přelet do pózy tohoto kroku, zastavený v podílu u (data jsou hned) */
     const letLadeni = hned && !REDUKCE && ladeni('let') !== null && krokSnimku > 0 && KROKY[krokSnimku - 1] !== undefined;
     vyber(-1);
@@ -153,9 +156,8 @@ function postav(ctx) {
     else if (k === 4) { ctx.rezim('provoz'); if (!hned) blikniZnacku(); ctx.nastavCas(17, true); ctx.nastavCas('beh'); pohled = 'noc'; }
     else if (k === 5) { ctx.rezim('provoz'); ctx.nastavCas(19.5, hned || NOC); pohled = 'fakulta'; odc = ODECET.fakulta; if (usekFakulta) vyber(usekFakulta.i); }   /* noc: čas hned (hodiny jsou při přeletu schované), ne pozpátku přes půlnoc */
     else if (k === 6) { ctx.rezim('provoz'); ctx.nastavCas(20.5, hned); pohled = POHLEDY.bez ? 'bez' : 'celek'; odc = ODECET.bez; if (usekBez) vyber(usekBez.i); }
-    else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(NOC ? HOKEJ_OD : 20.5, hned || NOC); pohled = 'stadion'; odc = NOC ? null : ODECET.stadion; if (hned && !letLadeni) st.udZpozdeni = 0.01; else st.udPristani = true; }   /* špičky jednou větou: 5× u stadionu a okolí, které se ten večer netlumí (samostatný snímek o hokeji je záložní); světlo zápasu najede 0,3 s před dosednutím kamery */
+    else if (k === 7) { ctx.rezim('provoz'); ctx.nastavCas(NOC ? HOKEJ_HODINA : 20.5, hned || NOC); pohled = 'stadion'; odc = NOC ? null : ODECET.stadion; if (hned && !letLadeni) st.udZpozdeni = 0.01; else st.udPristani = true; }   /* špičky jednou větou: 5× u stadionu a okolí, které se ten večer netlumí (samostatný snímek o hokeji je záložní); světlo zápasu najede 0,3 s před dosednutím kamery */
     else { ctx.rezim('provoz'); ctx.nastavCas('beh'); pohled = 'celek'; }
-    st.hokej = null;
     /* noc: zóna „naplno“ jen kolem Zimního stadionu (uUd2 = totéž místo), jinak obě jako dřív */
     if (NOC && k === 7) { U.uUd1.value.set(ZS[0], -ZS[1], HOKEJ_ZONA_M); U.uUd2.value.set(ZS[0], -ZS[1], HOKEJ_ZONA_M); } else { U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520); }
     s.classList.remove('mp-pryc');
@@ -186,7 +188,7 @@ function postav(ctx) {
     st.cekaOdecet = st.leti ? (odc || null) : undefined;
     odecet.ukaz(st.leti ? null : (odc || null));
     s.classList.toggle('mp-odecet-je', !!odc && !st.leti);
-    s.classList.toggle('mp-hodiny-je', k >= 3);
+    s.classList.toggle('mp-hodiny-je', k >= 3 && !(NOC && k === 7));   /* noc: hokej bez hodin, ať neodporují „Hodinu před hokejem“ */
     s.classList.toggle('mp-legenda1', k >= 1); s.classList.toggle('mp-legenda2', k >= 2);
     if (byl !== k) skryjNajeti();
   }
@@ -194,16 +196,19 @@ function postav(ctx) {
   function vstup({ dopredu, hned }) {
     if (dopredu && hned && st.k === 0 && !REDUKCE) {
       /* příchod ze tmy: senzory se rozsvítí od středu, kamera pomalu klesá */
-      U.uObjev.value = NOC ? -0.15 : -0.6; U.uNoc.value = 0.05;   /* noc: senzory se rozsvítí dřív, kratší tma po vstupu */
+      U.uObjev.value = NOC ? 0.3 : -0.6; U.uNoc.value = 0.05;   /* noc: senzory se rozsvítí dřív, kratší tma po vstupu */
       ctx.letDo(POHLEDY.uvod, 0); ctx.letDo(POHLEDY.k0, 9, { profil: 'ven' });   /* jen dojezd: kamera už jede, když se snímek rozsvítí */
     } else U.uObjev.value = 99;
+    rychlaKulisa(NOC);
     s.classList.add('mp-hotovo');
   }
+  /* noc: při vstupu na mapu se kulisa města prolne rychleji a bez čekání (css .kulisa.je.mp-rychle); ostatní snímky města beze změny */
+  function rychlaKulisa(ano) { const kl = document.querySelector('.kulisa'); if (kl) kl.classList.toggle('mp-rychle', !!ano); }
   /* při návratu z jiného snímku města se na pohled kroku přeletí; okna fakulty mimo tenhle snímek nesvítí */
   function odchod() {
-    skryjNajeti(); st.pohled = null; st.udPristani = false;
+    skryjNajeti(); st.pohled = null; st.udPristani = false; st.udRampa = -1;
     st.okna.cil = 0; st.okna.v = 0; st.okna.ceka = false;
-    st.hokej = null; st.leti = false; st.cekaOdecet = undefined; s.classList.remove('mp-leti');
+    st.leti = false; st.cekaOdecet = undefined; s.classList.remove('mp-leti'); rychlaKulisa(false);
     U.uUd1.value.set(ZS[0], -ZS[1], 520); U.uUd2.value.set(AS[0], -AS[1], 520);
     if (NOC) s.classList.add('mp-pryc');   /* texty zmizí hned, ať se neprolínají do dalšího snímku */
     const f = ctx.fakulta(); if (f) f.okna(0);
@@ -211,22 +216,15 @@ function postav(ctx) {
 
   /* ---------- smyčka (po posunu kamery, před kreslením) ---------- */
   function snimek(dt) {
-    if (st.udZpozdeni > 0) { st.udZpozdeni -= dt; if (st.udZpozdeni <= 0) { C.ud = 1; zacniHokej(); } }   /* večer zápasu: okolí stadionů se po příletu rozsvítí naplno */
+    if (st.udZpozdeni > 0) { st.udZpozdeni -= dt; if (st.udZpozdeni <= 0) C.ud = 1; }   /* večer zápasu: okolí stadionů se po příletu rozsvítí naplno */
     /* večer zápasu najede 0,3 s před dosednutím kamery u stadionů */
-    if (st.udPristani && (!rig.leti() || rig.zbyva() <= 0.3)) { st.udPristani = false; C.ud = 1; zacniHokej(); }
-    /* noc: konec přeletu k místu, teď naskočí nadpis, hodiny a odečet */
-    if (st.leti && (!rig.leti() || rig.postup() >= 0.88)) {
+    if (st.udPristani && (!rig.leti() || rig.zbyva() <= 0.3)) { st.udPristani = false; if (NOC) st.udRampa = 0; else C.ud = 1; }
+    /* noc: po doletu se okolí stadionu rozsvěcí pomalu (2 s), zbytek města zůstává ztlumený: je vidět, kde se ten večer netlumí */
+    if (st.udRampa >= 0) { st.udRampa = Math.min(1, st.udRampa + dt / 2); C.ud = st.udRampa * st.udRampa * (3 - 2 * st.udRampa); if (st.udRampa >= 1) st.udRampa = -1; }
+    /* noc: konec přeletu k místu (kamera opticky dosedla), teď naskočí nadpis, hodiny a odečet */
+    if (st.leti && (!rig.leti() || rig.postup() >= 0.75 || rig.zbyva() <= 0.6)) {
       st.leti = false; s.classList.remove('mp-leti');
       if (st.cekaOdecet !== undefined) { const o = st.cekaOdecet; st.cekaOdecet = undefined; odecet.ukaz(o); s.classList.toggle('mp-odecet-je', !!o); }
-    }
-    /* noc: večer zápasu běží 17:00 → 21:45, stadion naplno do 21:00 (lidé odjedou), pak drží a jede znovu */
-    if (st.hokej) {
-      const H = st.hokej, beh = (HOKEJ_DO - HOKEJ_OD) * HOKEJ_S_NA_H;
-      H.t += dt;
-      if (H.t > HOKEJ_DRZ0 + beh + HOKEJ_DRZ1) { H.t = 0; blikniZnacku(); }
-      const h = HOKEJ_OD + Math.max(0, Math.min(beh, H.t - HOKEJ_DRZ0)) / HOKEJ_S_NA_H;
-      ctx.nastavCas(h, true);
-      C.ud = h < HOKEJ_ODJEZD ? 1 : 0;
     }
     /* okna fakulty: rozsvítí se jednou, za 1,2 s, když přelet k fakultě projde 92 % */
     const ok = st.okna, fak = ctx.fakulta();
@@ -250,8 +248,11 @@ function postav(ctx) {
       if (vid || t.vid) {
         const p = ctx.naPlatno(t.b[0], t.b[1], t.vyska && ctx.fakulta() ? t.vyska : 0);
         vid = vid && p.videt && p.x > 40 && p.x < 1880 && p.y > 120 && p.y < 900;
-        t.e.style.transform = t.vpravo ? `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(150px, -50%)`
-          : `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, ${t.dole ? '22px' : 'calc(-100% - 22px)'})`;
+        if (t.vpravo) {   /* „5×“ až za pravou hranou zóny naplno, ať tma pod číslem neleží na okolí stadionu */
+          let xz = p.x;
+          for (let a = 0; a < 8; a++) xz = Math.max(xz, ctx.naPlatno(t.b[0] + Math.cos(a * Math.PI / 4) * HOKEJ_ZONA_M, t.b[1] + Math.sin(a * Math.PI / 4) * HOKEJ_ZONA_M).x);
+          t.e.style.transform = `translate(${(xz + 60).toFixed(1)}px, ${p.y.toFixed(1)}px) translate(0, -50%)`;
+        } else t.e.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, ${t.dole ? '22px' : 'calc(-100% - 22px)'})`;
       }
       if (vid !== t.vid) { t.vid = vid; t.e.classList.toggle('je', vid); }
     });
