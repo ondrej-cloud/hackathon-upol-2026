@@ -31,6 +31,7 @@
   const JAS = { 100: 0.55, 75: 0.37, 50: 0.21 };                     /* jas výkonu lampy; záře ho zhruba zdvojí. Cíl jako originál na
                                                                         projektoru: naplno ~225, 75 % ~150, 50 % ~78 (luminance 0–255), naplno bez přepálení do bílé */
   const ROZDIL = 2.6;                                                /* zesílení záblesku ztmavnutí (absolutně stejný záblesk jako dřív při 0,33/0,195/0,1 a 3,4) */
+  const PLAN_JAS = 0.7;                                              /* studené pole plánu tlumeně, ať na projektoru neoslňuje (oprava celku 22. 11.) */
   const ZEM = 984, VYSKA = 112;                                      /* řada lamp pod polem */
 
   /* ---------- rozpisy ---------- */
@@ -150,10 +151,10 @@
   function kresliPole() {
     g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = false;
     if (tK > KRESLENI + 2.5 && tV > VLNA + NABEH + 2.5) {           /* ustáleno: celé pole naráz, jemné dýchání expozice */
-      const pole = cil ? poleProvoz : polePlan;
-      g.globalAlpha = 1; g.drawImage(pole, X0 - M, Y0 - M);
+      const pole = cil ? poleProvoz : polePlan, pj = cil ? 1 : PLAN_JAS;
+      g.globalAlpha = pj; g.drawImage(pole, X0 - M, Y0 - M);
       if (cil) g.drawImage(obrys, X0 - M, Y0 - M);
-      g.globalAlpha = Svetlo.REDUKCE ? 0 : 0.08 * (0.5 - 0.5 * Math.cos(cas * 1.1)); if (g.globalAlpha > 0.002) g.drawImage(pole, X0 - M, Y0 - M);
+      g.globalAlpha = Svetlo.REDUKCE ? 0 : 0.08 * pj * (0.5 - 0.5 * Math.cos(cas * 1.1)); if (g.globalAlpha > 0.002) g.drawImage(pole, X0 - M, Y0 - M);
       g.globalAlpha = 1; return;
     }
     const cast = (img, a, sx, sw) => { if (a > 0.003) { g.globalAlpha = Math.min(1, a); g.drawImage(img, sx, 0, sw, H + 2 * M, X0 - M + sx, Y0 - M, sw, H + 2 * M); } };
@@ -161,7 +162,7 @@
       const sx = k * PAS, sw = Math.min(PAS, W + 2 * M - sx), st = stav(sx + sw / 2 - M);
       if (st.e <= 0.001) continue;
       const a = Math.min(1, st.e), nav = Math.max(0, st.e - 1);      /* nav: přeexponování v čele kreslení (lampa se rozsvítí) */
-      cast(polePlan, a * (1 - st.u), sx, sw); cast(polePlan, nav * (1 - st.u), sx, sw);
+      cast(polePlan, PLAN_JAS * a * (1 - st.u), sx, sw); cast(polePlan, PLAN_JAS * nav * (1 - st.u), sx, sw);
       cast(poleProvoz, a * st.u, sx, sw); cast(poleProvoz, nav * st.u, sx, sw);
       cast(poleRozdil, st.f * a, sx, sw);
       cast(obrys, st.u * a, sx, sw);
@@ -238,7 +239,8 @@
 
   function hodnota() {
     const A = R.souhrn.plan.uspora_pct, B = R.souhrn.provoz.uspora_pct;
-    const k = A * Svetlo.hladce(tK / KRESLENI), v = tV < 0 ? 0 : Math.max(0, Math.min(1, tV / (VLNA + NABEH)));
+    const k = A, v =                                                /* krok 0: hned konečných −24 % (oprava celku: dřív běželo −3, −16 … a řečník už říkal 24) */
+       tV < 0 ? 0 : Math.max(0, Math.min(1, tV / (VLNA + NABEH)));
     const x = cil === 1 && odkud === 0 ? k + (B - A) * Svetlo.hladce(v) : cil === 0 && odkud === 1 ? B + (k - B) * Svetlo.hladce(v) : cil ? B : k;
     const t = Math.round(x) < 1 ? '0' : '−' + Math.round(x);              /* na začátku 0, ne −0 */
     if (t !== zobrazeno) { elHodnota.textContent = t; zobrazeno = t; }
