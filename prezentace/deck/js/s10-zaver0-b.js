@@ -488,8 +488,22 @@ void main() {
   s.zbJas = tl => rezim === 'gl' ? S.hladce((tl - 0.35) / 0.5) : null;
 
   /* předkreslit v klidu po načtení, ať vstup na závěr nezaškobrtne */
-  const predem = () => { try { priprav(); } catch (e) { console.warn('zaver0:b předkreslení', e); } };
+  const predem = () => { try { priprav(); } catch (e) { console.warn('zaver0:b předkreslení', e); } predemFinale(); };
   addEventListener('load', () => { if (window.requestIdleCallback) requestIdleCallback(predem, { timeout: 5000 }); else setTimeout(predem, 1500); });
+  /* kolo 4 (drobnosti): vstup na 9.0 trval jeden snímek 120–250 ms. Neškobrtala tahle ulice (ta je předkreslená výš), ale příprava
+     finále, kterou závěr spouští až při vstupu na snímek: 2D finále (js/s10b-finale.js) a 3D město (js/s10c-*.js, překlad a spojení
+     shaderů, samotné getProgramParameter asi 160 ms) v nečinné chvíli hned po stisku. U b se proto finále připraví předem v klidu
+     po načtení, po částech: každá část ve své nečinné chvíli. Vstup na snímek pak přípravu jen přeskočí (obě nacti jsou jednorázové).
+     ?zbfinale=0 vrátí dřívější chování (příprava až při vstupu). */
+  function predemFinale() {
+    if (S.ladeni('zbfinale') === 0) return;
+    const klid = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, 300));
+    const zkus = (jm, f) => { try { f(); } catch (e) { console.warn('zaver0:b příprava finále (' + jm + ')', e); } };
+    klid(() => {
+      zkus('2d', () => { const F = window.Finale; if (F && F.nacti2d) F.nacti2d(); });
+      klid(() => zkus('3d', () => { const F = window.Finale; if (F && F.rezie && F.rezie.nacti) F.rezie.nacti(); }), 4000);
+    }, 4000);
+  }
 
   s.addEventListener('vstup', e => {
     if (glPripraven && rezim !== 'gl') aktivujGL();
