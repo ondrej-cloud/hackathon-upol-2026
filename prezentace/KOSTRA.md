@@ -43,13 +43,13 @@ Každý řádek je jeden stisk mezerníku a věta, která po něm zazní. Stejn�
 - **[mezerník]** „Na těchhle ulicích známe provoz přesně, hodinu po hodině.“
 - **[mezerník]** „Kde senzor není, dopočítá provoz umělá inteligence: model strojového učení, který jsme sami natrénovali.“
 - **[mezerník]** „A to je to nové: každá ulice dostane vlastní rozpis. Kde aut ubude brzy, lampy uberou dřív.“
-- **[mezerník]** „Tady sedíte. Na téhle ulici můžou lampy ubrat už v sedm večer, ne až v deset.“
+- **[mezerník]** „Tady sedíte.“
 - **[mezerník]** „Špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, netlumí se tu.“
 
 ### 6 · 365 nocí · Ondra · asi 2:40
 
-- **[mezerník]** „Celý rok na 17. listopadu, noc po noci. Plán města ušetří 24 % energie.“
-- **[mezerník]** „Podle provozu 39.“
+- **[mezerník]** „Stejná ulice, celý rok. Podle plánu města lampy uberou v deset večer a ušetří 24 % energie.“
+- **[mezerník]** „Podle provozu uberou už v sedm. A ušetří 39 %.“ (číslo naskočí asi 5 s po stisku)
 
 ### 7 · Přínos · Ondra · asi 2:55
 

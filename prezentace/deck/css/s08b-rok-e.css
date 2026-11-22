@@ -1,0 +1,66 @@
+/* 08b varianta E · Jedna noc, dva rozpisy: ulici kreslí js/s08b-rok-e.js do plátna, tady je text kolem.
+   Všechen text stojí ve tmě nad svítidly (ta jsou na y 600, světlo začíná asi na y 570). Svislá osa je střed plátna (x 960):
+   v kroku 0 je text plánu na středu, v kroku 1 se plán přisune vlevo k dělicí čáře a vpravo od ní přibude provoz (jako popisky
+   na snímku 03). Stav drží třídy na sekci: re-dve (krok 1), re-cislo-plan-je a re-cislo-provoz-je (čísla po doběhnutí noci). */
+#s-rok-e { padding: 0; }
+.re-platno { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* podtitul drobně pod nadpisem (nadpis dává sazba: x 150, y 84) */
+#s-rok-e .re-pod { position: absolute; left: var(--sz-x, 150px); top: 186px; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap; }
+
+/* velké studené hodiny vpravo nahoře (jako na snímku přínosu) */
+#s-rok-e .re-cas { position: absolute; right: var(--sz-x, 150px); top: 96px; font-size: 128px; line-height: 0.95; letter-spacing: -0.025em; text-align: right; }
+
+/* čísla: horní hrana y 250, číslice končí nad popiskem (y 424) a ten nad štítky u lamp (y 506).
+   Plán v kroku 0 na středu, v kroku 1 vlevo od čáry a menší (zmenšuje se k účaří, takže sedí na stejné lince jako provoz) */
+#s-rok-e .re-cislo {
+  position: absolute; left: 960px; top: 250px; font-size: 180px; line-height: 0.9; transform-origin: 100% 146px;
+  opacity: 0; transition: opacity 500ms var(--ven), transform 900ms var(--plynule);
+}
+#s-rok-e .re-cislo small { margin-left: 0; }
+#s-rok-e .re-cislo-plan { color: var(--plan); transform: translateX(-50%); }
+#s-rok-e .re-cislo-provoz { left: 1000px; color: var(--svetlo); transform: translateY(14px); }
+#s-rok-e .re-popis {
+  position: absolute; left: 960px; top: 424px; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap;
+  opacity: 0; transition: opacity 500ms var(--ven), transform 900ms var(--plynule);
+}
+#s-rok-e .re-popis-plan { transform: translateX(-50%); }
+#s-rok-e .re-popis-provoz { left: 1000px; transform: translateY(14px); }
+#s-rok-e.re-cislo-plan-je .re-cislo-plan, #s-rok-e.re-cislo-plan-je .re-popis-plan { opacity: 1; transition: opacity 1100ms var(--ven), transform 900ms var(--plynule); }
+#s-rok-e.re-cislo-provoz-je .re-cislo-provoz, #s-rok-e.re-cislo-provoz-je .re-popis-provoz { opacity: 1; transform: none; transition: opacity 1100ms var(--ven), transform 1100ms var(--ven); }
+#s-rok-e.re-dve .re-cislo-plan { transform: translateX(calc(-100% - 40px)) scale(0.6); }
+#s-rok-e.re-dve .re-popis-plan { transform: translateX(calc(-100% - 40px)); }
+
+/* štítky u lamp: režim a jeho výkon právě teď; těsně nad svítidly, 40 px od dělicí čáry (jako na snímku 03) */
+#s-rok-e .re-stitek {
+  position: absolute; left: 960px; top: 506px; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: 0.005em; white-space: nowrap;
+  transition: opacity 500ms var(--ven), transform 900ms var(--plynule);
+}
+#s-rok-e .re-stitek-plan { color: var(--plan); transform: translateX(-50%); }
+#s-rok-e .re-stitek-provoz { left: 1000px; color: var(--svetlo); opacity: 0; }
+#s-rok-e.re-dve .re-stitek-plan { transform: translateX(calc(-100% - 40px)); }
+#s-rok-e.re-dve .re-stitek-provoz { opacity: 1; transition: opacity 800ms var(--ven) 500ms; }
+/* výkon má vždy šířku „100 %“, ať se štítek při změně na „75 %“ nehne */
+#s-rok-e .re-vykon { display: inline-grid; justify-items: start; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+#s-rok-e .re-vykon::before { content: '100\00a0%'; visibility: hidden; grid-area: 1 / 1; }
+#s-rok-e .re-vykon > span { grid-area: 1 / 1; }
+/* nový výkon naskočí ze ztlumeného (třídu re-zmena dává skript při změně stupně), ať je vidět, která půlka právě ubrala */
+#s-rok-e .re-vykon > span.re-zmena { animation: re-zmena 600ms var(--ven) both; }
+@keyframes re-zmena { from { opacity: 0.15; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #s-rok-e .re-vykon > span.re-zmena { animation: none; } }
+
+/* dělicí čára (stejná jako na snímku 03): polohu píše skript; nad čísly jen slabě, plná od štítků po silnici, nad zdrojem končí */
+#s-rok-e .re-deleni { position: absolute; left: -80px; top: 0; width: 160px; height: 1080px; pointer-events: none; opacity: 0; transition: opacity 500ms var(--ven); }
+#s-rok-e.re-dve .re-deleni { opacity: 1; }
+#s-rok-e .re-deleni i {
+  position: absolute; left: 78px; top: 0; width: 4px; height: 100%;
+  background: linear-gradient(90deg, rgba(3, 5, 9, 0.5) 0 1px, rgba(245, 245, 247, 0.9) 1px 3px, rgba(3, 5, 9, 0.5) 3px 4px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 236px, rgba(0, 0, 0, 0.22) 300px, rgba(0, 0, 0, 0.22) 470px, #000 556px, #000 930px, transparent 1006px);
+          mask-image: linear-gradient(to bottom, transparent 0, transparent 236px, rgba(0, 0, 0, 0.22) 300px, rgba(0, 0, 0, 0.22) 470px, #000 556px, #000 930px, transparent 1006px);
+}
+
+/* skok na snímek a přepnutí bez pohybu (třídu re-bez dává skript na jeden snímek): rovnou konečný stav */
+#s-rok-e.hned .re-cislo, #s-rok-e.hned .re-popis, #s-rok-e.hned .re-stitek, #s-rok-e.hned .re-deleni,
+#s-rok-e.re-bez .re-cislo, #s-rok-e.re-bez .re-popis, #s-rok-e.re-bez .re-stitek, #s-rok-e.re-bez .re-deleni { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #s-rok-e .re-cislo, #s-rok-e .re-popis, #s-rok-e .re-stitek, #s-rok-e .re-deleni { transition: none !important; } }
+@media print { #s-rok-e .re-cislo, #s-rok-e .re-popis, #s-rok-e .re-stitek, #s-rok-e .re-deleni { transition: none !important; } }
