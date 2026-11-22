@@ -21,7 +21,7 @@
 .ma-jen-telefon { display: none; }
 @media (max-width: 640px), (max-height: 500px) {
   .ma-jen-telefon { display: inline-flex; }
-  .ma-zastin { height: calc(var(--okraj-nahore) + 110px); }
+  .ma-zastin { height: calc(var(--okraj-nahore) + 56px); }
 
   /* nahoře jen režim přes celou šířku, krátké popisky */
   .ma-vpravo-nahore { left: 12px; right: 12px; top: calc(var(--okraj-nahore) + 10px); align-items: stretch; }
@@ -30,7 +30,8 @@
   .ma-kratky { display: inline; }
 
   /* tlačítka mapy vpravo pod režimem: Celé město a Vrstvy (přibližuje se prsty) */
-  .ma-sloupek { position: absolute; right: 12px; top: calc(var(--okraj-nahore) + 64px); z-index: 3; }
+  .ma-sloupek { position: absolute; right: 12px; top: calc(var(--okraj-nahore) + 12px); z-index: 3; }
+  .ma-sloupek > .ma-jen-telefon { display: none; }      /* vrstvy se na telefonu nenabízejí, zůstává jen Celé město */
   /* proužek „vlastní nastavení“ leží pod režimem; tlačítka mapy a panel vrstev mu uhnou */
   #appka:has(#ap-prouzek > *) .ma-sloupek, #appka:has(#ap-prouzek > *) .ma-vrstvy-panel { top: calc(var(--okraj-nahore) + 116px); }
   .ma-sloupek > :nth-child(-n+2) { display: none; }
@@ -39,7 +40,7 @@
 
   /* střední zarážka: aspoň 430 px, aby se u vybrané ulice vešlo jméno, číslo, oba pruhy rozpisu i věta pod nimi i na nízkém
      telefonu (viditelných 664 px); nejvýš dvě třetiny okna, ať nad listem zůstane třetina mapy. Stejný vzorec má mapa/list.js. */
-  .ma-list[data-zarazka="stredni"] { --ap-zarazka: min(max(52dvh, 430px), 67dvh); }
+  .ma-list[data-zarazka="stredni"] { --ap-zarazka: min(max(56dvh, 470px), 70dvh); }
   /* dole u okraje okna obsah listu měkce zhasne, ať tam nekončí uříznutý řádek (na velké zarážce obsah roluje, tam ne) */
   .ma-list::after {
     content: ""; position: absolute; left: 0; right: 0; top: calc(var(--ap-zarazka) - var(--tah) - 36px); height: 36px; pointer-events: none;
@@ -85,6 +86,21 @@
   .ma-domov .ma-legenda { flex-wrap: wrap; gap: 10px 16px; height: auto; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 13px; white-space: normal; }
   .ma-domov .ma-leg-mezera { display: none; }
   .ma-zastupka { margin-top: 24px; font-size: 15px; }
+}
+
+/* ---------- telefon: osekáno na odpověď (QR z prezentace) ---------- */
+@media (max-width: 640px), (max-height: 500px) {
+  /* u vybrané ulice čas mění tah po pruzích v detailu; přehrávání a posuvník času jsou jen na úvodním obsahu */
+  #appka.ma-s-detailem .ma-list > .ca-rada { display: none; }
+  /* při hledání z detailu je pod polem jen seznam výsledků */
+  #appka.ma-hleda .ma-list > #ap-detail { display: none; }
+  #appka.ma-hleda.ma-hleda .ma-list > .ma-hledani { display: block; }
+  .ma-domov-veta { margin: 4px 0 20px; font-size: 17px; line-height: 1.4; color: var(--text2); text-wrap: pretty; }
+  .ma-domov .ma-legenda { font-size: 15px; }
+  .ma-o-projektu {
+    display: inline-flex; align-items: center; min-height: 44px; margin: 16px 0 0; padding: 0; border: 0; background: none;
+    font: inherit; font-size: 16px; color: var(--text2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
 }
 
 /* ---------- telefon na šířku: místo listu panel vlevo přes celou výšku (nahoře čas, pod ním obsah), mapa vpravo ---------- */

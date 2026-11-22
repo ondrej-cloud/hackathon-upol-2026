@@ -18,7 +18,7 @@
 (function () {
   'use strict';
   /* ráno: sem se zapíše, které varianty jsou výchozí (a = dnešní podoba) */
-  const VYCHOZI = Object.freeze({ rok: 'c', prinos: 'b', 'data-ai': 'c', zaver0: 'b', hokej: 'a', sazba: 'b' });
+  const VYCHOZI = Object.freeze({ rok: 'e', prinos: 'b', 'data-ai': 'c', zaver0: 'b', hokej: 'a', sazba: 'b' });
   /* varianty, které nejsou sekce: id sekce → jméno, které na ní přepíná klávesa V; na mapě v kroku 5 (hokej, #5.5) přepíná V
      hokej (tým RH, varianta hokej:b čte scéna mapa3d-src/src/sceny/05-mapa.js), v ostatních krocích mapy dál sazbu */
   const NESEKCNI = { 's-zaver': 'zaver0', 's-mapa': 'sazba' };

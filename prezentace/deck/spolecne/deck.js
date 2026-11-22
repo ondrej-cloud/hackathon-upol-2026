@@ -13,7 +13,8 @@
      závěr omylem nepřepnul na záložní snímek. Záložní snímky: Z (první záložní), End (poslední), číslo v adrese (#10).
      ?zalohy=stisk vrátí dřívější chování (stisk vpřed pokračuje na záložní). Držení klávesy neposouvá (e.repeat), ?opakovani=1 ano. */
   const parDeck = new URLSearchParams(location.search);
-  const zalohyStiskem = parDeck.get('zalohy') === 'stisk', opakovani = parDeck.get('opakovani') === '1';
+  /* 22. 11.: tým chce záložní snímky proklikat mezerníkem, proto stisk vpřed na konci pokračuje na ně (výchozí); ?zalohy=z vrátí zastavení na závěru */
+  const zalohyStiskem = parDeck.get('zalohy') !== 'z', opakovani = parDeck.get('opakovani') === '1';
   const posledniHlavni = slajdy.map(s => !s.hasAttribute('data-zaloha')).lastIndexOf(true);
   const prvniZaloha = slajdy.findIndex((s, n) => n > posledniHlavni && s.hasAttribute('data-zaloha'));
   const hudCas = document.getElementById('hud-cas');

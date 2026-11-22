@@ -19,6 +19,7 @@ const IKONA = {
   tisk: SVG('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>'),
   stahnout: SVG('<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>'),
   spendlik: SVG('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  lupa: SVG('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/>'),
 };
 /* pruh rozpisu začíná v poledne, aby noc byla v jednom kuse */
 const HODINY_PRUHU = Array.from({ length: 24 }, (_, i) => (i + 12) % 24);
@@ -101,7 +102,13 @@ export function pripojDetail(kontejner, app) {
       deti.push(el('section', { class: 'ap-sekce de-hlavni' }, el('p', { class: 'de-veta de-dalnice', text: v.dalnice })));
     } else {
       r = model.rozpisUlice(u, den, zapas);
-      deti.push(sekceHlavni(v, den, zapas), sekceGraf(den), sekcePrepnuti(), sekceEnergie(den, zapas), sekceJistota(), sekceRozkliky());
+      /* nahoře jen odpověď; vzorec, graf, časy, energie, jistota a co pravidlo nebere až pod jedním rozkliknutím */
+      const hlavni = sekceHlavni(v, den, zapas);
+      const jak = el('details', { class: 'ap-rozklik de-jak' }, el('summary', { text: 'Jak jsme to spočítali' }),
+        hlavni.proc, v.poznamka ? el('p', { class: 'de-poznamka', text: v.poznamka }) : null,
+        sekceGraf(den), sekcePrepnuti(), sekceEnergie(den, zapas), sekceJistota(), sekceRozkliky());
+      jak.addEventListener('toggle', () => { if (jak.open && graf) { sirka = graf.plocha.offsetWidth; kresliGraf(); } });
+      deti.push(hlavni.sekce, el('section', { class: 'ap-sekce de-jak-sekce' }, jak));
     }
     deti.push(tiskovaPata());
     obsah.replaceChildren(...deti);
@@ -126,21 +133,18 @@ export function pripojDetail(kontejner, app) {
   /* 1–4: číslo, odkud je, pruhy rozpisu, věta, proč je teď takový výkon */
   function sekceHlavni(v, den, zapas) {
     const t = u.texty;
-    let cislo, podCislem;
-    if (u.odhad) {
-      /* texty.aut = 'asi 6 400, nejspíš 5 000–10 300' → velké „asi 6 400“, pod ním pásmo */
-      const [asi, nejspis] = t.aut.split(', ');
-      const mezera = asi.indexOf(F.NBSP);
-      cislo = el('p', { class: 'ap-cislo ap-odhad de-cislo' }, el('span', { class: 'de-asi', text: asi.slice(0, mezera) + F.NBSP }), asi.slice(mezera + 1));
-      podCislem = [nejspis ? el('span', { class: 'ap-bez-zalomeni', text: nejspis }) : null, (nejspis ? ' ' : '') + 'aut za pracovní den'];
-    } else {
-      cislo = el('p', { class: 'ap-cislo de-cislo', text: t.cislo });
-      podCislem = ['aut za pracovní den'];
-    }
+    /* hlavní věta pro hodinu z posuvníku (přepisuje ji casPosun): kolik aut za hodinu, na kolik můžou lampy svítit, plán města vedle */
+    prvky.pasmo = model.hodinyPasmo(u, den);
+    prvky.odpoved = el('p', { class: 'de-odpoved', 'aria-live': 'polite' });
+    prvky.plan = el('p', { class: 'de-plan' });
+    /* odkud číslo je, jedním řádkem: denní počet a kdo ho měří; u odhadu „asi“, pásmo a přerušovaná čára */
     const upresneni = [t.smer, t.podleUseku].filter(Boolean);
-    const jednotka = el('p', { class: 'de-jednotka' }, ...podCislem, upresneni.length ? el('span', { class: 'de-upresneni', text: upresneni.join(' · ') }) : null);
-    const zdroj = el('p', { class: 'ap-popisek de-zdroj' }, el('span', { class: 'ap-cara ap-teple' + (u.odhad ? ' ap-prerusovana' : ''), 'aria-hidden': 'true' }), el('span', { text: textZdroje() }));
-    const poznamka = v.poznamka ? el('p', { class: 'de-poznamka', text: v.poznamka }) : null;
+    const zaDen = 'aut za pracovní den' + (upresneni.length ? ' (' + upresneni.join(', ') + ')' : '');
+    const zdrojText = u.odhad
+      ? (u.zdroj === 0 ? 'Odhad modelu, senzor tu není: ' : F.ZDROJ[u.zdroj].charAt(0).toUpperCase() + F.ZDROJ[u.zdroj].slice(1) + ': ') + t.aut + F.NBSP + zaDen + '.'
+      : t.cislo + F.NBSP + zaDen + ', ' + textZdroje() + '.';
+    const zdroj = el('p', { class: 'ap-popisek de-zdroj' }, el('span', { class: 'ap-cara ap-teple' + (u.odhad ? ' ap-prerusovana' : ''), 'aria-hidden': 'true' }), el('span', { text: zdrojText }));
+    const hledat = el('button', { class: 'ap-tlacitko de-hledat', type: 'button', html: IKONA.lupa, onclick: () => akce.hledej && akce.hledej() }, el('span', { text: 'Najděte si svou ulici' }));
 
     /* pruhy: plán města studeně, podle provozu teple; svislá ryska času; celé je to posuvník času (tah, klik, šipky) */
     const pas = el('div', { class: 'de-pas' });
@@ -169,7 +173,7 @@ export function pripojDetail(kontejner, app) {
     prvky.procKapacita = el('p', { class: 'ap-popisek de-proc-kapacita' });
     const proc = el('div', { class: 'de-proc' }, prvky.procNadpis, prvky.procNadpisTisk, prvky.procText, prvky.procKapacita);
 
-    return el('section', { class: 'ap-sekce de-hlavni' }, el('div', { class: 'de-cislo-radek' }, cislo, jednotka), zdroj, poznamka, pas, veta, denEl, proc);
+    return { sekce: el('section', { class: 'ap-sekce de-hlavni' }, prvky.odpoved, prvky.plan, pas, zdroj, hledat, veta, denEl), proc };
   }
 
   /* odkud je číslo jednou větou: u měření i který senzor a jak daleko (ze seznamu nejbližších měření modelu) */
@@ -429,6 +433,7 @@ export function pripojDetail(kontejner, app) {
     if (!vyber || vyber.dalnice || !prvky.ryska) return;
     const t = stav.cas, hd = ((t % 24) + 24) % 24, h = Math.floor(hd);
     prvky.ryska.style.transform = 'translateX(' + (((t - 12) / 24) * 100).toFixed(3) + '%)';
+    prvky.rozpis.style.setProperty('--t', ((t - 12) / 24).toFixed(4));            /* ryska v každém pruhu zvlášť (telefon) */
     if (graf && graf.W) {
       const x = (hd / 24) * graf.W, y = graf.Y(naKrivce(hodGraf.hod, hd - 0.5 < 0 ? hd - 0.5 + 24 : hd - 0.5));
       graf.ted.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
@@ -450,6 +455,21 @@ export function pripojDetail(kontejner, app) {
     prvky.procNadpisTisk.textContent = sviti ? 'Výkon ' + F.vCas(h) + ': ' + F.procenta(p.vykon) : 'Výkon ' + F.vCas(hd) + ': lampy nesvítí';
     prvky.procText.textContent = p.text;
     prvky.procKapacita.textContent = p.kapacita || '';
+    /* hlavní věta: „V 19:00 tudy jede 550 aut za hodinu. Lampy tu můžou svítit na 75 %.“ a vedle plán města */
+    const kdy = F.vCas(sviti ? h : hd), Kdy = kdy.charAt(0).toUpperCase() + kdy.slice(1);
+    if (sviti) {
+      const q = r.hod[h], pm = prvky.pasmo;
+      const aut = (u.odhad ? 'asi' + F.NBSP + F.auta(q) : F.cislo(Math.round(q))) + F.NBSP + 'aut za hodinu' + (u.texty.smer ? ' ' + u.texty.smer : '')
+        + (u.odhad && pm ? ' (nejspíš ' + F.rozsah(pm.od[h], pm.do[h]) + ')' : '');
+      const cislo = el('strong', { class: 'de-vykon', text: F.procenta(p.vykon) });
+      prvky.odpoved.replaceChildren(Kdy + ' tudy jede ' + aut + '. ',
+        el('span', { class: 'de-odpoved-lampy' }, p.vykon < 100 ? 'Lampy tu můžou svítit na ' : 'Lampy tu mají svítit naplno, ', cislo, '.'));
+      prvky.plan.replaceChildren(el('span', { class: 'ap-cara ap-studene', 'aria-hidden': 'true' }), 'plán města: ' + F.procenta(r.plan[h]));
+      prvky.plan.hidden = false;
+    } else {
+      prvky.odpoved.replaceChildren(Kdy + ' lampy nesvítí. ', el('span', { class: 'de-odpoved-lampy', text: 'Na pruzích níž vyberte hodinu v noci.' }));
+      prvky.plan.hidden = true;
+    }
     if (graf && najetaHodina === null) graf.cteni.textContent = cteni(h);
     /* řádek časů přepnutí, který platí teď */
     if (prvky.prepnuti) {

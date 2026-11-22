@@ -16,7 +16,7 @@ const OD = 16, HODIN = 7, ZACATEK = 18;               /* hodiny 16:00–22:00, z
 const PRIJEZD = 0, ODJEZD = 1;
 /* pohled: kamera jižně od řady, šikmo shora; cíl kamery leží kus za řadou, aby řada stála v dolní polovině plátna */
 const AZIM = 0.2, SKLON = 0.5, VZD = 1080, ZA_RADOU = 200, POSUN = -140;
-const DELKA = 360;                                     /* délka řady v metrech (mezi středy stadionů je 316 m) */
+const DELKA = 360;                                     /* délka řady v metrech (střed řady leží v půli cesty mezi stadiony, ty jsou 407 m od sebe) */
 const ROZTEC = DELKA / HODIN, R = ROZTEC * 0.175, MEZERA = ROZTEC * 0.06;   /* hodina, poloměr sloupu, mezera ve dvojici */
 const SPICKA_PX = 470;                                 /* výška nejvyššího sloupu na plátně (px) ve výchozím pohledu */
 const T_RUST = 1.7, T_ZPET = 0.8;                      /* s: dorůstání na večer zápasu, návrat */

@@ -15,7 +15,7 @@ export function vytvorList(naZmenu) {
   const dole = () => parseFloat(getComputedStyle(list).paddingBottom) || 0;
   /* viditelná výška listu na zarážce (px) */
   const vyska = z => (z === 'mala' ? (parseFloat(getComputedStyle(list).getPropertyValue('--ap-list-mala')) || 148) + dole()
-    : z === 'stredni' ? Math.min(Math.max(0.52 * innerHeight, 430), 0.67 * innerHeight)            /* stejně jako css/20-telefon.css */
+    : z === 'stredni' ? Math.min(Math.max(0.56 * innerHeight, 470), 0.7 * innerHeight)            /* stejně jako css/20-telefon.css */
     : list.offsetHeight || innerHeight);
   const zarazka = () => list.dataset.zarazka || 'mala';
   function nastav(z) {

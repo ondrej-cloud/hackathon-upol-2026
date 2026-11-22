@@ -941,7 +941,7 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ma-jen-telefon { display: none; }
 @media (max-width: 640px), (max-height: 500px) {
   .ma-jen-telefon { display: inline-flex; }
-  .ma-zastin { height: calc(var(--okraj-nahore) + 110px); }
+  .ma-zastin { height: calc(var(--okraj-nahore) + 56px); }
 
   /* nahoře jen režim přes celou šířku, krátké popisky */
   .ma-vpravo-nahore { left: 12px; right: 12px; top: calc(var(--okraj-nahore) + 10px); align-items: stretch; }
@@ -950,7 +950,8 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .ma-kratky { display: inline; }
 
   /* tlačítka mapy vpravo pod režimem: Celé město a Vrstvy (přibližuje se prsty) */
-  .ma-sloupek { position: absolute; right: 12px; top: calc(var(--okraj-nahore) + 64px); z-index: 3; }
+  .ma-sloupek { position: absolute; right: 12px; top: calc(var(--okraj-nahore) + 12px); z-index: 3; }
+  .ma-sloupek > .ma-jen-telefon { display: none; }      /* vrstvy se na telefonu nenabízejí, zůstává jen Celé město */
   /* proužek „vlastní nastavení“ leží pod režimem; tlačítka mapy a panel vrstev mu uhnou */
   #appka:has(#ap-prouzek > *) .ma-sloupek, #appka:has(#ap-prouzek > *) .ma-vrstvy-panel { top: calc(var(--okraj-nahore) + 116px); }
   .ma-sloupek > :nth-child(-n+2) { display: none; }
@@ -959,7 +960,7 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 
   /* střední zarážka: aspoň 430 px, aby se u vybrané ulice vešlo jméno, číslo, oba pruhy rozpisu i věta pod nimi i na nízkém
      telefonu (viditelných 664 px); nejvýš dvě třetiny okna, ať nad listem zůstane třetina mapy. Stejný vzorec má mapa/list.js. */
-  .ma-list[data-zarazka="stredni"] { --ap-zarazka: min(max(52dvh, 430px), 67dvh); }
+  .ma-list[data-zarazka="stredni"] { --ap-zarazka: min(max(56dvh, 470px), 70dvh); }
   /* dole u okraje okna obsah listu měkce zhasne, ať tam nekončí uříznutý řádek (na velké zarážce obsah roluje, tam ne) */
   .ma-list::after {
     content: ""; position: absolute; left: 0; right: 0; top: calc(var(--ap-zarazka) - var(--tah) - 36px); height: 36px; pointer-events: none;
@@ -1005,6 +1006,21 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
   .ma-domov .ma-legenda { flex-wrap: wrap; gap: 10px 16px; height: auto; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 13px; white-space: normal; }
   .ma-domov .ma-leg-mezera { display: none; }
   .ma-zastupka { margin-top: 24px; font-size: 15px; }
+}
+
+/* ---------- telefon: osekáno na odpověď (QR z prezentace) ---------- */
+@media (max-width: 640px), (max-height: 500px) {
+  /* u vybrané ulice čas mění tah po pruzích v detailu; přehrávání a posuvník času jsou jen na úvodním obsahu */
+  #appka.ma-s-detailem .ma-list > .ca-rada { display: none; }
+  /* při hledání z detailu je pod polem jen seznam výsledků */
+  #appka.ma-hleda .ma-list > #ap-detail { display: none; }
+  #appka.ma-hleda.ma-hleda .ma-list > .ma-hledani { display: block; }
+  .ma-domov-veta { margin: 4px 0 20px; font-size: 17px; line-height: 1.4; color: var(--text2); text-wrap: pretty; }
+  .ma-domov .ma-legenda { font-size: 15px; }
+  .ma-o-projektu {
+    display: inline-flex; align-items: center; min-height: 44px; margin: 16px 0 0; padding: 0; border: 0; background: none;
+    font: inherit; font-size: 16px; color: var(--text2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
 }
 
 /* ---------- telefon na šířku: místo listu panel vlevo přes celou výšku (nahoře čas, pod ním obsah), mapa vpravo ---------- */
@@ -1107,6 +1123,18 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .de-proc-text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text2); font-variant-numeric: tabular-nums; text-wrap: pretty; }
 .de-proc-kapacita { margin-top: 6px; text-wrap: pretty; }
 
+/* hlavní odpověď pro hodinu z posuvníku: auta za hodinu, na kolik můžou lampy svítit, vedle plán města */
+.de-odpoved { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.de-vykon { font-weight: 700; color: var(--svetlo-jadro); white-space: nowrap; }
+.de-plan { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 15px; line-height: 1.3; color: var(--text2); font-variant-numeric: tabular-nums; }
+.de-plan > .ap-cara { color: var(--plan); }
+.de-hlavni > .de-zdroj { margin-top: 12px; }
+.de-hledat { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 18px; font-size: 16px; font-weight: 600; }
+.de-hledat > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.de-jak-sekce { padding-top: 0; }
+.de-jak > .de-proc { margin-top: 8px; }
+.de-jak > .ap-sekce { padding-left: 0; padding-right: 0; }
+
 /* ---------- 5: graf dne ze světla ---------- */
 .de-graf-hlava { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .de-graf-hlava > .ap-sekce-nadpis { margin: 0; flex: none; }
@@ -1178,19 +1206,38 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
    Proto jednotka stojí vedle čísla a poznámka o senzorech až pod větou. */
 @media (max-width: 640px) {
   .de-tisk { display: none !important; }
-  .de-hlavni { display: flex; flex-direction: column; padding-top: 0; }
+  /* telefon: jméno, odpověď, pruhy, odkud to je a hledání; řádek pod jménem a pata (odkaz, CSV) se nenabízejí */
+  /* pruhy přes celou šířku (pohodlný tah prstem), popisek nad každým; ryska času v každém pruhu zvlášť */
+  .de-detail { --de-popisky: 0px; }
+  .de-rozpis { row-gap: 4px; }
+  .de-pruh-radek { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .de-pruh-radek + .de-pruh-radek { margin-top: 6px; }
+  .de-ryska-pas { display: none; }
+  .de-pruh { position: relative; }
+  .de-pruh::before {
+    content: ""; position: absolute; z-index: 1; top: -6px; bottom: -6px; left: calc(var(--t, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px;
+    background: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--noc) 70%, transparent); pointer-events: none;
+  }
+  .de-osa { margin-top: 4px; }
+  .de-jak > summary { min-height: 48px; font-size: 17px; color: var(--text); }
+  .de-jak .ap-popisek, .de-jak .de-cteni { font-size: 15px; }
+  .de-hlavni { padding-top: 0; }
+  .de-pas { margin-top: 14px; }
+  .de-hlavni > .de-veta { margin-top: 16px; }
+  .de-popis, .de-pata { display: none !important; }
+  .de-hlava > .ap-ikona { width: 44px; height: 44px; }        /* zavřít: dotykový cíl 44 px */
+  .de-odpoved { font-size: 20px; }
+  .de-plan, .de-zdroj { font-size: 16px; }
+  .de-pruh { height: 16px; }
+  .de-ryska-pas { height: 44px; }
+  .de-osa > span { font-size: 13px; line-height: 15px; }
+  .de-osa { height: 15px; }
   .de-cislo { margin-top: 0; }
   .de-cislo-radek { display: flex; align-items: last baseline; column-gap: 10px; }
   .de-cislo-radek > .de-cislo { flex: none; }
   .de-cislo-radek > .de-jednotka { margin: 0; min-width: 0; line-height: 1.25; }
-  .de-zdroj { order: 2; margin-top: 6px; }
-  .de-pas { order: 3; margin-top: 12px; }
-  .de-veta { order: 4; margin-top: 10px; }
-  .de-den { order: 5; }
-  .de-poznamka { order: 6; margin-top: 12px; }
-  .de-proc { order: 7; }
-  .de-pruh-nazev { font-size: 13px; }
-  .de-veta, .de-proc-text, .de-poznamka, .de-noc, .de-jistota { font-size: 15px; }
+  .de-pruh-nazev { font-size: 16px; }
+  .de-veta, .de-proc-text, .de-poznamka, .de-noc, .de-jistota { font-size: 16px; }
   .de-senzor-nazev { font-size: 15px; }
   .de-senzor-udaj { font-size: 13px; }
   .de-cteni { font-size: 15px; }

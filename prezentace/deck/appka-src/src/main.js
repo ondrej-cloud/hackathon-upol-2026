@@ -134,14 +134,18 @@ function rozmisti() {
   koren.classList.toggle('ma-telefon', telefon);
   [detail, zapas, ...Object.values(pohledy)].forEach(k => { k.hidden = false; });
   if (telefon) {
-    detail.className = 'ok-obsah'; Object.values(pohledy).forEach(k => { k.className = 'ok-obsah'; }); zapas.className = 'ok-karta';
+    detail.className = 'ok-obsah de-detail'; Object.values(pohledy).forEach(k => { k.className = 'ok-obsah'; }); zapas.className = 'ok-karta';
+    /* telefon (QR z prezentace): jen mapa podle provozu, list s odpovědí a hledání. Přepínač režimů, předvolby, pohledy Model,
+       Město, Rozpis, večer zápasu a nastavení pravidla se na úzké obrazovce nenabízejí; O projektu zůstává jako nenápadný odkaz. */
     vpravoNahore.replaceChildren(horni.rezimy);
-    nocSekce.append(cas.volby); legendaSekce.append(vrstvy.legenda);
-    domovTelo.replaceChildren(predvolby, horni.rozdil, cas.ted, odkazy, zapas, nocSekce, legendaSekce);
+    if (stav.rezim !== 'provoz') nastav({ rezim: 'provoz' });
+    legendaSekce.append(vrstvy.legenda);
+    const oProjektu = jePohled.oprojektu ? el('button', { type: 'button', class: 'ma-o-projektu', text: 'O projektu', onclick: () => nastav({ pohled: 'oprojektu' }) }) : null;
+    domovTelo.replaceChildren(el('p', { class: 'ma-domov-veta', text: 'Klepněte na ulici v mapě, nebo ji najděte nahoře. Ukážeme, kolik tudy jezdí aut a na kolik můžou lampy v noci svítit.' }), legendaSekce, ...(oProjektu ? [oProjektu] : []));
     list.el.replaceChildren(list.uchop, cas.rada, hledaniEl, detail, ...Object.values(pohledy), domov, vrstvy.zdroj);
-    rozhrani.replaceChildren(vpravoNahore, prouzek, ...(mapa.jeWebGL ? [vrstvy.sloupek, vrstvy.panel] : []), list.el);
+    rozhrani.replaceChildren(prouzek, ...(mapa.jeWebGL ? [vrstvy.sloupek] : []), list.el);
   } else {
-    detail.className = 'ap-panel ap-vyjizdi-vpravo'; Object.entries(POHLEDY).forEach(([p, o]) => { pohledy[p].className = o.tridy; });
+    detail.className = 'ap-panel ap-vyjizdi-vpravo de-detail'; Object.entries(POHLEDY).forEach(([p, o]) => { pohledy[p].className = o.tridy; });
     zapas.className = 'ap-panel ap-vyjizdi-dole ok-karta';
     vlevoNahore.replaceChildren(horni.znacka, hledaniEl); vpravoNahore.replaceChildren(horni.rezimy, horni.rozdil);
     lista.replaceChildren(cas.rada, cas.volby);
@@ -183,7 +187,7 @@ function okraje() {
   if (telefon === null) return;
   const W = koren.clientWidth, sirka = e => e.getBoundingClientRect().width;
   if (telefon) {
-    const nahore = vpravoNahore.getBoundingClientRect().bottom + 8;
+    const nahore = Math.max(vpravoNahore.getBoundingClientRect().bottom, 0) + 8;
     if (nalezato) mapa.vlozky({ vlevo: sirka(list.el), vpravo: 0, nahore, dole: 0 });
     else mapa.vlozky({ vlevo: 0, vpravo: 0, nahore, dole: Math.min(list.vyska(list.zarazka()), list.vyska('stredni')) });
     return;
@@ -200,13 +204,21 @@ new ResizeObserver(okraje).observe(koren);
 rozmisti();
 /* hledání na telefonu: list vyjede celý, ať jsou výsledky vidět nad klávesnicí */
 hledani.pole.addEventListener('focus', () => { if (telefon) list.nastav('velka'); });
+/* „Najděte si svou ulici“ z detailu: list vyjede celý (pole je nahoře, nad klávesnicí) a pole se zaměří hned v klepnutí */
+akce.hledej = () => { if (telefon) { list.nastav('velka'); koren.classList.add('ma-hleda'); } hledani.zamer(); };
+hledani.pole.addEventListener('blur', () => setTimeout(() => koren.classList.remove('ma-hleda'), 150));
+pri((s, z) => { if (z.has('ulice') || z.has('usek')) koren.classList.remove('ma-hleda'); });
 hledani.pole.addEventListener('blur', () => { if (telefon && !vyber() && stav.pohled === 'mapa') list.nastav('mala'); });
 /* neznámá ulice v adresě (při startu i později): hledání se otevře s jejím textem, na telefonu list vyjede celý */
 function hledejNeznamou(text) { hledani.predvypln(text, !telefon); if (telefon) list.nastav('velka'); }
 if (neznama) hledejNeznamou(neznama);
 pri((s, z) => { if (z.has('ulice') && s.ulice && !model.najdiUlici(s.ulice)) { const text = s.ulice; nastav({ ulice: null }); hledejNeznamou(text); } });
 /* výběr z adresy (odkaz, QR kód): kamera stojí u vybraného místa hned, bez přeletu, a list je na střední zarážce */
-if (telefon && (vyber() || stav.pohled !== 'mapa')) list.nastav(vyber() ? 'stredni' : 'velka');
+if (telefon && (vyber() || stav.pohled !== 'mapa')) {
+  /* bez vyjetí: list stojí na místě hned od prvního snímku, obsah po načtení neposkočí */
+  list.el.style.transition = 'none'; list.nastav(vyber() ? 'stredni' : 'velka');
+  requestAnimationFrame(() => requestAnimationFrame(() => { list.el.style.transition = ''; }));
+}
 mapa.kVyberu(true);
 
 /* ---------- klávesnice, tlačítko Zpět ---------- */

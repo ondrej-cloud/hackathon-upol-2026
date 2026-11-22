@@ -1,7 +1,9 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      "prezentace/deck/nahled-*.html"
+    ],
     "ignoreValues": [
       {
         "rule": "overused-font",
@@ -12,7 +14,8 @@
         "rule": "cramped-padding",
         "value": "*",
         "files": [
-          "prezentace/deck/index.html"
+          "prezentace/deck/index.html",
+          "prezentace/deck/nahled-02-03.html"
         ],
         "createdAt": "2026-11-21T22:30:44.445Z",
         "reason": "Claude triage: plátno prezentace a snímky jdou schválně přes celou plochu 1920×1080, text odsazuje vlastní okraj snímku (84 a 150 px), ne rámeček"
@@ -34,6 +37,24 @@
         ],
         "createdAt": "2026-11-21T22:30:44.495Z",
         "reason": "Claude triage: bod teplého světla označuje lampu na ulici v závěrečné noční Olomouci (css/s10e-finale-ulice.css); světlo lamp je obsah prezentace, ne ozdoba"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "prezentace/deck/appka/index.html"
+        ],
+        "createdAt": "2026-11-22T07:21:48.000Z",
+        "reason": "Claude triage: body světla v pohledu Model (appka-src/css/50-model.css) jsou datové značky, každá je jedna ulice ze zkoušky naslepo; světlo lamp je obsah aplikace, ne ozdobné pozadí"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "prezentace/deck/appka/index.html"
+        ],
+        "createdAt": "2026-11-22T07:21:48.000Z",
+        "reason": "Claude triage: slabá záře je jen na dílcích pruhu v pohledu Město (appka-src/css/60-mesto.css), které znázorňují svítící lampy; kód je od Honzy z 21. 11. a na telefonu se pohled nenabízí"
       }
     ]
   }
