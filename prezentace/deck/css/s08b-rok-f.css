@@ -17,6 +17,9 @@
       rgba(4, 7, 13, 0.18) 760px, rgba(4, 7, 13, 0.55) 860px, rgba(4, 7, 13, 0.85) 1080px);
 }
 #s-rok-f.mp-bez-3d .rf-stin { display: none; }
+/* během přeletu město neztlumit (žádná tma mezi mapou a ulicí); ztlumí se s dosednutím, zároveň s nadpisem */
+#s-rok-f .rf-stin { transition: opacity 1200ms var(--ven); }
+#s-rok-f.rf-let .rf-stin { opacity: 0; transition: none; }
 
 /* nadpis, podtitul a hodiny naskočí, až kamera skoro dosedne (třídu rf-let sundá scéna kolem 88 % přeletu) */
 #s-rok-f .rf-text { transition: opacity 700ms var(--ven); }
@@ -69,7 +72,7 @@
 }
 
 /* skok a přepnutí bez pohybu (třídu rf-bez dává skript na jeden snímek), omezený pohyb, tisk: rovnou konečný stav */
-#s-rok-f.hned .rf-skup, #s-rok-f.hned .rf-stitek, #s-rok-f.hned .rf-deleni, #s-rok-f.hned .rf-text,
+#s-rok-f.hned .rf-skup, #s-rok-f.hned .rf-stin, #s-rok-f.hned .rf-stitek, #s-rok-f.hned .rf-deleni, #s-rok-f.hned .rf-text,
 #s-rok-f.rf-bez .rf-skup, #s-rok-f.rf-bez .rf-stitek, #s-rok-f.rf-bez .rf-deleni { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #s-rok-f .rf-skup, #s-rok-f .rf-stitek, #s-rok-f .rf-deleni, #s-rok-f .rf-text { transition: none !important; }
