@@ -223,15 +223,16 @@
     MESICE.forEach(([m, nazev]) => { const x = denVRoce(m, 1) * SL; g.globalAlpha = Math.min(1, ePlan(x + 60)); if (g.globalAlpha > 0.01) g.fillText(nazev, X0 + x, Y1 + 36); });
     g.globalAlpha = 1;
   }
-  /* bez WebGL: šest 2D lamp jako rok:e (svítidla na x 178 … 1748), jas podle stejného rozpisu */
-  const LAMPY_X = [178, 492, 806, 1120, 1434, 1748], lampy2d = LAMPY_X.map(() => 1);
+  /* bez WebGL: šest 2D lamp jako rok:e (svítidla na x 178 … 1748) tam, kde jinak stojí 3D řada (pata y 790), jas podle stejného
+     rozpisu; pata stožáru je vpravo od svítidla jako v rok:d (269 / 668 výšky) */
+  const LAMPY_X = [178, 492, 806, 1120, 1434, 1748], lampy2d = LAMPY_X.map(() => 1), ZEM2D = 790, VYSKA2D = 140;
   function kresliLampy(dt) {
     if (ve3D()) return;
     g.globalCompositeOperation = 'source-over';
     LAMPY_X.forEach((x, i) => {
       const cil = jasLampy(x);
       lampy2d[i] = dt > 0 ? Svetlo.plynule(lampy2d[i], cil, dt, 11) : cil;
-      Svetlo.lampa(g, x - 60, 960, 150, Math.min(1, lampy2d[i]), { barva: T });
+      Svetlo.lampa(g, x + 269 * VYSKA2D / 668, ZEM2D, VYSKA2D, Math.min(1, lampy2d[i]), { barva: T });
     });
   }
   function kresli(dt) {
