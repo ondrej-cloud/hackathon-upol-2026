@@ -96,15 +96,18 @@
       const jmeno = u => String(u.ulice).replace(/^17 listopadu$/, '17. listopadu').replace(/^Tř /, 'tř. ');
       /* tři ulice po třech lampách (22. 11.): z každé úrovně ta s největším denním provozem, u 75 % 17. listopadu; zleva 50, 75, 100 % */
       const cz = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+      /* ať je rozdíl v provozu vidět: na 50 % ulice, kde ve 21:00 jede nejmíň aut, na 100 % ta, kde jich jede nejvíc, na 75 % 17. listopadu */
       const jedna = L => {
-        const v = U.filter(u => u.vykon_podle_provozu[H] === L).sort((a, b) => b.aut_za_den - a.aut_za_den);
-        const u = v.find(x => /17.? ?listopadu/.test(x.ulice)) || v[0];
+        const v = U.filter(u => u.vykon_podle_provozu[H] === L).sort((a, b) => (L === 50 ? 1 : -1) * (a.aut_za_hodinu[H] - b.aut_za_hodinu[H]));
+        const u = (L === 75 && v.find(x => /17.? ?listopadu/.test(x.ulice))) || v[0];
         return u ? { jmeno: jmeno(u), uroven: L, aut: cz(u.aut_za_hodinu[H]), spicka: cz(Math.max.apply(null, u.aut_za_hodinu)) } : null;
       };
       const tri = [jedna(50), jedna(75), jedna(100)];
       if (tri.every(Boolean)) ULICE = tri.flatMap(u => [u, u, u]);
     }
-    urovne = ULICE ? ULICE.map(u => u.uroven / 100)
+    /* jas lamp na téhle ukázce je schválně zvýrazněný (mocnina 1,8: 75 % se kreslí jako 60 %, 50 % jako 29 %), protože oko vnímá
+       polovinu světla jen jako o něco tmavší; čísla pod ulicemi jsou skutečný výkon. Na snímcích 3, 4 a 6 se světlo skládá přesně. */
+    urovne = ULICE ? ULICE.map(u => Math.pow(u.uroven / 100, 1.8))
       : hlavni.map(e => { const v = parseFloat(e.dataset.sal); return PLNA || s.dataset.ulice === 'ulice' ? 1 : (isFinite(v) ? Math.max(0, Math.min(100, v)) : 50) / 100; });
     n = urovne.length;
     const w = (X1 - X0) / n;
