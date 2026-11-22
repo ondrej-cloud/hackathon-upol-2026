@@ -12,7 +12,7 @@
     linear-gradient(to top, rgba(4, 7, 13, 0.92) 0, rgba(4, 7, 13, 0.55) 90px, rgba(4, 7, 13, 0) 210px);
 }
 #s-data-ai-c h1, #s-data-ai-c .dc-zdroje, #s-data-ai-c .dc-naslepo { position: relative; text-shadow: 0 2px 30px rgba(4, 7, 13, 0.9); }
-#s-data-ai-c h1 { max-width: 760px; }
+#s-data-ai-c h1 { max-width: 760px; line-height: 1.06; letter-spacing: -0.025em; }   /* sazba: nadpis 76 px / 700, x 150, y 84 */
 
 /* sloupec zdrojů: jedno jméno na řádek, číslo drobně pod ním */
 #s-data-ai-c .dc-zdroje {
@@ -34,15 +34,15 @@
 /* krok 1: zkouška naslepo */
 #s-data-ai-c .dc-naslepo { position: absolute; left: var(--okraj-x); top: 318px; width: 700px; pointer-events: none; }
 #s-data-ai-c .dc-naslepo .nad { margin-bottom: 10px; }
-#s-data-ai-c .dc-cislo { margin: 0; font-size: 232px; line-height: 0.92; font-weight: 700; letter-spacing: -0.04em; color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#s-data-ai-c .dc-cislo { margin: 0; font-size: 200px; line-height: 0.9; font-weight: 700; letter-spacing: -0.035em; color: var(--svetlo-jadro); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #s-data-ai-c .dc-hodnota { display: inline-block; text-align: right; }   /* šířku konečného čísla dá js/s09-data-ai-c.js */
-#s-data-ai-c .dc-cislo small { margin-left: 24px; font-size: 92px; font-weight: 600; letter-spacing: -0.02em; color: var(--text3); }
-#s-data-ai-c .dc-popis { margin: 22px 0 0; font-size: 40px; line-height: 1.16; font-weight: 600; letter-spacing: -0.015em; }
-#s-data-ai-c .dc-veta { margin: 44px 0 0; font-size: 32px; line-height: 1.3; font-weight: 500; color: var(--text); }
+#s-data-ai-c .dc-cislo small { margin-left: 22px; font-size: 0.4em; font-weight: 600; letter-spacing: -0.02em; color: var(--text3); }
+#s-data-ai-c .dc-popis { margin: 14px 0 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); }   /* sazba: popisek u čísla */
+#s-data-ai-c .dc-veta { margin: 56px 0 0; font-size: 40px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }   /* sazba: věta 40 px */
 #s-data-ai-c .dc-nase { color: var(--svetlo); white-space: nowrap; }
 
 /* legenda vpravo dole: teplý paprsek = trefil, tlumený teplý kroužek = spletl se */
-#s-data-ai-c .zdroj { right: 600px; }
+#s-data-ai-c .zdroj { right: 560px; white-space: nowrap; }   /* sazba: zdroj jeden řádek, vpravo legenda */
 #s-data-ai-c .dc-legenda {
   position: absolute; right: var(--okraj-x); bottom: 36px; margin: 0; display: flex; align-items: flex-end; gap: 44px;
   font-size: 24px; line-height: 1; color: var(--text3); pointer-events: none;
