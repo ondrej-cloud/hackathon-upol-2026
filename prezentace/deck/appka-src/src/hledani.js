@@ -18,7 +18,7 @@ function rozdel(jmeno, q) {
 export function pripojHledani(kontejner, app) {
   const { model, nastav, akce } = app;
   const pole = el('input', {
-    class: 'ap-pole', type: 'search', placeholder: 'Hledat ulici', 'aria-label': 'Hledat ulici', autocomplete: 'off', autocapitalize: 'off',
+    class: 'ap-pole', type: 'search', placeholder: 'Najděte si svou ulici', 'aria-label': 'Hledat ulici', autocomplete: 'off', autocapitalize: 'off',
     spellcheck: 'false', enterkeyhint: 'search', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'ma-vysledky', 'aria-autocomplete': 'list',
   });
   const smazat = el('button', { class: 'ap-ikona ma-hledani-smazat', type: 'button', 'aria-label': 'Vymazat hledání', html: IKONY.krizek, hidden: true });
