@@ -98,13 +98,23 @@
       t.nodeValue = v.slice(0, v.length - n) + ws;
     });
   }
-  /* zlom nadpisu: h1 má text-wrap: balance, a když z dvouřádkového nadpisu ubyde tečka, vyváží se jinak. „Sedm zdrojů dat. Jeden model“
-     ve sloupci 760 px (data-ai:c) by se zlomil „Sedm zdrojů / dat. Jeden model“; obyčejné zalamování nechá zlom mezi větami jako dřív */
+  /* zlom nadpisu data-ai:c: „Sedm zdrojů dat. Jeden model.“ se láme sám (bez <br>) mezi větami, takže tečka na konci prvního
+     řádku by zůstala (a h1 s text-wrap: balance by se bez koncové tečky zlomil jinak). Zlom se proto udělá pevný: tečka a mezera
+     před „Jeden“ → \n a white-space: pre-line. Výsledek „Sedm zdrojů dat / Jeden model“, obě tečky pryč, zlom jako dřív.
+     Styl se vloží, jen když text sedí; když ho Ondra změní, nic se neděje (pak stačí ve slajdu „dat.<br>Jeden&nbsp;model.“). */
   try {
-    const st = document.createElement('style'); st.id = 'tecky-zlom';
-    st.textContent = '#s-data-ai-c h1.dc-nadpis { text-wrap: wrap; }';
-    document.head.appendChild(st);
-  } catch (e) { /* bez stylu jen jiný zlom */ }
+    const nahrad = [];
+    document.querySelectorAll('#s-data-ai-c h1.dc-nadpis').forEach(h => {
+      const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let t;
+      while ((t = w.nextNode())) if (/\.\s+(?=Jeden)/.test(t.nodeValue)) nahrad.push(t);
+    });
+    if (nahrad.length) {
+      const st = document.createElement('style'); st.id = 'tecky-zlom';
+      st.textContent = '#s-data-ai-c h1.dc-nadpis { white-space: pre-line; }';
+      document.head.appendChild(st);
+      nahrad.forEach(t => { t.nodeValue = t.nodeValue.replace(/\.\s+(?=Jeden)/, '\n'); });
+    }
+  } catch (e) { /* bez pevného zlomu zůstane tečka uvnitř nadpisu */ }
   try {
     CILE.forEach(c => {
       const sel = typeof c === 'string' ? c : c.sel, pred = typeof c === 'string' ? null : c.pred;
