@@ -91,13 +91,14 @@ Povinný obsah podle pravidel: tým a název projektu (titul), použitá data (m
 ## Lístek pro toho, kdo ovládá světla
 
 1. **„Zhasněte, prosím“:** tma.
-2. **Na plátně se rozsvítí název „Světlo na míru“:** světla na půl.
-3. **Začne snímek s 375 miliony:** pomalu ubrat čtvrtinu, asi za 15 až 20 vteřin (plátno to stihne za 16). Nikdo o tom nemluví.
-4. **Zazní „Lampa to umí taky“:** vrátit na půl.
-5. **Řečník řekne „Tohle je Olomouc v noci“ (mapa):** tma.
-6. **Zmizí mapa a přijde snímek „365 nocí na jedné ulici“:** na půl.
-7. **Zazní „svítíme naplno“:** naplno.
+2. **Na plátně se rozsvítí název „Světlo na míru“:** naplno.
+3. **Začne snímek s 375 miliony:** pomalu ubrat čtvrtinu, asi za 15 až 20 vteřin. Nikdo o tom nemluví.
+4. **Zazní „A odkud to víme?“ (mapa):** tma.
+5. **Zmizí mapa a přijde snímek „365 nocí na jedné ulici“:** na půl.
+6. **Zazní „svítíme naplno“:** naplno, a tak to zůstane na otázky.
 
 Každý pokyn je navázaný na větu nebo obraz, ne na čas. Aspoň dvakrát projít přímo v aule.
 
-**Když světla nejdou stmívat,** zůstanou tři pokyny: tma na začátek, rozsvítit na titul, rozsvítit naplno na konec. Trik se čtvrtinou světla pak běží jen na plátně (snímek sám ztmavne o čtvrtinu) a první stav závěru (ulice lamp „Světlo téhle prezentace“) vynechte: tvrdí, že jsme v sále svítili podle děje (řekněte Ondrovi, vypne se).
+Stejné úrovně ukazuje první stav závěru (ulice lamp „Světlo téhle prezentace“): tma, naplno, naplno, o čtvrtinu méně, tma, třikrát na půl, naplno. Bere je z atributu `data-sal` jednotlivých snímků.
+
+**Když světla nejdou stmívat,** zůstanou čtyři pokyny: tma na začátek, rozsvítit na titul, tma na mapu, rozsvítit na snímek 365 nocí. Trik se čtvrtinou světla pak běží jen na plátně a první stav závěru vynechte (řekněte Ondrovi, vypne se).
