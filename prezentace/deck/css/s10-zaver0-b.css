@@ -27,6 +27,13 @@
 #s-zaver[data-zaver0="b"].zb-veta .za-veta,
 #s-zaver[data-zaver0="b"].zb-vize .za-vize { opacity: 1; transform: none; }
 #s-zaver[data-zaver0="b"].bez-prechodu .zb-popisek { transition: none; }
+/* kolo 5: při vstupu dopředu nadpis „Světlo téhle prezentace.“ naskočí až po zmizení odcházejícího snímku (css/00-tema.css: odchod
+   380 ms, příchod od 260 ms; dřív se v 275–410 ms po stisku překryl s nadpisem snímku 8). Stejné řešení jako 581513c u 7.2 → 8.0.
+   Třídu .zb-nadpis-pozde dává skript jen na vstup dopředu v kroku 0 a po doběhnutí (1,1 s), krokem nebo odchodem ji sundá. */
+#s-zaver[data-zaver0="b"].zb-nadpis-pozde .za-graf h1 { animation: zb-nadpis 560ms var(--ven) 450ms both; }
+@keyframes zb-nadpis { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #s-zaver[data-zaver0="b"].zb-nadpis-pozde .za-graf h1 { animation: none; } }
+@media print { #s-zaver[data-zaver0="b"] .za-graf h1 { animation: none !important; } }
 
 /* krok 1: lampa „teď“ se přiblíží na místo titulní lampy (svítidlo 1313 × 268, výška 662 px), ostatní lampy zhasnou (skript),
    nadpis, popisky a věty zmizí hned; ulice zhasne až potom a lampu převezme titulní lampa (.za-titul) jako dnes.

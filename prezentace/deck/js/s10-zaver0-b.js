@@ -505,15 +505,25 @@ void main() {
     }, 4000);
   }
 
+  /* kolo 5: nadpis při vstupu dopředu naskočí až po zmizení nadpisu snímku 8 (css/s10-zaver0-b.css .zb-nadpis-pozde) */
+  let nadpisCas = 0;
+  const nadpisPozde = zap => {
+    clearTimeout(nadpisCas);
+    s.classList.toggle('zb-nadpis-pozde', zap);
+    if (zap) nadpisCas = setTimeout(() => s.classList.remove('zb-nadpis-pozde'), 1100);
+  };
+  s.addEventListener('odchod', () => nadpisPozde(false));
   s.addEventListener('vstup', e => {
     if (glPripraven && rezim !== 'gl') aktivujGL();
     const anim = e.detail.dopredu && !S.REDUKCE && +s.dataset.k === 0;
+    nadpisPozde(anim);
     tVstup = anim ? ted() : -1e3;
     tK1 = -1e3; kMinule = +s.dataset.k || 0; tisk = false;
     minule = ''; snimek();
   });
   s.addEventListener('krok', e => {
     const k = e.detail.k;
+    if (k >= 1) nadpisPozde(false);
     tK1 = (k >= 1 && kMinule < 1 && !e.detail.hned && !S.REDUKCE) ? ted() : -1e3;
     kMinule = k; tisk = false;
     if (pripraveno) snimek();
