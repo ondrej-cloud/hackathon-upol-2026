@@ -142,8 +142,9 @@
     radial-gradient(1250px 460px at 0 0, rgba(4, 7, 13, 0.9), rgba(4, 7, 13, 0.55) 45%, rgba(4, 7, 13, 0) 100%),
     linear-gradient(to top, rgba(4, 7, 13, 0.92) 0, rgba(4, 7, 13, 0.6) 120px, rgba(4, 7, 13, 0) 300px);
 }
-/* přelet k fakultě a ke stadionu: nadpis a hodiny počkají na dolet kamery (88 %) */
-#s-mapa.mp-noc.mp-leti .mp-nadpisy h1, #s-mapa.mp-noc.mp-leti .mp-cas { opacity: 0; transition: opacity 300ms var(--ven); }
+/* přelet k fakultě a ke stadionu: hodiny (a odečet ve scéně) počkají na dolet kamery; nadpis je vidět hned,
+   řečník ho vyslovuje při stisku (oprava celku 22. 11.: dřív čekal i nadpis, asi 3 s prázdné plátno) */
+#s-mapa.mp-noc.mp-leti .mp-cas { opacity: 0; transition: opacity 300ms var(--ven); }
 /* „Tady sedíte.“ a hokej: bez podružných popisků (popisky osy, režim, legenda), čísla zůstávají */
 #s-mapa.mp-noc.mp-stridme .mp-ryska span, #s-mapa.mp-noc.mp-stridme .mp-rezim, #s-mapa.mp-noc.mp-stridme .mp-legenda { opacity: 0; transition: opacity 400ms var(--ven); }
 /* odchod ze snímku: texty pryč hned, ať se neprolínají do dalšího snímku */
