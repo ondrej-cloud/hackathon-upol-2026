@@ -16,12 +16,13 @@
 #s-rok-d.rd-teple .rd-cislo { color: var(--svetlo-jadro); }
 #s-rok-d .rd-popis { margin-top: 14px; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--text3); white-space: nowrap; }
 #s-rok-d .rd-rezimy { display: inline-grid; justify-items: end; font-weight: 600; }
-/* režimy se nepřekrývají: starý nejdřív zhasne, nový se rozsvítí až potom */
-#s-rok-d .rd-rezim { grid-area: 1 / 1; transition: opacity 450ms var(--plynule); }
-#s-rok-d .rd-plan { color: var(--plan); transition-delay: 450ms; }
+/* režimy se nepřekrývají a vystřídají se naráz se stiskem, kdy číslo vyrazí (kolo 4, stejně jako rok:c v e66fcbb: dřív starý
+   450 ms zhasínal a nový naskočil až po něm, takže chvíli po stisku stál pod číslem popisek bez prvního slova) */
+#s-rok-d .rd-rezim { grid-area: 1 / 1; transition: none; }
+#s-rok-d .rd-plan { color: var(--plan); }
 #s-rok-d .rd-provoz { color: var(--svetlo); opacity: 0; }
-#s-rok-d.rd-teple .rd-plan { opacity: 0; transition-delay: 0ms; }
-#s-rok-d.rd-teple .rd-provoz { opacity: 1; transition-delay: 450ms; }
+#s-rok-d.rd-teple .rd-plan { opacity: 0; }
+#s-rok-d.rd-teple .rd-provoz { opacity: 1; }
 #s-rok-d.hned .rd-cislo, #s-rok-d.hned .rd-rezim { transition: none; }
 
 /* zastínění města: kulisa pod snímkem svítí naplno, tahle vrstva ji ztlumí asi na 20 % (0,8), pod polem roku a pod texty víc
