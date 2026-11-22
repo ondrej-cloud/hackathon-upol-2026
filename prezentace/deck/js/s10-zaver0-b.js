@@ -250,8 +250,9 @@ void main() {
       gl.uniform3f(uni.u_barva, lin(JADRO[0]) * 0.85 + lin(TEPLA[0]) * 0.15, lin(JADRO[1]) * 0.85 + lin(TEPLA[1]) * 0.15, lin(JADRO[2]) * 0.85 + lin(TEPLA[2]) * 0.15);
       gl.bindVertexArray(gl.createVertexArray());
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.DITHER);
-      /* textury po jedné v klidu: dekódování obrázku je asynchronní, nahrání + mipmapy jedné vrstvy je pár ms */
-      const klid = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 30));
+      /* textury po jedné v klidu: dekódování obrázku je asynchronní, nahrání + mipmapy jedné vrstvy je 30–55 ms
+         (kolo 5: přes plánovač vKlidu níž, ať se nenahrávají uprostřed videa úvodu) */
+      const klid = f => vKlidu('ulice-textura', f);
       vrstvy.forEach((v, i) => {
         const im = new Image(); im.src = v.src;
         im.decode().then(() => klid(() => {
@@ -288,7 +289,7 @@ void main() {
     priprav2D(); obal.textContent = ''; obal.append(zaklad, svetlo); minule = '';
     if (pripravenoKresleni) snimek();
   }
-  addEventListener('ulice-pripravena', () => { if (pripraveno && !VYNUT2D) zkusGL(); });
+  addEventListener('ulice-pripravena', () => { if (pripraveno && !VYNUT2D) vKlidu('ulice-gl', zkusGL); });   /* kolo 5: jen v klidu (plánovač níž) */
 
   /* váhy lamp a záře „teď“ v čase t od vstupu, pr = průběh kroku 1 v sekundách (−1 = krok 0) */
   function stavGL(t, tk) {
@@ -487,33 +488,94 @@ void main() {
      js/s10-zaver.js to volá místo své křivky 0 → 50 → 100 %, jen když je zvolená b a běží režim gl. */
   s.zbJas = tl => rezim === 'gl' ? S.hladce((tl - 0.35) / 0.5) : null;
 
-  /* předkreslit v klidu po načtení, ať vstup na závěr nezaškobrtne */
-  const predem = () => { try { priprav(); } catch (e) { console.warn('zaver0:b předkreslení', e); } predemFinale(); };
-  addEventListener('load', () => { if (window.requestIdleCallback) requestIdleCallback(predem, { timeout: 5000 }); else setTimeout(predem, 1500); });
-  /* kolo 4 (drobnosti): vstup na 9.0 trval jeden snímek 120–250 ms. Neškobrtala tahle ulice (ta je předkreslená výš), ale příprava
-     finále, kterou závěr spouští až při vstupu na snímek: 2D finále (js/s10b-finale.js) a 3D město (js/s10c-*.js, překlad a spojení
-     shaderů, samotné getProgramParameter asi 160 ms) v nečinné chvíli hned po stisku. U b se proto finále připraví předem v klidu
-     po načtení, po částech: každá část ve své nečinné chvíli. Vstup na snímek pak přípravu jen přeskočí (obě nacti jsou jednorázové).
-     ?zbfinale=0 vrátí dřívější chování (příprava až při vstupu). */
-  function predemFinale() {
-    if (S.ladeni('zbfinale') === 0) return;
-    const klid = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, 300));
-    const zkus = (jm, f) => { try { f(); } catch (e) { console.warn('zaver0:b příprava finále (' + jm + ')', e); } };
-    klid(() => {
-      zkus('2d', () => { const F = window.Finale; if (F && F.nacti2d) F.nacti2d(); });
-      klid(() => zkus('3d', () => { const F = window.Finale; if (F && F.rezie && F.rezie.nacti) F.rezie.nacti(); }), 4000);
-    }, 4000);
+  /* =====================================================================================================================
+     Příprava předem jen v klidu (kolo 4 f19eda7, kolo 5 plánovač)
+     ===================================================================================================================== */
+  /* Kolo 4: vstup na 9.0 škobrtal o přípravu finále (2D finále js/s10b-finale.js, 3D město js/s10c-*.js: spojení shaderů), proto
+     se u b připravuje předem. Dřív se ale všechno pustilo v první nečinné chvíli po načtení: při studeném startu úlohy 0,2–0,48 s
+     (ulice b, spojení shaderu), 0,05 s (2D finále) a 0,22 s (3D město), a když řečník stiskl mezerník hned po načtení, běžely
+     uprostřed videa úvodu (měřeno tools/noc-k5-mer.mjs --ukol nacteni, out/noc/kolo5/).
+     Kolo 5: každá část (ulice b, každá její vrstva rendru, 2D finále, 3D město) jde zvlášť přes plánovač vKlidu():
+     requestIdleCallback (náhrada setTimeout), nejdřív po prvním vykreslení úvodu (load + dva snímky), a jen v klidu:
+       - na úvodu jen v kroku 0, dokud ho řečník nerozjel (černá, video neběží); po prvním kroku úvodu už na úvodu nic,
+       - na dalších snímcích až KLID_MS po posledním stisku (řečník mluví, animace kroku doběhla),
+       - nejpozději od vstupu na snímek před závěrem (8) v nejbližší nečinné chvíli; na závěru hned (jako dřív při vstupu).
+     Před každou částí se klid ověří znovu. Finále svou těžkou část (priprav po načtení mapy) pošle přes Finale.klid, který nastavuje
+     jen tenhle soubor; bez zaver0:b Finale.klid neexistuje a finále se chová jako dřív.
+     ?zbfinale=0 vrátí přípravu finále až při vstupu na závěr (ulice b se dál připraví předem v klidu).
+     V Performance zůstanou míry zb-<část> (začátek a délka každé části). */
+  const KLID_MS = 4000;
+  const FINALE_PREDEM = S.ladeni('zbfinale') !== 0;
+  const fronta = [];
+  let poVykresleni = false, vynutit = false, uvodRozjety = false, posledniPohyb = 0, ceka = false, hlidac = 0, ulicePripravena = false;
+  const predZaverem = (() => { let e = s.previousElementSibling; while (e && !(e.classList && e.classList.contains('slajd'))) e = e.previousElementSibling; return e; })();
+  function smiTed() {
+    if (vynutit || s.classList.contains('aktivni')) return true;
+    if (!poVykresleni) return false;
+    const d = window.deck;
+    if (!d) return true;
+    const a = document.querySelector('section.slajd.aktivni');
+    if (a && a.id === 's-uvod') return !uvodRozjety && d.krok === 0;
+    return performance.now() - posledniPohyb >= KLID_MS;
   }
+  function planuj() {
+    if (ceka || !fronta.length) return;
+    ceka = true;
+    const dal = () => {
+      ceka = false;
+      if (!fronta.length) return;
+      if (!smiTed()) { clearTimeout(hlidac); hlidac = setTimeout(planuj, 400); return; }
+      const [jm, f] = fronta.shift(), z = 'zb-' + jm;
+      try { performance.mark(z); } catch (e) { /* nic */ }
+      try { f(); } catch (e) { console.warn('zaver0:b příprava předem (' + jm + ')', e); }
+      try { performance.measure(z, z); } catch (e) { /* nic */ }
+      planuj();
+    };
+    if (window.requestIdleCallback) requestIdleCallback(dal, { timeout: 2000 }); else setTimeout(dal, 60);
+  }
+  function vKlidu(jm, f) { fronta.push([jm, f]); planuj(); }
+  /* pohyb prezentace: stisk, klepnutí, adresa. Na úvodu stačí první krok, aby se tam už nic nepouštělo (běží video). */
+  const pohyb = () => { posledniPohyb = performance.now(); };
+  addEventListener('keydown', pohyb, true); addEventListener('click', pohyb, true); addEventListener('hashchange', pohyb);
+  const uvod = document.getElementById('s-uvod');
+  if (uvod) uvod.addEventListener('krok', e => { if (e.detail && e.detail.k > 0) uvodRozjety = true; });
+  if (predZaverem) predZaverem.addEventListener('vstup', () => { vynutit = true; planuj(); });
+  /* ulice b: render až s daty rendru (jinak by se zbytečně kreslila záložní 2d); data ohlásí js/s02-problem.js */
+  const castUlice = () => {
+    if (pripraveno) return;
+    if (VYNUT2D || ulicePripravena || platnaData(window.ULICE_DATA)) priprav();
+    else addEventListener('ulice-pripravena', () => vKlidu('ulice', castUlice), { once: true });
+  };
+  addEventListener('ulice-pripravena', () => { ulicePripravena = true; });
+  if (FINALE_PREDEM) (window.Finale = window.Finale || {}).klid = f => vKlidu('finale-priprav', f);
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    poVykresleni = true;
+    vKlidu('ulice', castUlice);
+    if (FINALE_PREDEM) {
+      vKlidu('finale2d', () => { const F = window.Finale; if (F && F.nacti2d) F.nacti2d(); });
+      vKlidu('mesto3d', () => { const F = window.Finale; if (F && F.rezie && F.rezie.nacti) F.rezie.nacti(); });
+    }
+  })));
 
+  /* kolo 5: nadpis při vstupu dopředu naskočí až po zmizení nadpisu snímku 8 (css/s10-zaver0-b.css .zb-nadpis-pozde) */
+  let nadpisCas = 0;
+  const nadpisPozde = zap => {
+    clearTimeout(nadpisCas);
+    s.classList.toggle('zb-nadpis-pozde', zap);
+    if (zap) nadpisCas = setTimeout(() => s.classList.remove('zb-nadpis-pozde'), 1100);
+  };
+  s.addEventListener('odchod', () => nadpisPozde(false));
   s.addEventListener('vstup', e => {
     if (glPripraven && rezim !== 'gl') aktivujGL();
     const anim = e.detail.dopredu && !S.REDUKCE && +s.dataset.k === 0;
+    nadpisPozde(anim);
     tVstup = anim ? ted() : -1e3;
     tK1 = -1e3; kMinule = +s.dataset.k || 0; tisk = false;
     minule = ''; snimek();
   });
   s.addEventListener('krok', e => {
     const k = e.detail.k;
+    if (k >= 1) nadpisPozde(false);
     tK1 = (k >= 1 && kMinule < 1 && !e.detail.hned && !S.REDUKCE) ? ted() : -1e3;
     kMinule = k; tisk = false;
     if (pripraveno) snimek();

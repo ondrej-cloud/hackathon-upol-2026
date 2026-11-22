@@ -1,6 +1,6 @@
 /* Scéna snímku 09, varianta C (s-data-ai-c): zdroje dat jako vrstvy skutečné Olomouce, pak zkouška naslepo na téže mapě.
    Kamera jednou přejede na celé město (stejný záběr jako záložní Zkouška naslepo) a stojí, jen nepatrně pluje.
-   Krok 0, bez stisku (asi 8 s): město zhasne do tmy a jedna po druhé se rozsvítí vrstvy tam, kde opravdu jsou:
+   Krok 0, bez stisku (asi 8 s): město zhasne do slabé sítě ulic a jedna po druhé se rozsvítí vrstvy tam, kde opravdu jsou:
      OpenStreetMap = síť všech ulic, slabě a všude stejně (jen geometrie, bez dat);
      sčítání ŘSD 2025 = úseky se zdrojem 3 (hlavní tahy), jas podle sečteného provozu;
      senzory města = 84 bodů (M.senzory typ senzor) a jejich měřené ulice (zdroj 1);
@@ -20,8 +20,10 @@ const POHLED = { x: 420, y: -800, vzd: 9400, azim: 0.55, sklon: 0.7, posun: -425
 const NOC = 0.55;                     /* jas zemí a budov: město tmavší, ať vyniknou vrstvy */
 
 /* krok 0: začátky vrstev v s od vstupu (vlna od středu trvá u každé vrstvy VLNA0 s, náběh jednoho úseku NABEH s);
-   první vrstva začne až po doletu kamery na celé město (LET 3 s, OSM 1,5 s náběhu vlny dobíhá s koncem letu) */
-const V = { osm: 1.5, rsd: 2.5, senzory: 3.4, semafory: 4.2, plan: 4.9, mikro: 5.2, operator: 5.5, model: 5.9 };
+   kolo 4: první vrstva (síť ulic OSM) začne hned po vstupu, ne až po doletu kamery (dřív 1,5 s): rozsvícené ulice města
+   přejdou rovnou do slabé sítě, která se rozlévá od středu během letu kamery, a plátno v 0,8–2 s není prázdné a tmavé.
+   Ostatní vrstvy a konec děje beze změny. */
+const V = { osm: 0.2, rsd: 2.5, senzory: 3.4, semafory: 4.2, plan: 4.9, mikro: 5.2, operator: 5.5, model: 5.9 };
 const SEN_TLUM = 0.55;                /* když přibývají semafory, body senzorů na chvíli ustoupí, ať je nová vrstva poznat */
 const VLNA0 = { osm: 0.7, rsd: 0.6, senzory: 0.5, semafory: 0.4, model: 1.2 }, NABEH = { osm: 0.8, rsd: 0.7, senzory: 0.6, model: 0.9 };
 const TMA = 0.8, KONEC0 = V.model + VLNA0.model + NABEH.model + 0.2;
@@ -29,8 +31,11 @@ const OSM_JAS = 0.17;                 /* síť všech ulic: stejný slabý jas (
 const BODY_DOZNI = 0.32;              /* body senzorů a semaforů po slití do sítě */
 const PORADI = ['osm', 'rsd', 'senzory', 'semafory', 'plan', 'mikro', 'operator', 'model'];
 
-/* krok 1: ztlumení sítě, objevení kroužků, vlna (start, přechod přes město), růst jednoho paprsku */
-const TLUM = [0.0, 1.0], ZNACKY = [0.6, 1.0], VLNA = 1.6, PRECHOD = 3.0, RUST = 0.9;
+/* krok 1: ztlumení sítě, objevení kroužků, vlna (start, přechod přes město), růst jednoho paprsku.
+   kolo 4: vlna zrychlená (dřív TLUM [0, 1], ZNACKY [0.6, 1], VLNA 1.6, PRECHOD 3.0, RUST 0.9, poslední paprsek dorostl
+   v 5,5 s): poslední paprsek dorůstá v VLNA + PRECHOD + RUST = 3,1 s po stisku, scéna hlásí 74 trefených asi v 2,6 s.
+   Číslo .dc-hodnota (js/s09-data-ai-c.js) ukazuje víc ze scény a vlastního běhu do 3,0 s, takže se s vlnou srovná samo. */
+const TLUM = [0.0, 0.7], ZNACKY = [0.3, 0.6], VLNA = 0.8, PRECHOD = 1.7, RUST = 0.6;
 const KONEC1 = VLNA + PRECHOD + RUST + 0.2;
 const SIT = 0.1, SKRYTA = 0.0, TREFA = 1.9;
 const KAPSA = [45, 120], ODSTUP = 130, POSUN_MAX = 170;
@@ -321,7 +326,7 @@ function postav(ctx) {
   skupina.visible = bylaVidet;
 
   /* ---------- stav ---------- */
-  const st = { k: 0, kHned: true, faze: 0, T: 0, hotovo: true, pocet: -1, sloupec: '', navrat: false,
+  const st = { k: 0, kHned: true, faze: 0, T: 0, hotovo: true, pocet: -1, rostou: 0, plne: 0, sloupec: '', navrat: false,
     pevne0: Sv.ladeni('daic'), pevne1: Sv.ladeni('daic1') };
   const o = { jas: 1 };
   const CISLA = Array.from({ length: n + 1 }, (_, i) => String(i));
@@ -375,11 +380,12 @@ function postav(ctx) {
     uni.uZnacky.value = z; uni.uCas.value = w; uni.uSila.value = 1;
     uniB.uSila.value = 1 - e;
     for (let j = 0; j < N; j++) { o.jas = mix(od[j], SIT, e); ctx.styl.nastav(j, o); }
-    let pocet = 0;
+    let pocet = 0, rostou = 0, plne = 0;
     for (let i = 0; i < n; i++) {
       const q = ul[i];
       const g = q.trefa ? vyjdi((w - q.prichod) / RUST) : 0;
       if (q.trefa && g >= 0.5) pocet++;
+      if (q.trefa && w > q.prichod) { rostou++; if (g >= 1) plne++; }   /* jen pro měření (window.__dataAiC.paprsky) */
       const skryta = mix(SIT, SKRYTA, e);
       for (let k = 0; k < q.useky.length; k++) {
         const v = q.vahy[k], j = q.useky[k];
@@ -388,6 +394,7 @@ function postav(ctx) {
         ctx.styl.nastav(j, o);
       }
     }
+    st.rostou = rostou; st.plne = plne;
     if (pocet !== st.pocet) { st.pocet = pocet; if (hodnotaEl) hodnotaEl.textContent = CISLA[pocet]; }
     if (rovnou || T >= KONEC1) st.hotovo = true;
   }
@@ -436,6 +443,7 @@ function postav(ctx) {
     if (st.faze === 0) stav0(st.T); else if (st.faze === 1) stav1(st.T, false); else prolni0(st.T);
   }
 
-  window.__dataAiC = { ulic: n, trefy: konecTrefa, bodu: nb, get cislo() { return hodnotaEl && hodnotaEl.textContent; }, get stav() { return { ...st }; } };
+  window.__dataAiC = { ulic: n, trefy: konecTrefa, bodu: nb, get cislo() { return hodnotaEl && hodnotaEl.textContent; }, get stav() { return { ...st }; },
+    get paprsky() { return { rostou: st.rostou, plne: st.plne }; } };
   return { krok, vstup, odchod, snimek };
 }

@@ -63,7 +63,8 @@
     const reka = window.FINALE_REKA ? Promise.resolve(true) : nactiSkript('media/finale/reka.js');
     Promise.all([S.nactiMapu(), reka]).then(([M]) => {
       const udelej = () => { try { priprav(M); } catch (e) { selhal(e); } };
-      if (window.requestIdleCallback) requestIdleCallback(udelej, { timeout: 1200 }); else setTimeout(udelej, 60);
+      if (F.klid) F.klid(udelej);                                  /* kolo 5: jen zaver0:b (plánovač v js/s10-zaver0-b.js); dnešní podoba ho nemá */
+      else if (window.requestIdleCallback) requestIdleCallback(udelej, { timeout: 1200 }); else setTimeout(udelej, 60);
     }).catch(selhal);
   }
   function priprav(M) {
