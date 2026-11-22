@@ -97,6 +97,7 @@
      ===================================================================================================================== */
   const SX0 = 178, ROZ = 314, ZEM_S = 896, VYSKA_S = 296, SILNICE_KONEC_S = 1005;   /* render: svítidla, pata, výška (js/s02-problem.js) */
   const SPOD_ULICE = 788;                                       /* kam na plátně padne spodní okraj silnice (popisky od 800) */
+  const NOC = 3.2;                                              /* zesílení noční vrstvy (bez něj by zhasnuté lampy nebyly vidět vůbec) */
   const TL = { x: 1580, zem: 930, v: 662 };                     /* titulní lampa (js/s10-zaver.js) */
   let rezim = '', gl = null, glPlatno = null, prog = null, uni = null, texHotovo = 0, glChyba = '';
   let K = 1, OY = 0, J = [], hlava = { x: 0, y: 0 };
@@ -137,7 +138,7 @@ float sum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }
 /* mlha: pomalu táhne nahoru a do stran, dvě velikosti chuchvalců (kolem 70 a 33 px ulice) */
 float mlha(vec2 p, float t) { vec2 q = p / vec2(74.0, 58.0);
-  return 0.62 * sum(q + vec2(0.06 * t, 0.15 * t)) + 0.38 * sum(q * 2.2 + vec2(-0.1 * t, 0.24 * t)) - 0.5; }
+  return 0.62 * sum(q + vec2(0.13 * t, 0.32 * t)) + 0.38 * sum(q * 2.2 + vec2(-0.22 * t, 0.5 * t)) - 0.5; }
 vec3 usek(float c, vec2 p, float sh) {
   c = clamp(c, -1.0, u_n);
   float j = u_j[int(c) + 1];
@@ -145,7 +146,8 @@ vec3 usek(float c, vec2 p, float sh) {
   vec2 src = vec2(${SX0}.0 + ${ROZ}.0 * j + (p.x - lx) / u_geo.z, (p.y - u_geo.w) / u_geo.z);
   vec2 uv = src / vec2(${W}.0, ${H}.0);
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.0);
-  vec3 c0 = vr(u_t0, u_max[0], uv), L = vec3(0.0);
+  vec3 c0 = ${NOC.toFixed(2)} * vr(u_t0, u_max[0], uv), L = vec3(0.0);   /* noc bez lamp, zesílená: stožáry a ulice jsou tušit i potmě */
+  c0 = mix(vec3(dot(c0, vec3(0.2126, 0.7152, 0.0722))), c0, 0.35);        /* bez modrého nádechu: jedinou barvou zůstane světlo lamp */
   float m = c - j, w;
   w = lv(m);       if (w > 0.0) L += w * vr(u_t1, u_max[1], uv);
   w = lv(m + 1.0); if (w > 0.0) L += w * vr(u_t2, u_max[2], uv);
@@ -179,7 +181,8 @@ void main() {
   if (wb <= 0.0) c = usek(a, p, sh);
   else if (wb >= 1.0) c = usek(a + 1.0, p, sh);
   else c = mix(usek(a, p, sh), usek(a + 1.0, p, sh), wb);
-  c *= smoothstep(30.0, 210.0, p.x);                                 /* vlevo ulice odchází do tmy: devět lamp, ne deset */
+  /* na krajích ulice odchází do tmy: devět lamp, ne jedenáct (kusy ulice za krajními lampami); při přiblížení se nepoužije */
+  c *= mix(1.0, smoothstep(30.0, 210.0, p.x) * smoothstep(1880.0, 1770.0, p.x), 1.0 - smoothstep(1.0, 1.4, u_zoom.z));
   /* světlo „teď“ v mlze: jádro kolem svítidla a široká záře, obojí lineárně přičtené před křivkou */
   /* jádro: rozptyl v mlze kolem jasného svítidla ubývá zhruba se čtvercem vzdálenosti (dlouhý slabý chvost, žádná koule);
      široká záře: slabé světlo rozlité podél ulice, nízká a široká, střed mezi svítidlem a zemí */
@@ -293,21 +296,22 @@ void main() {
     /* záře „teď“: po rozžhavení se rozlije (jádro + široká záře do pravé části plátna) */
     const z = S.hladce((t - tTed() - 0.25) / ZALIT);
     /* krok 0: jádro kolem svítidla a záře rozlitá podél ulice (střed mezi svítidlem a zemí, nízká a široká) */
-    let jadro = 0.5 * z, rj = 26 + 10 * z, siroka = 0.016 * z, rs = 150 + 230 * z, dy = 110 * K / 0.5733, pomer = 0.45;
-    let zoom = 1, tx = 0, ty = 0;
+    let jadro = 0.38 * z, rj = 24 + 8 * z, siroka = 0.016 * z, rs = 150 + 230 * z, dy = 110 * K / 0.5733, pomer = 0.45;
+    let zoom = 1, tx = 0, ty = 0, rjNavic = 0;
     if (k1) {
-      /* zalití plátna: rychle nahoru (0,55 s), pak pomalu dolů; .za-graf se pak prolne s titulem (CSS 750–1 250 ms) */
-      const nah = S.hladce(tk / 0.55), dol = S.hladce((tk - 0.6) / 0.9);
-      siroka = Math.max(siroka, 0.016) + (0.2 * nah) * (1 - 0.65 * dol);
-      rs = rs + (1500 - rs) * nah;
-      pomer = pomer + (1 - pomer) * nah; dy = dy * (1 - nah);
-      jadro = jadro + 0.4 * nah; rj = rj + 50 * nah;
+      /* zalití plátna: světlo „teď“ se rozzáří (0,5 s) a jeho rozptyl v mlze přeroste přes celé plátno; nejjasnější je pořád
+         u svítidla a k levému dolnímu rohu slábne (žádný plochý závoj). Pak pomalu dolů; .za-graf se prolne s titulem (750–1 250 ms) */
+      const nah = S.hladce(tk / 0.45), dol = S.hladce((tk - 0.45) / 0.6);
+      siroka = Math.max(siroka, 0.016) + (0.05 * nah) * (1 - 0.85 * dol);
+      rs = rs + (1100 - rs) * nah;
+      pomer = pomer + (0.85 - pomer) * nah; dy = dy * (1 - nah);
+      jadro = jadro + 0.9 * nah * (1 - 0.85 * dol); rjNavic = 300 * nah * (1 - 0.6 * dol);
       /* přiblížení: lampa „teď“ dojede na místo titulní lampy (svítidlo 1311 × 268, výška 662) */
       const u = 1 - Math.pow(1 - Math.min(1, tk / 0.9), 3);
       const Z = TL.v / (K * VYSKA_S), cilX = TL.x - 269 * TL.v / 668, cilY = TL.zem - TL.v;
       zoom = 1 + (Z - 1) * u; tx = (cilX - hlava.x) * u; ty = (cilY - hlava.y) * u;
     }
-    return { lv, jadro, rj, siroka, rs, dy, pomer, zoom, tx, ty };
+    return { lv, jadro, rj, rjNavic, siroka, rs, dy, pomer, zoom, tx, ty };
   }
   function kresliGL(t, tk) {
     const st = stavGL(t, tk);
@@ -319,9 +323,9 @@ void main() {
     gl.uniform4f(uni.u_zoom, hlava.x, hlava.y, st.zoom, 0);
     gl.uniform2f(uni.u_tr, st.tx, st.ty);
     gl.uniform1f(uni.u_cas, S.REDUKCE ? 0 : ted() % 1000);
-    gl.uniform1f(uni.u_chveni, S.REDUKCE || tisk ? 0 : 0.55);
+    gl.uniform1f(uni.u_chveni, S.REDUKCE || tisk ? 0 : 0.85);
     const hx = hlava.x + st.tx, hy = hlava.y + st.ty;          /* svítidlo „teď“ na plátně (po přiblížení) */
-    gl.uniform4f(uni.u_zal, hx, hy, st.jadro, st.rj * st.zoom);
+    gl.uniform4f(uni.u_zal, hx, hy, st.jadro, st.rj * st.zoom + st.rjNavic);
     gl.uniform4f(uni.u_zal2, st.siroka, st.rs, st.dy * st.zoom, st.pomer);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
