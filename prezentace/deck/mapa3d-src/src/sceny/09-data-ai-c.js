@@ -1,6 +1,6 @@
 /* Scéna snímku 09, varianta C (s-data-ai-c): zdroje dat jako vrstvy skutečné Olomouce, pak zkouška naslepo na téže mapě.
    Kamera jednou přejede na celé město (stejný záběr jako záložní Zkouška naslepo) a stojí, jen nepatrně pluje.
-   Krok 0, bez stisku (asi 8 s): město zhasne do slabé sítě ulic a jedna po druhé se rozsvítí vrstvy tam, kde opravdu jsou:
+   Krok 0, bez stisku (asi 5,5 s, kolo 5 tempo; dřív 8 s): město zhasne do slabé sítě ulic a jedna po druhé se rozsvítí vrstvy tam, kde opravdu jsou:
      OpenStreetMap = síť všech ulic, slabě a všude stejně (jen geometrie, bez dat);
      sčítání ŘSD 2025 = úseky se zdrojem 3 (hlavní tahy), jas podle sečteného provozu;
      senzory města = 84 bodů (M.senzory typ senzor) a jejich měřené ulice (zdroj 1);
@@ -22,11 +22,17 @@ const NOC = 0.55;                     /* jas zemí a budov: město tmavší, ať
 /* krok 0: začátky vrstev v s od vstupu (vlna od středu trvá u každé vrstvy VLNA0 s, náběh jednoho úseku NABEH s);
    kolo 4: první vrstva (síť ulic OSM) začne hned po vstupu, ne až po doletu kamery (dřív 1,5 s): rozsvícené ulice města
    přejdou rovnou do slabé sítě, která se rozlévá od středu během letu kamery, a plátno v 0,8–2 s není prázdné a tmavé.
-   Ostatní vrstvy a konec děje beze změny. */
-const V = { osm: 0.2, rsd: 2.5, senzory: 3.4, semafory: 4.2, plan: 4.9, mikro: 5.2, operator: 5.5, model: 5.9 };
+   kolo 5 (tempo): řečník tu řekne jen „Sedm zdrojů dat, jeden model.“ (asi 3 s) a stiskne. Dřív se zdroje rozsvěcely do
+   5,5 s, model v 5,9 s a děj končil v 8,2 s (dřív V rsd 2.5, senzory 3.4, semafory 4.2, plan 4.9, mikro 5.2, operator 5.5,
+   model 5.9; VLNA0 rsd 0.6, senzory 0.5, semafory 0.4, model 1.2; NABEH rsd 0.7, senzory 0.6, model 0.9; dozvuk bodů 1,4 s
+   od model + 0,3; rezerva konce 0,2). Teď je všech sedm zdrojů v seznamu do 3,55 s (na mapě do 2,9 s), model ve 4,2 s
+   a slitá síť hotová v 5,4 s (konec děje 5,5 s). Pořadí a začátek sítě ulic (0,2 s, vlna OSM) beze změny, rozestup vrstev
+   aspoň 0,45 s; vlny ostatních vrstev jsou kratší, aby každá doběhla, než začne další. */
+const V = { osm: 0.2, rsd: 1.05, senzory: 1.65, semafory: 2.2, plan: 2.65, mikro: 3.1, operator: 3.55, model: 4.2 };
 const SEN_TLUM = 0.55;                /* když přibývají semafory, body senzorů na chvíli ustoupí, ať je nová vrstva poznat */
-const VLNA0 = { osm: 0.7, rsd: 0.6, senzory: 0.5, semafory: 0.4, model: 1.2 }, NABEH = { osm: 0.8, rsd: 0.7, senzory: 0.6, model: 0.9 };
-const TMA = 0.8, KONEC0 = V.model + VLNA0.model + NABEH.model + 0.2;
+const VLNA0 = { osm: 0.7, rsd: 0.5, senzory: 0.4, semafory: 0.35, model: 0.7 }, NABEH = { osm: 0.8, rsd: 0.55, senzory: 0.5, model: 0.5 };
+const DOZVUK = [0.2, 1.0];            /* body senzorů a semaforů dozní od model + 0,2 s během 1,0 s (spolu se slitím) */
+const TMA = 0.8, KONEC0 = V.model + VLNA0.model + NABEH.model + 0.1;
 const OSM_JAS = 0.17;                 /* síť všech ulic: stejný slabý jas (násobek nuly třídy viz zaklad) */
 const BODY_DOZNI = 0.32;              /* body senzorů a semaforů po slití do sítě */
 const PORADI = ['osm', 'rsd', 'senzory', 'semafory', 'plan', 'mikro', 'operator', 'model'];
@@ -358,7 +364,7 @@ function postav(ctx) {
       ctx.styl.nastav(j, o);
     }
     uniB.uSen.value = T - V.senzory; uniB.uSem.value = T - V.semafory;
-    uniB.uDozni.value = mix(1, BODY_DOZNI, hladce((T - V.model - 0.3) / 1.4));
+    uniB.uDozni.value = mix(1, BODY_DOZNI, hladce((T - V.model - DOZVUK[0]) / DOZVUK[1]));
     uniB.uSenTlum.value = 1 - SEN_TLUM * hladce((T - V.semafory) / 0.3) * (1 - hladce((T - V.model) / 0.8));
     uniB.uSila.value = 1;
     uni.uSila.value = 0;
@@ -443,7 +449,32 @@ function postav(ctx) {
     if (st.faze === 0) stav0(st.T); else if (st.faze === 1) stav1(st.T, false); else prolni0(st.T);
   }
 
+  /* jen pro měření (tools/noc-k5tempo-mer.mjs), počítá se až při čtení: podíl úseků a bodů, které už ve vrstvě plně naběhly
+     (podle hodin scény, stejné výrazy jako stav0; body ze skutečných uniform), průměrný skutečný jas úseků podle druhu
+     a největší odchylka jasu úseku od konečné sítě modelu */
+  function vrstvy() {
+    const T = st.T, h = (a, b) => hladce(a / b) >= 0.999;
+    let o = 0, r = 0, rN = 0, z = 0, zN = 0, mo = 0, jo = 0, jr = 0, jz = 0, od0 = 0;
+    for (let j = 0; j < N; j++) {
+      const d = dal[j], L = ctx.styl.jas(j);
+      if (h(T - V.osm - VLNA0.osm * d, NABEH.osm)) o++;
+      if (vrstva[j] === 1) { rN++; jr += L; if (h(T - V.rsd - VLNA0.rsd * d, NABEH.rsd)) r++; }
+      else if (vrstva[j] === 2) { zN++; jz += L; if (h(T - V.senzory - VLNA0.senzory * d, NABEH.senzory)) z++; }
+      else jo += L;
+      if (h(T - V.model - VLNA0.model * d, NABEH.model)) mo++;
+      od0 = Math.max(od0, Math.abs(L - model[j]) / model[j]);
+    }
+    let sen = 0, senN = 0, sem = 0, semN = 0;
+    for (let i = 0; i < nb; i++) {
+      const w = aBod[i * 4 + 3], k = aBod[i * 4 + 2] < 0.5;
+      const u = k ? uniB.uSen.value - w * uniB.uVlnaSen.value : uniB.uSem.value - w * uniB.uVlnaSem.value;
+      if (k) { senN++; if (u >= 0.35) sen++; } else { semN++; if (u >= 0.35) sem++; }
+    }
+    const p = (a, b) => +(a / Math.max(1, b)).toFixed(3);
+    return { osm: p(o, N), rsd: p(r, rN), senzoryUlice: p(z, zN), senzory: p(sen, senN), semafory: p(sem, semN), model: p(mo, N),
+      jasOsm: p(jo, N - rN - zN), jasRsd: p(jr, rN), jasSen: p(jz, zN), odchylka: +od0.toFixed(4), dozniHotovo: uniB.uDozni.value <= BODY_DOZNI + 1e-4 };
+  }
   window.__dataAiC = { ulic: n, trefy: konecTrefa, bodu: nb, get cislo() { return hodnotaEl && hodnotaEl.textContent; }, get stav() { return { ...st }; },
-    get paprsky() { return { rostou: st.rostou, plne: st.plne }; } };
+    get paprsky() { return { rostou: st.rostou, plne: st.plne }; }, get vrstvy() { return vrstvy(); } };
   return { krok, vstup, odchod, snimek };
 }
