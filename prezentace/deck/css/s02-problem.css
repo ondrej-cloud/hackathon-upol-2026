@@ -1,6 +1,6 @@
 /* 02 · problém: noční ulice z boku na celé ploše (plátno, lampy od y = 600 dolů), věta nahoře vlevo ve tmě nad ulicí.
    Krok 2: obří hodiny plánu ve studené bílé, vedle nich aut za hodinu a výkon lamp.
-   .p2-tma je černá vrstva nad celým snímkem; průhlednost řídí js/s02-problem.js (0 → 0,25 za 35 s, lineárně). */
+   .p2-tma je černá vrstva nad celým snímkem; průhlednost řídí js/s02-problem.js (0 → 0,25 za 16 s, lineárně). */
 #s-problem { padding: 0; }
 /* při odchodu zůstane snímek pod nastupujícím celý vidět, dokud se snímek 03 (stejná ulice) úplně nerozsvítí */
 #s-problem.odchazi { transition: opacity 0s linear 720ms, visibility 0s linear 720ms; }
@@ -39,6 +39,12 @@
   opacity: 0; transform: translateY(12px); transition: opacity 260ms var(--ven), transform 260ms var(--ven);
 }
 .p2-konec.ukaz { opacity: 1; transform: none; transition-duration: 700ms; }
+/* hierarchie kroku 2 (třídu s3-hier dává js/s02-problem.js, ?s3=0 ji vypne): hodiny jsou jediné obří číslo, aut za hodinu je
+   skutečný provoz (teple), lampy 100 % jsou výkon podle plánu (studeně a menší), pointa „Plán ubere až teď.“ má velikost
+   nadpisu, ne poznámky. Konec textu zůstává nad svítidly (y < 560). */
+#s-problem.s3-hier .p2-aut { color: var(--svetlo); }
+#s-problem.s3-hier .p2-lampy .p2-cislo { font-size: 84px; color: var(--plan); }
+#s-problem.s3-hier .p2-konec { font-size: 84px; letter-spacing: -0.036em; margin-top: 34px; }
 #s-problem.hned .p2-konec { transition: none; }
 
 .p2-tma { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
