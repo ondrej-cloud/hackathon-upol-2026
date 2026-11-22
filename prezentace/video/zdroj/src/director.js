@@ -29,7 +29,7 @@ export const DEFAULT_P = {
   reveal: 1e6, revealOrigin: [777.8, 275.2], revealWidth: 220,
   sky: 1, assemble: 1, cloud: 0,
   lampsOn: 1, dim: 0, traffic: 1, trafficClock: 0, trails: 0, event: 0, quiet: 0,
-  heroCarU: NaN, heroCarOn: 0, heroCarV: -2.2, heroCarDir: -1, heroCarGlare: 1, ring: 0, ringMark: 0, ringPos: null, here: 0, cut: 0, pulse: 0, pulse2: 0, flow: 0,
+  heroCarU: NaN, heroCarOn: 0, heroCarV: -2.2, heroCarDir: -1, heroCarGlare: 1, ring: 0, ringMark: 0, ringPos: null, here: 0, net: 0, cut: 0, pulse: 0, pulse2: 0, flow: 0,
   sensors: 0, beams: 0, counter: 0,
   holo: 0, holoHarm: 1, holoForecast: 0, holoProject: 0, panels: 0,
   hud: 0, hudClock: 0, hudGauges: 0, hudGraph: 0, steps: 0, step: 0, callouts: 0, hudResult: 0, captions: 0, stadium: 0, netfill: 0, netfillOn: 0, levels: 0,
@@ -106,6 +106,10 @@ export function krokAt(t) {
 export const NOC6 = 3.6;   // krok 6: za jak dlouho doběhnou hodiny z 15:00 do 3:00 (soumrak 1,6 s, noc 2,0 s)
 export function hodina6(a) { if (a <= 1.6) return 15 + 2.67 * Math.pow(Math.max(0, a) / 1.6, 1.5); const x = Math.min(1, (a - 1.6) / 2.0); return 17.67 + 9.33 * (0.537 * (x - 2 * x * x + x * x * x) + 3 * x * x - 2 * x * x * x); }
 export const ZPET = 2.4;   // krok 7: jak dlouho se hodiny vracejí z 3:00 na 17:00
+// VARIANTA T1 (22. 11.): v kroku 7 se po rozsvícení značky „tady“ rozsvítí po městě bílé body na místech 121 měřených míst mapy
+// prezentace (modules/sensor-net.js). Vlna začne, když p.here = 0,8 (H(0,713) = 0,80), a p.net běží 0 → 1 za NET.T s
+// (vlna 2,0 s + doznění pulzu posledního bodu); t0 je čas děje kroku 7.
+export const NET = { t0: 4.4 + 0.713 * 1.4, T: 4.0 };
 export function hodinaAt(k, a) {
   if (k <= 4) return 3;
   if (k === 5) return 3 + 12 * H(a / 8.0);
@@ -249,6 +253,7 @@ export function direct(t) {
     p.ringMark = k === 4 ? H((a - 1.8) / 1.2) : k === 5 ? 1 : k === 6 ? 1 - H(a / 1.5) : 0;
   }
   p.here = k === 7 ? H((a - 4.4) / 1.4) : 0;                     // „tady stojíme“ při pohledu na celé město
+  p.net = k === 7 ? clamp((a + q - NET.t0) / NET.T, 0, 1) : 0;   // T1: síť senzorů města – vlna od značky, až je značka vidět (p.here = 0,8)
 
   // --- lampy: do kroku 6 svítí pořád stejně (v noci naplno, přes den zhasnuté); v kroku 7 se ulice tlumí podle provozu ---
   p.lampsOn = 1;
