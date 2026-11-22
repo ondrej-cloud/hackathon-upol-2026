@@ -1,7 +1,8 @@
 /* 03 · všimli jste si · varianta c „Křivka poslední minuty“. Ulice ze snímku 02 (lampy od y = 600 dolů) zůstává přesně na místě,
    nad ní v horní třetině křivka světla (plátno .v4c-krivka, kreslí js/s03-vsimli-c.js), pod ní uprostřed jedna věta.
-   Rozvrh: úroveň 100 % na y = 170, 75 % na y = 270 (čtvrtina = 100 px), čas od x = 380 (před minutou) po x = 1400 (teď),
-   budoucnost do x = 1790. Věta stojí pod křivkou (y 300–540), popisek „teď“ vpravo od ní, takže se nic nepřekrývá. */
+   Rozvrh: úroveň 100 % na y = 96, 50 % na y = 236 (280 px na celé světlo, polovina = 140 px; hloubku bere skript z S02.UBRAT),
+   čas od x = 380 (před minutou) po x = 1400 (teď), budoucnost do x = 1790. Věta stojí pod křivkou (y 300–540), popisek „teď“
+   pod bodem končí nad ní (y 262–298), takže se nic nepřekrývá. */
 #s-vsimli-c { padding: 0; transform: none; }
 
 /* návrat na snímek 02 (třídu na-02 dává js/s03-vsimli-c.js těsně před přechodem): ulice zůstane pod nastupujícím snímkem celá
@@ -35,17 +36,17 @@
   opacity: 0; transition: opacity 600ms var(--ven);
 }
 #s-vsimli-c .v4c-popis { font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: 0.005em; color: var(--plan); }
-#s-vsimli-c .v4c-pred { left: 380px; top: 192px; }
-#s-vsimli-c .v4c-ted { left: 0; top: 0; transform: translate(1400px, 296px) translateX(-50%); }   /* polohu pod bodem nastavuje skript */
+#s-vsimli-c .v4c-pred { left: 380px; top: 118px; }
+#s-vsimli-c .v4c-ted { left: 0; top: 0; transform: translate(1400px, 262px) translateX(-50%); }   /* polohu pod bodem nastavuje skript */
 #s-vsimli-c .v4c-cislo {
   font-size: 88px; line-height: 88px; height: 88px; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
   color: var(--svetlo-jadro);
 }
 #s-vsimli-c .v4c-cislo small { font-size: 0.42em; font-weight: 600; letter-spacing: -0.01em; color: inherit; }
-#s-vsimli-c .v4c-c100 { right: 1570px; top: 126px; }                    /* pravý okraj x = 350, střed číslic na úrovni 100 % */
-#s-vsimli-c .v4c-c75 { left: 1446px; top: 220px; }                      /* vpravo od bodu, na úrovni 75 % */
+#s-vsimli-c .v4c-c100 { right: 1570px; top: 52px; }                      /* pravý okraj x = 350, střed číslic na úrovni 100 % */
+#s-vsimli-c .v4c-cdole { left: 1446px; top: 192px; }                    /* vpravo od bodu, na úrovni 50 % (top dopočítá skript z S02.UBRAT) */
 #s-vsimli-c .v4c-popis.je, #s-vsimli-c .v4c-cislo.je { opacity: 1; }
-#s-vsimli-c .v4c-cislo.pryc { opacity: 0; transition: opacity 450ms var(--plynule); }   /* krok 2: 75 % zmizí dřív, než k němu dojede popisek „teď“ */
+#s-vsimli-c .v4c-cislo.pryc { opacity: 0; transition: opacity 450ms var(--plynule); }   /* krok 2: 50 % zmizí dřív, než k němu dojede popisek „teď“ */
 
 #s-vsimli-c.hned .v4c-krivka, #s-vsimli-c.hned .v4c-popis, #s-vsimli-c.hned .v4c-cislo { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #s-vsimli-c .v4c-krivka, #s-vsimli-c .v4c-popis, #s-vsimli-c .v4c-cislo { transition: none !important; } }
