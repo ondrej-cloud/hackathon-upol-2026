@@ -25,7 +25,7 @@
     if (pz) {
       const p = JSON.parse(pz.textContent);
       p[2] = 'Ulice se rozsvěcuje sama: jedna lampa za každý snímek, svítí, jak svítil sál. Tma na úvodní průjezd, rozsvícení na titul, tma na mapu. „Celou dobu jsme svítili podle toho, co se dělo. Teď se tu něco děje, tak svítíme naplno.“ Poslední lampa, teď, se rozsvítí naplno, pokyn pro světla: naplno. Pak se na plátně objeví věta „Teď si to představte na 13 362 lampách.“ (ve scénáři KOSTRA.md není, nahlas jen volitelně, když zbývá čas). Tolik svítidel má Olomouc. Je to vize, ne slib: neříkat, že lampy už dnes jdou řídit naživo.';
-      p[3] = String(p[3]).replace('Graf zhasne, vrátí se lampa z titulu', 'Ostatní lampy zhasnou, lampa „teď“ se přiblíží a stane se lampou z titulu');
+      p[3] = String(p[3]).replace('Graf zhasne, vrátí se lampa z titulu, nejdřív na půl, pak naplno.', 'Ostatní lampy zhasnou, lampa „teď“ se přiblíží a stane se lampou z titulu, pořád naplno.');
       pz.textContent = JSON.stringify(p);
     }
   } catch (e) { console.warn('zaver0:b poznámky', e); }
@@ -162,10 +162,11 @@
     return S.hladce((t - tTed() - 0.12) / ZALIT);
   }
 
-  /* pr = průběh přechodu do kroku 1 (0–1): ostatní lampy a zalití zhasnou, „teď“ ubere na 50 % jako titulní lampa na začátku */
+  /* pr = průběh přechodu do kroku 1 (0–1): ostatní lampy a zalití zhasnou, „teď“ zůstává naplno (oprava celku 22. 11.: dřív
+     ubrala na 50 % a titulní lampa se pak vracela na 100 %, divák viděl ztmavnutí právě po „svítíme naplno“) */
   function kresli(t, pr) {
     pr = pr || 0;
-    const zh = 1 - S.hladce(pr / 0.55), tf = S.mezi(1, 0.5, S.hladce(pr));
+    const zh = 1 - S.hladce(pr / 0.55), tf = 1;
     const j = jasy(t).map((a, i) => a * (i === n - 1 ? tf : zh)), z = zaliti(t);
     const otisk = j.map(x => x.toFixed(3)).join(',') + '|' + z.toFixed(3) + '|' + zh.toFixed(3);
     popisky.forEach((p, i) => p.classList.toggle('je', i === n - 1 ? t >= tTed() - 0.05 : t >= T0 + i * KROK + 0.25));

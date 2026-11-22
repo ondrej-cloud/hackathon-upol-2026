@@ -169,6 +169,7 @@
   }
 
   function jasLampy(tl) {                                       /* až graf zmizí: nejdřív na 50 % jako na konci titulu, pak naplno */
+    if (VAR0 === 'b') return 1;                                   /* b: lampa „teď“ přijde z ulice už naplno, žádné ztmavnutí na 50 % */
     if (tl < 0.5) return 0;
     if (tl < 1.3) return 0.5 * S.hladce((tl - 0.5) / 0.8);
     if (tl < 1.7) return 0.5;
