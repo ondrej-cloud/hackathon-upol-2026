@@ -40,9 +40,7 @@ const SLOUPCE = [
   { klic: 'intenzita', nazev: 'Intenzita', sirka: 82, od: 900, typ: 'cislo', hodnota: r => r.trida },
   { klic: 'rozpis', nazev: 'Rozpis noci', sirka: 144 },
   { klic: 'tlumi', nazev: 'Tlumí od', sirka: 98, c: true, typ: 'text', hodnota: poradiCasu },
-  { klic: 'uspora', nazev: 'Úspora za rok', sirka: 164, c: true, typ: 'cislo', hodnota: r => r.rozdil,
-    /* hlavička je zároveň legenda: teplé „provoz“ nad teplým číslem, studený „plán“ nad studeným */
-    html: '<span class="ro-h-uspora"><span>Úspora za rok</span><span class="ro-h-legenda"><span class="ap-jadro">provoz</span><span class="ap-studene">plán</span></span></span>',
+  { klic: 'uspora', nazev: 'Úspora za rok', sirka: 140, c: true, typ: 'cislo', hodnota: r => r.rozdil,
     popis: 'Úspora energie za rok proti svícení naplno: podle provozu (teple) a podle plánu města (studeně). Řadí se podle rozdílu proti plánu.' },
 ];
 const VYCHOZI_RAZENI = { sloupec: 'uspora', smer: 'desc' };
@@ -189,11 +187,7 @@ export function pripojRozpis(kontejner, app) {
     pole.classList.toggle('ap-male', !uzky);
     den.classList.toggle('ap-maly', !uzky);
     tlCsv.classList.toggle('ap-male', !uzky);
-    /* telefon: hledání ulice je v listu hned nad rozpisem, druhé pole pod ním by vypadalo jako chyba; filtry těsně nad seznamem */
-    if (uzky) {
-      if (hledani || pole.value) { pole.value = ''; hledani = ''; }
-      nastroje.replaceChildren(el('div', { class: 'ro-radek-den' }, den, akceStazeni), filtrySkupina);
-    }
+    if (uzky) nastroje.replaceChildren(hledaniEl, filtrySkupina, el('div', { class: 'ro-radek-den' }, den, akceStazeni));
     else nastroje.replaceChildren(hledaniEl, den, filtrySkupina);
     tlJson.hidden = uzky;
     akceStazeni.classList.toggle('ro-akce-uzke', uzky);

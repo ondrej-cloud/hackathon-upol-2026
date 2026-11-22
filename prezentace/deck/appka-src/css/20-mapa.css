@@ -60,6 +60,11 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ma-vysledky .ap-seznam-prazdny { display: grid; gap: 2px; cursor: default; overflow-wrap: anywhere; }
 .ma-vysledky .ap-seznam-prazdny > b { font-weight: 500; color: var(--text2); }
 .ma-vysledky .ap-seznam > li[role="option"] > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+/* počítač: prázdný výsledek na jeden řádek jako dřív, aby nesahal přes předvolby; rada zůstává jen na telefonu */
+@media (min-width: 641px) and (min-height: 501px) {
+  .ma-vysledky .ap-seznam-prazdny > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ma-vysledky .ap-seznam-prazdny > span { display: none; }
+}
 
 /* velká obrazovka (projektor): štítky a bubliny o osminu větší, stejně jako vrstva rozhraní v css/15-okno.css */
 @media (min-width: 1800px) and (min-height: 900px) { .ma-stitky, .ma-bublina { zoom: 1.125; } }

@@ -831,6 +831,11 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ma-vysledky .ap-seznam-prazdny { display: grid; gap: 2px; cursor: default; overflow-wrap: anywhere; }
 .ma-vysledky .ap-seznam-prazdny > b { font-weight: 500; color: var(--text2); }
 .ma-vysledky .ap-seznam > li[role="option"] > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+/* počítač: prázdný výsledek na jeden řádek jako dřív, aby nesahal přes předvolby; rada zůstává jen na telefonu */
+@media (min-width: 641px) and (min-height: 501px) {
+  .ma-vysledky .ap-seznam-prazdny > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ma-vysledky .ap-seznam-prazdny > span { display: none; }
+}
 
 /* velká obrazovka (projektor): štítky a bubliny o osminu větší, stejně jako vrstva rozhraní v css/15-okno.css */
 @media (min-width: 1800px) and (min-height: 900px) { .ma-stitky, .ma-bublina { zoom: 1.125; } }
@@ -1305,11 +1310,8 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ro-hledani > .ro-smazat[hidden] { display: none; }
 .ro-den { flex: none; }
 .ro-filtry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-/* počítač: filtry na vlastním řádku, lícují s nadpisem */
-.ro-hlava:not(.ro-uzky) .ro-filtry { flex: 1 0 100%; }
-/* filtry jako přepínací štítky: vypnutý má vlasovou linku (je vidět, že jde klepnout), zapnutý výplň a plný text */
-.ro-filtry > .ap-tlacitko { box-shadow: inset 0 0 0 1px var(--ap-hrana2); }
-.ro-filtry > .ap-tlacitko[aria-pressed="true"] { box-shadow: none; background: var(--ap-vypln2); color: var(--text); }
+/* počítač: filtry na vlastním řádku; tichá tlačítka lícují textem s nadpisem, výplň stisknutého přesahuje do okraje */
+.ro-hlava:not(.ro-uzky) .ro-filtry { flex: 1 0 100%; margin: -2px 0 -4px -10px; }
 .ro-oddel { flex: none; width: 1px; height: 16px; margin: 0 4px; background: var(--ap-hrana2); }
 .ro-json[hidden] { display: none; }
 
@@ -1330,12 +1332,6 @@ html, body { overscroll-behavior: none; }                 /* tažení listu dol�
 .ro-rozpis .ap-rozpis-pruh { height: 10px; }
 .ro-uspora > span { display: inline-block; min-width: 3.4em; text-align: right; }
 .ro-uspora > span + span { margin-left: 12px; }
-/* hlavička úspory je zároveň legenda: pod nadpisem „provoz“ a „plán“ přesně nad svými čísly */
-.ro-tabulka th[data-sloupec="uspora"] > button { height: 32px; }
-.ro-h-uspora { display: grid; justify-items: end; row-gap: 2px; line-height: 1.15; }
-.ro-h-legenda { display: flex; font-size: 11px; }
-.ro-h-legenda > span { width: calc(3.4 * 13px); text-align: right; }
-.ro-h-legenda > span + span { margin-left: 12px; }
 /* mezery místo nevykreslených řádků: bez linky, bez najetí */
 .ro-tabulka tr.ro-mezera td, .ro-tabulka tr.ro-mezera:hover td { padding: 0; border: 0; background: transparent; }
 .ro-tabulka tbody tr.ro-mezera { cursor: default; }
