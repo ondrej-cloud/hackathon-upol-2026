@@ -1,0 +1,267 @@
+/* 08b varianta C · Rok jako dlouhá expozice. Stejná data jako js/s08b-rok.js (365 nocí na 17. listopadu, shora dolů čas od 15:30
+   do 8:00, výkon lampy 100 / 75 / 50 %), ale kreslená světlem: každá noc je proužek světla složený aditivně se září a jemným zrnem,
+   celé pole vypadá jako fotografie jedné lampy exponovaná celý rok. Pod polem řada dvanácti lamp (jedna na měsíc), jas lampy je
+   průměrný výkon její noci.
+   Krok 0: rok se natočí noc po noci zleva doprava (4 s), lampy se rozsvěcují s kreslením, datum běží až k „dnes“, plán studeně, −24 %.
+   Krok 1: zleva přejde teplá vlna (2 s), co proti plánu ztmavlo, na chvíli teple zazáří a pohasne, studený obrys plánu zůstane
+   jako tenká linka, −39 %. Potom pole a lampy jemně dýchají, dnešní noc má kurzor.
+   Výběr varianty: ?var=rok:c (js/00-varianty.js). Bez přepínače si to skript ošetří sám: bez ?var=rok:c svou sekci odstraní.
+   Ladění: ?rokc_anim=1 přehraje nástup (a v kroku 1 i vlnu) i při skoku z adresy. */
+(function () {
+  'use strict';
+  const s = document.getElementById('s-rok-c'); if (!s) return;
+  if (!window.Varianty) {                                           /* pojistka, dokud v decku není přepínač variant */
+    const v = new URLSearchParams(location.search).get('var') || '';
+    if (/(^|,)rok:c(,|$)/.test(v)) { const o = document.getElementById('s-rok'); if (o) o.remove(); } else { s.remove(); return; }
+  }
+  if (!window.DATA || !window.Pravidla || !window.Svetlo) return;
+  const R = DATA.rok, U = DATA.ulice.find(u => u.profil_id === 550);
+  if (!R || !U) return;
+
+  const platno = s.querySelector('.rc-platno'), g = platno.getContext('2d');
+  const elHodnota = s.querySelector('.rc-hodnota');
+
+  /* ---------- geometrie: sloupec 4 px = jedna noc, hodina 26 px, osa od 15:30 do 8:00 ---------- */
+  const N = R.zap.length, SL = 4, X0 = 270, Y0 = 316, PXH = 26, OD = 15.5, HODIN = 16.5;
+  const W = N * SL, H = Math.round(HODIN * PXH), Y1 = Y0 + H;
+  const yH = h => (h - OD) * PXH;                                   /* h: večer 15,5–24, ráno 24–32 */
+  const M = 56;                                                     /* okraj pomocných pláten pro záři */
+  const PAS = 5 * SL, NPAS = Math.ceil((W + 2 * M) / PAS);           /* pole se odkrývá po pásech pěti nocí */
+  const KRESLENI = 4.0, VLNA = 2.0, NABEH = 0.35;                    /* s */
+  const JAS = { 100: 0.6, 75: 0.37, 50: 0.2 };                       /* jas výkonu lampy: světlo, ne bílá plocha */
+  const ZEM = 994, VYSKA = 116;                                      /* řada lamp pod polem */
+
+  /* ---------- rozpisy ---------- */
+  const plan = Pravidla.rozpisPlan(U.aut_za_hodinu, U.pruhu, R.trida);
+  const provoz = [Pravidla.rozpisProvoz(U.aut_za_hodinu, U.pruhu, R.trida), Pravidla.rozpisProvoz(U.aut_za_hodinu_vikend, U.pruhu, R.trida)];
+  const typRano = i => i + 1 < N ? R.typ[i + 1] : R.typ[i];        /* po půlnoci platí typ dalšího dne */
+  const uroven = (i, h, rezim) => {
+    if (h < 24) { const k = Math.floor(h); return rezim ? provoz[R.typ[i]][k] : plan[k]; }
+    const k = Math.min(23, Math.floor(h - 24)); return rezim ? provoz[typRano(i)][k] : plan[k];
+  };
+  const pokryti = (i, h) => Math.max(0, Math.min(1, h < 24 ? (h - R.zap[i]) * PXH + 0.5 : (R.vyp[i] - (h - 24)) * PXH + 0.5));
+  /* průměrný jas noci (pro lampy), poměrně k plnému výkonu */
+  const prumer = (i, rezim) => { let a = 0, n = 0; for (let y = 0; y < H; y++) { const h = OD + (y + 0.5) / PXH; if (pokryti(i, h) >= 0.5) { a += JAS[uroven(i, h, rezim)]; n++; } } return n ? a / n / JAS[100] : 0; };
+
+  /* ---------- barvy ---------- */
+  const css = getComputedStyle(s), promenna = n => css.getPropertyValue(n).trim();
+  const PISMO = promenna('--pismo') || 'sans-serif', TEXT = promenna('--text') || '#f5f5f7', TEXT3 = promenna('--text3') || '#8e929c';
+  const T = Svetlo.TEPLA, J = Svetlo.JADRO, P = Svetlo.PLAN;
+  const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  const barva = (druh, b) => {                                       /* 0 plán studeně, 1 provoz teple, 2 rozdíl (teplé jádro) */
+    if (druh === 0) return [P[0] * b, P[1] * b, P[2] * b];
+    const c = mix(T, J, druh === 2 ? 0.5 : 0.1 + 0.5 * Math.max(0, Math.min(1, (b - 0.2) / 0.45)));
+    return [c[0] * b, c[1] * b, c[2] * b];
+  };
+  const nahoda = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  /* ---------- pole jako expozice: pixel po pixelu, pak záře rozmazanou kopií (jen jednou, po načtení) ---------- */
+  function vyrobPole(druh) {
+    const ostre = document.createElement('canvas'); ostre.width = W; ostre.height = H;
+    const og = ostre.getContext('2d'), img = og.createImageData(W, H), d = img.data;
+    const sl = new Float32Array(H), VAHY = [0.72, 1, 0.97, 0.84];
+    for (let i = 0; i < N; i++) {
+      const noc = 1 + 0.12 * (nahoda(i, 3.7) - 0.5);                 /* každá noc trochu jiná (počasí, mlha) */
+      for (let y = 0; y < H; y++) {
+        const h = OD + (y + 0.5) / PXH, kr = pokryti(i, h);
+        if (kr <= 0) { sl[y] = 0; continue; }
+        const p = JAS[uroven(i, h, 0)], q = JAS[uroven(i, h, 1)];
+        sl[y] = kr * (druh === 0 ? p : druh === 1 ? q : Math.max(0, p - q) * 2.1);
+      }
+      for (let px = 0; px < SL; px++) {
+        const x = i * SL + px, vaha = VAHY[px] * noc;
+        for (let y = 0; y < H; y++) {
+          const b0 = (sl[Math.max(0, y - 1)] + 2 * sl[y] + sl[Math.min(H - 1, y + 1)]) / 4;   /* měkký přechod mezi stupni */
+          if (b0 <= 0) continue;
+          const c = barva(druh, b0 * vaha * (1 + 0.16 * (nahoda(x, y) - 0.5))), o = (y * W + x) * 4;
+          d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+        }
+      }
+    }
+    og.putImageData(img, 0, 0);
+    const c = document.createElement('canvas'); c.width = W + 2 * M; c.height = H + 2 * M;
+    const cg = c.getContext('2d');
+    cg.drawImage(ostre, M, M);
+    cg.globalCompositeOperation = 'lighter';
+    [[8, 0.32], [30, 0.26]].forEach(([r, a]) => { cg.filter = 'blur(' + r + 'px)'; cg.globalAlpha = a; cg.drawImage(ostre, M, M); });
+    cg.filter = 'none'; cg.globalAlpha = 1;
+    return c;
+  }
+  /* studený obrys plánu: tenká linka na každé hraně stupně plánu (22:00, 0:00, ráno 4:00 a 5:00) */
+  function vyrobObrys() {
+    const c = document.createElement('canvas'); c.width = W + 2 * M; c.height = H + 2 * M;
+    const cg = c.getContext('2d');
+    for (let i = 0; i < N; i++) {
+      for (let hb = Math.ceil(R.zap[i]); hb < 24 + R.vyp[i]; hb++) {
+        if (plan[(hb + 23) % 24] === plan[hb % 24]) continue;
+        cg.fillStyle = Svetlo.rgba(P, hb <= 24 ? 0.9 : 0.55);
+        cg.fillRect(M + i * SL, M + yH(hb) - 1, SL, 2);
+      }
+    }
+    return c;
+  }
+  let polePlan = null, poleProvoz = null, poleRozdil = null, obrys = null;
+  const kroky = [() => { polePlan = vyrobPole(0); }, () => { poleProvoz = vyrobPole(1); }, () => { poleRozdil = vyrobPole(2); }, () => { obrys = vyrobObrys(); }];
+  const priprav = () => { while (kroky.length) kroky.shift()(); };
+  const pripravPostupne = () => { if (!kroky.length) return; kroky.shift()(); setTimeout(pripravPostupne, 30); };
+  addEventListener('load', () => setTimeout(pripravPostupne, 400));
+
+  /* ---------- kalendář, lampy, popisky ---------- */
+  const PRVNI = new Date(R.prvni_den + 'T12:00:00');
+  const denVRoce = (m, d) => Math.round((new Date(PRVNI.getFullYear(), m, d, 12) - PRVNI) / 864e5);
+  const dnes = (() => { const z = Svetlo.ladeni('rokc_dnes'); if (typeof z === 'number') return z; const d = new Date(); return d.getFullYear() === PRVNI.getFullYear() ? denVRoce(d.getMonth(), d.getDate()) : -1; })();
+  const GEN = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+  const datum = i => { const d = new Date(PRVNI.getFullYear(), 0, 1 + i, 12); return d.getDate() + '. ' + GEN[d.getMonth()]; };
+  const MESICE = [[0, 'leden'], [3, 'duben'], [6, 'červenec'], [9, 'říjen']];
+  const LAMPY = Array.from({ length: 12 }, (_, m) => {
+    const i = Math.min(N - 1, denVRoce(m, 15)), x = X0 + i * SL + SL / 2;
+    return { i, x, pata: x + 269 * VYSKA / 668, prumer: [prumer(i, 0), prumer(i, 1)] };
+  });
+  const LETNI = (() => { for (let i = 1; i < N; i++) if (R.zap[i] - R.zap[i - 1] > 0.5) return i; return -1; })();
+  const LETO = Math.min(N - 1, denVRoce(6, 1));                     /* kde stojí popisky západu a východu slunce */
+  const POPIS_X = 44;                                              /* noc, ve které stojí popisky stupňů (únor: všechny pásy vysoké) */
+  const stredPasu = (i, rezim, stupen) => {                         /* střed nejdelšího úseku daného stupně v noci i (všední den) */
+    let nej = null, od = null, n = 0;
+    for (let y = 0; y <= H; y++) {
+      const h = OD + (y + 0.5) / PXH, ok = y < H && pokryti(i, h) >= 0.5 && (h < 24 ? (rezim ? provoz[0][Math.floor(h)] : plan[Math.floor(h)]) : (rezim ? provoz[0][Math.min(23, Math.floor(h - 24))] : plan[Math.min(23, Math.floor(h - 24))])) === stupen;
+      if (ok && od === null) od = y;
+      if (!ok && od !== null) { if (y - od > n) { n = y - od; nej = (od + y) / 2; } od = null; }
+    }
+    return nej;
+  };
+  const STUPNE = [[100, 'naplno'], [75, '75 %'], [50, '50 %']].map(([v, text]) => ({ text, y: [stredPasu(POPIS_X, 0, v), stredPasu(POPIS_X, 1, v)] }));
+
+  /* ---------- stav ---------- */
+  const anim = Svetlo.ladeni('rokc_anim') === 1;
+  let tK = 1e3, tV = 1e3, cil = 0, odkud = 0, cas = 0, zobrazeno = '';
+  const flare = tc => tc <= 0 ? 0 : tc < 0.12 ? 1.45 * tc / 0.12 : 1 + 0.45 * Math.exp(-(tc - 0.12) / 0.3);
+  function stav(xc) {                                               /* xc: x v poli (0–W) → odkrytí e, podíl provozu u, záblesk f */
+    const v = Math.max(0, Math.min(1, xc / W)), tw = tV - VLNA * v;
+    const u = odkud + (cil - odkud) * Svetlo.hladce(tw / NABEH);
+    const f = cil === 1 && odkud === 0 && tw > 0 ? Math.min(1, tw / 0.15) * Math.exp(-Math.max(0, tw - 0.15) / 0.45) : 0;
+    return { e: flare(tK - KRESLENI * v), u, f };
+  }
+  const hlava = () => Math.max(0, Math.min(1, tK / KRESLENI));      /* kam dojelo kreslení (0–1) */
+
+  function kresliPole() {
+    g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = false;
+    if (tK > KRESLENI + 2.5 && tV > VLNA + NABEH + 2.5) {           /* ustáleno: celé pole naráz, jemné dýchání expozice */
+      const pole = cil ? poleProvoz : polePlan;
+      g.globalAlpha = 1; g.drawImage(pole, X0 - M, Y0 - M);
+      if (cil) g.drawImage(obrys, X0 - M, Y0 - M);
+      g.globalAlpha = Svetlo.REDUKCE ? 0 : 0.08 * (0.5 - 0.5 * Math.cos(cas * 1.1)); if (g.globalAlpha > 0.002) g.drawImage(pole, X0 - M, Y0 - M);
+      g.globalAlpha = 1; return;
+    }
+    const cast = (img, a, sx, sw) => { if (a > 0.003) { g.globalAlpha = Math.min(1, a); g.drawImage(img, sx, 0, sw, H + 2 * M, X0 - M + sx, Y0 - M, sw, H + 2 * M); } };
+    for (let k = 0; k < NPAS; k++) {
+      const sx = k * PAS, sw = Math.min(PAS, W + 2 * M - sx), st = stav(sx + sw / 2 - M);
+      if (st.e <= 0.001) continue;
+      const a = Math.min(1, st.e), nav = Math.max(0, st.e - 1);      /* nav: přeexponování v čele kreslení (lampa se rozsvítí) */
+      cast(polePlan, a * (1 - st.u), sx, sw); cast(polePlan, nav * (1 - st.u), sx, sw);
+      cast(poleProvoz, a * st.u, sx, sw); cast(poleProvoz, nav * st.u, sx, sw);
+      cast(poleRozdil, st.f * a, sx, sw);
+      cast(obrys, st.u * a, sx, sw);
+    }
+    g.globalAlpha = 1;
+  }
+
+  function kresliLampy() {
+    LAMPY.forEach((l, k) => {
+      const st = stav(l.x - X0);
+      if (st.e <= 0.001) { Svetlo.lampa(g, l.pata, ZEM, VYSKA, 0, { bezSvetla: true }); return; }
+      const klid = Math.max(0, Math.min(1, (tK - KRESLENI - 0.5) / 1.5));
+      const dych = Svetlo.REDUKCE ? 1 : 1 + 0.045 * klid * Math.sin(cas * 1.25 - k * 0.42);
+      const jas = Math.min(1.3, st.e) * (l.prumer[0] * (1 - st.u) + l.prumer[1] * st.u + 0.35 * st.f) * dych;
+      Svetlo.lampa(g, l.pata, ZEM, VYSKA, Math.min(1, jas), { barva: mix(P, T, st.u).map(Math.round) });
+    });
+  }
+
+  function kresliPopisky() {
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.lineWidth = 1;
+    const st0 = stav(0), e0 = Math.min(1, st0.e), xh = hlava() * W;
+    /* čas vlevo: 22:00 studeně (plán), 19:00 teple (provoz), půlnoc a šest ráno šedě */
+    g.font = '500 24px ' + PISMO; g.textAlign = 'right'; g.textBaseline = 'middle';
+    const osa = (h, barvaTextu, a, tucne) => {
+      if (a <= 0.01) return;
+      const y = Y0 + yH(h);
+      g.globalAlpha = a; g.fillStyle = barvaTextu; g.font = (tucne ? '700' : '500') + ' 24px ' + PISMO;
+      g.fillText(Svetlo.cas(h), X0 - 24, y + 1); g.fillRect(X0 - 16, y - 1, 10, 2);
+    };
+    osa(24, TEXT3, e0); osa(30, TEXT3, e0);
+    osa(22, Svetlo.rgba(P, 1), e0, true);
+    osa(19, Svetlo.rgba(T, 1), e0 * st0.u, true);
+    /* stupně přímo v pásech (bez legendy), poloha se s vlnou posune na nové hranice */
+    const sp = stav(POPIS_X * SL);
+    g.textAlign = 'left'; g.font = '600 24px ' + PISMO; g.fillStyle = TEXT;
+    STUPNE.forEach(p => { if (p.y[0] === null) return; const y = Y0 + Svetlo.mezi(p.y[0], p.y[1] === null ? p.y[0] : p.y[1], sp.u); g.globalAlpha = Math.min(1, sp.e) * 0.92; g.fillText(p.text, X0 + POPIS_X * SL + 14, y + 1); });
+    /* západ a východ slunce u hran, letní čas u schodu */
+    const sl = stav(LETO * SL), al = Math.min(1, sl.e), xl = X0 + LETO * SL;
+    g.font = '500 24px ' + PISMO; g.fillStyle = TEXT3; g.textAlign = 'center'; g.globalAlpha = al;
+    g.textBaseline = 'alphabetic'; g.fillText('západ slunce', xl, Y0 + yH(R.zap[LETO]) - 18);
+    g.textBaseline = 'top'; g.fillText('východ slunce', xl, Y0 + yH(24 + R.vyp[LETO]) + 16);
+    if (LETNI > 0) {
+      const sd = stav(LETNI * SL); g.globalAlpha = Math.min(1, sd.e) * 0.9; g.font = '500 20px ' + PISMO; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillText('letní čas', X0 + LETNI * SL + 10, Y0 + yH(R.zap[LETNI]) - 14);
+    }
+    /* měsíce: čárky a čtyři názvy se objeví, až je kreslení mine */
+    g.strokeStyle = TEXT3; g.fillStyle = TEXT3; g.font = '500 24px ' + PISMO; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    for (let m = 0; m < 12; m++) {
+      const x = denVRoce(m, 1) * SL; g.globalAlpha = 0.55 * Math.max(0, Math.min(1, (xh - x) / 30));
+      if (g.globalAlpha > 0.01) { g.beginPath(); g.moveTo(X0 + x + 0.5, Y1 + 8); g.lineTo(X0 + x + 0.5, Y1 + 16); g.stroke(); }
+    }
+    MESICE.forEach(([m, nazev]) => { const x = denVRoce(m, 1) * SL; g.globalAlpha = Math.max(0, Math.min(1, (xh - x - 210) / 60)); if (g.globalAlpha > 0.01) g.fillText(nazev, X0 + x, Y1 + 44); });
+    /* datum běží s kreslením, po průchodu dneškem zůstane „dnes“ s kurzorem dnešní noci */
+    g.textAlign = 'center'; g.fillStyle = TEXT; g.strokeStyle = TEXT;
+    const ih = Math.min(N - 1, Math.floor(hlava() * N));
+    const naDnes = dnes >= 0 && dnes < N && ih >= dnes && tK > 0;
+    if (tK > 0 && (naDnes || tK < KRESLENI)) {
+      const i = naDnes ? dnes : ih, x = X0 + i * SL + SL / 2;
+      g.globalAlpha = naDnes ? 1 : Math.min(1, tK / 0.25);
+      g.font = '600 24px ' + PISMO; g.fillText(naDnes ? 'dnes' : datum(i), x, Y1 + 44);
+      g.beginPath(); g.moveTo(x, Y1 + 6); g.lineTo(x, Y1 + 18); g.stroke();
+      if (naDnes) {                                                 /* kurzor dnešní noci: tenké čáry po stranách sloupce */
+        const ya = Y0 + yH(R.zap[dnes]) - 10, yb = Y0 + yH(24 + R.vyp[dnes]) + 10, xd = X0 + dnes * SL;
+        g.globalAlpha = Svetlo.REDUKCE ? 0.7 : 0.5 + 0.25 * Math.sin(cas * 1.6);
+        g.fillRect(xd - 2, ya, 1, yb - ya); g.fillRect(xd + SL + 1, ya, 1, yb - ya);
+      }
+    }
+    g.globalAlpha = 1; g.textBaseline = 'alphabetic';
+  }
+
+  function hodnota() {
+    const A = R.souhrn.plan.uspora_pct, B = R.souhrn.provoz.uspora_pct;
+    const k = A * Svetlo.hladce(tK / KRESLENI), v = tV < 0 ? 0 : Math.max(0, Math.min(1, tV / (VLNA + NABEH)));
+    const x = cil === 1 && odkud === 0 ? k + (B - A) * Svetlo.hladce(v) : cil === 0 && odkud === 1 ? B + (k - B) * Svetlo.hladce(v) : cil ? B : k;
+    const t = '−' + Math.round(x);
+    if (t !== zobrazeno) { elHodnota.textContent = t; zobrazeno = t; }
+  }
+
+  function kresli() {
+    if (!obrys) priprav();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, 1920, 1080);
+    kresliPole();
+    kresliLampy();
+    kresliPopisky();
+    hodnota();
+  }
+
+  /* ---------- události decku ---------- */
+  function nastav(k, hned) {
+    const novy = k >= 1 ? 1 : 0;
+    if (hned || Svetlo.REDUKCE) { cil = odkud = novy; tV = 1e3; }
+    else if (novy !== cil) { odkud = cil; cil = novy; tV = 0; }
+    s.classList.toggle('rc-teple', cil === 1);
+  }
+  s.addEventListener('krok', e => nastav(e.detail.k, e.detail.hned));
+  s.addEventListener('vstup', e => {
+    if (!obrys) priprav();
+    if ((e.detail && e.detail.dopredu || anim) && !Svetlo.REDUKCE) {
+      tK = -0.35;                                                   /* krátká tma, než začne expozice */
+      if (anim && cil === 1) { odkud = 0; tV = -(KRESLENI + 0.8); }
+    } else tK = 1e3;
+    cas = 0; kresli();
+  });
+  s.addEventListener('tisk', () => { tK = 1e3; tV = 1e3; odkud = cil; kresli(); });
+  Svetlo.smycka(s, (t, dt) => { tK += dt; tV += dt; cas += dt; kresli(); });
+})();
