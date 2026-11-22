@@ -14,7 +14,12 @@
 #s-zaver[data-ulice="plna"] .zb-popisky { display: none !important; }
 #s-zaver[data-ulice="plna"] .za-graf h1 { line-height: 1.04; }
 
-/* první stav závěru jako devět skutečných ulic (data-ulice="ulice"): pod každou lampou jméno ulice a její výkon ve 21:00 */
+/* první stav závěru jako tři skutečné ulice po třech lampách (data-ulice="ulice"): každá svítí na svůj výkon ve 21:00,
+   mezi ulicemi je tma, pod každou jméno, výkon a počet aut */
 #s-zaver[data-ulice="ulice"] .za-graf h1 { line-height: 1.04; }
-#s-zaver[data-ulice="ulice"] .zb-popisek { top: 798px; font-size: 23px; line-height: 1.25; color: var(--text2, var(--text)); white-space: nowrap; }
-#s-zaver[data-ulice="ulice"] .zb-popisek b { font-size: 27px; font-weight: 700; color: var(--svetlo); }
+#s-zaver[data-ulice="ulice"] .zb-popisek.zb-ulice-popis { top: 800px; font-size: 30px; line-height: 1.2; font-weight: 600; color: var(--text); white-space: nowrap; }
+#s-zaver[data-ulice="ulice"] .zb-popisek.zb-ulice-popis b { margin-left: 14px; font-weight: 700; color: var(--svetlo); }
+#s-zaver[data-ulice="ulice"] .zb-popisek.zb-ulice-popis small { display: block; margin-top: 2px; font-size: 22px; font-weight: 400; color: var(--text3); }
+#s-zaver[data-ulice="ulice"] .zb-mezera { position: absolute; top: 470px; width: 130px; height: 326px; margin-left: -65px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.9) 42%, rgba(0, 0, 0, 0.9) 58%, rgba(0, 0, 0, 0));
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%); mask-image: linear-gradient(180deg, transparent, #000 34%); }

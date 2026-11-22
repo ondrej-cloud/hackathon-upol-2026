@@ -1,9 +1,0 @@
---- slide1.xml: 
---- slide2.xml: 
---- slide3.xml: Aplikace  pro nalezení parkovacího místa | Data z veřejných kamer | 7 kamer , 2 v Olomouci | Zobrazení parkovací kapacity | Možnost navigace na parkoviště
---- slide4.xml: Komunitní aplikace  pro nalezení parkovacího místa | Napojení na reálná senzorická data městaUpdate co minutu | Zpětná vazba uživatelů | Nalezení a navigace na volné parkoviště
---- slide5.xml: 3408 parkovacích ploch v olomouci | Celkem 45377 parkovacích míst | Parkoviště | Vjezdy a výjezdy z 9 mikrozón | Živá data | Pokrytí 1/9 parkovišť | Průjezdy a mikrozony | Lidé lidem | Korekce možných nepřesností živých data | Zpětná vazba | Použitá data
---- slide6.xml: Algoritmus výpočtu zaplnění a zpětná vazba uživatelů | Algoritmus vypočítavá kontinuálně zaplnění dle příjezdů a odjezdu do/z mikrozón | Zpětná vazba uživatelů pro zpřesnění skutečného zaplnění
---- slide7.xml: Na území města Olomouce více než 18 000 parkovacích ploch.Z toho identifikováno 126 parkovacích ploch s byznys potenciálem | Business potenciál | Napojení pro placená – soukromá parkoviště | Nabídnutí možnosti zprostředkování rezervace parkoviště
---- slide8.xml: Udržitelnost | Bezúdržbový provoz aplikace | Cena pouze za provoz serveru | Rozšiřitelnost na libovolnou zónu s datovou dostupností
---- slide9.xml: Děkujeme | za | pozornost
