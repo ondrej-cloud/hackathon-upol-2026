@@ -10,7 +10,7 @@
      Síla efektů: ?bloom=0..2, ?mlha=0..2, ?ao=0..1, ?expozice=0.5..2 (1 = výchozí). Pomocné pohledy: ?ukaz=ao|lm|bloom|hloubka (místo obrazu ukáže ray-tracing AO, mapu světla, jen záři, hloubku).
      ?klid=1 (kamera nepluje, snímky jsou přesně opakovatelné), ?let=0..1 (zmrazí přelet na dané části cesty z pohledu předchozího kroku, např. #1.4?let=0.5).
      Model fakulty (modely/prf.glb) je přibalený přímo v js/s05-mapa.js a jede i z file://. Okna se v něm rozsvítí při dosednutí kamery na kroku „Tady sedíte.“. -->
-<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="5" data-sal="0" data-mesto>
+<section class="slajd" id="s-mapa" data-nazev="Mapa" data-kroky="4" data-sal="0" data-mesto>
   <div class="mp-scena bez-vstupu" data-interaktivni aria-hidden="true"></div>
   <div class="mp-zastin bez-vstupu" aria-hidden="true"></div>
   <div class="mp-stitky bez-vstupu" aria-hidden="true"></div>
@@ -20,8 +20,7 @@
     <p class="pod mp-pod" data-jen-krok="0,1"><span class="mp-pocet">121</span> měřených míst</p>
     <h1 data-jen-krok="2">Kde senzor není, dopočítá to náš model AI.</h1>
     <h1 data-jen-krok="3">Každá ulice svůj rozpis.</h1>
-    <h1 data-jen-krok="4">Tady sedíte.</h1>
-    <h1 data-jen-krok="5">Večer hokeje se tu netlumí.</h1>
+    <h1 data-jen-krok="4">Večer hokeje se tu netlumí.</h1>
   </div>
 
   <div class="mp-odecet bez-vstupu" data-interaktivni aria-live="polite"></div>
@@ -35,5 +34,5 @@
   <p class="mp-legenda bez-vstupu"><span class="mp-leg mp-leg-ostra"><i></i>měřeno</span><span class="mp-leg mp-leg-mekka"><i></i>odhad</span></p>
   <p class="zdroj">senzorická síť města Olomouce · sčítání ŘSD 2025 · vlastní model · mapa © přispěvatelé OpenStreetMap</p>
 
-  <script type="application/json" class="poznamky-data">["1:37 · mapa · Ondra", "„A odkud to víme? Město má senzory, které počítají auta na 121 místech.“", "[mezerník] „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“", "[mezerník] „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“", "[mezerník] „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“", "[mezerník] „Tady sedíte.“", "[mezerník] „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“"]</script>
+  <script type="application/json" class="poznamky-data">["1:37 · mapa · Ondra", "„A odkud to víme? Město má senzory, které počítají auta na 121 místech.“", "[mezerník] „Na těchhle ulicích proto známe provoz přesně, hodinu po hodině.“", "[mezerník] „A kde senzor není, tam provoz dopočítá umělá inteligence. Natrénovali jsme soubor pěti regresních modelů, od regularizované lineární regrese po gradient boosting, na měřeních ze 121 míst. A ověřili jsme ho prostorovou křížovou validací, tedy na místech, která při učení neviděl.“", "[mezerník] „Díky tomu dostane každá ulice vlastní rozpis, a to je na tom nové. Kde aut ubude brzy, lampy uberou dřív.“", "[mezerník] „A špičky hlídá kalendář akcí: když je hokej a přijede pětkrát víc aut, tak se tu netlumí.“"]</script>
 </section>

@@ -11,7 +11,7 @@ const NBSP = ' ';
 const cz = x => (window.cisloCz ? window.cisloCz(x) : String(Math.round(x)));
 /* krátká verze pro pětiminutovou prezentaci: z původních devíti stavů (0–8) se mezerníkem prochází jen šest.
    Vynechané (noc podle plánu města, ulice bez senzoru, návrat na přehled) zůstávají v kódu; vrátí je úprava KROKY a data-kroky ve slajdy/05-mapa.html. */
-const KROKY = [0, 1, 2, 4, 5, 7];
+const KROKY = [0, 1, 2, 4, 7];   /* 22. 11.: krok „Tady sedíte.“ (5) je z hlavní části pryč, z rozpisu se letí rovnou ke stadionu */
 /* Noční opravy 22. 11. (tým nm). ?mapa_noc=0 vrátí přesně dřívější chování. Co dělají:
    - nadpis, odečet a hodiny kroků „Tady sedíte.“ a hokej naskočí až při 88 % přeletu kamery, hodiny k fakultě nejedou pozpátku;
    - hokej: kamera přiletí v 17:00 (hodinu před zápasem, začátek zápasu 18:00 jako na záložním snímku 06-hokej), pak běží večer

@@ -1,0 +1,11 @@
+/* 10d · závěr, krok 1 (22. 11., přání týmu): na závěru zůstává vyrenderovaná lampa z ulice. Ulice z kroku 0 se přiblíží tak,
+   že lampa „teď“ stojí na místě titulní lampy (js/s10-zaver0-b.js), a tam zůstane; stará kreslená titulní lampa (stožár,
+   kužel, čočka v .za-titul) se už neukazuje. Když název odletí do města, ulice s lampou zhasne spolu s ním (--fi-titul).
+   Platí jen pro podobu b v režimu gl (render); kreslená záloha bez WebGL se chová jako dřív. Vypnutí: ?zaver_lampa=stara. */
+#s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"])[data-k="1"] .za-graf { opacity: 1; transition: opacity 900ms var(--ven); }
+#s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"])[data-k="1"].fi-mesto .za-graf { opacity: var(--fi-titul, 0); transition: opacity 300ms linear; }
+#s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"]) .za-titul canvas.za-svetlo,
+#s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"]) .za-titul canvas.za-stozar,
+#s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"]) .za-titul canvas.za-cocka { opacity: 0 !important; }
+/* popisek „výkon lampy 100 %“ by ležel v kaluži světla vyrenderované lampy */
+#s-zaver[data-zaver0="b"][data-zb="gl"]:not([data-lampa="stara"]) p.za-vykon { opacity: 0 !important; }
