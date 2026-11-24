@@ -7,6 +7,10 @@ Projekt týmu **cdn** (Ondřej Novotný, Daniel Piech, Honza Chrastecký, Gymná
 - **Prezentace:** https://svetlo-na-miru.vercel.app
 - **Aplikace** (najděte si svou ulici): https://svetlo-na-miru.vercel.app/appka/
 
+## Výsledek
+
+**3. místo z 16 týmů** (41,2 z 50 bodů), **2. místo mezi středoškolskými týmy** a **cena ICOK (Inovační centrum Olomouckého kraje) za nejlepší business potenciál**.
+
 ## O co jde
 
 Olomouc dává 375 milionů korun do nových lamp, které umí tlumit. Kdy mají ubrat, dnes určuje pevný čas: na rušných ulicích svítí naplno do 22:00, i když aut ubývá už od pěti odpoledne. Město přitom má senzory, které auta počítají. My ty dvě věci spojujeme: z provozu spočítáme pro každou ulici, v kterou hodinu smí lampy ubrat.
